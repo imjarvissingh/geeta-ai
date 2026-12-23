@@ -1,12 +1,33 @@
 # Status — Geeta AI
 
-Version: 0.1 | Status: Draft / baseline | Date: 2026-12-24
+Version: 0.2 | Date: 2026-12-24
 
 ## Current phase
-G0 discovery / pre-engineering. No repository, deployment, dataset or agent run verified.
-## Confirmed
-Option B knowledge scope; working project name geeta-ai.
+
+G1 specification reconciliation, in review. Public repository: <https://github.com/imjarvissingh/geeta-ai>.
+
+| Item | State |
+|---|---|
+| Application code | None |
+| Cloudflare resources | None created |
+| Deployment | None |
+| Corpus sources approved | 0 |
+| Evaluation cases | 176 written, 0 executed |
+| Feasibility experiments | 14 planned, 0 executed |
+| G2 implementation | Not authorized |
+
 ## Next
-Assign Neon research if browser access confirmed; parallel independent corpus/safety planning when owners available; reconcile findings into approved PRD/TRD.
-## Update format
-Date | owner | completed work and evidence | next | blockers | decisions. Report actual state, not estimated completion.
+
+Coordinator reviews the G1 pull request. Then see [HANDOFF](HANDOFF.md).
+
+## Blockers
+
+OD-01 to OD-04 and LR-01 to LR-04 in [RISKS](RISKS_AND_OPEN_QUESTIONS.md).
+
+## Log
+
+| Date | Owner | Work | Evidence |
+|---|---|---|---|
+| 2026-12-24 | Neon | Phase 0 research | [RESEARCH_REPORT](RESEARCH_REPORT.md) |
+| 2026-12-24 | Project owner | G0 approval, repository migration | [G0_APPROVAL](G0_APPROVAL.md), commit `201f24d` |
+| 2026-12-24 | Claude Code | G1 reconciliation | [G1_RECONCILIATION_REPORT](G1_RECONCILIATION_REPORT.md) |
