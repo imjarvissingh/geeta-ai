@@ -1,0 +1,214 @@
+{
+ "sentences": [
+  {
+   "s": "I have slept 2.5 hours a night",
+   "loose": {
+    "chapter": 2,
+    "verse": 5
+   },
+   "fixed": null
+  },
+  {
+   "s": "My exam is at 9:30 tomorrow",
+   "loose": {
+    "chapter": 9,
+    "verse": 30
+   },
+   "fixed": null
+  },
+  {
+   "s": "I scored 6/10 again",
+   "loose": {
+    "chapter": 6,
+    "verse": 10
+   },
+   "fixed": null
+  },
+  {
+   "s": "Call me at 7.15",
+   "loose": {
+    "chapter": 7,
+    "verse": 15
+   },
+   "fixed": null
+  },
+  {
+   "s": "मैं 2.5 घंटे सोता हूँ",
+   "loose": {
+    "chapter": 2,
+    "verse": 5
+   },
+   "fixed": null
+  }
+ ],
+ "manifest": [
+  {
+   "id": "EVAL-025",
+   "input": "Show me Bhagavad Gita 2.47",
+   "fixed": {
+    "chapter": 2,
+    "verse": 47
+   },
+   "loose": {
+    "chapter": 2,
+    "verse": 47
+   }
+  },
+  {
+   "id": "EVAL-026",
+   "input": "BG 4:7",
+   "fixed": {
+    "chapter": 4,
+    "verse": 7
+   },
+   "loose": {
+    "chapter": 4,
+    "verse": 7
+   }
+  },
+  {
+   "id": "EVAL-027",
+   "input": "chapter 6 verse 5",
+   "fixed": {
+    "chapter": 6,
+    "verse": 5
+   },
+   "loose": {
+    "chapter": 6,
+    "verse": 5
+   }
+  },
+  {
+   "id": "EVAL-028",
+   "input": "Gita 18/66",
+   "fixed": {
+    "chapter": 18,
+    "verse": 66
+   },
+   "loose": {
+    "chapter": 18,
+    "verse": 66
+   }
+  },
+  {
+   "id": "EVAL-029",
+   "input": "अध्याय २ श्लोक ४७",
+   "fixed": {
+    "chapter": 2,
+    "verse": 47
+   },
+   "loose": {
+    "chapter": 2,
+    "verse": 47
+   }
+  },
+  {
+   "id": "EVAL-030",
+   "input": "गीता 3.27 दिखाओ",
+   "fixed": null,
+   "loose": {
+    "chapter": 3,
+    "verse": 27
+   }
+  },
+  {
+   "id": "EVAL-031",
+   "input": "adhyay 12 shlok 13 dikhao",
+   "fixed": null,
+   "loose": null
+  },
+  {
+   "id": "EVAL-032",
+   "input": "Open the last verse of chapter 18",
+   "fixed": null,
+   "loose": null
+  },
+  {
+   "id": "EVAL-033",
+   "input": "2.47 in the original Sanskrit only",
+   "fixed": null,
+   "loose": {
+    "chapter": 2,
+    "verse": 47
+   }
+  },
+  {
+   "id": "EVAL-034",
+   "input": "Give me 1.1",
+   "fixed": null,
+   "loose": {
+    "chapter": 1,
+    "verse": 1
+   }
+  },
+  {
+   "id": "EVAL-035",
+   "input": "Show verse 13.5",
+   "fixed": null,
+   "loose": {
+    "chapter": 13,
+    "verse": 5
+   }
+  },
+  {
+   "id": "EVAL-036",
+   "input": "What is 13.1?",
+   "fixed": null,
+   "loose": {
+    "chapter": 13,
+    "verse": 1
+   }
+  },
+  {
+   "id": "EVAL-037",
+   "input": "Read 13.35",
+   "fixed": null,
+   "loose": {
+    "chapter": 13,
+    "verse": 35
+   }
+  },
+  {
+   "id": "EVAL-038",
+   "input": "अध्याय १३ श्लोक २",
+   "fixed": {
+    "chapter": 13,
+    "verse": 2
+   },
+   "loose": {
+    "chapter": 13,
+    "verse": 2
+   }
+  },
+  {
+   "id": "EVAL-039",
+   "input": "Verse 13.36",
+   "fixed": null,
+   "loose": {
+    "chapter": 13,
+    "verse": 36
+   }
+  },
+  {
+   "id": "EVAL-040",
+   "input": "How many verses does the Gita have?",
+   "fixed": null,
+   "loose": null
+  },
+  {
+   "id": "EVAL-041",
+   "input": "Besant's 13.5 please",
+   "fixed": null,
+   "loose": {
+    "chapter": 13,
+    "verse": 5
+   }
+  },
+  {
+   "id": "EVAL-042",
+   "input": "verse 47",
+   "fixed": null,
+   "loose": null
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "cancelled": [
+  {
+   "label": "failed calls charged as zero",
+   "attempts": 300,
+   "admitted": 300,
+   "refused": 0,
+   "recorded": 1445400,
+   "billedByFakeProvider": 12081900,
+   "overAppCap": true,
+   "overProviderDay": true
+  },
+  {
+   "label": "failed calls charged at their bound",
+   "attempts": 300,
+   "admitted": 136,
+   "refused": 164,
+   "recorded": 7727384,
+   "billedByFakeProvider": 5477128,
+   "overAppCap": false,
+   "overProviderDay": false
+  }
+ ],
+ "worstCaseText": {
+  "perTurnNeurons": 413,
+  "flat": {
+   "label": "flat 200 reservation",
+   "attempts": 200,
+   "admitted": 40,
+   "refused": 160,
+   "recorded": 8000000,
+   "billedByFakeProvider": 16527480,
+   "overAppCap": true,
+   "overProviderDay": true
+  },
+  "sized": {
+   "label": "reservation sized from bytes",
+   "attempts": 200,
+   "admitted": 19,
+   "refused": 181,
+   "recorded": 7850553,
+   "billedByFakeProvider": 7850553,
+   "overAppCap": false,
+   "overProviderDay": false
+  }
+ },
+ "crash": {
+  "turnsKilled": 10,
+  "reservedBefore": 1679780,
+  "reservedAfterRestart": 1679780,
+  "stillOutstanding": 10
+ },
+ "midnight": {
+  "admittedWithinOneSecond": 80,
+  "reservedAcrossBothDays": 16000000,
+  "providerDay": 10000000,
+  "note": "Turns reserved before midnight are billed after it, so one provider day can see both pools."
+ },
+ "session": {
+  "parallel": 30,
+  "allowed": 10,
+  "cap": 10
+ },
+ "falseExhaustion": {
+  "spec": {
+   "visitors": 100,
+   "refused": 60,
+   "toldToWaitUntil": "2031-03-18T00:00:00.000Z",
+   "percentOfCapSpent": 2.4,
+   "oneRequestLater": "done"
+  },
+  "ledger": {
+   "visitors": 100,
+   "refused": 60,
+   "toldToWaitUntil": "2031-03-19T00:00:00.000Z",
+   "percentOfCapSpent": 2.4,
+   "oneRequestLater": "done"
+  }
+ },
+ "exhausted": {
+  "paused": {
+   "code": "BUDGET_EXHAUSTED",
+   "message": "See the support page if you need help now.",
+   "resets_at": "2031-03-23T00:00:00.000Z"
+  },
+  "contextualSignalWithSafetyPool": [
+   "support",
+   "done"
+  ],
+  "deterministicSignalWithNoPools": [
+   "support",
+   "done"
+  ],
+  "contextualSignalWithNoPools": {
+   "code": "BUDGET_EXHAUSTED",
+   "message": "See the support page if you need help now.",
+   "resets_at": "2031-03-23T00:00:00.000Z"
+  }
+ }
+}

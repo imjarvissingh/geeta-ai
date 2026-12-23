@@ -1,0 +1,12 @@
+body {
+  font: 18px / 1.6 system-ui;
+  max-width: 40rem;
+  margin: 1rem auto;
+  padding: 0 1rem;
+}
+textarea {
+  width: 100%;
+}
+#support {
+  font-weight: 700;
+}

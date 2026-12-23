@@ -1,0 +1,37 @@
+{
+ "startupMs": 935,
+ "stopMs": 47,
+ "bindings": [
+  "ADDRESS_LIMIT",
+  "ASSETS",
+  "CORPUS",
+  "CORPUS_NEXT",
+  "HOOK_KEY",
+  "OPS",
+  "SESSION_KEY",
+  "TINY_LIMIT"
+ ],
+ "d1ServedBy": "miniflare.db",
+ "trace": [
+  "status",
+  "citations",
+  "warning",
+  "status",
+  "status",
+  "guidance",
+  "guidance",
+  "guidance",
+  "done"
+ ],
+ "rateLimit": [
+  200,
+  200,
+  200,
+  429,
+  429
+ ],
+ "network": "outbound denied except loopback",
+ "login": "none, empty HOME",
+ "node": "v24.16.0",
+ "wrangler": "4.177.0"
+}

@@ -1,0 +1,101 @@
+{
+ "note": "Failures from the first run of the streaming and budget suites, kept as required by the assignment.",
+ "failures": [
+  {
+   "test": "random plans",
+   "observed": "HTML fixture contained quote marks, so the quotation check rejected it; the test oracle did not know that",
+   "class": "Experimental implementation defect (test oracle)",
+   "action": "HTML fixture no longer contains quotes, so it now reaches the browser and tests rendering"
+  },
+  {
+   "test": "disconnect stops provider work",
+   "observed": "0 provider calls aborted 500 ms after a client disconnect; the turn ran to completion and started one more provider call",
+   "class": "Architectural defect in the 10 s heartbeat, see FEAF-007",
+   "action": "Isolated on bare workerd, then heartbeat interval made a test variable"
+  },
+  {
+   "test": "cancelled calls",
+   "observed": "No call was cancelled, for the reason above",
+   "class": "Consequence of the previous row",
+   "action": "Uses a short heartbeat so cancellation really happens"
+  },
+  {
+   "test": "reservation sized from bytes",
+   "observed": "Billed total above cap",
+   "class": "Experimental implementation defect (test isolation)",
+   "action": "Turns from the previous test were still billing. Tests now wait for all turns to finish. One isolated turn billed 413187 against a 200000 reservation"
+  },
+  {
+   "test": "random plans, second run",
+   "observed": "Empty response",
+   "class": "Experimental implementation defect (test setup)",
+   "action": "400 turns used up the simulated daily budget and the Worker correctly answered BUDGET_EXHAUSTED. The test now sets a large cap"
+  },
+  {
+   "test": "heartbeats and timeouts, second run",
+   "observed": "error instead of cards_only",
+   "class": "Experimental implementation defect (timing)",
+   "action": "The scaled whole-request limit was 80 ms, too short beside three other suites. Scale raised"
+  },
+  {
+   "test": "CPU benchmark",
+   "observed": "Server closed the connection at the same byte count twice",
+   "class": "Experimental implementation defect (test helper)",
+   "action": "A force-kill timer from one restart killed the next server. Timer is now bound to the process it belongs to"
+  },
+  {
+   "test": "browser: offline support page",
+   "observed": {
+    "chromium": "net::ERR_FAILED on /support.html",
+    "webkit": "Response served by service worker has redirections",
+    "firefox": "offline page opened, but the cached copy was also used while online"
+   },
+   "class": "Architectural gap, see FEAF-013: static hosting answers /support.html with a redirect to /support, and a redirected response cannot be served to a page navigation",
+   "action": "Allow-list the final address /support and pass redirects through"
+  },
+  {
+   "test": "browser: server gone",
+   "observed": "Support page did not open in chromium",
+   "class": "Same cause",
+   "action": "Same"
+  },
+  {
+   "test": "canaries",
+   "observed": "Search text found in the runtime trace store in url.full and url.query, with redact_query_string true",
+   "class": "Tooling limitation locally, unverified production assumption, see FEAF-010",
+   "action": "Kept as a recorded failure of PRV-01 for the GET search. POST search added and searched for the same way"
+  },
+  {
+   "test": "canaries",
+   "observed": "The harness logged unmatched paths as typed",
+   "class": "Experimental implementation defect",
+   "action": "Logs the matched route pattern only"
+  },
+  {
+   "test": "one hundred parallel visitors",
+   "observed": "27 to 50 of 100 exact-verse requests answered BUDGET_EXHAUSTED",
+   "class": "Architectural defect, see FEAF-012",
+   "action": "Own test written; the isolation test now uses a large cap"
+  },
+  {
+   "test": "browser: server gone, second run",
+   "observed": "A damaged cached support page stayed damaged after an online visit and was shown when the server was gone",
+   "class": "Specification gap, part of FEAF-013",
+   "action": "The service worker writes each good response back to the cache"
+  }
+ ],
+ "disconnectIsolation": {
+  "method": "Client closes the socket 300 ms after the first byte. Quiet stream writes nothing more; the other writes every 100 ms.",
+  "quiet": {
+   "bare workerd": "no signal, work ran to the end at 2057 ms",
+   "wrangler dev": "no signal, 2055 ms",
+   "wrangler dev with assets router": "no signal, 2061 ms"
+  },
+  "writing": {
+   "bare workerd": "signal at 310 ms",
+   "wrangler dev": "signal at 414 ms",
+   "wrangler dev with assets router": "signal at 413 ms"
+  },
+  "workerd": "2026-12-17"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "machine": {
+  "cpu": "Apple M1",
+  "cores": 8,
+  "node": "v24.16.0",
+  "v8Node": "13.6.233.17-node.49",
+  "loadBefore": 5.25439453125
+ },
+ "node": {
+  "maximum": {
+   "firstCallMs": 8.14,
+   "warmMs": {
+    "n": 1000,
+    "p50": 0.313,
+    "p95": 0.376,
+    "p99": 0.417,
+    "max": 0.451
+   },
+   "meanCpuMs": 0.347
+  },
+  "typical": {
+   "firstCallMs": 0.27,
+   "warmMs": {
+    "n": 1000,
+    "p50": 0.19,
+    "p95": 0.215,
+    "p99": 0.273,
+    "max": 0.295
+   },
+   "meanCpuMs": 0.204
+  }
+ },
+ "workerd": {
+  "clockResolutionMs": 1,
+  "firstCallAfterRestartMs": [
+   3,
+   4,
+   4,
+   4,
+   3
+  ],
+  "warmMeanOf20": {
+   "maximum": {
+    "n": 50,
+    "p50": 0.25,
+    "p95": 0.3,
+    "p99": 0.3,
+    "max": 0.3
+   },
+   "typical": {
+    "n": 50,
+    "p50": 0.15,
+    "p95": 0.15,
+    "p99": 0.15,
+    "max": 0.15
+   }
+  }
+ },
+ "wholeRequests": {
+  "n": 600,
+  "errors": 0,
+  "wallMs": {
+   "n": 600,
+   "p50": 8.044,
+   "p95": 10.28,
+   "p99": 11.861,
+   "max": 13.676
+  },
+  "workerdProcesses": 2,
+  "processCpuMsPerRequestUpperBound": 9.15,
+  "healthRequestProcessCpuMs": 3.25,
+  "rssMbSeries": [
+   349,
+   667,
+   719,
+   728,
+   754,
+   791,
+   837
+  ],
+  "rssNote": "Two workerd processes, sampled after 0, 600, 1000, 1400, 1800, 2200 and 2600 requests"
+ }
+}

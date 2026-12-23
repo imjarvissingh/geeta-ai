@@ -1,0 +1,269 @@
+{
+ "constraints": {
+  "uncleared source": "D1_ERROR: CHECK constraint failed: rights_status = 'APPROVED_FOR_INGESTION': SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)",
+  "missing foreign key": "D1_ERROR: FOREIGN KEY constraint failed: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_FOREIGNKEY)",
+  "duplicate reading order": "D1_ERROR: UNIQUE constraint failed: verses.seq: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_UNIQUE)",
+  "chapter 19": "D1_ERROR: CHECK constraint failed: chapter BETWEEN 1 AND 18: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)",
+  "long chunk id": "D1_ERROR: CHECK constraint failed: length(CAST(id AS BLOB)) <= 64: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)",
+  "second meta row": "D1_ERROR: CHECK constraint failed: id = 1: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)",
+  "duplicate mapping": "D1_ERROR: UNIQUE constraint failed: edition_verse_mappings.edition_id, edition_verse_mappings.chapter, edition_verse_mappings.verse_no, edition_verse_mappings.part, edition_verse_mappings.verse_id: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_PRIMARYKEY)"
+ },
+ "integrity": {
+  "plain": true,
+  "withRank1": false,
+  "error": "D1_ERROR: database disk image is malformed: SQLITE_CORRUPT (extended: SQLITE_CORRUPT_VTAB)"
+ },
+ "devanagari": {
+  "misses": {
+   "nukta omitted (जमीन)": [],
+   "anusvara (हिंदी for हिन्दी)": [],
+   "krishna for kṛṣṇa style": []
+  },
+  "defaultTokenizerMatches": [
+   {
+    "x": "कुरु"
+   }
+  ]
+ },
+ "hostile": {
+  "rows": [
+   {
+    "input": "a\u0000b",
+    "spec": "D1_ERROR: unterminated string: SQLITE_ERROR",
+    "fixed": 0
+   },
+   {
+    "input": "\u0000",
+    "spec": "D1_ERROR: unterminated string: SQLITE_ERROR",
+    "fixed": "not run"
+   },
+   {
+    "input": "\"",
+    "spec": 0,
+    "fixed": "not run"
+   },
+   {
+    "input": "\"\"",
+    "spec": 0,
+    "fixed": "not run"
+   },
+   {
+    "input": "'; DROP TABLE verses;--",
+    "spec": 0,
+    "fixed": 0
+   },
+   {
+    "input": "NEAR(a b, 2)",
+    "spec": 0,
+    "fixed": 0
+   },
+   {
+    "input": "a* OR b",
+    "spec": 20,
+    "fixed": 0
+   },
+   {
+    "input": "col:x",
+    "spec": 0,
+    "fixed": 0
+   },
+   {
+    "input": "^anger",
+    "spec": 20,
+    "fixed": 20
+   },
+   {
+    "input": "{a b}:c",
+    "spec": 20,
+    "fixed": 0
+   },
+   {
+    "input": "-anger",
+    "spec": 20,
+    "fixed": 20
+   },
+   {
+    "input": "a AND NOT b",
+    "spec": 20,
+    "fixed": 0
+   },
+   {
+    "input": "\ud800",
+    "spec": 0,
+    "fixed": "not run"
+   },
+   {
+    "input": "́́",
+    "spec": 0,
+    "fixed": "not run"
+   },
+   {
+    "input": "।।",
+    "spec": 0,
+    "fixed": "not run"
+   },
+   {
+    "input": "()",
+    "spec": 0,
+    "fixed": "not run"
+   },
+   {
+    "input": "\\",
+    "spec": 0,
+    "fixed": "not run"
+   },
+   {
+    "input": "%_",
+    "spec": 0,
+    "fixed": "not run"
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxx",
+    "spec": 0,
+    "fixed": 0
+   },
+   {
+    "input": "अअअअअअअअअअअअअअअअअअअअअअअअ",
+    "spec": 0,
+    "fixed": 0
+   },
+   {
+    "input": "\u202egnp",
+    "spec": 0,
+    "fixed": 0
+   },
+   {
+    "input": "🙏🙏",
+    "spec": 0,
+    "fixed": "not run"
+   },
+   {
+    "input": "",
+    "spec": "not run",
+    "fixed": "not run"
+   },
+   {
+    "input": "   ",
+    "spec": "not run",
+    "fixed": "not run"
+   },
+   {
+    "input": "a\nb\tc",
+    "spec": 20,
+    "fixed": 0
+   }
+  ],
+  "unquotedError": "D1_ERROR: no such column: CANARYWORD: SQLITE_ERROR"
+ },
+ "references": {
+  "checked": 1401,
+  "wrong": 0,
+  "chapter13Ambiguous": 34
+ },
+ "plans": {
+  "resolvePublished": {
+   "rowsRead": 3508,
+   "rows": 5,
+   "plan": [
+    "SCAN m",
+    "SEARCH e USING INDEX sqlite_autoindex_editions_1 (id=?)"
+   ]
+  },
+  "resolveIndexed": {
+   "rowsRead": 11,
+   "rows": 5,
+   "plan": [
+    "SEARCH m USING COVERING INDEX idx_mapping_label (chapter=? AND verse_no=?)",
+    "SEARCH e USING INDEX sqlite_autoindex_editions_1 (id=?)"
+   ]
+  },
+  "lexical": [
+   {
+    "q": "I keep comparing myself to my friends and it makes me angry at work and I want peace",
+    "literal": 12426,
+    "limitFirst": 119,
+    "corrected": 119
+   },
+   {
+    "q": "which of the two should I choose when it is not in my hands",
+    "literal": 12606,
+    "limitFirst": 119,
+    "corrected": 1
+   },
+   {
+    "q": "मेरा मन अशांत है और काम में क्रोध आता है",
+    "literal": 1,
+    "limitFirst": 1,
+    "corrected": 1
+   },
+   {
+    "q": "gussa bahut aata hai, anger ko kaise control karun",
+    "literal": 4752,
+    "limitFirst": 119,
+    "corrected": 119
+   },
+   {
+    "q": "duty",
+    "literal": 4956,
+    "limitFirst": 119,
+    "corrected": 119
+   }
+  ],
+  "others": {
+   "passages": {
+    "rowsRead": 88,
+    "rows": 20,
+    "plan": [
+     "SEARCH pv USING COVERING INDEX idx_passage_verses_verse (verse_id=?)",
+     "SEARCH p USING INDEX sqlite_autoindex_passages_1 (id=?)",
+     "SEARCH e USING INDEX sqlite_autoindex_editions_1 (id=?)",
+     "SEARCH s USING INDEX sqlite_autoindex_sources_1 (id=?)"
+    ]
+   },
+   "labels": {
+    "rowsRead": 48,
+    "rows": 20,
+    "plan": [
+     "SEARCH m USING COVERING INDEX idx_mapping_verse (verse_id=?)",
+     "SEARCH e USING INDEX sqlite_autoindex_editions_1 (id=?)"
+    ]
+   },
+   "aliases": {
+    "rowsRead": 11,
+    "rows": 6,
+    "plan": [
+     "SEARCH concept_aliases USING PRIMARY KEY (alias_norm=?)",
+     "USE TEMP B-TREE FOR DISTINCT"
+    ]
+   },
+   "expand": {
+    "rowsRead": 174,
+    "rows": 5,
+    "plan": [
+     "SEARCH e USING PRIMARY KEY (concept_id=?)",
+     "SEARCH v USING INDEX sqlite_autoindex_verses_1 (id=?)",
+     "USE TEMP B-TREE FOR GROUP BY",
+     "USE TEMP B-TREE FOR ORDER BY"
+    ]
+   }
+  },
+  "top20Overlap": 20
+ },
+ "turn": {
+  "turns": 100,
+  "corpusRowsRead": {
+   "p50": 154,
+   "max": 392
+  },
+  "localLatencyMs": {
+   "p50": 12.79,
+   "p95": 18.855,
+   "p99": 22.303
+  },
+  "corpusBytes": 4022272
+ },
+ "readOnly": {
+  "publishedSchemaAllowsUpdate": true,
+  "withTriggers": "D1_ERROR: corpus is read only: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)"
+ }
+}
