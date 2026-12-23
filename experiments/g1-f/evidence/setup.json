@@ -1,0 +1,25 @@
+{
+ "seed": {
+  "seed": 20261224,
+  "manifest": "bad005163953e7c6e52ee01f85325d74cf9158d2c5ed14fe8714dfc8af467d64",
+  "bytes": 2504780,
+  "counts": {
+   "sources": 5,
+   "editions": 5,
+   "verses": 701,
+   "edition_verse_mappings": 3503,
+   "passages": 3503,
+   "passage_verses": 3503,
+   "concepts": 60,
+   "concept_aliases": 600,
+   "verse_concept_edges": 600,
+   "situation_concept_edges": 150,
+   "retrieval_chunks": 3503
+  }
+ },
+ "loadMsIncludingWranglerStart": {
+  "corpus": 1024,
+  "corpus-next": 1017,
+  "ops": 603
+ }
+}

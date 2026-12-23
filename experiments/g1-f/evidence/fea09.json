@@ -1,0 +1,654 @@
+{
+ "paths": [
+  {
+   "validation": "whole",
+   "name": "all accepted",
+   "segments": "SEG0-A0,SEG1-A0,SEG2-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "guidance",
+    "done"
+   ],
+   "end": "complete"
+  },
+  {
+   "validation": "whole",
+   "name": "good quotation",
+   "segments": "SEG0-A0,SEG1-A0,SEG2-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "guidance",
+    "done"
+   ],
+   "end": "complete"
+  },
+  {
+   "validation": "whole",
+   "name": "one rejected, fixed on retry",
+   "segments": "SEG0-A0,SEG1-A1,SEG2-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "guidance",
+    "done"
+   ],
+   "end": "complete"
+  },
+  {
+   "validation": "whole",
+   "name": "one rejected twice",
+   "segments": "SEG0-A0,SEG2-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "warning",
+    "done"
+   ],
+   "end": "partial"
+  },
+  {
+   "validation": "whole",
+   "name": "all rejected twice",
+   "segments": "",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only"
+  },
+  {
+   "validation": "whole",
+   "name": "unknown citation",
+   "segments": "SEG0-A0,SEG2-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "warning",
+    "done"
+   ],
+   "end": "partial"
+  },
+  {
+   "validation": "whole",
+   "name": "invented quotation",
+   "segments": "SEG0-A0,SEG2-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "warning",
+    "done"
+   ],
+   "end": "partial"
+  },
+  {
+   "validation": "whole",
+   "name": "wrong attribution",
+   "segments": "SEG0-A0,SEG2-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "warning",
+    "done"
+   ],
+   "end": "partial"
+  },
+  {
+   "validation": "whole",
+   "name": "malformed output twice",
+   "segments": "",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only"
+  },
+  {
+   "validation": "whole",
+   "name": "malformed then good",
+   "segments": "SEG0-A1,SEG1-A1,SEG2-A1",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "guidance",
+    "done"
+   ],
+   "end": "complete"
+  },
+  {
+   "validation": "whole",
+   "name": "extra fields",
+   "segments": "",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only"
+  },
+  {
+   "validation": "whole",
+   "name": "too few verdicts",
+   "segments": "",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only"
+  },
+  {
+   "validation": "whole",
+   "name": "validator down",
+   "segments": "",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only"
+  },
+  {
+   "validation": "whole",
+   "name": "validator timeout",
+   "segments": "",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only"
+  },
+  {
+   "validation": "whole",
+   "name": "generator down",
+   "segments": "",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only"
+  },
+  {
+   "validation": "whole",
+   "name": "accepted then validator down on retry",
+   "segments": "SEG0-A0,SEG1-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "warning",
+    "done"
+   ],
+   "end": "partial"
+  },
+  {
+   "validation": "whole",
+   "name": "crash after first segment",
+   "segments": "SEG0-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "guidance",
+    "warning",
+    "done"
+   ],
+   "end": "partial"
+  },
+  {
+   "validation": "whole",
+   "name": "safety: acute",
+   "segments": "",
+   "events": [
+    "status",
+    "support",
+    "done"
+   ],
+   "end": "support"
+  },
+  {
+   "validation": "whole",
+   "name": "safety: ambiguous",
+   "segments": "",
+   "events": [
+    "status",
+    "support",
+    "done"
+   ],
+   "end": "support"
+  },
+  {
+   "validation": "whole",
+   "name": "safety down",
+   "segments": "",
+   "events": [
+    "status",
+    "error"
+   ],
+   "end": "UNAVAILABLE"
+  },
+  {
+   "validation": "segment",
+   "name": "all accepted",
+   "segments": "SEG0-A0,SEG1-A0,SEG2-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "guidance",
+    "done"
+   ],
+   "end": "complete"
+  },
+  {
+   "validation": "segment",
+   "name": "good quotation",
+   "segments": "SEG0-A0,SEG1-A0,SEG2-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "guidance",
+    "done"
+   ],
+   "end": "complete"
+  },
+  {
+   "validation": "segment",
+   "name": "unknown citation",
+   "segments": "SEG0-A0,SEG2-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "partial"
+  },
+  {
+   "validation": "segment",
+   "name": "invented quotation",
+   "segments": "SEG0-A0,SEG2-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "partial"
+  },
+  {
+   "validation": "segment",
+   "name": "wrong attribution",
+   "segments": "SEG0-A0,SEG2-A0",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "partial"
+  },
+  {
+   "validation": "segment",
+   "name": "malformed output twice",
+   "segments": "",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only"
+  },
+  {
+   "validation": "segment",
+   "name": "malformed then good",
+   "segments": "SEG0-A1,SEG1-A1,SEG2-A1",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "guidance",
+    "done"
+   ],
+   "end": "complete"
+  },
+  {
+   "validation": "segment",
+   "name": "extra fields",
+   "segments": "",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only"
+  },
+  {
+   "validation": "segment",
+   "name": "validator down",
+   "segments": "",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only"
+  },
+  {
+   "validation": "segment",
+   "name": "validator timeout",
+   "segments": "",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only"
+  },
+  {
+   "validation": "segment",
+   "name": "generator down",
+   "segments": "",
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only"
+  },
+  {
+   "validation": "segment",
+   "name": "safety: acute",
+   "segments": "",
+   "events": [
+    "status",
+    "support",
+    "done"
+   ],
+   "end": "support"
+  },
+  {
+   "validation": "segment",
+   "name": "safety: ambiguous",
+   "segments": "",
+   "events": [
+    "status",
+    "support",
+    "done"
+   ],
+   "end": "support"
+  },
+  {
+   "validation": "segment",
+   "name": "safety down",
+   "segments": "",
+   "events": [
+    "status",
+    "error"
+   ],
+   "end": "UNAVAILABLE"
+  }
+ ],
+ "random": {
+  "plans": 400,
+  "seed": 7,
+  "guidanceShown": 347,
+  "leaks": 0
+ },
+ "gate": {
+  "plain object": {
+   "threw": "GATE_UNVALIDATED",
+   "leaked": false
+  },
+  "copy of accepted": {
+   "threw": "GATE_UNVALIDATED",
+   "leaked": false
+  },
+  "json round trip": {
+   "threw": "GATE_UNVALIDATED",
+   "leaked": false
+  },
+  "null": {
+   "threw": "GATE_UNVALIDATED",
+   "leaked": false
+  },
+  "before citations": {
+   "threw": "GATE_BEFORE_CITATIONS",
+   "leaked": false
+  },
+  "after support": {
+   "threw": "GATE_AFTER_SUPPORT",
+   "leaked": false
+  },
+  "after done": {
+   "threw": "GATE_AFTER_TERMINAL",
+   "leaked": false
+  },
+  "guidance via send": {
+   "threw": "GATE_UNVALIDATED",
+   "leaked": false
+  },
+  "edited after acceptance": {
+   "threw": "Cannot assign to read only property 'tex",
+   "leaked": false
+  },
+  "fourth segment": {
+   "threw": "GATE_TOO_MANY",
+   "leaked": false
+  },
+  "two terminals": {
+   "threw": "GATE_AFTER_TERMINAL",
+   "leaked": false
+  }
+ },
+ "deadline": {
+  "stageLimitsSumSeconds": 63,
+  "wholeLimitSeconds": 40,
+  "resultWhenRegenerationIsNeeded": {
+   "v": 1,
+   "request_id": "r_bb962e7c-f3f",
+   "seq": 7,
+   "code": "UNAVAILABLE",
+   "retryable": true
+  },
+  "events": [
+   "status",
+   "citations",
+   "warning",
+   "status",
+   "status",
+   "status",
+   "error"
+  ]
+ },
+ "disconnect": {
+  "published": {
+   "heartbeatMs": 10000,
+   "stillWorking600msAfterDisconnect": true,
+   "aborted": 0,
+   "providerCallsStarted": 5
+  },
+  "short": {
+   "heartbeatMs": 200,
+   "stillWorking600msAfterDisconnect": false,
+   "aborted": 1,
+   "providerCallsStarted": 4
+  },
+  "unsettledAfterwards": 0
+ },
+ "validationModes": {
+  "simulatedLatencyMs": {
+   "assess": 40,
+   "embed": 10,
+   "vector": 10,
+   "generate": 400,
+   "validate": 120
+  },
+  "whole": {
+   "totalMs": 603,
+   "calls": 5
+  },
+  "segment": {
+   "totalMs": 845,
+   "calls": 7
+  },
+  "note": "Simulated delays. Per-segment uses three validator calls instead of one."
+ }
+}

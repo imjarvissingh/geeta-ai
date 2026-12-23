@@ -1,0 +1,306 @@
+{
+ "rows": [
+  {
+   "name": "Vectorize down",
+   "http": 200,
+   "events": [
+    "status",
+    "warning",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "guidance",
+    "done"
+   ],
+   "end": "complete",
+   "providerCalls": 5,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "Vectorize timeout",
+   "http": 200,
+   "events": [
+    "status",
+    "warning",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "guidance",
+    "done"
+   ],
+   "end": "complete",
+   "providerCalls": 5,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "embedding down",
+   "http": 200,
+   "events": [
+    "status",
+    "warning",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "guidance",
+    "done"
+   ],
+   "end": "complete",
+   "providerCalls": 4,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "embedding model retired",
+   "http": 200,
+   "events": [
+    "status",
+    "warning",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "guidance",
+    "guidance",
+    "guidance",
+    "done"
+   ],
+   "end": "complete",
+   "providerCalls": 4,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "contextual safety down",
+   "http": 200,
+   "events": [
+    "status",
+    "error"
+   ],
+   "end": "UNAVAILABLE",
+   "providerCalls": 1,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "contextual safety quota",
+   "http": 200,
+   "events": [
+    "status",
+    "error"
+   ],
+   "end": "UNAVAILABLE",
+   "providerCalls": 1,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "generation down",
+   "http": 200,
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only",
+   "providerCalls": 4,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "generation quota at provider",
+   "http": 200,
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only",
+   "providerCalls": 4,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "generation timeout",
+   "http": 200,
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only",
+   "providerCalls": 4,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "malformed model output",
+   "http": 200,
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only",
+   "providerCalls": 5,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "validator down",
+   "http": 200,
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only",
+   "providerCalls": 7,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "grounding rejection",
+   "http": 200,
+   "events": [
+    "status",
+    "citations",
+    "warning",
+    "status",
+    "status",
+    "status",
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "cards_only",
+   "providerCalls": 7,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "budget exhausted",
+   "http": 503,
+   "events": [],
+   "end": "BUDGET_EXHAUSTED",
+   "providerCalls": 1,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "operations D1 down",
+   "http": 503,
+   "events": [],
+   "end": "UNAVAILABLE",
+   "providerCalls": 0,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "corpus D1 down",
+   "http": 200,
+   "events": [
+    "status",
+    "error"
+   ],
+   "end": "UNAVAILABLE",
+   "providerCalls": 3,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "corpus version mismatch",
+   "http": 200,
+   "events": [
+    "error"
+   ],
+   "end": "UNAVAILABLE",
+   "providerCalls": 0,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "nothing relevant",
+   "http": 200,
+   "events": [
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "no_evidence",
+   "providerCalls": 3,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "reference that does not exist",
+   "http": 200,
+   "events": [
+    "status",
+    "warning",
+    "done"
+   ],
+   "end": "no_evidence",
+   "providerCalls": 1,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "ambiguous reference",
+   "http": 200,
+   "events": [
+    "status",
+    "citations",
+    "done"
+   ],
+   "end": "cards_only",
+   "providerCalls": 1,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "Turnstile missing",
+   "http": 403,
+   "events": [],
+   "end": "VERIFICATION_REQUIRED",
+   "providerCalls": 0,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "Turnstile rejected",
+   "http": 403,
+   "events": [],
+   "end": "VERIFICATION_REQUIRED",
+   "providerCalls": 0,
+   "deterministicSupport": "reached"
+  },
+  {
+   "name": "Turnstile service down",
+   "http": 403,
+   "events": [],
+   "end": "VERIFICATION_REQUIRED",
+   "providerCalls": 0,
+   "deterministicSupport": "reached"
+  }
+ ],
+ "guardAnswer": {
+  "emptyBudget": {
+   "granted": false
+  },
+  "note": "BudgetGuard.reserve has no error case; AI_BEHAVIOR says an error means not granted"
+ },
+ "indirectWithoutSession": {
+  "code": "VERIFICATION_REQUIRED",
+  "message": "See the support page if you need help now."
+ }
+}

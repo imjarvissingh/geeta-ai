@@ -1,0 +1,146 @@
+{
+ "turnsPerRun": 200,
+ "cap": 8000000,
+ "runs": [
+  {
+   "run": 0,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 1,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 2,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 3,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 4,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 5,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 6,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 7,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 8,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 9,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 10,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 11,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 12,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 13,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 14,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 15,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 16,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 17,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 18,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  },
+  {
+   "run": 19,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960
+  }
+ ]
+}

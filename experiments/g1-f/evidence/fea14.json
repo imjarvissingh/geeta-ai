@@ -1,0 +1,93 @@
+{
+ "canary": {
+  "statuses": {
+   "badJson": 400,
+   "unknownField": 400,
+   "badEnum": 400,
+   "tooLong": 400,
+   "tooBig": 413,
+   "nul": 200,
+   "feedbackText": 400,
+   "feedbackOk": 204,
+   "searchPost": 200,
+   "search": 200,
+   "path": 400,
+   "nowhere": 404
+  },
+  "filesSearched": 167,
+  "found": [
+   {
+    "store": "local trace store",
+    "kinds": [
+     "path",
+     "route",
+     "search"
+    ]
+   }
+  ],
+  "inErrors": 0,
+  "logLines": [
+   "[wrangler:info] GET /api/verses/2/CANARYpath 400 Bad Request (4ms)",
+   "[wrangler:info] GET /api/CANARYroute 404 Not Found (4ms)"
+  ]
+ },
+ "isolation": {
+  "visitors": 100,
+  "crossed": 0
+ },
+ "crossOrigin": {
+  "same": {
+   "status": 200,
+   "cors": false
+  },
+  "other": {
+   "status": 403,
+   "cors": false
+  },
+  "nullOrigin": {
+   "status": 403,
+   "cors": false
+  },
+  "missing": {
+   "status": 403,
+   "cors": false
+  },
+  "prefix": {
+   "status": 403,
+   "cors": false
+  },
+  "formPost": {
+   "status": 403,
+   "cors": false
+  }
+ },
+ "credentials": {
+  "refused": [
+   "unsigned",
+   "badSignature",
+   "otherId",
+   "longerLife",
+   "garbage",
+   "empty",
+   "plainName",
+   "expired",
+   "replayed Turnstile token",
+   "wrong hostname"
+  ],
+  "sessionIdStoredInClear": false
+ },
+ "limits": {
+  "largestLegalBytes": 16233,
+  "largestLegal": "done",
+  "escapedDevanagariBytes": 21179,
+  "escapedDevanagari": "PAYLOAD_TOO_LARGE",
+  "over": "PAYLOAD_TOO_LARGE",
+  "message1501": "INVALID_INPUT",
+  "history2001": "INVALID_INPUT",
+  "fiveItems": "INVALID_INPUT",
+  "systemRole": "INVALID_INPUT",
+  "prototype": "INVALID_INPUT",
+  "deep": "INVALID_INPUT",
+  "array": "INVALID_INPUT"
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "chromium": {
+  "version": "156.0.8078.4",
+  "xss": {
+   "pwned": false,
+   "img": 0,
+   "shown": true,
+   "inlineScriptRan": false
+  },
+  "cookie": {
+   "stored": true,
+   "httpOnly": true,
+   "secure": true,
+   "sameSite": "Strict"
+  },
+  "storage": {
+   "default": "empty",
+   "afterOptIn": "message kept",
+   "afterClear": "empty",
+   "cacheKeys": [
+    "g1f-v1 /",
+    "g1f-v1 /app.css",
+    "g1f-v1 /app.js",
+    "g1f-v1 /browse/1.json",
+    "g1f-v1 /sse.js",
+    "g1f-v1 /support"
+   ]
+  },
+  "offlineChat": "You appear to be offline. Verses and support still open.",
+  "offlineVerses": 47,
+  "damagedCacheOffline": "repaired copy shown",
+  "serverGone": "support page opened"
+ },
+ "firefox": {
+  "version": "157.0",
+  "xss": {
+   "pwned": false,
+   "img": 0,
+   "shown": true,
+   "inlineScriptRan": false
+  },
+  "cookie": {
+   "stored": true,
+   "httpOnly": true,
+   "secure": true,
+   "sameSite": "Strict"
+  },
+  "storage": {
+   "default": "empty",
+   "afterOptIn": "message kept",
+   "afterClear": "empty",
+   "cacheKeys": [
+    "g1f-v1 /",
+    "g1f-v1 /app.css",
+    "g1f-v1 /app.js",
+    "g1f-v1 /browse/1.json",
+    "g1f-v1 /sse.js",
+    "g1f-v1 /support"
+   ]
+  },
+  "offlineChat": "You appear to be offline. Verses and support still open.",
+  "offlineVerses": 47,
+  "damagedCacheOffline": "repaired copy shown",
+  "serverGone": "support page opened"
+ },
+ "webkit": {
+  "version": "27.2",
+  "xss": {
+   "pwned": false,
+   "img": 0,
+   "shown": true,
+   "inlineScriptRan": false
+  },
+  "cookie": {
+   "stored": false
+  },
+  "storage": {
+   "default": "empty",
+   "afterOptIn": "message kept",
+   "afterClear": "empty",
+   "cacheKeys": [
+    "g1f-v1 /",
+    "g1f-v1 /app.css",
+    "g1f-v1 /app.js",
+    "g1f-v1 /browse/1.json",
+    "g1f-v1 /sse.js",
+    "g1f-v1 /support"
+   ]
+  },
+  "offlineChat": "You appear to be offline. Verses and support still open.",
+  "offlineVerses": 47,
+  "damagedCacheOffline": "repaired copy shown",
+  "serverGone": "support page opened"
+ }
+}

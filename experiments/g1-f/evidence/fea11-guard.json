@@ -1,0 +1,345 @@
+{
+ "parallel_spec": [
+  {
+   "run": 0,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 1,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 2,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 3,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 4,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 5,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 6,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 7,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 8,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 9,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 10,
+   "granted": 37,
+   "refused": 163,
+   "errors": 0,
+   "reserved": 7993880
+  },
+  {
+   "run": 11,
+   "granted": 35,
+   "refused": 165,
+   "errors": 0,
+   "reserved": 7966594
+  },
+  {
+   "run": 12,
+   "granted": 37,
+   "refused": 163,
+   "errors": 0,
+   "reserved": 7986403
+  },
+  {
+   "run": 13,
+   "granted": 35,
+   "refused": 165,
+   "errors": 0,
+   "reserved": 7992672
+  },
+  {
+   "run": 14,
+   "granted": 35,
+   "refused": 165,
+   "errors": 0,
+   "reserved": 7975097
+  },
+  {
+   "run": 15,
+   "granted": 38,
+   "refused": 162,
+   "errors": 0,
+   "reserved": 7963917
+  },
+  {
+   "run": 16,
+   "granted": 34,
+   "refused": 166,
+   "errors": 0,
+   "reserved": 7952632
+  },
+  {
+   "run": 17,
+   "granted": 36,
+   "refused": 164,
+   "errors": 0,
+   "reserved": 7950373
+  },
+  {
+   "run": 18,
+   "granted": 34,
+   "refused": 166,
+   "errors": 0,
+   "reserved": 7975958
+  },
+  {
+   "run": 19,
+   "granted": 35,
+   "refused": 165,
+   "errors": 0,
+   "reserved": 7999423
+  }
+ ],
+ "parallel_ledger": [
+  {
+   "run": 0,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 1,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 2,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 3,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 4,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 5,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 6,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 7,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 8,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 9,
+   "granted": 40,
+   "refused": 160,
+   "errors": 0,
+   "reserved": 8000000
+  },
+  {
+   "run": 10,
+   "granted": 37,
+   "refused": 163,
+   "errors": 0,
+   "reserved": 7993880
+  },
+  {
+   "run": 11,
+   "granted": 35,
+   "refused": 165,
+   "errors": 0,
+   "reserved": 7966594
+  },
+  {
+   "run": 12,
+   "granted": 38,
+   "refused": 162,
+   "errors": 0,
+   "reserved": 7970236
+  },
+  {
+   "run": 13,
+   "granted": 35,
+   "refused": 165,
+   "errors": 0,
+   "reserved": 7992672
+  },
+  {
+   "run": 14,
+   "granted": 34,
+   "refused": 166,
+   "errors": 0,
+   "reserved": 7969217
+  },
+  {
+   "run": 15,
+   "granted": 38,
+   "refused": 162,
+   "errors": 0,
+   "reserved": 7963917
+  },
+  {
+   "run": 16,
+   "granted": 34,
+   "refused": 166,
+   "errors": 0,
+   "reserved": 7952632
+  },
+  {
+   "run": 17,
+   "granted": 36,
+   "refused": 164,
+   "errors": 0,
+   "reserved": 7950373
+  },
+  {
+   "run": 18,
+   "granted": 35,
+   "refused": 165,
+   "errors": 0,
+   "reserved": 7975121
+  },
+  {
+   "run": 19,
+   "granted": 35,
+   "refused": 165,
+   "errors": 0,
+   "reserved": 7999423
+  }
+ ],
+ "doubleSettlement": {
+  "spec": {
+   "turns": 79,
+   "trueUse": 11850000,
+   "recorded": 7900000,
+   "cap": 8000000,
+   "overCap": true
+  },
+  "ledger": {
+   "turns": 53,
+   "trueUse": 7950000,
+   "recorded": 7950000,
+   "cap": 8000000,
+   "overCap": false
+  }
+ },
+ "overage": {
+  "spec": {
+   "settle": {
+    "error": "D1_ERROR: CHECK constraint failed: used <= cap: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)"
+   },
+   "recorded": 8000000,
+   "true": 8130000
+  },
+  "ledger": {
+   "settle": {
+    "settled": true
+   },
+   "recorded": 8130000,
+   "true": 8130000
+  },
+  "loweringCap": "D1_ERROR: CHECK constraint failed: used <= cap: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)"
+ },
+ "duplicates": {
+  "ledgerGranted": 1,
+  "specGranted": 20
+ },
+ "random": {
+  "out": [
+   {
+    "seed": 11,
+    "reservations": 93,
+    "final": 7992264
+   },
+   {
+    "seed": 12,
+    "reservations": 82,
+    "final": 7982121
+   },
+   {
+    "seed": 13,
+    "reservations": 97,
+    "final": 7979224
+   }
+  ],
+  "plan": [
+   "SEARCH budget_reservations USING COVERING INDEX idx_reservations_day (day_utc=? AND pool=?)"
+  ]
+ }
+}

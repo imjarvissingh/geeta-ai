@@ -1,0 +1,134 @@
+{
+ "cases": [
+  {
+   "name": "valid",
+   "state": "done",
+   "shown": [
+    "status",
+    "citations",
+    "guidance",
+    "done"
+   ]
+  },
+  {
+   "name": "heartbeats",
+   "state": "done",
+   "shown": [
+    "status",
+    "citations",
+    "guidance",
+    "done"
+   ]
+  },
+  {
+   "name": "CRLF lines",
+   "state": "done",
+   "shown": [
+    "status",
+    "citations",
+    "guidance",
+    "done"
+   ]
+  },
+  {
+   "name": "guidance first",
+   "state": "interrupted",
+   "shown": [
+    "status"
+   ]
+  },
+  {
+   "name": "guidance after support",
+   "state": "interrupted",
+   "shown": [
+    "citations",
+    "support"
+   ]
+  },
+  {
+   "name": "repeated seq",
+   "state": "done",
+   "shown": [
+    "status",
+    "citations",
+    "guidance",
+    "done"
+   ]
+  },
+  {
+   "name": "gap",
+   "state": "interrupted",
+   "shown": [
+    "status",
+    "citations"
+   ]
+  },
+  {
+   "name": "no terminal event",
+   "state": "interrupted",
+   "shown": [
+    "status",
+    "citations",
+    "guidance"
+   ]
+  },
+  {
+   "name": "unknown event",
+   "state": "done",
+   "shown": [
+    "status",
+    "done"
+   ]
+  },
+  {
+   "name": "unknown version",
+   "state": "refresh",
+   "shown": []
+  },
+  {
+   "name": "bad JSON",
+   "state": "interrupted",
+   "shown": [
+    "status"
+   ]
+  },
+  {
+   "name": "second citations",
+   "state": "interrupted",
+   "shown": [
+    "citations"
+   ]
+  },
+  {
+   "name": "events after done",
+   "state": "done",
+   "shown": [
+    "status",
+    "done"
+   ]
+  },
+  {
+   "name": "unlabelled guidance",
+   "state": "interrupted",
+   "shown": [
+    "citations"
+   ]
+  },
+  {
+   "name": "invalid UTF-8",
+   "state": "interrupted",
+   "shown": []
+  },
+  {
+   "name": "huge unterminated block",
+   "state": "interrupted",
+   "shown": []
+  },
+  {
+   "name": "empty",
+   "state": "interrupted",
+   "shown": []
+  }
+ ],
+ "fragmentSizes": "1 to 64 bytes, identical result"
+}

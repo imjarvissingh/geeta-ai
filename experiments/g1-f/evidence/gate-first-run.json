@@ -1,0 +1,4 @@
+{
+ "note": "First run of /__test/gate, before the runtime check in SseGate.send. An untyped caller could send guidance through the generic method. Classified as an experimental implementation defect and fixed.",
+ "guidance via send": { "threw": "", "leaked": true }
+}
