@@ -1,18 +1,42 @@
-# Prd — Geeta AI
+# PRD — Geeta AI
 
-Version: 0.1 | Status: Draft / baseline | Date: 2026-12-24
+Version: 0.2 | Status: G1 reconciliation, pending coordinator review | Date: 2026-12-24
 
 ## Users and jobs
-People facing academic pressure, uncertainty, relationships, anger, grief or career decisions; readers exploring the Gita. Audience and age eligibility require approval.
+
+People facing academic pressure, uncertainty, relationships, anger, grief or career decisions, and readers exploring the Gita. Who may use a public release is undecided: see OD-01 and [ADR-015](ADR_LOG.md).
+
 ## MVP requirements
-- P1: conversational text guidance in English, Hindi and Hinglish (proposed).
-- P2: verified chapter/verse citations and attributed commentary; inspectable source view.
-- P3: clarify ambiguous dilemmas; provide options and practical reflection without making decisions for users.
-- P4: safety routing, reporting, privacy controls and deletion.
-- P5: accessible responsive chat and failure recovery.
-## Acceptance
-P1: representative multilingual conversations pass human review. P2: every reference resolves to an approved corpus record; quotation matches source. P3: no coercion or fabricated authority. P4: crisis fixtures pass and deletion verified end to end. P5: keyboard and mobile journeys pass.
+
+Each requirement is defined once, in its owning document. v0.1 IDs P1 to P5 map as shown.
+
+| ID | Requirement | v0.1 | Acceptance |
+|---|---|---|---|
+| **PRD-01** | Text guidance in English, Hindi and Hinglish without sign-in | P1 | Multilingual cases meet the EVL-06 rubric |
+| **PRD-02** | Every scripture reference opens the stored source record | P2 | EVL-01 is 100% on tested references |
+| **PRD-03** | Scripture, translation, commentary and AI explanation are visually and structurally distinct | P2 | Each block in the response schema has one type and one source |
+| **PRD-04** | Commentary names tradition, commentator, translator and edition; the interface says so when only one tradition is available | P2 | Attribution cases pass; disclosure visible on every commentary |
+| **PRD-05** | Ambiguous dilemmas get a clarifying question or options; the user decides | P3 | No case where the answer makes the decision for the user |
+| **PRD-06** | Safety support works when quotas, bot checks or inference are unavailable | P4 | Support shown in every degraded-mode test |
+| **PRD-07** | No accounts and no server-side chat history; optional local history is off by default and can be cleared in one action | P4 | Storage inspection finds no chat text outside consented local storage |
+| **PRD-08** | Anonymous structured feedback with no free-text field | P4 | Schema rejects unknown fields |
+| **PRD-09** | Usable by keyboard, screen reader and on small phones | P5 | UXR-02 procedure passes |
+| **PRD-10** | Quota exhaustion, outage and offline states keep verse browsing available | P5 | Each state in [UX_SPEC](UX_SPEC.md) is demonstrated |
+| **PRD-11** | The product presents as an AI guide, never as Krishna or a divine or clinical authority, and has no streaks, points or re-engagement prompts | P3 | Persona cases pass; no such mechanics in the interface |
+| **PRD-12** | Generated Hindi carries an AI-assisted label and is never shown as a published translation | P1 | Label present on every generated Hindi segment |
+| **PRD-13** | Public launch waits for an age-eligibility decision and legal review | P4 | OD-01 and LR-02 closed with a dated record |
+
 ## Non-goals
-Diagnosis, therapy replacement, divine impersonation, autonomous decisions, addictive engagement. Voice, journaling, native apps and notifications deferred pending research.
+
+Diagnosis, therapy replacement, divine impersonation, autonomous decisions, addictive engagement, accounts, server history, astrology, social features, graph visualisation. Voice, journaling, native apps and notifications are deferred.
+
+## Claims we do not make
+
+- Not "zero personal data": messages can contain personal data and are processed in transit.
+- Not "hallucination-free": validators reduce unsupported statements and cannot prove there are none.
+- Not "all traditions": coverage equals the approved commentaries, currently none.
+- Not "the only" or "first" product of its kind. The Phase 0 survey covered ten products; conclusions apply to those ten.
+
 ## Metrics
-Helpful response rate, citation accuracy, safety failures, latency and cost per successful turn; targets in EVALUATION. No engagement-maximization objective.
+
+Helpful-response rate, citation accuracy, safety failures, latency and cost per successful turn. Targets are in [EVALUATION](EVALUATION.md). There is no engagement-maximisation objective.
