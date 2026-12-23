@@ -1,0 +1,10 @@
+# Agents — Geeta AI
+
+Version: 0.1 | Status: Draft / baseline | Date: 2026-12-24
+
+## Rules for all coding agents
+Read README, PRD, TRD, relevant specs and current STATUS first. Inspect actual repo and map dependency graph before changes. Reuse existing code; make scoped plan and work incrementally. Validate, fix, repeat; report evidence and blockers. Never invent test results. No secrets or real sensitive chat data. No production mutations without approval.
+## Ownership
+ChatGPT coordinates. Neon (browser-capable agent, if available) owns research/UX evidence; Claude Code complex architecture and integration; Codex backend/runtime/build validation; Hydrogen bounded implementation/docs; Grok independent review when justified.
+## Scheduling
+Only independent assignments run in parallel; exclusive file/session/infrastructure ownership; dependent assignment waits for reviewed evidence. No fixed rotation. Update STATUS and HANDOFF on completion; decisions go in ADR_LOG. Git repository becomes canonical once initialized; Drive is planning snapshot until sync agreed.
