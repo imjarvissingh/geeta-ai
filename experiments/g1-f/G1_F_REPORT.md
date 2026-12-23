@@ -2,7 +2,7 @@
 
 ## 1. Executive summary
 
-**The architecture is workable, but the G1 specification should not be frozen as written.** All eight experiments ran locally with synthetic data, no cloud resources and no spending. They found 19 issues: none critical, six high.
+**The architecture is workable, but the G1 specification should not be frozen as written.** All eight experiments ran locally with synthetic data, no cloud resources and no spending. They found 19 issues: none critical, five high.
 
 The core held up. Rejected guidance never reached the reader, verse references resolved correctly, and parallel reservations never broke the cap. Four things did not:
 

@@ -5,7 +5,7 @@ Baseline `aea519668090dbe51e8ca66f96aa6418b6caba5d`. Nothing in `docs/` was chan
 **Severity.** CRITICAL: real harm or spending is likely. HIGH: breaks an approved acceptance criterion, invariant or safety path. MEDIUM: wrong or wasteful behaviour in normal use. LOW: narrow, or a wording problem.
 **Class.** A: architectural defect. S: specification ambiguity or gap. U: unverified production assumption. T: tooling limitation.
 
-No CRITICAL finding. Six are HIGH.
+No CRITICAL finding. Five are HIGH.
 
 | Finding ID | Severity | Class | Evidence | Affected specification | Proposed correction | Requires owner approval |
 |---|---|---|---|---|---|---|
