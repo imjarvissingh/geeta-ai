@@ -1,6 +1,6 @@
 # Retrieval and knowledge graph — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation, pending coordinator review | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
 
 All numeric values are starting points for FEA-05 and FEA-06, not tuned results.
 
@@ -36,14 +36,14 @@ Edges come from reviewers. Each verse edge cites the passage that supports it. N
 
 | Step | Starting value |
 |---|---|
-| Lexical candidates | 20 |
+| Lexical candidates | 20, limited inside the full-text query |
 | Semantic candidates | 20 |
 | Fusion | Reciprocal rank fusion, `score = Σ 1 / (60 + rank)` |
 | Grouping | Merge chunks to verse, keep the best rank per signal |
 | Graph expansion | Depth 1 from matched concepts, at most 5 new verses, `edge weight × 1 / (60 + 20)` |
 | Tie-break | Number of signals, then verse `seq` |
 | Diversity | At most 2 adjacent verses; at most 1 passage per tradition per verse |
-| Final context | 4 bundles, 3,800 tokens including instructions |
+| Final context | Up to 4 bundles within the generation byte limit in [TRD](TRD.md#request-limits) |
 
 Expansion cannot outrank a verse found directly by two signals. Tradition diversity applies only when more than one tradition is approved.
 

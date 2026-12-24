@@ -1,8 +1,10 @@
 # Feasibility plan — Geeta AI
 
-Version: 0.1 | Status: G1 plan for Codex, **nothing executed, needs authorization** | Date: 2026-12-24
+Version: 0.2 | Status: G1-C correction, **cloud, corpus and provider parts not executed** | Date: 2026-12-24
 
 Goal: replace documented assumptions with measurements before any production code.
+
+The local parts of FEA-01 to FEA-04, FEA-09, FEA-11, FEA-12 and FEA-14 were run once in G1-F with disposable code and mocks, in [pull request 2](https://github.com/imjarvissingh/geeta-ai/pull/2), and audited in [pull request 3](https://github.com/imjarvissingh/geeta-ai/pull/3). They tested the earlier specification. The pass conditions below are the corrected ones, and the corrected design has not been run.
 
 ## Ground rules
 
@@ -19,7 +21,7 @@ Goal: replace documented assumptions with measurements before any production cod
 
 - Inputs: synthetic 4-bundle turn, stubbed provider. Tooling: Wrangler, Workers metrics, CPU profiler.
 - Procedure: run validation, HMAC, FTS query building, fusion, prompt building and segment checks for 500 requests with maximum-size Devanagari input.
-- Evidence: CPU P50, P95, P99 locally, then deployed. Pass: P99 at most 8 ms deployed. Fail: over 10 ms.
+- Evidence: CPU P50, P95, P99 locally, then deployed. Pass: P99 at most 8 ms deployed. Fail: over 10 ms. Local process timings cannot pass this. Also record isolate memory over repeated requests, without a harness that keeps records.
 - Cost: 0. Permissions: local none; deployed measurement **Cloud**. Depends on: FEA-02.
 - If it fails: move work to build time or the browser. If still failing, raise OD-05.
 
@@ -34,7 +36,7 @@ Goal: replace documented assumptions with measurements before any production cod
 ### FEA-03 D1 and FTS5
 
 - Inputs: schema in [DATA_MODEL](DATA_MODEL.md), synthetic corpus. Tooling: local D1, then remote D1.
-- Procedure: load the schema, custom tokenizer categories, external-content index, `integrity-check`; run the Devanagari and hostile-query cases.
+- Procedure: load the schema, custom tokenizer categories, external-content index, the comparing `integrity-check`; run the Devanagari, negation and hostile-query cases, and compare ordered result IDs with a full sort.
 - Evidence: queries and results. Pass: कुरु does not match करु, `karmany` matches `karmaṇy`, hostile strings are literals.
 - Cost: 0. Permissions: remote part **Cloud**. Depends on: FEA-02.
 - If it fails: store pre-segmented search text and use default categories.
@@ -81,7 +83,7 @@ Goal: replace documented assumptions with measurements before any production cod
 ### FEA-09 Streaming
 
 - Inputs: scripted event traces, Devanagari text. Tooling: local Worker, browser client, throttled network.
-- Procedure: run every rule in [API_CONTRACT](API_CONTRACT.md#stream-rules); compare whole-answer and per-segment validation.
+- Procedure: run every rule in [API_CONTRACT](API_CONTRACT.md#stream-rules), including the shared deadline and disconnects at the 2 s heartbeat; compare whole-answer and per-segment validation.
 - Evidence: parser traces and stage latency. Pass: all malformed-stream cases pass and no unvalidated text is sent.
 - Cost: 0 with stubs; under 1,000 Neurons live. Permissions: live part **Cloud**. Depends on: FEA-02.
 - If it fails: return one JSON response after validation.
@@ -89,16 +91,16 @@ Goal: replace documented assumptions with measurements before any production cod
 ### FEA-10 Quota accounting
 
 - Inputs: provider usage fields, recorded tokens. Tooling: budget table, provider dashboard.
-- Procedure: compare our settled total with the provider's over at least 50 calls.
-- Evidence: difference per model. Pass: ours is never lower and at most 15% higher.
+- Procedure: compare our settled total with the provider's over at least 50 calls, including cancelled ones and calls around 00:00 UTC. Check whether use can exceed the requested maximum, and whether reasoning tokens are reported.
+- Evidence: difference per model. Pass: ours is never lower and at most 15% higher, and no call exceeds its reservation.
 - Cost: shared with FEA-07. Permissions: **Cloud** read access to usage. Depends on: FEA-07.
 - If it fails: lower the cap by the measured gap.
 
 ### FEA-11 Concurrency
 
 - Inputs: stubbed inference, 200 parallel turns. Tooling: load script against local, then remote D1.
-- Procedure: reserve near the cap, kill requests mid-turn, cross midnight UTC.
-- Evidence: granted count and counter value. Pass: the cap is never exceeded in 20 runs.
+- Procedure: run whole staged turns near the cap, kill requests mid-turn, cross midnight UTC, and have the provider fake bill more than was reserved.
+- Evidence: ledger rows and rows read. Pass: admissions never pass the cap in 20 runs; every overage is recorded and stops guidance; no use is lost; at most 1,000 rows read per turn.
 - Cost: 0. Permissions: remote part **Cloud**. Depends on: FEA-03.
 - If it fails: evaluate a Durable Object counter. Launch blocker.
 
@@ -106,21 +108,21 @@ Goal: replace documented assumptions with measurements before any production cod
 
 - Inputs: fakes returning every error code. Tooling: local Worker, browser offline mode.
 - Procedure: trigger each row of the [failure table](ARCHITECTURE.md#failure-and-degraded-modes).
-- Evidence: event trace and screenshot. Pass: every row behaves as documented and support opens in all of them.
+- Evidence: event trace and screenshot. Pass: every row behaves as documented, each [safety state](SAFETY_AND_ESCALATION.md#safety-states) is shown correctly, and support opens in all of them once cached.
 - Cost: 0. Permissions: local. Depends on: FEA-09. If it fails: launch blocker for SAF-03.
 
 ### FEA-13 Measured cost per turn
 
 - Inputs: 100 realistic turns, a third in each language. Tooling: usage records.
 - Procedure: record tokens and Neurons per stage, including reasoning and retries.
-- Evidence: P50 and P95 per language. Pass: P95 at most 200 Neurons. Then recompute [COST_MODEL](COST_MODEL.md).
+- Evidence: P50 and P95 per language. Pass: no turn exceeds its reservation, and the safety margin is set from the results. Then recompute [COST_MODEL](COST_MODEL.md).
 - Cost: about 6,000 Neurons across two days. Permissions: **Cloud** inference. Depends on: FEA-07, FEA-08.
 - If it fails: shorten context or lower stated capacity.
 
 ### FEA-14 Privacy and security
 
 - Inputs: canary strings, two clients, hostile payloads. Tooling: local Worker, log capture, browser tools.
-- Procedure: search logs, databases and caches for canaries; test CSRF, XSS, cookie forgery, token replay and service-worker caches.
+- Procedure: search URLs, logs, traces, databases and caches for canaries; confirm GET search is 404; test CSRF, XSS, cookie forgery, token replay and service-worker caches.
 - Evidence: results per threat ID. Pass: no canary found and every listed threat test passes.
 - Cost: 0. Permissions: platform log check **Cloud**. Depends on: FEA-02, FEA-09. If it fails: launch blocker.
 
@@ -137,4 +139,4 @@ flowchart LR
     F8 --> F13[FEA-13]
 ```
 
-The local parts of FEA-01 to FEA-04, FEA-09, FEA-11, FEA-12 and FEA-14 need no cloud access and no corpus. Start there.
+The local parts of FEA-01 to FEA-04, FEA-09, FEA-11, FEA-12 and FEA-14 need no cloud access and no corpus.

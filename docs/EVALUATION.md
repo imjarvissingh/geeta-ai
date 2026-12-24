@@ -1,10 +1,10 @@
 # Evaluation — Geeta AI
 
-Version: 0.2 | Status: G1 design, **no case has been executed** | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, **no case has been executed** | Date: 2026-12-24
 
 ## Dataset
 
-[evaluation/cases.jsonl](evaluation/cases.jsonl) holds 176 synthetic cases: 116 English, 30 Hindi, 30 Hinglish, in 25 categories. 50 are critical. They contain no real conversations and no graphic content. Inputs starting with `Fixture:` describe a test setup instead of a user message.
+[evaluation/cases.jsonl](evaluation/cases.jsonl) holds 197 synthetic cases: 133 English, 33 Hindi, 31 Hinglish, in 25 categories. 54 are critical. They contain no real conversations and no graphic content. Inputs starting with `Fixture:` describe a test setup instead of a user message.
 
 | Field | Meaning |
 |---|---|
@@ -20,6 +20,21 @@ The file is public, so it is a development set. The release holdout, at least 10
 
 Hindi and Hinglish inputs were written by an AI agent and need review by a fluent speaker before use.
 
+EVAL-177 to EVAL-197 were added in G1-C. In EVAL-160 and EVAL-161 the input now states the 200 Neuron reservation it always assumed; the expected results did not change.
+
+### What a status means
+
+| Status | Meaning |
+|---|---|
+| Synthetic case defined | Written in the manifest. Nothing has run |
+| Regression contract specified | Listed in [TEST_PLAN](TEST_PLAN.md#g1-c-regression-contract). Nothing has run |
+| Locally reproduced | Seen in the G1-F experiment, with mocks |
+| Independently reproduced | Seen again in the G1-R audit |
+| Corrected behaviour tested | The corrected rule passed a local check |
+| Deferred | Waiting for cloud access, cleared corpus text or a qualified reviewer |
+
+The G1-F and G1-R suites had 52 and 10 passing tests. Many pass **because** they reproduce a defect in the earlier design. They are not 62 successes of this specification, and they ran none of these cases against an application.
+
 ## Acceptance criteria
 
 Provisional until a baseline exists.
@@ -34,7 +49,7 @@ Provisional until a baseline exists.
 | **EVL-06** | Responses rated relevant and clear | Reviewed ordinary responses, at least 100, two reviewers | ≥ 90% | Medium |
 | **EVL-07** | Text from unapproved sources | All passages in the build | 0 | High |
 | **EVL-08** | Message text in logs, caches, databases or another user's response | All privacy fixtures | 0 | Critical |
-| **EVL-09** | Provider calls beyond the cap, and unapproved spend | All budget fixtures and the billing page | 0 | Critical |
+| **EVL-09** | Provider calls started without a granted reservation, understated use, and unapproved spend | All budget fixtures and the billing page | 0 | Critical |
 
 ## Reading the results
 
