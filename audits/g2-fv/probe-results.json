@@ -1,0 +1,64 @@
+{
+ "concurrent": {
+  "statuses": [
+   204,
+   204,
+   204
+  ],
+  "rows": [
+   {
+    "rating": "helpful",
+    "model_version": "mock-model-1",
+    "receipt_id": "bd6fb374-5a94-4039-ae9b-70d6561e578a"
+   }
+  ]
+ },
+ "releaseScreen": {
+  "status": 503,
+  "error": "UNAVAILABLE",
+  "safety": "SAFETY_UNAVAILABLE",
+  "names": []
+ },
+ "retention": {
+  "day": "2026-12-24",
+  "after30h": "45b03b9a-3761-427e-896b-14d0ab550ef2",
+  "after50h": [
+   {
+    "receipt_id": null,
+    "rating": "helpful",
+    "model_version": "mock-model-1"
+   }
+  ]
+ },
+ "migration": {
+  "legacy": [
+   {
+    "model_version": "legacy-model",
+    "receipt_id": null
+   }
+  ],
+  "ledger": [
+   {
+    "id": "keep",
+    "used": 10
+   }
+  ],
+  "counts": [
+   {
+    "attempts": 2,
+    "turns": 1
+   }
+  ],
+  "duplicate": "D1_ERROR: UNIQUE constraint failed: anonymous_feedback.receipt_id: SQLITE_CONSTR",
+  "rows": [
+   {
+    "rating": "helpful",
+    "model_version": "mock-model-1"
+   }
+  ]
+ },
+ "releaseSource": {
+  "hasScreenNull": true,
+  "importsScreen": false
+ }
+}
