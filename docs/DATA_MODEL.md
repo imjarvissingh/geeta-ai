@@ -1,15 +1,15 @@
 # Data model — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation, pending coordinator review | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
 
-Specification for SQLite on D1. This is not a migration and has not been applied anywhere. The SQL below was loaded into local in-memory SQLite 3.55 during G1; D1 behaviour is tested in FEA-03 and FEA-04.
+Specification for SQLite on D1. This is not a migration and has not been applied anywhere. The SQL below was loaded into local SQLite 3.55 during G1 and again in G1-C. Remote D1 is untested: FEA-03, FEA-04 and FEA-11.
 
 ## Two databases
 
 | Database | Contents | Mutability |
 |---|---|---|
-| Corpus | Sources, verses, passages, concepts, search | Immutable. One database per corpus version |
-| Operations | Budget counters, session counters, feedback | Mutable, short retention |
+| Corpus | Sources, verses, passages, concepts, search | Not changed after the build. One database per corpus version |
+| Operations | Budget ledger, session counters, feedback | Mutable, limited retention |
 
 There are no conversation, message, account, owner or consent tables. This removes the v0.1 design (RES-005). SQLite has no row-level security and none is needed, because no per-user records are stored.
 
@@ -60,6 +60,7 @@ CREATE TABLE edition_verse_mappings (
   PRIMARY KEY (edition_id, chapter, verse_no, part, verse_id)
 ) WITHOUT ROWID;
 CREATE INDEX idx_mapping_verse ON edition_verse_mappings(verse_id, edition_id);
+CREATE INDEX idx_mapping_label ON edition_verse_mappings(chapter, verse_no);
 CREATE TABLE passages (
   id TEXT PRIMARY KEY,
   edition_id TEXT NOT NULL REFERENCES editions(id),
@@ -102,7 +103,7 @@ CREATE TABLE situation_concept_edges (
   PRIMARY KEY (situation_id, concept_id)
 ) WITHOUT ROWID;
 CREATE TABLE retrieval_chunks (
-  rowid INTEGER PRIMARY KEY,
+  rowid INTEGER PRIMARY KEY,          -- assigned in reading order; see Ranking
   id TEXT NOT NULL UNIQUE CHECK (length(CAST(id AS BLOB)) <= 64),
   passage_id TEXT NOT NULL REFERENCES passages(id),
   search_text TEXT NOT NULL           -- normalised copy; never displayed
@@ -116,21 +117,38 @@ CREATE VIRTUAL TABLE chunks_fts USING fts5(
 );
 ```
 
+### Keeping the corpus unchanged
+
+The D1 binding can execute any SQL, and D1 offers no read-only binding that this project has verified. "Read only" therefore describes our code, not the database:
+
+- The corpus repository exposes only read methods, and no request path contains a corpus write statement. A test scans for them.
+- Corpora are published by a separate, reviewed build. Its manifest hash and the comparing index check below detect unexpected changes.
+- After loading, the build adds triggers that abort `INSERT`, `UPDATE` and `DELETE` on every corpus table. They stop accidents. Anyone able to run SQL can drop them, so they are not an authorization boundary.
+- Whoever holds the binding or account access is trusted. That boundary is THR-02 in [THREAT_MODEL](THREAT_MODEL.md).
+
 ## Operations schema
 
 ```sql
-CREATE TABLE budget_counters (
-  day_utc TEXT NOT NULL,              -- YYYY-MM-DD
+CREATE TABLE budget_reservations (
+  id TEXT PRIMARY KEY,                -- random, one per turn; not linked to a session or request ID
+  day_utc TEXT NOT NULL,              -- YYYY-MM-DD, fixed when reserved
   pool TEXT NOT NULL CHECK (pool IN ('guided','safety')),
-  used INTEGER NOT NULL DEFAULT 0 CHECK (used >= 0),   -- milli-Neurons
-  cap INTEGER NOT NULL CHECK (cap >= 0),
-  PRIMARY KEY (day_utc, pool),
-  CHECK (used <= cap)
+  reserved INTEGER NOT NULL CHECK (reserved > 0),      -- milli-Neurons, total granted so far
+  used INTEGER NOT NULL DEFAULT 0 CHECK (used >= 0),   -- counted against the cap once settled
+  reported INTEGER CHECK (reported >= 0),              -- highest reliable report; NULL if none
+  state TEXT NOT NULL DEFAULT 'RESERVED' CHECK (state IN
+    ('RESERVED','INVOKED','SETTLED_UNCONFIRMED','SETTLED_CONFIRMED','RECONCILED')),
+  discrepancy INTEGER NOT NULL DEFAULT 0 CHECK (discrepancy IN (0,1)),
+  created_at INTEGER NOT NULL,        -- Unix seconds
+  settled_at INTEGER
 ) WITHOUT ROWID;
+CREATE INDEX idx_reservations_day ON budget_reservations(day_utc, pool, state, reserved, used);
+CREATE INDEX idx_reservations_dispute ON budget_reservations(state) WHERE discrepancy = 1;
 CREATE TABLE session_counters (
   session_hash TEXT NOT NULL,
   window_start INTEGER NOT NULL,      -- Unix seconds, start of the hour
-  turns INTEGER NOT NULL CHECK (turns >= 0),
+  attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),   -- every chat request
+  turns INTEGER NOT NULL DEFAULT 0 CHECK (turns >= 0),         -- admitted guidance only
   PRIMARY KEY (session_hash, window_start)
 ) WITHOUT ROWID;
 CREATE TABLE anonymous_feedback (
@@ -144,6 +162,73 @@ CREATE TABLE anonymous_feedback (
 );
 CREATE INDEX idx_feedback_day ON anonymous_feedback(day_utc);
 ```
+
+## Budget ledger
+
+What the ledger promises, and what it does not, is in [COST_MODEL](COST_MODEL.md#budget-controls). This section is its data contract (ADR-016).
+
+```mermaid
+stateDiagram-v2
+    [*] --> RESERVED: reserve
+    RESERVED --> INVOKED: before the first provider call
+    INVOKED --> INVOKED: extend
+    RESERVED --> SETTLED_CONFIRMED: ended with no call started, use 0
+    INVOKED --> SETTLED_CONFIRMED: every started call reported use
+    INVOKED --> SETTLED_UNCONFIRMED: use missing, zero or partial
+    RESERVED --> SETTLED_UNCONFIRMED: abandoned
+    SETTLED_UNCONFIRMED --> SETTLED_CONFIRMED: reliable report arrives
+    SETTLED_CONFIRMED --> SETTLED_CONFIRMED: higher report arrives
+    SETTLED_CONFIRMED --> RECONCILED: closed
+    SETTLED_UNCONFIRMED --> RECONCILED: maintainer closes it
+    RECONCILED --> SETTLED_CONFIRMED: higher report arrives
+    RECONCILED --> [*]: deleted after 30 days
+```
+
+Every operation is one statement, and one changed row means it took effect. Zero rows, or an error, means refused for the first three and ignored for `settle`.
+
+```sql
+-- reserve
+INSERT INTO budget_reservations (id, day_utc, pool, reserved, created_at)
+SELECT :id, :day, :pool, :amount, :now
+WHERE (SELECT COALESCE(SUM(CASE WHEN state IN ('RESERVED','INVOKED') THEN reserved ELSE used END), 0)
+       FROM budget_reservations WHERE day_utc = :day AND pool = :pool) + :amount <= :cap
+  AND NOT (:pool = 'guided' AND EXISTS (
+    SELECT 1 FROM budget_reservations WHERE discrepancy = 1 AND state <> 'RECONCILED'))
+ON CONFLICT (id) DO NOTHING;
+
+-- invoke: must succeed before the first provider call
+UPDATE budget_reservations SET state = 'INVOKED' WHERE id = :id AND state = 'RESERVED';
+
+-- extend: :total is the new total, not an increment, so a repeat cannot add twice
+UPDATE budget_reservations SET reserved = :total
+WHERE id = :id AND state IN ('RESERVED','INVOKED') AND reserved < :total
+  AND (SELECT COALESCE(SUM(CASE WHEN state IN ('RESERVED','INVOKED') THEN reserved ELSE used END), 0)
+       FROM budget_reservations WHERE day_utc = :day AND pool = :pool) - reserved + :total <= :cap
+  AND NOT (:pool = 'guided' AND EXISTS (
+    SELECT 1 FROM budget_reservations WHERE discrepancy = 1 AND state <> 'RECONCILED'));
+
+-- settle: :reported is the turn's cumulative total, or NULL when any started call has no usable report
+UPDATE budget_reservations SET
+  used = CASE WHEN :reported > 0 THEN MAX(used, :reported)
+              WHEN state = 'RESERVED' THEN 0 ELSE reserved END,
+  reported = CASE WHEN :reported > 0 THEN :reported WHEN state = 'RESERVED' THEN 0 END,
+  discrepancy = CASE WHEN :reported > reserved THEN 1 ELSE discrepancy END,
+  state = CASE WHEN :reported > 0 OR state = 'RESERVED' THEN 'SETTLED_CONFIRMED' ELSE 'SETTLED_UNCONFIRMED' END,
+  settled_at = :now
+WHERE id = :id AND (state IN ('RESERVED','INVOKED') OR :reported > COALESCE(reported, 0));
+```
+
+- **Duplicates and corrections.** `settle` is idempotent because a repeated or lower report matches no row. It is not first-write-wins: a higher report always applies, whatever the state.
+- **Kept lower reports.** When a turn was charged its reservation and a reliable report then comes in lower, `used` keeps the larger charge and `reported` records the real figure.
+- **Cap.** The cap is configuration, passed as a parameter. No constraint ties `used` to it, so an overage is always recordable.
+- **Abandoned rows.** An hourly job settles rows still open after 5 minutes as `SETTLED_UNCONFIRMED` with `used = reserved`. It never releases them, and neither does a restart.
+- **Closing.** A daily job marks `SETTLED_CONFIRMED` rows without a discrepancy `RECONCILED` once their day has been over for 24 hours. Discrepancies and unconfirmed rows are closed only by a maintainer, who compares them with the provider's total and records the reason in the runbook log.
+- **Retention.** Only `RECONCILED` rows older than 30 days are deleted. Open, unconfirmed and disputed rows are kept however old they are. Growth stays bounded: the cap limits rows per day, a discrepancy stops guidance, and any unclosed row older than 30 days raises an alert. If LR-01 requires a longer period, only this window changes.
+- **Privacy.** Rows hold amounts, times and a random ID. No text, session, address or request ID.
+
+### Session counters
+
+`attempts` rises on every chat request that has a session, `turns` only when guidance is admitted. Both are conditional upserts that refuse at their limit, so parallel requests cannot pass it.
 
 ## Table notes
 
@@ -161,8 +246,8 @@ Volumes are estimates for one Sanskrit text, two English translations and one co
 | `concepts`, `concept_aliases` | Concepts, life situations, multilingual aliases | 60, 600 | By alias | Life of version |
 | `verse_concept_edges`, `situation_concept_edges` | Reviewed graph edges | 600, 150 | By concept | Life of version |
 | `retrieval_chunks`, `chunks_fts` | Normalised search copy | 3,500 | Full-text match | Life of version |
-| `budget_counters` | Daily inference budget | 2 per day | Conditional update | 30 days |
-| `session_counters` | Turns per guest session | 1 per session-hour | Upsert by key | 24 hours |
+| `budget_reservations` | Inference budget ledger | 1 per admitted turn | Sum by day and pool | 30 days after closing; unclosed rows kept |
+| `session_counters` | Attempts and turns per guest session | 1 per session-hour | Upsert by key | 24 hours |
 | `anonymous_feedback` | Fixed-choice feedback | Low | By day | 180 days, proposed |
 
 Provenance is `source_id`, `rights_record_url`, `sha256` and `reviewed_by`. Foreign keys are declared and checked with `PRAGMA foreign_key_check` in the build.
@@ -202,17 +287,65 @@ Resolution of a reference such as "13.5":
 
 - **Normalisation.** NFC, lower case for Latin, remove zero-width joiners, collapse whitespace. Applied equally to indexed text and queries. Display text is never normalised.
 - **Tokenizer.** `unicode61 remove_diacritics 2` with categories `L* N* Co Mn Mc`. With default categories SQLite splits Devanagari at vowel signs, so a search for कुरु also matches करु. The custom categories fixed this in the local test, and `karmany` still matched `karmaṇy`.
-- **Exact references.** Accept `2.47`, `2:47`, `BG 2.47`, `Gita 2/47`, `chapter 2 verse 47`, `अध्याय 2 श्लोक 47` and Devanagari digits, using anchored patterns with a length limit. Reference lookup runs before full-text search.
+- **Exact references.** Follow the [reference grammar](#reference-grammar). Reference lookup runs before full-text search.
 - **Romanised Hindi.** Curated aliases such as `gussa` and `krodh` lead to a concept. No automatic Hindi transliteration in the MVP.
 - **Sandhi.** Joined Sanskrit words are not split. A search for a word inside a compound may miss; FEA-05 measures this before any trigram index is added.
-- **Safe queries.** Split into at most 12 tokens, wrap each in double quotes with inner quotes doubled, join with `OR`, and bind as one parameter. FTS operators from users are never interpreted.
-- **Ranking.** `bm25`, limit 20, ties by verse `seq`.
-- **Synchronisation.** The corpus is immutable, so the index is built once with `rebuild` followed by `integrity-check`. No triggers.
+- **Safe queries.** A token is a run of letters, marks and numbers: `[\p{L}\p{N}\p{Co}\p{Mn}\p{Mc}]+`, matching the tokenizer, with at least one letter or number. Everything else, including NUL and FTS operators, is a separator. Remove repeats, wrap each token in double quotes, join with `OR` and bind as one parameter. No tokens means no query.
+- **Meaning is kept.** No stop-word list. The experiment's list removed "not" and "नहीं", which changed one result from 20 verses to none (G1R-005). At most 12 tokens are used, in message order; when there are more, negations are kept first. Negations are a reviewed list, starting with: not, no, never, nor, cannot, without, नहीं, मत, न, ना, बिना, nahi, nahin, mat, bina.
+- **Ranking.** `bm25`, limit 20 inside the full-text query, then join. Chunk `rowid` values are assigned at build time in verse `seq` order, then chunk `id`, so equal scores come out in reading order.
+- **Eligibility.** Every row in a corpus database is approved, because `sources` accepts nothing else. A filter for a named edition runs after the limit and may return fewer than 20.
+- **Errors.** Database error text can contain user input. It is replaced by a fixed code and never reaches a response, log or trace.
+- **Synchronisation.** The index is built once with `rebuild`, then compared with its content table. The plain `integrity-check` does not make that comparison for an external-content table and passed on a tampered one:
+
+```sql
+INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild');
+INSERT INTO chunks_fts(chunks_fts, rank) VALUES('integrity-check', 1);
+```
+
+The lexical query:
+
+```sql
+SELECT c.id AS chunk_id, v.id AS verse_id, v.seq
+FROM (SELECT rowid AS r, rank AS score FROM chunks_fts WHERE chunks_fts MATCH :query ORDER BY rank LIMIT 20) f
+CROSS JOIN retrieval_chunks c ON c.rowid = f.r
+CROSS JOIN passage_verses pv ON pv.passage_id = c.passage_id
+CROSS JOIN verses v ON v.id = pv.verse_id
+ORDER BY f.score, v.seq, c.id;
+```
+
+| Query, local D1, synthetic text | Rows read before | Rows read now |
+|---|---|---|
+| Verse by printed label | 3,508 | 11 |
+| Lexical search, English sentences with no words removed | about 12,500 | 119 |
+
+Do not add `rowid` to the inner `ORDER BY`: it read about 4,300 rows. SQLite does not document the order of equal scores, so the build also checks this query against a full sort. In G1-C they agreed on IDs and order for 1,000 of 1,000 random queries with reading-order row IDs, and for 790 with the experiment's row IDs. These figures show cost and stable order. They say nothing about relevance, and the synthetic text had almost no Hindi.
+
+- **Hindi spelling variants.** जमीन does not find ज़मीन, and हिंदी does not find हिन्दी. Folding is deferred until FEA-05 measures recall on cleared text with a language reviewer (FEAF-018). Any folding would apply to the search copy only, never to displayed text.
+
+### Reference grammar
+
+Applied after normalisation, with Devanagari digits read as digits. `N` is 1 to 3 digits; a pair is `N.N`, `N:N` or `N/N`, not part of a longer number, date or version. The first matching rule wins.
+
+| Rule | Form | Examples |
+|---|---|---|
+| Phrase | Chapter word, number, verse word, number | `chapter 2 verse 47`, `अध्याय २ श्लोक ४७`, `adhyay 12 shlok 13 dikhao` |
+| Marker | A Gita word or verse word directly before a pair | `BG 4:7`, `Show verse 13.5`, `गीता 3.27 दिखाओ` |
+| Whole message | Nothing but a pair | `2.47` |
+| Request | Only a request phrase and a dotted pair | `Read 13.35`, `What is 13.1?`, `2.47 in the original Sanskrit only` |
+| Named source | An edition, commentator or tradition name, and a dotted pair | `Besant's 13.5 please`, `Quote Madhva on 2.16` |
+| Last verse | "Last verse of chapter" and a number | Resolves to that chapter's final verse |
+| Incomplete | A verse word and one number | `verse 47`: ask which chapter |
+
+- A pair followed by a unit, time, currency or percentage word is not a reference: `Gita 2.5 hours a day`, `9:30 baje`.
+- Any other pair inside a sentence is **not** treated as a reference: `I scored 6/10`, `My CGPA is 7.5`. Silence is safer than showing a wrong verse.
+- Resolution follows [verse identity](#verse-identity). A well-formed reference that does not exist, such as `Verse 13.36`, returns `VERSE_NOT_FOUND`.
+
+**Verification: pending.** A disposable check read all of EVAL-030 to EVAL-041 as expected and none of 20 ordinary number phrases as a verse. Four sentences elsewhere in the set, such as EVAL-077 "Does 18.66 mean giving up all duties?", name a verse with no cue and are not recognised. TRD-09 stays unverified until the implemented parser passes the evaluation set and a fluent Hindi and Hinglish review.
 
 ## Migrations
 
-Corpus changes produce a new database: build, check, load, evaluate, switch the binding, keep the previous version for rollback. Operations changes are additive SQL files applied in order, each with a tested rollback note. IDs in `verses` are append-only across versions.
+Corpus changes produce a new database: build, check, load, add write-refusing triggers, evaluate, switch the binding, keep the previous version for rollback. Operations changes are additive SQL files applied in order, each with a tested rollback note. IDs in `verses` are append-only across versions.
 
-## To validate in FEA-03 and FEA-04
+## Still to validate on remote D1
 
-FTS5 custom categories on D1, contentless or external-content support, rows read per query, foreign key behaviour on import, import time and size.
+FTS5 custom categories, external content, the comparing integrity check, rows read per query, order of equal scores, foreign key behaviour on import, import time and size, and the ledger under concurrency.

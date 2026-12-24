@@ -1,6 +1,6 @@
 # TRD — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation, pending coordinator review | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
 
 Technical requirements and limits. Design is in [ARCHITECTURE](ARCHITECTURE.md); nothing here is implemented.
 
@@ -28,18 +28,18 @@ v0.1 IDs T1 to T5 map to TRD-01 to TRD-05.
 | **TRD-01** | Every request, response and event has a typed, versioned schema validated at runtime | Schema tests, FEA-09 |
 | **TRD-02** | Corpus and index builds are reproducible from approved inputs and identified by version and hash | Rebuild gives the same manifest hash |
 | **TRD-03** | No accounts and no server-side chat storage; secrets exist only as Worker secrets | Storage inspection, secret scan |
-| **TRD-04** | Every provider call has a timeout, a bounded retry and a token cap, and ends in a safe fallback | FEA-12 |
+| **TRD-04** | Every provider call has a token cap and at most one bounded retry, runs within one shared request deadline, and ends in a safe fallback | FEA-09, FEA-12 |
 | **TRD-05** | Merge is blocked by the checks in [DEVOPS_AND_RELEASE](DEVOPS_AND_RELEASE.md) | CI evidence |
 | **TRD-06** | One deployable Worker; modules follow the dependency direction in ARCHITECTURE | Import rule in CI |
 | **TRD-07** | Domain logic never names a model or provider | Import rule, provider mock tests |
 | **TRD-08** | Scripture, translation and commentary text is read from the corpus database, never from model output | EVL-02 |
-| **TRD-09** | Verse identity is independent of printed numbering, and displayed references name their scheme | Chapter 13 fixtures |
+| **TRD-09** | Verse identity is independent of printed numbering, displayed references name their scheme, and references in messages follow the documented grammar | Chapter 13 fixtures, EVAL-025 to EVAL-042; parser verification pending |
 | **TRD-10** | Retrieval combines lexical and semantic signals and still works with lexical alone | FEA-05, FEA-12 |
 | **TRD-11** | Guidance reaches the client only as complete segments that passed every validator | FEA-08, FEA-09 |
-| **TRD-12** | Inference cost is reserved before any call and cannot exceed the daily cap under concurrency | FEA-10, FEA-11 |
+| **TRD-12** | Before any provider call, its bounded cost is reserved atomically within the daily cap, also under concurrency. Actual use is recorded without understating it, and use above a reservation stops further guidance | FEA-10, FEA-11 |
 | **TRD-13** | Guests are limited by Turnstile, session and address | FEA-14 |
-| **TRD-14** | Browsing and safety support work when inference, quota or the Worker is unavailable | FEA-12 |
-| **TRD-15** | Worker CPU stays within the 10 ms per-request limit of Workers Free at P99 | FEA-01 |
+| **TRD-14** | Browsing and static support work when inference, quota or the Worker is unavailable, and offline once their resources have been cached | FEA-12 |
+| **TRD-15** | Worker CPU stays within the 10 ms per-request limit of Workers Free at P99 | FEA-01 deployed; local timings do not establish it |
 | **TRD-16** | Latency is recorded per stage, not as one number | FEA-09, FEA-13 |
 
 ## Request limits
@@ -50,14 +50,20 @@ Provisional values, held in one configuration module.
 |---|---|
 | Message length | 1,500 Unicode characters |
 | Client-supplied history | 4 messages, 2,000 characters in total |
-| Request body | 16 KB |
-| Generation input / output | 3,800 / 900 tokens |
-| Safety assessment input / output | 2,000 / 80 tokens. The message is never truncated; oldest history is dropped first. A message over the limit gets a request to shorten it, after the deterministic check |
-| Validator input / output | 2,600 / 200 tokens |
+| Request body | 16,384 bytes, counted on the raw body before parsing |
+| Generation request / output | 12,000 bytes / 900 tokens |
+| Generated draft | 6,000 bytes; longer output is `INVALID_OUTPUT` |
+| Safety assessment request / output | 8,000 bytes / 80 tokens. The message is never truncated; oldest history is dropped first |
+| Validator request / output | 18,000 bytes / 200 tokens |
 | Guidance segments per answer | 3 |
 | Regenerations per answer | 1 |
-| Turns per session | 10 per hour |
+| Admitted turns per session | 10 per hour |
+| Attempts per session | 30 per hour, including refused ones |
 | Verse bundles in context | 4 |
+
+These are different measures and are not interchangeable: characters limit what a visitor types, raw bytes limit what the Worker parses, and request bytes limit what a provider is sent. A 1,500-character Hindi message sent as `\u` escapes can exceed 16,384 bytes and is refused with `PAYLOAD_TOO_LARGE`. Browsers send UTF-8, which fits, and the limit is not raised.
+
+Provider limits are in bytes because the Worker has no tokenizer and must be able to enforce them. Output limits are provider parameters. In provider requests, control characters other than line breaks and tabs become spaces. The generation request always keeps instructions, the message and one verse bundle; further bundles, then newest history, are added while they fit. The byte values are provisional until FEA-13.
 
 ## Latency targets
 

@@ -1,69 +1,104 @@
 # Cost model — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation, prices from documentation, nothing measured | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, prices from documentation, no provider use measured | Date: 2026-12-24
 
 Target: INR 0 recurring. No paid service is authorized.
 
 ## Requirements
 
 - **CST-01** Stay on Workers Free with no payment method needed. Any upgrade needs owner authorization.
-- **CST-02** Application caps stop inference before provider limits.
-- **CST-03** Budgets reset at 00:00 UTC, 05:30 IST, matching the provider.
-- **CST-04** Public chat stays off if zero spend cannot be guaranteed for the actual account.
+- **CST-02** Application caps stop new inference before provider limits. They control admission; they cannot undo use a provider reports afterwards.
+- **CST-03** Budgets reset at 00:00 UTC, 05:30 IST. That this matches the provider's own reset is documented, not tested.
+- **CST-04** Public chat stays off if zero spend cannot be guaranteed for the actual account, or if the configured model's cost cannot be bounded.
 
-## Why the report's figure changed
+## What each number is
 
-The report estimated 120 to 155 daily users. Three things changed:
+| Kind | Meaning | Where |
+|---|---|---|
+| Previously calculated | Token guesses multiplied by list prices | [Nominal turn](#nominal-turn) |
+| Revised provisional | Byte-length upper estimate used to reserve | [Reservation size](#reservation-size) |
+| Local mock | Ledger arithmetic checked against a simulated provider | [G1-C report](G1_C_CORRECTION_REPORT.md#targeted-checks) |
+| Measured provider use | **Pending** FEA-10 and FEA-13 | None yet |
 
-1. Its primary model, `@cf/qwen/qwen3-30b-a3b-fp8`, was retired on 2026-11-20, so the ~157 figure no longer applies.
-2. Its turn covered one generation and one embedding. The mandatory controls add a safety assessment and a validator call.
-3. Its figure used the whole daily allowance with no retries or margin.
-
-## Formula
+## Nominal turn
 
 ```text
 Neurons per call = (input tokens × input rate + output tokens × output rate) / 1,000,000
-Neurons per turn = safety + generation + validation + embedding
-Turns per day    = budget / Neurons per turn
-Daily users      = turns per day / turns per user      (assumed 3)
+Neurons per turn = safety + embedding + generation + validation
 ```
 
-Rates for `@cf/google/gemma-4-26b-a4b-it`: 9,091 in, 27,273 out. For `@cf/baai/bge-m3`: 1,075 in.
+Rates for `@cf/google/gemma-4-26b-a4b-it`: 9,091 in, 27,273 out. For `@cf/baai/bge-m3`: 1,075 in. This model is an example, not a selection (ADR-013).
 
-| Call | Nominal tokens in/out | Neurons | Worst bounded | Neurons |
-|---|---|---|---|---|
-| Safety assessment | 400 / 40 | 4.73 | 2,000 / 80 | 20.36 |
-| Generation | 2,400 / 500 | 35.45 | 2 × 3,800 / 900 | 118.18 |
-| Validation | 1,400 / 120 | 16.00 | 2 × 2,600 / 200 | 58.18 |
-| Embedding | 80 | 0.09 | 1,500 | 1.61 |
-| **Turn** | | **56.27** | | **198.34** |
+| Call | Assumed tokens in/out | Neurons |
+|---|---|---|
+| Safety assessment | 400 / 40 | 4.73 |
+| Embedding | 80 | 0.09 |
+| Generation | 2,400 / 500 | 35.45 |
+| Validation | 1,400 / 120 | 16.00 |
+| **Turn** | | **56.27** |
 
-Token counts are assumptions. Devanagari may use far more tokens per word than English, and reasoning tokens count as output. FEA-13 replaces these numbers.
+Devanagari may use far more tokens per word than English, and reasoning tokens count as output.
+
+## Reservation size
+
+There is no fixed reservation. The former 200 Neurons per turn was called a worst case and was not: a legal request was priced at 413 (FEAF-006), and the experiment's own estimate never looked at the prompt it was reserving for (G1R-004).
+
+Each call is priced from the request that will actually be sent:
+
+```text
+call bound = (input bytes + overhead) × input rate + maximum billable output × output rate, rounded up
+turn bound = sum over the calls being reserved × safety margin
+```
+
+- **Input bytes** are the UTF-8 length of the final request: instructions, message, history, evidence, output schema and formatting. The request is built first, then priced.
+- **Maximum billable output** includes reasoning or hidden tokens when the model bills them.
+- **Overhead** covers chat formatting the provider adds and any minimum charge.
+- **Safety margin** is at least 1 and is set from FEA-13 before activation.
+
+One token per byte is a **provisional** estimate. It is not a guarantee for any provider.
+
+### Stages
+
+The generation prompt does not exist until retrieval ends, so the reservation grows with the turn. Each step is granted before its calls start.
+
+| Step | Covers | Largest bound at example rates |
+|---|---|---|
+| 1. Reserve | Safety assessment and query embedding | 81.4 Neurons |
+| 2. Extend | First generation and its validation | 302.7, total 384.1 |
+| 3. Extend, only if needed | The one regeneration and its validation | 302.7, total 686.8 |
+
+A message that is only a verse reference reserves the safety assessment alone. The validator is priced from the evidence bytes plus the draft byte limit, because the draft is not written yet. If an extension is refused, the calls it covers do not run and the turn ends with verse cards.
+
+A typical English turn, with 5,000 bytes of evidence, reserves about 225 Neurons and would settle near 56 if the nominal guesses are right. Byte limits are in [TRD](TRD.md#request-limits).
+
+### When a model may not be used
+
+The model's cost profile lists its rates, output limit, reasoning behaviour, usage fields and minimum charge. If any entry is unknown, chat stays disabled. Activation also needs, for that model: confirmed availability and price; proof that reported use covers input, output and reasoning; a tokenizer or usage test; and measured reservation accuracy from FEA-10.
 
 ## Capacity
 
-| Meaning | Budget (Neurons) | Turns/day | Users/day |
-|---|---|---|---|
-| Theoretical maximum, nominal turns | 10,000 | 177 | 59 |
-| **Application capacity, nominal turns** | 8,000 | **142** | **47** |
-| Application capacity, all worst-case turns | 8,000 | 40 | 13 |
-| Measured | Pending FEA-13 | Pending | Pending |
+| Meaning | Turns/day | Basis |
+|---|---|---|
+| All turns settle at nominal cost | up to 142 | 8,000 / 56.27, previously calculated |
+| Every turn is charged its largest first-attempt bound | 20 | 8,000 / 384.1, provisional |
+| As above, always regenerating | 11 | 8,000 / 686.8, provisional |
+| Measured | Pending FEA-13 | None |
 
-Plan for **about 40 daily users**, not 120 to 155. Launch messaging must not promise availability beyond that.
+The earlier planning figure of about 40 daily users assumed 142 nominal turns and 3 turns each. It is kept as history. It is **not verified capacity** and must not appear in launch messaging. No replacement figure is given until use is measured.
+
+Open reservations also limit how many turns run at once: about 20 at the largest bound, about 35 at the typical one. Beyond that, visitors see `BUSY`.
 
 ## Scenarios
 
 Hypothetical paid cost is shown only for comparison: $0.011 per 1,000 Neurons above 10,000 per day, 30 days, inference only. Workers Paid adds a $5 monthly minimum.
 
-| Scenario | Turns/day | Nominal Neurons/day | Worst Neurons/day | On Free | Hypothetical paid inference per month |
+| Scenario | Turns/day | Nominal Neurons/day | At largest first-attempt bound | On Free | Hypothetical paid inference per month |
 |---|---|---|---|---|---|
-| Development | 50 | 2,813 | 9,917 | Fits nominally | $0 |
-| 10 users | 30 | 1,688 | 5,950 | Fits | $0 |
-| 100 users | 300 | 16,881 | 59,503 | Guidance stops after about 142 turns | $2.27 to $16.34 |
-| 1,000 users | 3,000 | 168,805 | 595,025 | Not feasible | $52.41 to $193.06 |
-| Abuse | Unlimited attempts | Capped at 8,000 | Capped at 8,000 | Guidance stops; no spend | $0 |
-
-At 1,000 users, fewer than 5% of nominal turns would be served on the free plan.
+| Development | 50 | 2,813 | 19,205 | Fits nominally | $0 to $3.04 |
+| 10 users | 30 | 1,688 | 11,523 | Fits nominally | $0 to $0.50 |
+| 100 users | 300 | 16,881 | 115,227 | Guidance stops partway through the day | $2.27 to $34.72 |
+| 1,000 users | 3,000 | 168,805 | 1,152,270 | Not feasible | $52.41 to $376.95 |
+| Abuse | Unlimited attempts | Admission stops at 8,000 | Admission stops at 8,000 | Guidance stops | $0 on Workers Free |
 
 Local development with `wrangler dev` uses the same daily allowance when it calls Workers AI.
 
@@ -72,46 +107,71 @@ Local development with `wrangler dev` uses the same daily allowance when it call
 | Resource | Use per turn (estimate) | Free limit | Turns/day allowed |
 |---|---|---|---|
 | Worker requests | 2 | 100,000/day | 50,000 |
-| D1 rows read | 400 | 5M/day | 12,500 |
-| D1 rows written | 5 | 100,000/day | 20,000 |
+| D1 rows read | 800: 392 measured locally for corpus queries, plus about 3 ledger sums over the day's rows | 5M/day | 6,250 |
+| D1 rows written | 15 | 100,000/day | 6,600 |
 | Vectorize, 1,024 dimensions, 3,500 vectors | 1 query | 30M queried dimensions/month | 859 |
 | Vectorize, 768 dimensions, 3,500 vectors | 1 query | 30M queried dimensions/month | 1,185 |
 
-Vectorize formula: `(queries + stored vectors) × dimensions`. Inference is the binding limit. Every allowance is shared with other projects in the account.
+Vectorize formula: `(queries + stored vectors) × dimensions`. Inference is the binding limit. Every allowance is shared with other projects in the account. Ledger sums grow with the day's rows, so many reference-only turns could pass 1,000 rows read per turn. FEA-11 measures it; a stored daily total is the fallback.
 
 ## Budget controls
 
 | Control | Rule |
 |---|---|
-| Guided pool | 8,000 Neurons per UTC day |
-| Safety pool | 1,000 Neurons, used only for safety assessment when the guided pool is empty; about 47 worst-case checks at 21 Neurons |
+| Guided pool | 8,000 Neurons per accounting day |
+| Safety pool | 1,000 Neurons, used only for safety assessment when the guided pool refuses. At least 13 checks of the largest size; more when they settle lower |
 | Unallocated margin | 1,000 Neurons |
-| Reservation | 200 Neurons per turn before any inference |
-| Settlement | Release the difference between 200 and actual or estimated use |
+| Ledger | One row per reservation; statements and states in [DATA_MODEL](DATA_MODEL.md#budget-ledger) |
 | Per session, per request | Limits in [TRD](TRD.md#request-limits) |
-| Retry | Included in the 200 |
-| Exhaustion | Stop new guidance, keep browsing and support |
+| Refusal | `BUSY`, `BUDGET_EXHAUSTED` or `UNAVAILABLE`, as defined below |
 
-Reservation is one statement:
+### What the ledger does and does not promise
 
-```sql
-UPDATE budget_counters
-SET used = used + :cost
-WHERE day_utc = :day AND pool = :pool AND used + :cost <= cap;
-```
+| Layer | Statement |
+|---|---|
+| Admission | A reservation or extension is granted only if open reservations, recorded use and the new amount fit the cap together. This holds under concurrency |
+| Accounting | Recorded use never decreases, is counted once per turn, and is never optimistic |
+| Unexpected use | If a provider reports more than was reserved, the full amount is recorded, even above the cap. The spending already happened; recording it does not prevent it |
+| Stop | That turn is marked as a discrepancy. Guided inference stops for every visitor, on every day, until a maintainer reconciles it. The safety pool keeps working within its own cap |
+| Provider bound | Whether use can exceed a reservation at all depends on the model's verified cost profile. Until then, staying under 8,000 is an intention, not a proven property |
 
-One changed row means granted. Zero rows, or any error, means refused.
+Example, reproduced in the audit and again in G1-C: with 7,800 used and 200 reserved, a report of 330 records 8,130 against a cap of 8,000 and stops guidance.
+
+### Settlement rules
+
+| Event | Recorded use |
+|---|---|
+| All started calls reported use | The reported total for the turn |
+| Any started call has no usable report: cancel, timeout, provider error, broken stream, or a report of zero | The whole reservation |
+| No call was started | Zero. This is the only path to zero |
+| Same report again, or a lower one | No change |
+| A higher reliable report later | Raised to it |
+| Process dies | The reservation stays held, and is later settled at its full amount |
+
+A usage report is always the **cumulative total for the turn**, never an increment. The Worker adds up its calls. If one call has no report but the known part already exceeds the reservation, the known part is reported so the overage is seen.
+
+### Refusals
+
+| Cause | Code |
+|---|---|
+| Would fit if open reservations closed | `BUSY` with `retry_after_s`, 10 s provisionally |
+| Recorded use plus this request exceeds the cap on its own | `BUDGET_EXHAUSTED` with `resets_at` |
+| Unreconciled discrepancy, or a ledger error | `UNAVAILABLE` |
+
+Reservations open for more than 5 minutes count as used, not as temporary pressure, because no live request lasts that long.
 
 ### Race conditions
 
 | Case | Result |
 |---|---|
-| Many requests at once | SQLite serialises writes, so the cap holds. A local test with 20 threads and 200 attempts granted exactly 40. D1 is tested in FEA-11 |
-| Crash after reservation | Budget stays reserved until reset. Safe direction |
-| Turn spans 00:00 UTC | Settles against the day it reserved |
-| First request of the day | `INSERT OR IGNORE` creates the row, then the update runs |
-| Another project uses the account | Provider may fail before our cap. Handled as `QUOTA_EXHAUSTED` |
-| Counter disagrees with provider | Provider total is checked daily during beta; lower the cap if ours is under |
+| Many requests at once | SQLite serialises writes, so admissions cannot share the same headroom. Checked locally; remote D1 is FEA-11 |
+| Cap lowered during the day | Nothing is lost; new work is refused until the total fits |
+| Another project uses the account | The provider may fail before our cap. Handled as `QUOTA_EXHAUSTED` |
+| Our total is below the provider's | Compared daily during beta. Pause guidance and lower the cap by the gap |
+
+### Day boundary
+
+A turn belongs to the day it was reserved, whatever time it finishes. The provider counts use when its calls run. So turns reserved just before 00:00 UTC and just after it draw on two of our days but can land in one provider day: a local test reserved 16,000 Neurons around midnight against a provider allowance of 10,000 (FEAF-011, MEDIUM). A ledger does not remove this. On Workers Free the provider then refuses calls, which is an availability problem and not a cost. A short shutdown before midnight was suggested; it is not adopted because nothing shows it matches the provider's real reset. `DEFERRED_CLOUD`, FEA-10.
 
 ## What does not count as a cap
 
@@ -121,6 +181,10 @@ Alerts, dashboards and rate limiting do not stop spend. Cloudflare's documented 
 
 The connected Cloudflare access belonged to a different account, so the plan and billing state of the intended project account are **unverified** (OD-02). Until the owner confirms the account is on Workers Free, inference stays off (CST-04).
 
+## Why the report's figure changed
+
+The research report estimated 120 to 155 daily users. Its primary model was retired on 2026-11-20; its turn had no safety or validation call; and it used the whole allowance with no margin.
+
 ## Unknowns
 
-Real token counts, reasoning overhead, Vectorize behaviour at the free limit, whether some models need a payment method, CPU per turn, other usage in the account, and human review costs. Reviewer time is not free and is not in the INR 0 figure.
+Real token counts, reasoning overhead, provider usage fields and whether use can exceed the requested maximum, the provider's reset behaviour, Vectorize at the free limit, whether some models need a payment method, CPU per turn, other usage in the account, and human review costs. Reviewer time is not free and is not in the INR 0 figure.

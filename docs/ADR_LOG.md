@@ -1,6 +1,6 @@
 # ADR log — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation, pending coordinator review | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
 
 States: `PROPOSED`, `ACCEPTED`, `CONDITIONAL`, `SUPERSEDED`, `REJECTED`. `CONDITIONAL` means the decision is the working baseline and becomes final when its named condition is met.
 
@@ -103,6 +103,7 @@ Proposed responsive web first; native app later. Pending audience research.
 - Consequences: a crash leaves the larger reservation in place until 00:00 UTC, which is the safe direction.
 - Evidence: [COST_MODEL](COST_MODEL.md).
 - Condition: FEA-10 and FEA-11. Review trigger: counter contention or a second inference provider.
+- Status note 2026-12-24: `SUPERSEDED` by ADR-016 for the counter and ADR-017 for the amount. Reserving before spending is kept.
 
 ## ADR-012: No AI Gateway in the MVP
 
@@ -143,6 +144,51 @@ Proposed responsive web first; native app later. Pending audience research.
 - Consequences: no age verification or identity collection is specified.
 - Evidence: [PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md).
 - Review trigger: legal advice.
+
+## ADR-016: Reservation ledger with monotonic settlement
+
+- Date / status / owner: 2026-12-24 / `CONDITIONAL`; direction approved by the owner in [G1-R approval](G1_R_APPROVAL.md) / architecture
+- Context: the single counter of ADR-011 could not tell reservations apart. Settling twice let use pass the cap unseen, use above a reservation was lost, and cancelled calls were recorded as almost free (FEAF-004). The first ledger proposal kept its first report even when that was zero (G1R-002), and had no rule for an overage or for deleting rows (G1R-001, G1R-006).
+- Alternatives: keep the counter (rejected, defects reproduced twice); first report wins (rejected, hides later use); let settlement fail above the cap (rejected, hides real use); Durable Object counter (kept as the fallback if D1 fails FEA-11).
+- Decision: one row per turn. Admission is one atomic statement over open reservations plus recorded use. Settlement takes cumulative reports and never lowers recorded use. Missing or zero reports after a call are charged at the reservation. Use above a reservation is recorded in full and stops guidance until a maintainer reconciles it. Closed rows are deleted after 30 days.
+- Ambiguity resolved: the audit says a settled ID ignores later settlements and also that use is the maximum reported. Both hold because repeated or lower reports change nothing, while a higher reliable report raises recorded use.
+- Consequences: the cap governs admission, not what a provider does afterwards. Unknown use makes the service stop earlier. One unexplained overage pauses guidance for everyone until a person acts.
+- Evidence: [COST_MODEL](COST_MODEL.md#budget-controls), [DATA_MODEL](DATA_MODEL.md#budget-ledger), [G1-C report](G1_C_CORRECTION_REPORT.md#targeted-checks).
+- Supersedes: ADR-011, the counter.
+- Condition: FEA-10, and FEA-11 on remote D1. Review trigger: ledger sums exceed the row budget, or any production discrepancy.
+
+## ADR-017: Reservations sized from the final request, in stages
+
+- Date / status / owner: 2026-12-24 / `CONDITIONAL`; direction approved by the owner / architecture
+- Context: 200 Neurons per turn was not a worst case (FEAF-006), and the experiment's estimate did not measure the prompt that was built (G1R-004). The generation prompt is unknown until retrieval ends.
+- Alternatives: a larger fixed amount (wasteful, still a guess); one estimate at admission (must guess the evidence size); a tokenizer in the Worker (CPU cost, and tied to one model).
+- Decision: reserve safety and embedding first. After retrieval, build the request, price it and extend the reservation before generation and validation. Extend again for the one permitted regeneration. A refused extension means the calls do not run. Enforce byte limits. A model with any unknown cost element is not used.
+- Consequences: more D1 writes. Fewer turns can run at once, so `BUSY` is more common. One token per byte is provisional.
+- Evidence: [COST_MODEL](COST_MODEL.md#reservation-size).
+- Supersedes: ADR-011, the amount.
+- Condition: verified cost profile, FEA-10 and FEA-13. Review trigger: model selection (ADR-013) or any use above a reservation.
+
+## ADR-018: Four explicit safety states
+
+- Date / status / owner: 2026-12-24 / `CONDITIONAL`; direction approved by the owner / architecture with the safety reviewer
+- Context: the specification said support is never refused, but an indirect signal from a visitor without a session, or with both pools empty, was refused and never assessed. Nothing told the visitor (FEAF-008, raised to HIGH in the audit).
+- Alternatives: narrow the promise to a support link (rejected, a link is not an assessment); assess everyone without limits (rejected, bots would drain the budget); keyword screening only (rejected by G0).
+- Decision: screen matched, assessed, not assessed, offline. Static support and the screen need no inference, session or budget. When the assessment cannot run, the reply says so. Refusals do not use the guidance allowance (G1R-003).
+- Consequences: some indirect distress will still go unassessed, and this is now visible rather than hidden. Whether that is acceptable is not an engineering decision.
+- Evidence: [SAFETY_AND_ESCALATION](SAFETY_AND_ESCALATION.md#safety-states).
+- Supersedes: none.
+- Condition: SFT-01 before public release. Review trigger: reviewer findings, or an age-eligibility decision.
+
+## ADR-019: POST-only private search, tracing off
+
+- Date / status / owner: 2026-12-24 / `CONDITIONAL`; direction approved by the owner / architecture
+- Context: search text in the URL was kept by the local trace store even with query redaction on (FEAF-010). `observability.enabled` controls logs, not traces (G1R-007).
+- Alternatives: keep GET with redaction (rejected, it failed locally); redirect GET to POST (rejected, the text is already in the URL).
+- Decision: `POST /api/verses/search` only. Traces, invocation logs and Workers Issues are explicitly off. Logs use a field allow-list.
+- Consequences: searches cannot be bookmarked or shared by link, and debugging has less data.
+- Evidence: [PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md#observability), Cloudflare documentation checked 2026-12-24.
+- Supersedes: none.
+- Condition: FEA-14 on the deployed platform. Review trigger: a request to turn tracing on, or a change in Cloudflare's defaults.
 
 ## Template
 

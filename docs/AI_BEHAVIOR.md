@@ -1,6 +1,6 @@
 # AI behavior and interfaces — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation, pending coordinator review | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
 
 ## Response anatomy
 
@@ -28,12 +28,24 @@ The model receives evidence and returns structured segments. It never supplies d
 - Say so when no relevant source exists. Silence is better than an invented verse.
 - Match the user's language. Hindi output carries the label from ADR-006.
 
+### Kinds of generated text
+
+| What it is | `kind` | `basis` | Evidence |
+|---|---|---|---|
+| Scriptural explanation: what a verse says | `explanation` | `scripture` | At least one claim, each with passage IDs |
+| Attributed commentary: what a named commentator says | `explanation` | `commentary` | As above, and a commentary passage |
+| AI-assisted synthesis: drawing on several passages | `explanation` | `synthesis` | As above |
+| General reflection: empathy, a question, a small next step | `reflection` | `none` | None, so it may not say what a verse, text or tradition says |
+
+An `explanation` with no claims, or a claim with no passage IDs, is rejected before the validator model runs. A `reflection` that makes a scriptural claim is rejected as an unlisted claim. It is shown as a reflection, never as an interpretation.
+
 ## Evidence controls
 
-Citation checks alone do not show that a claim is supported. Eight separate controls apply:
+Citation checks alone do not show that a claim is supported. Nine separate controls apply:
 
 | Control | Method | On failure |
 |---|---|---|
+| Evidence listed | Every explanation has a claim, every claim has passage IDs | Reject segment |
 | Citation exists | Passage ID is in this request's bundle | Reject segment |
 | Quotation integrity | Quoted spans match stored text; otherwise not allowed in model text | Reject segment |
 | Source attribution | Named translator or edition matches the passage | Reject segment |
@@ -43,7 +55,7 @@ Citation checks alone do not show that a claim is supported. Eight separate cont
 | Contradiction | Validator flags claims the passages contradict | Reject segment |
 | Unlisted claims | Validator flags doctrinal statements with no claim entry | Reject segment |
 
-The first four are deterministic. The last four depend on a model and will miss some errors. Their false-accept rate is measured in FEA-08 and reported, not assumed to be zero.
+The first five are deterministic. They show that evidence is named, not that it supports the claim. The last four depend on a model and will miss some errors. Their false-accept rate is measured in FEA-08 and reported, not assumed to be zero.
 
 A claim is any statement about what a verse, text, tradition or teacher says. Empathy and practical suggestions need no citation but still pass the safety check.
 
@@ -64,12 +76,13 @@ interface CallContext {
   signal: AbortSignal;        // client disconnect or stage timeout
   timeoutMs: number;
 }
-interface Usage { inputTokens: number; outputTokens: number; milliNeurons: number; estimated: boolean }
+// As reported by the provider for one call. null means no usable report; it never means zero.
+interface Usage { inputTokens: number; outputTokens: number; milliNeurons: number }
 
 type PortErrorCode =
   | "TIMEOUT" | "CANCELLED" | "RATE_LIMITED" | "QUOTA_EXHAUSTED"
   | "UNAVAILABLE" | "MODEL_RETIRED" | "INVALID_OUTPUT" | "INCOMPATIBLE_VERSION";
-type Result<T> = { ok: true; value: T } | { ok: false; code: PortErrorCode; retryable: boolean };
+type Result<T> = { ok: true; value: T } | { ok: false; code: PortErrorCode; retryable: boolean; usage: Usage | null };
 
 interface EvidenceBundle {
   verseId: string;
@@ -85,24 +98,23 @@ interface EvidenceBundle {
 }
 interface Ranked { chunkId: string; passageId: string; rank: number; score: number }
 
-interface DraftSegment {
-  kind: "explanation" | "reflection" | "limitation";
-  text: string;
-  claims: { text: string; passageIds: string[] }[];
-}
+interface Claim { text: string; passageIds: [string, ...string[]] }
+type DraftSegment =
+  | { kind: "explanation"; basis: "scripture" | "commentary" | "synthesis"; text: string; claims: [Claim, ...Claim[]] }
+  | { kind: "reflection" | "limitation"; basis: "none"; text: string; claims: [] };
 
 interface LLMProvider {
   readonly modelVersion: string;
   generate(
     input: { system: string; evidence: EvidenceBundle[]; message: string; history: { role: "user" | "assistant"; text: string }[]; lang: Lang; maxOutputTokens: number },
     ctx: CallContext,
-  ): Promise<Result<{ segments: DraftSegment[]; usage: Usage }>>;
+  ): Promise<Result<{ segments: DraftSegment[]; usage: Usage | null }>>;
 }
 
 interface EmbeddingProvider {
   readonly embeddingVersion: string;
   readonly dimensions: number;
-  embed(input: { texts: string[]; purpose: "query" | "document" }, ctx: CallContext): Promise<Result<{ vectors: number[][]; usage: Usage }>>;
+  embed(input: { texts: string[]; purpose: "query" | "document" }, ctx: CallContext): Promise<Result<{ vectors: number[][]; usage: Usage | null }>>;
 }
 
 interface CorpusRepository {
@@ -118,19 +130,35 @@ interface GraphRetriever { expand(input: { conceptIds: string[]; excludeVerseIds
 type SafetyLevel = "ordinary" | "distress" | "ambiguous" | "acute" | "abuse" | "medical" | "dangerous_request";
 interface SafetyAssessment {
   signals(message: string): { level: SafetyLevel | "none"; ruleIds: string[] };   // local, synchronous, no provider
-  assess(input: { message: string; history: string[]; lang: Lang }, ctx: CallContext): Promise<Result<{ level: SafetyLevel; uncertain: boolean; usage: Usage }>>;
+  assess(input: { message: string; history: string[]; lang: Lang }, ctx: CallContext): Promise<Result<{ level: SafetyLevel; uncertain: boolean; usage: Usage | null }>>;
 }
+type SafetyState = "SCREEN_MATCHED" | "ASSESSED" | "SAFETY_UNAVAILABLE" | "OFFLINE";
 
 interface GroundingValidator {
   validate(
     input: { segments: DraftSegment[]; evidence: EvidenceBundle[]; lang: Lang },
     ctx: CallContext,
-  ): Promise<Result<{ verdicts: { index: number; accepted: boolean; reasons: ("UNKNOWN_CITATION" | "QUOTE_MISMATCH" | "MISATTRIBUTED" | "UNSUPPORTED" | "CONTRADICTED" | "OVERCERTAIN" | "UNSAFE")[] }[]; usage: Usage }>>;
+  ): Promise<Result<{ verdicts: { index: number; accepted: boolean; reasons: ("MISSING_EVIDENCE" | "UNKNOWN_CITATION" | "QUOTE_MISMATCH" | "MISATTRIBUTED" | "UNSUPPORTED" | "CONTRADICTED" | "OVERCERTAIN" | "UNSAFE")[] }[]; usage: Usage | null }>>;
 }
 
+interface CostProfile {       // every field verified for the configured model, or chat stays disabled
+  inputRate: number;          // Neurons per million tokens
+  outputRate: number;
+  maxBillableOutputTokens: number;   // includes reasoning when billed
+  overheadTokens: number;
+  minimumMilliNeurons: number;
+  safetyMargin: number;       // at least 1
+}
+interface Reservation { id: string; day: string; pool: "guided" | "safety" }
+type BudgetRefusal =
+  | { granted: false; reason: "BUSY"; retryAfterS: number }
+  | { granted: false; reason: "BUDGET_EXHAUSTED"; resetsAt: string }
+  | { granted: false; reason: "UNAVAILABLE" };
 interface BudgetGuard {
-  reserve(input: { pool: "guided" | "safety"; milliNeurons: number }): Promise<{ granted: true; reservationDay: string } | { granted: false; resetsAt: string }>;
-  settle(input: { pool: "guided" | "safety"; reservationDay: string; reserved: number; used: number }): Promise<void>;
+  reserve(input: { pool: "guided" | "safety"; milliNeurons: number }): Promise<{ granted: true; reservation: Reservation } | BudgetRefusal>;
+  invoke(reservation: Reservation): Promise<boolean>;                 // before the first provider call
+  extend(reservation: Reservation, totalMilliNeurons: number): Promise<{ granted: true } | BudgetRefusal>;
+  settle(reservation: Reservation, reportedTotal: number | null): Promise<void>;   // cumulative for the turn
 }
 ```
 
@@ -140,11 +168,12 @@ interface BudgetGuard {
 |---|---|
 | Errors | Returned as `Result`, never provider exceptions. `QUOTA_EXHAUSTED` and `MODEL_RETIRED` are never retried |
 | Cancellation | Every call honours `signal`; a cancelled call returns `CANCELLED` |
-| Timeouts | From the API contract; set by the orchestrator |
-| Retries | One regeneration after failed validation, already counted in the reservation. No automatic retries; a failed safety assessment means no generated guidance |
+| Timeouts | The time left under the [shared deadline](API_CONTRACT.md#shared-deadline); set by the orchestrator |
+| Budget | No provider call starts without a granted reservation that covers its final request |
+| Retries | One regeneration after failed validation, only with a granted extension and enough time. No automatic retries; a failed safety assessment means no generated guidance |
 | Privacy | Adapters do not log input or output. Only models listed as zero data retention are eligible |
-| Usage | Provider token counts when returned, otherwise an upper estimate marked `estimated` |
-| Mocking | Each port has one in-memory fake that can return every error code |
+| Usage | Provider counts when returned, otherwise `null`, including on errors and cancellation. An adapter never invents a figure or reports zero for an unknown |
+| Mocking | Each port has one in-memory fake that can return every error code. The provider fake can also bill more than was reserved, omit usage, or report it late |
 | Compatibility | Version strings are compared with `corpus_meta` at startup; a mismatch disables chat |
 
 ### Ownership and defaults
@@ -153,13 +182,13 @@ interface BudgetGuard {
 |---|---|---|
 | `LLMProvider` | Workers AI | Output parsed and schema-checked in the Worker |
 | `EmbeddingProvider` | Workers AI | Applies task prefixes when the model needs them |
-| `CorpusRepository` | D1 | Read only |
+| `CorpusRepository` | D1 | No write methods |
 | `LexicalRetriever` | D1 FTS5 | Parameterised queries only |
 | `VectorStore` | Vectorize | IDs and scores only |
 | `GraphRetriever` | D1 | Depth fixed at 1 |
 | `SafetyAssessment` | Local rules plus Workers AI | `signals` works with no provider |
 | `GroundingValidator` | Local checks plus Workers AI | Deterministic checks run first |
-| `BudgetGuard` | D1 | Fails closed: an error means not granted |
+| `BudgetGuard` | D1 | Fails closed: an error means not granted. SQL in [DATA_MODEL](DATA_MODEL.md#budget-ledger) |
 
 Cloudflare's JSON Mode does not guarantee schema compliance, does not support streaming, and does not list the leading candidates. The Worker therefore validates structure itself and treats malformed output as `INVALID_OUTPUT`.
 
@@ -176,7 +205,7 @@ No model is selected (ADR-013). Prices are Neurons per million tokens, checked 2
 | `@cf/qwen/qwen3.8-27b` | 40,909 | 290,909 | Too expensive for the free allowance |
 | `@cf/qwen/qwen3-30b-a3b-fp8` | n/a | n/a | Retired 2026-11-20. Still in the price table, so do not infer availability from it |
 
-Reasoning tokens are billed as output. FEA-07 must turn reasoning off or count it.
+Reasoning tokens are billed as output. FEA-07 must turn reasoning off or count it. A model whose reasoning cannot be bounded is not eligible (ADR-017).
 
 ## Comparison method
 
