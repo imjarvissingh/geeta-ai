@@ -28,6 +28,8 @@ export interface Corpus {
     lang: string;
     text: string;
     verseId: string;
+    /** "synthetic" for invented text. For a real source, the reference of the review record. */
+    reviewedBy: string;
   }[];
   concepts: Row[];
   aliases: Row[];
@@ -35,6 +37,7 @@ export interface Corpus {
   situationEdges: Row[];
 }
 
+export const SYNTHETIC_REVIEWER = "synthetic";
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 export const splitSql = (sql: string) =>
@@ -51,7 +54,10 @@ export function registry(text = read("docs/CORPUS_SOURCE_REGISTRY.md")): Map<str
   );
 }
 
-/** Rights gate. Real sources need approval in the registry; synthetic ones may never mix with them. */
+/**
+ * Rights gate. Real sources need approval in the registry; synthetic ones may never mix with them. The reviewer field
+ * is checked for contradictions only: a name there is no evidence of a review, and never replaces registry approval.
+ */
 export function assertPublishable(corpus: Corpus, approved = registry()) {
   const synthetic = corpus.version.startsWith("synthetic-");
   for (const s of corpus.sources) {
@@ -66,6 +72,15 @@ export function assertPublishable(corpus: Corpus, approved = registry()) {
   const editions = new Set(corpus.editions.map((e) => e.id));
   if (corpus.editions.some((e) => !known.has(e.sourceId)) || corpus.passages.some((p) => !editions.has(p.editionId)))
     throw new Error("a passage has no listed source");
+  const reviewers = [
+    ...corpus.passages.map((p) => p.reviewedBy),
+    ...corpus.verseEdges.map((r) => r[4]),
+    ...corpus.situationEdges.map((r) => r[3]),
+  ].map((r) => String(r ?? "").trim());
+  if (synthetic && reviewers.some((r) => r !== SYNTHETIC_REVIEWER))
+    throw new Error("synthetic text cannot name a reviewer");
+  if (!synthetic && reviewers.some((r) => !r || r.toLowerCase().startsWith(SYNTHETIC_REVIEWER)))
+    throw new Error("a passage or edge has no review record");
 }
 
 const literal = (v: string | number | null) =>
@@ -102,7 +117,7 @@ export function publishSql(corpus: Corpus): { sql: string; manifest: string } {
     ...insert("edition_verse_mappings", corpus.mappings),
     ...insert(
       "passages",
-      corpus.passages.map((p) => [p.id, p.editionId, p.kind, p.lang, p.text, sha(p.text), "synthetic"]),
+      corpus.passages.map((p) => [p.id, p.editionId, p.kind, p.lang, p.text, sha(p.text), p.reviewedBy]),
     ),
     ...insert(
       "passage_verses",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { after, test } from "node:test";
-import { publishSql, splitSql } from "../../corpus/publish.ts";
+import { assertPublishable, type Corpus, publishSql, splitSql } from "../../corpus/publish.ts";
 import { syntheticCorpus } from "../../corpus/synthetic.ts";
 import { d1Corpus, LEXICAL_SQL, RESOLVE_SQL } from "../../src/worker/adapters/d1-corpus.ts";
 import { ftsQuery } from "../../src/worker/retrieval/search.ts";
@@ -107,12 +107,62 @@ test("concepts: aliases in three languages reach the same concept; expansion is 
   assert.ok(next.every((v) => !all.some((a) => a.verseId === v.verseId)));
 });
 
-test("every corpus table refuses writes after publication", async () => {
+test("every ordinary corpus table refuses writes after publication", async () => {
   const tables = [...read("migrations/corpus/0001_schema.sql").matchAll(/CREATE TABLE (\w+)/g)].map((m) => m[1]);
   assert.ok(tables.length >= 11);
   for (const t of tables) await assert.rejects(db.prepare(`DELETE FROM ${t}`).run(), /read only/, t);
   await assert.rejects(db.prepare("UPDATE passages SET text = 'x'").run(), /read only/);
   await assert.rejects(db.prepare("INSERT INTO verses VALUES ('x', 1, 9999, NULL, NULL)").run(), /read only/);
+});
+
+/** The limit of the locks, stated as a test so that nobody has to rediscover it. See docs/DATA_MODEL.md. */
+test("the full-text index is not locked, and the comparing check is what finds a change to it", async () => {
+  const other = await databases();
+  try {
+    const c = other.corpus;
+    const check = () => c.prepare("INSERT INTO chunks_fts(chunks_fts, rank) VALUES('integrity-check', 1)").run();
+    await assert.rejects(c.prepare("CREATE TRIGGER t BEFORE INSERT ON chunks_fts BEGIN SELECT 1; END").run());
+    await check();
+    await c.prepare("INSERT INTO chunks_fts(rowid, search_text) VALUES (999999, 'drift')").run();
+    await assert.rejects(check());
+    // The passage a visitor reads comes from the locked table, so drift can only change what is found.
+    await c.prepare("INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild')").run();
+    await check();
+  } finally {
+    await other.mf.dispose();
+  }
+});
+
+test("publication: a reviewer is recorded per passage, and never invented", () => {
+  const s = syntheticCorpus();
+  /** The shape of a real corpus, still with invented text, against an invented registry. */
+  const real = (by: string | null): Corpus => ({
+    ...s,
+    version: "corpus-1",
+    sources: s.sources.map((x) => ({
+      ...x,
+      id: x.id.replace("SYN", "SRC"),
+      rightsRecordUrl: "https://example.org/record",
+    })),
+    editions: s.editions.map((e) => ({ ...e, sourceId: e.sourceId.replace("SYN", "SRC") })),
+    passages: s.passages.map((p) => ({ ...p, reviewedBy: by as string })),
+    verseEdges: s.verseEdges.map((r) => r.with(4, by)),
+    situationEdges: s.situationEdges.map((r) => r.with(3, by)),
+  });
+  const good = real("review-0001");
+  const approved = new Map(good.sources.map((x) => [x.id, "APPROVED_FOR_INGESTION"]));
+  assert.doesNotThrow(() => assertPublishable(good, approved));
+  for (const label of ["", "  ", "synthetic", "Synthetic reviewer", null])
+    assert.throws(() => assertPublishable(real(label), approved), /no review record/, String(label));
+  const last = { ...good, verseEdges: good.verseEdges.map((r, i, all) => (i === all.length - 1 ? r.with(4, "") : r)) };
+  assert.throws(() => assertPublishable(last, approved), /no review record/);
+  // A name in the field does not replace registry approval, and the real registry approves nothing yet.
+  assert.throws(() => assertPublishable(good), /not approved in the source registry/);
+  assert.throws(() => publishSql(good), /not approved in the source registry/);
+  const claimed = { ...s, passages: s.passages.map((p) => ({ ...p, reviewedBy: "A Person" })) };
+  assert.throws(() => publishSql(claimed), /cannot name a reviewer/);
+  // What is written is the passage's own field.
+  assert.equal(publishSql(s).sql.includes("review-0001"), false);
 });
 
 test("the comparing integrity check catches an index that disagrees with its table", async () => {

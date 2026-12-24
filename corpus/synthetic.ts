@@ -3,7 +3,7 @@
  * commentary from any source is present, and the sentences describe nothing in the real text. Verse counts follow the
  * two numbering schemes in docs/DATA_MODEL.md so that references can be tested.
  */
-import type { Corpus, Row } from "./publish.ts";
+import { type Corpus, type Row, SYNTHETIC_REVIEWER } from "./publish.ts";
 
 const CHAPTERS = [47, 72, 43, 42, 29, 47, 30, 28, 34, 42, 55, 20, 34, 27, 20, 24, 28, 78]; // ch13-34, 700 in total
 
@@ -117,6 +117,7 @@ export function syntheticCorpus(version = "synthetic-1", seed = 20261224): Corpu
         lang: e.lang,
         text,
         verseId: v.id,
+        reviewedBy: SYNTHETIC_REVIEWER,
       });
     }
 
@@ -125,7 +126,7 @@ export function syntheticCorpus(version = "synthetic-1", seed = 20261224): Corpu
     passages
       .filter((p) => p.editionId === "syn-alpha" && p.text.includes(` ${aliases[0]} `))
       .slice(0, 12)
-      .map((p, i): Row => [id, p.verseId, (12 - i) / 12, p.id, "synthetic"]),
+      .map((p, i): Row => [id, p.verseId, (12 - i) / 12, p.id, SYNTHETIC_REVIEWER]),
   );
   return {
     version,
@@ -153,6 +154,6 @@ export function syntheticCorpus(version = "synthetic-1", seed = 20261224): Corpu
       ...SITUATIONS.flatMap(([id, , a]) => byAlias(id, a)),
     ],
     verseEdges: edges,
-    situationEdges: SITUATIONS.flatMap(([id, , , c]) => c.map((k): Row => [id, k, 0.8, "synthetic"])),
+    situationEdges: SITUATIONS.flatMap(([id, , , c]) => c.map((k): Row => [id, k, 0.8, SYNTHETIC_REVIEWER])),
   };
 }
