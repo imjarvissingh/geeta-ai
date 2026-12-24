@@ -203,6 +203,7 @@ macOS on Apple silicon, Node 24.16.0, fresh copy installed from the lockfile.
 
 - Counts are from the test runner, which also counts groups. The 10 browser entries are 6 scenarios: two in each of three browsers.
 - Suites: unit, database, ledger concurrency, API, streaming, privacy, local-only and browser. Semantic evaluation is separate and does not exist yet.
+- One browser run failed before it reached the application: the test runtime timed out connecting to its own local server while three browsers started. The trace points to a 250 ms connection limit in Node. The harness now allows 5 s and cleans up after a failed start. Three browser runs at once, with the integration suite, then passed. The failure was not reproduced on purpose.
 - Line coverage was not measured.
 
 - **Evaluation.** The 197 evaluation cases remain **unexecuted** as evaluations. Test names that quote an EVAL number check that case's mechanical rule against mocks.
