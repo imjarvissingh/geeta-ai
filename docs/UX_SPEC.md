@@ -1,6 +1,6 @@
 # UX specification — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation, pending coordinator review | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
 
 Specification only. No components exist.
 
@@ -45,14 +45,28 @@ Commentary stays collapsed until opened.
 | Ambiguous reference | The verse shown plus the alternative numbering | For example 13.5 in the two schemes |
 | Ambiguous query | One clarifying question | |
 | No relevant sources | An honest statement and a link to browse | No invented verse |
+| Cards only | Verse cards, and "I could not write guidance this time" | `done` with `cards_only`. A useful result, not an error screen |
 | Safety support | Support view | From `support`; focus moves to its heading |
-| Quota exhausted | "AI guidance is paused until 05:30 IST" with browsing and support | 00:00 UTC reset |
+| Message not assessed | "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust", with contacts, then the cause | `SAFETY_UNAVAILABLE`. Shown before any cause message; input kept. Wording is a placeholder until SFT-01 |
+| Busy | "Many people are asking right now. You can try again in a few seconds" | `BUSY`. Send enabled after `retry_after_s`; never says the day is used up |
+| Quota exhausted | "AI guidance is paused until 05:30 IST" with browsing and support | `BUDGET_EXHAUSTED`; 00:00 UTC reset |
+| Too many requests | When the visitor can write again | `RATE_LIMITED` |
+| Verification needed | The bot check, with the message kept | `VERIFICATION_REQUIRED` |
 | Provider outage | Verse cards if available, a retry button, support link | No automatic retry |
-| Offline | Browse cached approved verses; chat disabled with a reason | Never caches chat |
+| Offline | Browse cached approved verses; chat disabled with a reason; support page if cached; "Messages cannot be checked while you are offline" | Never caches chat. A first visit offline has nothing cached |
 | Local history | Off; turning it on explains what is stored and where | PRV-04 |
 | Session clearing | One action clears memory, local history and the session cookie | Confirms what was cleared |
 | Feedback | Helpful or not, plus one reason from a fixed list | No text box |
 | Input errors | Message next to the field, linked with `aria-describedby` | Input is preserved |
+
+Errors for messages whose safety value is `ASSESSED` show the cause and the ordinary support link, without the "not checked" text.
+
+### Offline support page
+
+- The service worker stores the final address `/support` only. `/support.html` maps to it, and links use `/support`. Browsers refuse a redirected cached response for a page load, which is what broke it in Chromium and WebKit.
+- Each good online load replaces the stored copy, so a damaged or old one repairs itself.
+- Installation counts as successful only if the support page and everything it needs are stored.
+- Checked in Chromium, Firefox and WebKit before every release. Real asset hosting is checked again once deployed.
 
 ## Accessibility verification
 

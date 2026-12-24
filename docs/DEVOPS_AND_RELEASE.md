@@ -1,6 +1,6 @@
 # DevOps and release — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction | Date: 2026-12-24
 
 ## Requirements
 
@@ -28,10 +28,35 @@ No placeholder jobs are added for checks that cannot run.
 
 Local first. A preview and production environment, with separate databases and secrets, are created only after authorization. Preview shares the account's free quota, so it uses stubbed inference by default.
 
+Session cookies use the `__Host-` prefix and `Secure`. WebKit does not keep them on `http://localhost`, though Chromium and Firefox do. Test sessions in WebKit over local HTTPS. Do not weaken the cookie (FEAF-019).
+
+### Observability settings
+
+Required in every environment, once a Worker exists. Checked against Cloudflare documentation on 2026-12-24:
+
+```toml
+send_metrics = false
+
+[observability]
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+[observability.traces]
+enabled = false
+
+[observability.issues]
+enabled = false
+```
+
+Tracing is off because `traces.enabled` is false. `observability.enabled` alone says nothing about tracing. Cloudflare says it plans to change that, so the trace switch is always written out. What each system may hold is in [PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md#observability).
+
 ## Release order
 
 Checks pass, evaluation and reviews recorded, owner approval, database backup, migration, deploy, smoke test, observe. Rollback: previous Worker version, or previous corpus binding.
 
 ## Operations
 
-Metrics are counts, durations and codes. A switch disables generation while keeping browsing and support. Alerts inform people and are not spending limits.
+Metrics are counts, durations and codes. Scheduled jobs settle abandoned reservations hourly, and close and delete ledger rows daily. Alerts fire on any budget discrepancy and on ledger rows left unclosed for 30 days. A switch disables generation while keeping browsing and support. Alerts inform people and are not spending limits.

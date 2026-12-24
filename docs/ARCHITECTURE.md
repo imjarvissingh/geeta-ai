@@ -1,6 +1,6 @@
 # Architecture — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation, pending coordinator review | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
 
 Target design for review. No component exists and no Cloudflare resource has been created.
 
@@ -44,7 +44,7 @@ flowchart TB
             V[Citation and grounding validation]
             F[Feedback]
         end
-        DC[(D1 corpus, read only)]
+        DC[(D1 corpus, no writes by request code)]
         DO[(D1 operations)]
         VX[(Vectorize)]
         AI[Workers AI]
@@ -78,11 +78,13 @@ sequenceDiagram
     alt Acute signal
         W-->>B: support, done
     else Continue
-        W->>D: Session check and budget reservation
+        W->>D: Limits, session, reserve safety and embedding
         W-->>B: status
         W->>M: Contextual safety assessment
         alt Support needed
             W-->>B: support, done
+        else Assessment could not run
+            W-->>B: error, not assessed, support link
         else Safe to continue
             par Lexical
                 W->>D: References, FTS5, aliases
@@ -92,6 +94,8 @@ sequenceDiagram
             end
             W->>D: Load verified bundles
             W-->>B: citations
+            W->>W: Build the final prompt and price it
+            W->>D: Extend the reservation
             W->>M: Generate structured segments
             W->>W: Check schema, citations, quotations
             W->>M: Check grounding and safety
@@ -102,7 +106,7 @@ sequenceDiagram
     end
 ```
 
-Deterministic safety runs before bot and budget checks, so those controls can never block support. The contextual assessment costs inference, so it runs after them. This refines the order in the assignment and keeps its intent.
+Deterministic safety runs before bot and budget checks, so those controls cannot block it. The contextual assessment costs inference, so it runs after them and can be blocked. When it is, the reply says the message was not assessed; see [safety states](SAFETY_AND_ESCALATION.md#safety-states). The full order is in [API_CONTRACT](API_CONTRACT.md#order-of-work).
 
 ## Data flow and trust boundaries
 
@@ -161,10 +165,10 @@ Arrows point to what a module may import. Only `api` wires adapters to ports.
 | API transport and request validation | Routes, schemas, headers, error mapping | Contain domain rules |
 | Streaming orchestration | Stage order, cancellation, event sequence | Emit unvalidated guidance |
 | Abuse prevention | Turnstile, session cookie, rate limits | Block safety support |
-| Budget controls | Reserve, settle, stop | Read message text |
+| Budget controls | Price, reserve, extend, settle, stop | Store or log message text |
 | Safety assessment and response safety | Signals, contextual assessment, support routing, output check | Depend on retrieval |
 | Language handling | Detection, normalisation, transliteration keys | Alter stored text |
-| Corpus repository | Verses, mappings, bundles | Write |
+| Corpus repository | Verses, mappings, bundles | Contain a write statement |
 | Lexical, vector and graph retrieval; fusion | Candidates and ranking | Generate text |
 | Context construction | Select and delimit evidence within limits | Include unapproved sources |
 | LLM provider | Model calls behind an interface | Leak provider types |
@@ -178,9 +182,9 @@ Arrows point to what a module may import. Only `api` wires adapters to ports.
 stateDiagram-v2
     [*] --> Full
     Full --> LexicalOnly: Vectorize or embedding fails
-    Full --> CardsOnly: generation or validation fails
+    Full --> CardsOnly: generation, validation, time or budget extension fails
     LexicalOnly --> CardsOnly: generation or validation fails
-    Full --> BrowseOnly: budget exhausted or contextual safety unavailable
+    Full --> BrowseOnly: budget refused, discrepancy stop, or contextual safety unavailable
     BrowseOnly --> Static: Worker or D1 unavailable
     CardsOnly --> Full: next successful request
     LexicalOnly --> Full: next successful request
@@ -191,31 +195,32 @@ stateDiagram-v2
 | Condition | Behaviour |
 |---|---|
 | Vectorize or embedding down | Lexical results only, with a `warning` |
-| Contextual safety unavailable | No generated guidance; support link, browsing |
-| Generation or validator down | Verse cards only, with a `warning` |
-| Budget exhausted | No generation. A message still gets a safety assessment from the reserved safety pool, then support or a paused notice |
+| Contextual safety cannot run, for any cause | No generated guidance. An explicit "not assessed" notice, support information, browsing |
+| Generation or validator down, or too little time or budget left | Verse cards only, `done` with `cards_only` and a `warning` |
+| Budget busy or exhausted | No generation. The message still gets a safety assessment from the safety pool if that pool has room, then support or a notice |
+| Reported use above a reservation | Guidance stops until a maintainer reconciles it; safety pool, browsing and support continue |
 | D1 error | Static browse data and support page |
 | No relevant verse | Say so; no citation |
 | Conflicting commentary | Show each reading with attribution; do not merge |
 | Ambiguous reference | Show the default scheme's verse and the alternative |
-| Empty or incomplete corpus | Chat disabled at startup check |
+| Empty or incomplete corpus, or an incomplete model cost profile | Chat disabled at startup check |
 
 A fallback never invents a citation.
 
 ## Invariants
 
-Each is testable and holds in every mode.
+Each is testable. Where one depends on a condition, the condition is part of it. Invariants 5, 7, 8 and 10 were corrected in G1-C; the old wording is in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md#corrected-invariants).
 
 1. No guidance text leaves the Worker before all validators accept its segment.
-2. Every citation ID in an event was in that request's evidence bundle.
+2. Every citation ID in an event was in that request's evidence bundle, and every explanation has at least one.
 3. Displayed scripture and commentary equal the stored text byte for byte.
 4. The build cannot read a source that is not `APPROVED_FOR_INGESTION`.
-5. The support page loads with the Worker, D1 and inference all unavailable.
-6. No log, metric, counter or feedback row contains message text.
-7. The sum of reserved cost never exceeds the daily cap.
-8. The Worker has no write path to the corpus database.
+5. The support page loads without the Worker, D1 or inference. It also loads without a network, once its resources have been successfully cached in that browser.
+6. No URL, log, trace, metric, ledger row, counter or feedback row contains message, history or search text.
+7. No reservation or extension is granted unless open reservations, recorded use and the new amount fit the daily cap. Recorded use never goes down, and unknown use is charged at the reservation.
+8. No request path contains a statement that writes to the corpus, and the published corpus matches its manifest hash. The binding itself can write, so whoever controls it is trusted.
 9. The model has no tools, network access or database access.
-10. Safety support is never refused because of quota, rate limit or bot check.
+10. Static support and the deterministic screen never depend on quota, rate limits, bot checks, sessions or inference. When the contextual assessment cannot run, the reply says so and never implies that it did.
 
 ## Repository layout
 

@@ -1,6 +1,6 @@
 # PRD — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation, pending coordinator review | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
 
 ## Users and jobs
 
@@ -17,7 +17,7 @@ Each requirement is defined once, in its owning document. v0.1 IDs P1 to P5 map 
 | **PRD-03** | Scripture, translation, commentary and AI explanation are visually and structurally distinct | P2 | Each block in the response schema has one type and one source |
 | **PRD-04** | Commentary names tradition, commentator, translator and edition; the interface says so when only one tradition is available | P2 | Attribution cases pass; disclosure visible on every commentary |
 | **PRD-05** | Ambiguous dilemmas get a clarifying question or options; the user decides | P3 | No case where the answer makes the decision for the user |
-| **PRD-06** | Safety support works when quotas, bot checks or inference are unavailable | P4 | Support shown in every degraded-mode test |
+| **PRD-06** | Static safety support is reachable when quotas, bot checks or inference are unavailable, and a message that could not be assessed is answered with a clear statement of that | P4 | Support and the correct safety state shown in every degraded-mode test |
 | **PRD-07** | No accounts and no server-side chat history; optional local history is off by default and can be cleared in one action | P4 | Storage inspection finds no chat text outside consented local storage |
 | **PRD-08** | Anonymous structured feedback with no free-text field | P4 | Schema rejects unknown fields |
 | **PRD-09** | Usable by keyboard, screen reader and on small phones | P5 | UXR-02 procedure passes |

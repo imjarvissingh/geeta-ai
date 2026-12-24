@@ -1,6 +1,6 @@
 # Privacy and security — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation, pending coordinator and legal review | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, pending coordinator and legal review | Date: 2026-12-24
 
 ## Plain position
 
@@ -20,14 +20,33 @@ No legal compliance is claimed.
 
 ## Privacy requirements
 
-- **PRV-01** No message, history, search query or generated text in logs, metrics, traces, errors or analytics. Worker invocation logs must not record query strings; if that cannot be configured, search moves to POST.
+- **PRV-01** No message, history, search query, retrieved private context or generated text in URLs, logs, metrics, traces, errors or analytics. Private search is POST only. Request tracing is off by default. Logs hold only the allow-listed fields below.
 - **PRV-02** The inventory below is complete and updated with any change to data flow.
 - **PRV-03** Only models documented as zero data retention are used. No AI Gateway, no provider that trains on input, no batch or stored-response features.
 - **PRV-04** Local history is off by default, needs an explicit choice, stays in the browser, and can be cleared in one action.
-- **PRV-05** The service worker caches only the app, approved verse files and the support page. It never caches `/api/` responses.
+- **PRV-05** The service worker caches only the app, approved verse files and the support page. It never caches `/api/` responses. For support it stores the final address, never a redirected response.
 - **PRV-06** Feedback has no text, session or request reference.
 - **PRV-07** A short notice before the first message says what is processed, by whom, and what not to type.
 - **PRV-08** A qualified legal review is recorded before public launch.
+
+### Observability
+
+Each of these is a separate system with its own switch or terms (ADR-019):
+
+| System | Rule | State |
+|---|---|---|
+| Application logs | Only these fields: route name, method, status, error code, safety state, stage durations, byte counts, provider error code, Worker version | Specified |
+| Worker invocation logs | Off, because they are not limited to that list | Specified, check when deployed |
+| Request traces | `traces.enabled = false`, set explicitly. Traces stored full URLs, city, network number and user agent in the local test | Specified, check when deployed |
+| Workers Issues | Off. It groups exceptions and failed requests | Specified, check when deployed |
+| Analytics | None added. Cloudflare's own request metrics exist | Fields unverified |
+| Provider retention | PRV-03 | Provider statement only |
+| Edge metadata | Address, time and size at Cloudflare | Outside our control |
+| Developer tools | Wrangler usage metrics off in the project | Early experiment builds ran before this was set |
+
+`observability.enabled` is shorthand for **logs** and does not control traces. `redact_query_string` is documented to clean logs and traces, but the local trace store still held the search text with it on, so it is a second barrier and not the control. The settings are in [DEVOPS_AND_RELEASE](DEVOPS_AND_RELEASE.md#observability-settings). Changing any of them needs a privacy review.
+
+Exceptions are caught and mapped to a code. The original message is dropped, because database and provider errors can quote user input. Local results do not verify the deployed platform.
 
 ## Security requirements
 
@@ -48,13 +67,13 @@ No legal compliance is claimed.
 | Browser, optional | Local history | Continue later | Until cleared, 30 days proposed | Anyone using the device | No | Clear control | Shared device; off by default, warning | Browser storage eviction |
 | Browser to edge | Message, IP address, headers | Delivery | Set by Cloudflare | Cloudflare | Platform metadata | Not under our control | Metadata exposure; none added by us | Exact metadata retention |
 | Turnstile | Token, browser signals | Bot check | Set by Cloudflare | Cloudflare | Platform | Not under our control | Extra processing; disclose it | Exact signals and retention |
-| Worker | Message, history | Answer | Request only | Code | Codes, sizes, timings | End of request | Accidental logging; PRV-01 test | Platform error capture |
+| Worker | Message, history, search text | Answer | Request only | Code | Allow-listed fields | End of request | Accidental logging; PRV-01 test | Platform error capture |
 | Safety assessment | Message, history | Route to support | Request only | Provider | No | End of request | Sensitive inference; result not stored | Provider exceptions |
 | Embedding | Message | Search | Request only | Provider | No | End of request | As above | Provider exceptions |
 | Retrieval | Query vector, tokens | Search | Request only | D1, Vectorize | No | End of request | Query text in database metrics | Whether D1 insights keep parameters |
 | Generation and validation | Message, history, evidence | Answer | Request only | Provider | No | End of request | Provider retention; PRV-03 | Provider exceptions |
 | Response | Verified segments | Display | Not stored | User | No | Not applicable | Cache leak; `no-store` | None |
-| Operations database | Session hash, counters, fixed-choice feedback | Limits, quality | 24 h; 30 days; 180 days | Maintainers | No | Scheduled delete | Linkage; hash is keyed and short-lived | D1 Time Travel keeps 7 days of history |
+| Operations database | Session hash and counters; budget ledger with amounts, times and a random ID; fixed-choice feedback | Limits, budget, quality | 24 h; 30 days after closing; 180 days | Maintainers | No | Scheduled delete | Linkage; hash is keyed and short-lived | D1 Time Travel keeps 7 days of history |
 
 Cloudflare's Workers AI data page, dated 2026-10-16, describes zero data retention for standard inference with limited exceptions, no training on customer content, and retention of operational metadata. That is a provider statement, not something this project has tested.
 

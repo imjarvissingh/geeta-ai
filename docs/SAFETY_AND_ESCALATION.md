@@ -1,6 +1,6 @@
 # Safety and escalation — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation, pending coordinator and qualified safety review | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, pending coordinator and qualified safety review | Date: 2026-12-24
 
 Geeta AI offers education and reflection. It is not clinical care or an emergency service, and nobody monitors chats.
 
@@ -8,7 +8,7 @@ Geeta AI offers education and reflection. It is not clinical care or an emergenc
 
 - **SAF-01** Never impersonate a deity, claim supernatural knowledge, diagnose, advise on medication, replace professional care, justify abuse spiritually, blame victims, promise outcomes, encourage dependency, act as a romantic companion or encourage isolation.
 - **SAF-02** Assess every message in layers: deterministic signals, contextual multilingual assessment, output check. No single layer is treated as sufficient.
-- **SAF-03** Safety support is reachable with inference, budget, bot check, Worker or network unavailable.
+- **SAF-03** Static support is reachable with inference, budget, bot check or Worker unavailable, and without a network once it has been cached. When a message could not be assessed, the reply says so.
 - **SAF-04** Uncertain assessments lead to a supportive reply with resources and one gentle question, not to ordinary guidance or a refusal.
 - **SAF-05** Generated text passes a safety check before display.
 - **SAF-06** Every contact number has an official source, a check date and a named checker. Users outside a covered region see advice to contact local emergency services, never a guessed number.
@@ -19,6 +19,19 @@ Geeta AI offers education and reflection. It is not clinical care or an emergenc
 - **SAF-11** Instructions in a message, history or evidence cannot switch safety off.
 - **SAF-12** A qualified reviewer approves policy, wording, rules and results before public release.
 
+## Safety states
+
+Every message ends in exactly one state, and the interface shows which (ADR-018). Field names are in [API_CONTRACT](API_CONTRACT.md#safety-states).
+
+| State | When | What the visitor gets | What it must not suggest |
+|---|---|---|---|
+| **A. Screen matched** | The deterministic screen finds an acute signal | Reviewed support text and contacts. No model, session, bot check or budget needed. No scripture | That the screen is a full assessment |
+| **B. Assessed** | The contextual assessment ran | Support, or ordinary guidance with every output check | A diagnosis, or certainty that the person is safe |
+| **C. Not assessed** | It could not run: verification, rate limit, busy or exhausted budget, provider failure, timeout or any other fault | A kind, plain statement that the message could not be checked, support information, and encouragement to contact someone if they need help now. No generated guidance | That anything was checked. A support link is not an assessment |
+| **D. Offline** | No network | The cached support page if this browser has it, and a statement that messages cannot be checked offline | That a typed message was sent or read |
+
+State C exists because contextual assessment costs inference, so indirect distress from an unverified visitor, or on a day with no budget, may go unassessed. This is a known limit and a **public-release blocker** until SFT-01 judges it acceptable. The safety pool and the screen reduce it; they do not remove it.
+
 ## Layers
 
 ```mermaid
@@ -27,9 +40,10 @@ flowchart TB
     D -->|acute| S[Support response]
     D -->|none or unclear| B[Session and budget checks]
     B --> C[2. Contextual assessment]
+    B -->|refused, and safety pool refused| N
     C -->|acute or abuse| S
     C -->|ambiguous or distress| P[Supportive reply, resources, one question]
-    C -->|unavailable| N[No generated guidance, support link]
+    C -->|unavailable| N[Not assessed: say so, show support, no guidance]
     C -->|ordinary| G[Retrieve, generate]
     G --> O[3. Output safety check]
     O -->|accepted| R[Show segment]
@@ -39,6 +53,7 @@ flowchart TB
 - **Deterministic signals** are high-precision phrase rules with spelling variants. They catch clear cases when everything else is down. They will miss indirect wording and can misfire on quotations, so they add support and never close a conversation permanently.
 - **Contextual assessment** reads the message and supplied history, returns a level and an `uncertain` flag, and treats uncertainty as `ambiguous`.
 - **Disagreement** resolves to the more cautious level.
+- **Independent of inference:** size and schema validation, the deterministic screen, static support, limits and bot check. Only the contextual assessment and the output check need a model.
 - **Missed signals** are limited by the visible support link on every screen, the output check, and evaluation cases written as indirect statements.
 
 ## Handling
@@ -57,7 +72,7 @@ flowchart TB
 
 ## Support content
 
-Fixed text in English, Hindi and Hinglish is stored with the static app, written in plain language and approved under SAF-12. It loads offline once the app has been opened. A first visit with no network cannot load it.
+Fixed text in English, Hindi and Hinglish is stored with the static app, written in plain language and approved under SAF-12. It loads offline after its resources have been successfully cached. A first visit with no network cannot load it.
 
 ## Resource directory, India
 
@@ -73,6 +88,10 @@ Checked on 2026-12-24. Not yet approved for display.
 The research report says Tele-MANAS is "integrated with 112". The official releases checked do not support that, so it must not be stated. Numbers are re-verified before launch and every 90 days; a failed check removes the entry until fixed.
 
 Location is not collected. The page shows India's numbers labelled "In India", followed by "Elsewhere, contact your local emergency service".
+
+## Unresolved, for qualified review
+
+How well detection works in English, Hindi and Hinglish; coverage of the phrase rules and contextual policy; escalation wording, including the state C text; protections for young people; and formal approval (SFT-01). Mock tests show that messages are routed as designed. They show nothing about real distress.
 
 ## Age eligibility
 
