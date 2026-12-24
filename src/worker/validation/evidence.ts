@@ -51,10 +51,12 @@ const squash = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim();
 /** Every style of quotation mark; a straight or curly apostrophe inside a word is not one. */
 const QUOTED =
   /["“”„‟«»‹›]([^"“”„‟«»‹›]*)["“”„‟«»‹›]|[‘‚‛]([^‘‚‛]*?)[’‘](?![\p{L}\p{N}])|(?<![\p{L}\p{M}\p{N}])['’]([^'’]*(?:['’][\p{L}\p{N}][^'’]*)*)['’](?![\p{L}\p{N}])/gu;
-/** Quoted passages. null stands for a mark with no partner, which cannot be checked. */
+/** Quoted passages. null stands for empty quotes or a mark with no partner, which cannot be checked. */
 function quotations(text: string): (string | null)[] {
-  const found = [...text.matchAll(QUOTED)].map((m) => m[1] ?? m[2] ?? m[3] ?? "");
-  return /["“”„‟«»‹›‘‚‛「」『』]/.test(text.replace(QUOTED, " ")) ? [...found, null] : found;
+  const found = [...text.matchAll(QUOTED)].map((m) => (m[1] ?? m[2] ?? m[3] ?? "").trim() || null);
+  return /["“”„‟«»‹›‘‚‛「」『』]|(?<![\p{L}\p{M}\p{N}])['’](?=\p{L})/u.test(text.replace(QUOTED, " "))
+    ? [...found, null]
+    : found;
 }
 
 export function deterministicReasons(seg: DraftSegment, evidence: EvidenceBundle[]): Rejection[] {

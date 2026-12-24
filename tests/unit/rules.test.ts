@@ -166,14 +166,34 @@ test("evidence rules reject each kind of unsupported text", () => {
     );
     assert.deepEqual(reasons({ text: `It says ${open}waters the seeds${close}.` }), [], `${open}${close}`);
   }
-  for (const text of ['It says "burns the seeds', "It says “burns", "「burns」", "It says 'it's burnt'"])
+  for (const text of [
+    'It says "burns the seeds',
+    "It says “burns",
+    "「burns」",
+    '""burns the seeds""',
+    "““burns the seeds””",
+    "It says 'burns the seeds",
+    "It says 'it's burnt'",
+  ])
     assert.deepEqual(reasons({ text }), ["QUOTE_MISMATCH"], text);
   for (const text of ["It's a gardener's work", "The gardeners’ seeds don’t hurry"])
     assert.deepEqual(reasons({ text }), [], text);
   assert.deepEqual(reasons({ text: "Notes Beta says so" }), ["MISATTRIBUTED"]);
   assert.deepEqual(reasons({ basis: "commentary" }), ["MISATTRIBUTED"]);
   assert.deepEqual(reasons({ kind: "reflection", basis: "none", claims: [], text: "As 2.47 says" }), ["UNSUPPORTED"]);
-  for (const text of ["जैसा २.४७ में है", "२ : ४७", "chapter 2 verse 47", "अध्याय २ श्लोक ४७", "verse 47", "2/47"])
+  for (const text of [
+    "जैसा २.४७ में है",
+    "२ : ४७",
+    "chapter 2 verse 47",
+    "अध्याय २ श्लोक ४७",
+    "verse 47",
+    "verse 47.",
+    "verse 47:",
+    "verses 47",
+    "Gita 2-47",
+    "chapter 2",
+    "2/47",
+  ])
     assert.deepEqual(reasons({ kind: "reflection", basis: "none", claims: [], text }), ["UNSUPPORTED"], text);
   assert.deepEqual(reasons({ kind: "reflection", basis: "none", claims: [], text: "Take 2 slow breaths" }), []);
   for (const bad of [

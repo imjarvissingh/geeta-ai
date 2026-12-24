@@ -55,7 +55,7 @@ const RULES = [
 const LAST = re(`last verse of ${CHAPTER} ?${N}(?!\\d)`);
 const NAMED = re(`${B}(${Object.keys(SOURCES).join("|")})(?:'s)?${E}`);
 const NAMED_PAIR = re(DOT + UNIT);
-const LONE_VERSE = re(`${B}${VERSE} ?${N}(?![\\d.:/])`);
+const LONE_VERSE = re(`${B}${VERSE} ?${N}${END}`);
 /** ADR-021: "Does 18.66 mean …", and a pair after a preposition in a sentence about the text. */
 const ASKED = re(`${B}(?:does|do|did|why does|what does) ${DOT} (?:really |actually )?(?:mean|say|teach|tell)${E}`);
 const ABOUT_TEXT = re(`${B}(?:${WORK}|${VERSE}|commentators?|commentary|translations?|teaching)${E}`);
@@ -68,9 +68,10 @@ const readable = (s: string) => normalise(s).replace(/[०-९]/g, (d) => String
 
 /** For generated text that may not name a verse. Broad on purpose: a time or a fraction is refused too. */
 const ANY_PAIR = /\d{1,3} ?[.:/] ?\d{1,3}/;
+const NAMED_NUMBER = re(`${B}(?:${WORK}|${CHAPTER}|${VERSE}|verses|shloks|shlokas|slokas|श्लोकों) ?\\d`);
 export function mentionsVerse(text: string): boolean {
   const t = readable(text);
-  return ANY_PAIR.test(t) || LONE_VERSE.test(t) || LAST.test(t) || RULES.some((r) => r.test(t));
+  return ANY_PAIR.test(t) || NAMED_NUMBER.test(t);
 }
 
 export function parseReference(message: string): Parsed {

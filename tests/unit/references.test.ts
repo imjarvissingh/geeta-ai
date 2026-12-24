@@ -58,6 +58,11 @@ for (const [id, expected] of Object.entries(EXPECTED))
   test(`EVAL-${id.padStart(3, "0")} → ${expected}`, () =>
     assert.equal(show(input(Number(id))), expected, input(Number(id))));
 
+test("a verse number at the end of a sentence still asks for the chapter", () => {
+  for (const m of ["Tell me about verse 47.", "verse 47:", "श्लोक ४७।"])
+    assert.equal(parseReference(m).kind, "chapter_needed", m);
+});
+
 test("numbers that are not references stay ordinary text", () => {
   for (const message of [
     "I sleep 2.5 hours",
