@@ -206,6 +206,8 @@ macOS on Apple silicon, Node 24.16.0, fresh copy installed from the lockfile.
 - One browser run failed before it reached the application: the test runtime timed out connecting to its own local server while three browsers started. The trace points to a 250 ms connection limit in Node. The harness now allows 5 s and cleans up after a failed start. Three browser runs at once, with the integration suite, then passed. The failure was not reproduced on purpose.
 - Line coverage was not measured.
 
+- **CI** on Linux: types, lint, build, tests, `npm audit`, three browsers, docs check and CodeQL. CodeQL first reported two file races in the local start script; both are fixed.
+- **GitHub dependency review** is not used. It needs the repository's Dependency graph setting, which is off. Turning it on is the owner's choice; `npm audit` fails CI on high-severity findings meanwhile.
 - **Evaluation.** The 197 evaluation cases remain **unexecuted** as evaluations. Test names that quote an EVAL number check that case's mechanical rule against mocks.
 - **Semgrep.** Its rule registry answered HTTP 403, so no full local scan ran. CodeQL runs in CI instead. The four historical Semgrep findings are still not accessible.
 

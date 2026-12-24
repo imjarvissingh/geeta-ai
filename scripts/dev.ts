@@ -1,7 +1,7 @@
 /** Local development: builds, loads the synthetic databases once, and starts the Worker on this machine only. */
 import { execFileSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { publishSql } from "../corpus/publish.ts";
 import { syntheticCorpus } from "../corpus/synthetic.ts";
 import { buildWeb } from "./build.ts";
@@ -19,11 +19,20 @@ const env = {
 };
 const wrangler = (...args: string[]) => ["node_modules/wrangler/bin/wrangler.js", ...args];
 
-if (!existsSync(".dev.vars")) writeFileSync(".dev.vars", `SESSION_KEY=${randomBytes(32).toString("base64url")}\n`);
+/** Ignores one expected error code and nothing else. */
+const unless = <T>(code: string, action: () => T): T | undefined => {
+  try {
+    return action();
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== code) throw e;
+  }
+};
+const key = `SESSION_KEY=${randomBytes(32).toString("base64url")}\n`;
+unless("EEXIST", () => writeFileSync(".dev.vars", key, { flag: "wx", mode: 0o600 }));
 
 const corpus = publishSql(syntheticCorpus());
 const stamp = ".wrangler/seeded";
-const current = existsSync(stamp) ? readFileSync(stamp, "utf8") : "";
+const current = unless("ENOENT", () => readFileSync(stamp, "utf8"));
 if (current !== corpus.manifest) {
   // A corpus is never edited in place, so a changed one needs a fresh database.
   if (current) throw new Error("The synthetic corpus changed. Delete the .wrangler folder and run this again.");
@@ -35,7 +44,7 @@ if (current !== corpus.manifest) {
     });
   load("corpus-synthetic-1", ".tmp/corpus.sql");
   load("ops", "migrations/ops/0001_init.sql");
-  writeFileSync(stamp, corpus.manifest);
+  writeFileSync(stamp, corpus.manifest, { flag: "wx" });
 }
 await buildWeb();
 const args = wrangler(
