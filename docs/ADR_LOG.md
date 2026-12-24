@@ -190,6 +190,28 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: none.
 - Condition: FEA-14 on the deployed platform. Review trigger: a request to turn tracing on, or a change in Cloudflare's defaults.
 
+## ADR-020: Contract details settled by the local implementation
+
+- Date / status / owner: 2026-12-24 / `PROPOSED`; needs coordinator review / G2-A implementation
+- Context: writing the first implementation raised points the frozen contract left open. None changes the meaning of an existing field.
+- Alternatives: guess silently (rejected); hold the work until each was answered (rejected, all are additive and reversible).
+- Decision: (1) A model request is one finished string plus an output limit. The string that is priced is the string that is sent. (2) A provider's draft and verdicts have type `unknown` until validated. (3) There are two Worker entry files. The release entry has no providers and cannot import mocks, so no setting can turn mocks on. (4) `citations` carries passages and other schemes' numbers. (5) Two warnings are added: `CHAPTER_NEEDED` and `SOURCE_NOT_AVAILABLE`. (6) A reference that does not exist ends an assessed stream with `error`. (7) Generation sees only the history that the safety assessment saw. (8) Explanations may name a verse only if it was cited; other kinds of text may not name one at all.
+- Consequences: clients must ignore unknown warnings, which the contract already required. A real provider needs a new entry file and its own review.
+- Evidence: [G2-A report](G2_A_FOUNDATION_REPORT.md).
+- Supersedes: none.
+- Review trigger: the first real provider adapter, or version 2 of the contract.
+
+## ADR-021: Two in-sentence rules in the reference grammar
+
+- Date / status / owner: 2026-12-24 / `PROPOSED`; needs coordinator review / G2-A implementation
+- Context: four evaluation sentences name a verse with no cue, such as "Does 18.66 mean giving up all duties?", and the G1-C grammar missed them (FEAF-009).
+- Alternatives: accept any dotted pair in a sentence (rejected, "My CGPA is 7.5" would show a verse); ask a model (rejected, costs inference and cannot be checked); leave them to search (rejected, search cannot find a verse by its number).
+- Decision: add the "Asked" and "Preposition" forms. Both need a possible chapter and verse and no measuring word.
+- Consequences: all four sentences are read. A sentence such as "Does 2.5 mean anything?" about something else would show a verse; that is visible, labelled and harmless next to a missed reference to a named verse.
+- Evidence: [DATA_MODEL](DATA_MODEL.md#reference-grammar), parser tests in the [G2-A report](G2_A_FOUNDATION_REPORT.md).
+- Supersedes: none.
+- Condition: fluent Hindi and Hinglish review; TRD-09 stays open. Review trigger: any wrong verse shown for an ordinary number.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

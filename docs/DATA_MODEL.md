@@ -333,14 +333,17 @@ Applied after normalisation, with Devanagari digits read as digits. `N` is 1 to 
 | Whole message | Nothing but a pair | `2.47` |
 | Request | Only a request phrase and a dotted pair | `Read 13.35`, `What is 13.1?`, `2.47 in the original Sanskrit only` |
 | Named source | An edition, commentator or tradition name, and a dotted pair | `Besant's 13.5 please`, `Quote Madhva on 2.16` |
+| Asked | `does`, `did`, `why does` or `what does`, a dotted pair, then `mean`, `say`, `teach` or `tell` | `Does 18.66 mean giving up all duties?` |
+| Preposition | `in`, `about` or `of` before a dotted pair, in a message that also names the Gita, a verse, a commentator, a commentary or a translation | `Do the commentators agree about 2.16?` |
 | Last verse | "Last verse of chapter" and a number | Resolves to that chapter's final verse |
 | Incomplete | A verse word and one number | `verse 47`: ask which chapter |
 
 - A pair followed by a unit, time, currency or percentage word is not a reference: `Gita 2.5 hours a day`, `9:30 baje`.
+- "Asked" and "Preposition" were added by ADR-021. They also need chapter 1 to 18, verse 1 to 78, and no measuring word such as marks, score, price or version in the message.
 - Any other pair inside a sentence is **not** treated as a reference: `I scored 6/10`, `My CGPA is 7.5`. Silence is safer than showing a wrong verse.
 - Resolution follows [verse identity](#verse-identity). A well-formed reference that does not exist, such as `Verse 13.36`, returns `VERSE_NOT_FOUND`.
 
-**Verification: pending.** A disposable check read all of EVAL-030 to EVAL-041 as expected and none of 20 ordinary number phrases as a verse. Four sentences elsewhere in the set, such as EVAL-077 "Does 18.66 mean giving up all duties?", name a verse with no cue and are not recognised. TRD-09 stays unverified until the implemented parser passes the evaluation set and a fluent Hindi and Hinglish review.
+**Verification: pending.** A disposable check read all of EVAL-030 to EVAL-041 as expected and none of 20 ordinary number phrases as a verse. Four sentences elsewhere in the set, such as EVAL-077 "Does 18.66 mean giving up all duties?", name a verse with no cue and are not recognised. ADR-021 adds rules for them, and the implemented parser now reads all four locally. TRD-09 stays unverified until a fluent Hindi and Hinglish review.
 
 ## Migrations
 

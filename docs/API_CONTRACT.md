@@ -2,7 +2,7 @@
 
 Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
 
-Specification only. No endpoint exists. Contract version: 1.
+Implemented locally with synthetic data and mock providers; nothing is deployed. Contract version: 1. Details settled while implementing are in ADR-020.
 
 ## Common rules
 
@@ -108,9 +108,11 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 | `citations` | `bundles[]`, `corpus_version`, `ambiguity?: { requested, shown, alternatives[] }` | 0 or 1 |
 | `guidance` | `segment_id`, `kind`, `basis: "scripture"\|"commentary"\|"synthesis"\|"none"`, `text`, `passage_ids[]`, `lang`, `ai_generated: true` | 0 to 3 |
 | `support` | `safety`, `level`, `resources[]`, `text_id` | 0 or 1 |
-| `warning` | `code: "LEXICAL_ONLY"\|"GUIDANCE_WITHHELD"\|"GUIDANCE_UNAVAILABLE"\|"PARTIAL_GUIDANCE"\|"SINGLE_TRADITION"\|"NO_RELEVANT_VERSE"` | 0 or more |
+| `warning` | `code: "LEXICAL_ONLY"\|"GUIDANCE_WITHHELD"\|"GUIDANCE_UNAVAILABLE"\|"PARTIAL_GUIDANCE"\|"SINGLE_TRADITION"\|"NO_RELEVANT_VERSE"\|"CHAPTER_NEEDED"\|"SOURCE_NOT_AVAILABLE"` | 0 or more |
 | `error` | `code`, `retryable`, `retry_after_s?`, `resets_at?`, `safety`, `support` | 0 or 1, last |
 | `done` | `safety`, `outcome: "complete"\|"partial"\|"support"\|"cards_only"\|"no_evidence"` | 0 or 1, last |
+
+Each bundle in `citations` carries its passages, with attribution, and `also`: the numbers other schemes print for the same verse. `CHAPTER_NEEDED` means a verse number came without a chapter. `SOURCE_NOT_AVAILABLE` means the named edition or commentator is not in the corpus. A reference that does not exist ends the stream with `error`, `VERSE_NOT_FOUND` and `safety: "ASSESSED"`.
 
 `passage_ids` is never empty when `kind` is `explanation`. `GUIDANCE_WITHHELD` means text was generated and failed its checks. `GUIDANCE_UNAVAILABLE` means it could not be generated or checked, because of budget, time or a provider.
 

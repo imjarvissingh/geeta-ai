@@ -2,7 +2,7 @@
 
 A planned open-source guide that helps people explore the Bhagavad Gita and its traditional commentaries in English, Hindi and Hinglish, with every reference traceable to a verified source.
 
-**Stage: G1 specifications frozen conditionally; G2 local foundation authorized. There is no application, demo, approved dataset or deployment yet.** See [G2 local authorization](docs/G2_LOCAL_APPROVAL.md). Everything below describes intent.
+**Stage: G1 specifications frozen conditionally; G2 local foundation authorized. There is no demo, approved dataset or deployment.** A local application foundation runs on invented verses and mock providers. It is not for real questions. See [G2 local authorization](docs/G2_LOCAL_APPROVAL.md) and the [foundation report](docs/G2_A_FOUNDATION_REPORT.md).
 
 ## Direction
 
@@ -28,6 +28,37 @@ To check the documentation, with Python 3.9 or later:
 ```sh
 python3 scripts/check_docs.py
 ```
+
+## Run it locally
+
+Needs Node.js 24. No Cloudflare account, key or network is used after installation.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the address it prints. Every verse is invented and every answer is a mock.
+
+| Command | Does |
+|---|---|
+| `npm run check` | Types, lint, build, unit and integration tests |
+| `npm test` | Unit tests |
+| `npm run test:integration` | Database, API, streaming, ledger and privacy tests; needs `npm run build` first |
+| `npm run test:e2e` | Chromium, Firefox and WebKit; needs `npm run build` and `npx playwright-core install chromium firefox webkit` |
+
+To see other states, put these in a message:
+
+| Text | Shows |
+|---|---|
+| `synthetic-acute` | Support without any assessment call |
+| `synthetic-indirect` | Support after the mock assessment |
+| `mock:assess=TIMEOUT` | Message not assessed |
+| `mock:generate=UNAVAILABLE` | Verse cards only |
+| `mock:validate=reject` | Guidance withheld |
+| `mock:generate=slow` | A slow answer, to try Stop |
+
+There is no deploy command.
 
 ## Contributing
 
