@@ -16,4 +16,4 @@ Only independent assignments run in parallel; exclusive file/session/infrastruct
 
 ## Boundaries
 
-Implementation needs G2 authorization. Cloud experiments, spending and corpus ingestion each need their own owner approval. Use requirement IDs from [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md) in tasks and commits.
+Local G2 foundation is authorized in [G2_LOCAL_APPROVAL](G2_LOCAL_APPROVAL.md); use synthetic fixtures and mocked providers only. Cloud experiments, spending and corpus ingestion each need their own owner approval. Use requirement IDs from [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md) in tasks and commits.

@@ -2,7 +2,7 @@
 
 A planned open-source guide that helps people explore the Bhagavad Gita and its traditional commentaries in English, Hindi and Hinglish, with every reference traceable to a verified source.
 
-**Stage: specification. There is no application, demo, dataset or deployment yet.** Everything below describes intent.
+**Stage: G1 specifications frozen conditionally; G2 local foundation authorized. There is no application, demo, approved dataset or deployment yet.** See [G2 local authorization](docs/G2_LOCAL_APPROVAL.md). Everything below describes intent.
 
 ## Direction
 

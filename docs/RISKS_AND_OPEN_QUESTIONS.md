@@ -7,9 +7,9 @@ Version: 0.3 | Status: G1-C correction | Date: 2026-12-24
 | ID | Decision | Recommendation | Blocks |
 |---|---|---|---|
 | **OD-01** | Age eligibility | 18+ by terms for the first release, minor-safe behaviour regardless, after legal advice | Public launch |
-| **OD-02** | Which Cloudflare account, and confirmation it is on Workers Free with no paid add-ons | Owner checks the plan page or grants read-only access | Cloud experiments, all inference |
+| **OD-02** | Which Cloudflare account, and confirmation it is on Workers Free with no paid add-ons | Voidjarvis identity verified; subscription read denied (HTTP 403). Billing Read or owner dashboard evidence required | Cloud experiments, all inference |
 | **OD-03** | Sign-off of specific editions | Besant 1895 first; it is the strongest evidence | Any ingestion |
-| **OD-04** | Scripture reviewer and safety reviewer | Appoint both before G2 | Corpus approval, safety approval |
+| **OD-04** | Scripture reviewer and safety reviewer | Appoint both before corpus/safety approval; local synthetic foundation separately authorized | Corpus approval, safety approval |
 | **OD-05** | What to do if CPU or quality does not fit the free plan | Reduce scope before considering payment | Only if FEA-01, FEA-07 or FEA-13 fails |
 | **OD-06** | Whether a modern author, Tilak, is in scope | Use only the verse translation, not the commentary | SRC-14 |
 

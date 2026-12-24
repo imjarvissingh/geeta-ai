@@ -2,30 +2,19 @@
 
 Version: 0.3 | Date: 2026-12-24
 
-## Latest: G1-C specification corrections, Claude Code
+## Latest: G1 freeze and local G2 authorization
 
 - Scope: documentation only. All 26 findings from the feasibility run and the audit have a disposition in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md).
-- State: draft pull request 1, for freeze review. Not merged. Pull requests 2 and 3 are evidence and stay unmerged.
+- State: PR #1 merged at `defb5bd`. Pull requests 2 and 3 remain independent evidence and are not to be merged as application code.
 - Open: owner decisions OD-01 to OD-06 and legal questions LR-01 to LR-04 in [RISKS](RISKS_AND_OPEN_QUESTIONS.md).
 
-## Proposed next assignment
+## Next assignment
 
-| Item | Value |
-|---|---|
-| Agent | Coordinator |
-| Objective | Freeze review of pull request 1 |
-| Inputs | [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md), [ADR_LOG](ADR_LOG.md) ADR-016 to ADR-019 |
-| Depends on | Nothing |
-| Accept when | The dispositions are accepted or returned with a named finding |
-| Reason | Every later step depends on a stable baseline. Another full audit is not needed |
-
-G2 implementation is **not authorized**.
-
-In parallel, the owner can settle OD-02, OD-03 and OD-04.
+Claude Code may implement the bounded local foundation with synthetic fixtures and mocked providers only. See [G2_LOCAL_APPROVAL](G2_LOCAL_APPROVAL.md). Corrected-design regressions, reference parsing, security triage and all cloud, corpus and qualified-review gates remain open. No live inference or deployment.
 
 ## Google Drive
 
-Drive was not changed. After the pull request is merged, the coordinator should copy the updated `docs/` files and the new ones to the planning mirror. Keep the repository's redacted version of the research report in Git.
+The coordinator synchronizes the approved docs after this transition. Keep the original private research report in Drive and the redacted version in Git.
 
 ## Required report format
 

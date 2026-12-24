@@ -1,8 +1,8 @@
 # Documentation index — Geeta AI
 
-Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
+Version: 0.3 | Status: G1 frozen conditionally, G2 local foundation authorized | Date: 2026-12-24
 
-Git is canonical. [G0_APPROVAL](G0_APPROVAL.md) takes precedence over every other document here, then [G1_R_APPROVAL](G1_R_APPROVAL.md).
+Git is canonical. [G0_APPROVAL](G0_APPROVAL.md) takes precedence over every other document here, then [G1_R_APPROVAL](G1_R_APPROVAL.md). The later [G2_LOCAL_APPROVAL](G2_LOCAL_APPROVAL.md) changes the phase authorization only.
 
 ## Read first
 

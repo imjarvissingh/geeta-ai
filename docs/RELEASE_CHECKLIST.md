@@ -4,14 +4,18 @@ Version: 0.3 | Date: 2026-12-24
 
 An unchecked box means not verified. Each check needs a date, an artifact or commit, and a reviewer.
 
-## G2 implementation gate
+## G2 local foundation entry and subsequent acceptance
 
-- [ ] G1 pull request reviewed and merged by the coordinator.
+- [x] G1 pull request reviewed and merged by the coordinator, 2026-12-24 (`defb5bd`).
 - [ ] FEA-01 to FEA-04, FEA-09, FEA-11 and FEA-12 local parts pass on the corrected design.
-- [ ] Every audit finding has an accepted disposition.
-- [ ] OD-02, OD-03 and OD-04 decided.
-- [ ] At least one translation is cleared for the specified use.
-- [ ] Owner records G2 authorization.
+- [x] Every audit finding has an accepted disposition for conditional specification freeze, 2026-12-24; implementation verification remains open.
+- [x] Owner records local-only G2 authorization, 2026-12-24: [G2_LOCAL_APPROVAL](G2_LOCAL_APPROVAL.md).
+
+## Cloud and corpus activation gates (not local-foundation entry)
+
+- [ ] OD-02, OD-03 and OD-04 decided as applicable before activation or ingestion.
+- [ ] At least one translation is cleared for the specified use before ingestion.
+- [ ] Separate owner authorization for cloud resources and live inference.
 
 ## Release gate
 
