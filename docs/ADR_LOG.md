@@ -190,6 +190,52 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: none.
 - Condition: FEA-14 on the deployed platform. Review trigger: a request to turn tracing on, or a change in Cloudflare's defaults.
 
+## ADR-020: Contract details settled by the local implementation
+
+- Date / status / owner: 2026-12-24 / `CONDITIONAL`; accepted by the owner subject to independent review of the G2-C corrections / G2-A implementation
+- Context: writing the first implementation raised points the frozen contract left open. None changes the meaning of an existing field.
+- Alternatives: guess silently (rejected); hold the work until each was answered (rejected, all are additive and reversible).
+- Decision: (1) A model request is one finished string plus an output limit. The string that is priced is the string that is sent. (2) A provider's draft and verdicts have type `unknown` until validated. (3) There are two Worker entry files. The release entry has no providers and cannot import mocks, so no setting can turn mocks on. (4) `citations` carries passages and other schemes' numbers. (5) Two warnings are added: `CHAPTER_NEEDED` and `SOURCE_NOT_AVAILABLE`. (6) A reference that does not exist ends an assessed stream with `error`. (7) Generation sees only the history that the safety assessment saw. (8) Explanations may name a verse only if it was cited; other kinds of text may not name one at all.
+- Consequences: clients must ignore unknown warnings, which the contract already required. A real provider needs a new entry file and its own review.
+- Evidence: [G2-A report](G2_A_FOUNDATION_REPORT.md).
+- Review outcome, G2-C: the audit accepted seven points as they are. Point 3 needed a correction: the deterministic screen sat on the mock provider, so it is now injected on its own. Point by point: [correction report](G2_C_CORRECTION_REPORT.md#6-adr-020-point-by-point).
+- Supersedes: none.
+- Review trigger: the first real provider adapter, or version 2 of the contract.
+
+## ADR-021: Two in-sentence rules in the reference grammar
+
+- Date / status / owner: 2026-12-24 / `CONDITIONAL`; provisionally accepted by the owner, with ambiguity and multilingual regression testing / G2-A implementation
+- Context: four evaluation sentences name a verse with no cue, such as "Does 18.66 mean giving up all duties?", and the G1-C grammar missed them (FEAF-009).
+- Alternatives: accept any dotted pair in a sentence (rejected, "My CGPA is 7.5" would show a verse); ask a model (rejected, costs inference and cannot be checked); leave them to search (rejected, search cannot find a verse by its number).
+- Decision: add the "Asked" and "Preposition" forms. Both need a possible chapter and verse and no measuring word.
+- Consequences, as first proposed: all four sentences are read. A sentence such as "Does 2.5 mean anything?" about something else would show a verse; that is visible, labelled and harmless next to a missed reference to a named verse.
+- Review outcome, G2-C: the audit rejected that last point, and the owner directed that uncertain intent is asked about. An "Asked" pair is now a reference only when the message also names the text or one of its subjects. Otherwise the reply is `REFERENCE_UNCLEAR`, with the possible verse offered as a button and no verse shown. Hindi and Hinglish asking forms, a lone number, an impossible pair and an unlisted edition were added.
+- Evidence: [DATA_MODEL](DATA_MODEL.md#reference-grammar), parser tests in the [G2-A report](G2_A_FOUNDATION_REPORT.md).
+- Supersedes: none.
+- Condition: fluent Hindi and Hinglish review; TRD-09 stays open. Review trigger: any wrong verse shown for an ordinary number.
+
+## ADR-022: Feedback versions come from a signed receipt
+
+- Date / status / owner: 2026-12-24 / `CONDITIONAL`; direction approved by the owner / G2-C implementation
+- Context: `POST /api/feedback` stored whatever model version the browser sent. A made-up name was recorded as fact (G2R-002).
+- Alternatives: look the answer up by request ID (rejected, it needs stored answers); trust the browser and check a list of known versions (rejected, still forgeable); use the current server version (rejected, wrong after a release).
+- Decision: when generated text was shown, `done` carries `feedback_receipt`: a random ID, the model and corpus versions, the language, and issue and expiry times one hour apart. It is signed with the session key under the purpose `feedback:`, and the signature covers the session hash, which is not sent. The feedback route reads the versions from the receipt only. The receipt ID is unique in the table, so sending it again succeeds and adds nothing; the first rating stands. The ID is removed within two days.
+- Consequences: feedback closes with the session. A visitor cannot change a rating. The request format changed before any release, so version 1 is kept.
+- Evidence: `tests/integration/turn.test.ts`, [API_CONTRACT](API_CONTRACT.md#post-apifeedback).
+- Supersedes: none.
+- Condition: independent review; the receipt has not been used on the deployed platform. Review trigger: key rotation, a second signing purpose, or a real model.
+
+## ADR-023: Clearing keeps the session and its limits
+
+- Date / status / owner: 2026-12-24 / `CONDITIONAL`; conflict resolved by the owner / G2-C implementation
+- Context: UX_SPEC and the browser review asked for one action that also deletes the session cookie (G2V-001). The cookie carries the hourly limits, so deleting it on request would hand out a new allowance.
+- Alternatives: delete the cookie (rejected by the owner); clear the page only (rejected, the owner asked for a protected endpoint); keep a server list of cleared sessions (rejected, it stores more to say less).
+- Decision: the page clears itself first. `POST /api/session/clear` then confirms a valid session and changes nothing: no cookie, counter, reservation or budget. There is no stored conversation for it to delete.
+- Consequences: the session lasts until it expires, at most one hour, and the page says so. A failed confirmation is reported separately; the page is empty either way.
+- Evidence: `tests/integration/turn.test.ts`, `tests/e2e/browser.test.ts`.
+- Supersedes: none. It corrects the session-clearing row of UX_SPEC.
+- Review trigger: accounts, stored history, or a change to session limits.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

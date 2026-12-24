@@ -1,0 +1,34 @@
+// LOCAL ONLY. No account, no real resource IDs, no remote bindings. Do not deploy: see docs/G2_LOCAL_APPROVAL.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "geeta-ai-local-only",
+  "main": "src/worker/local.ts",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+  // ADR-019. Each switch is written out so a change in Cloudflare's defaults cannot turn it on.
+  "observability": {
+    "redact_query_string": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false },
+    "issues": { "enabled": false }
+  },
+  "assets": { "directory": "dist/web", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    {
+      "binding": "CORPUS",
+      "database_name": "corpus-synthetic-1",
+      "database_id": "local-only-corpus",
+      "migrations_dir": "migrations/corpus"
+    },
+    {
+      "binding": "OPS",
+      "database_name": "ops",
+      "database_id": "local-only-ops",
+      "migrations_dir": "migrations/ops"
+    }
+  ],
+  "ratelimits": [{ "name": "ADDRESS_LIMIT", "namespace_id": "1", "simple": { "limit": 300, "period": 60 } }],
+  "triggers": { "crons": ["17 * * * *"] }
+}

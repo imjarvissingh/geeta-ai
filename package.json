@@ -1,0 +1,44 @@
+{
+  "name": "geeta-ai",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Geeta AI local application foundation. Synthetic data and mock providers only.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.ts",
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.web.json",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "node --test \"tests/unit/*.test.ts\"",
+    "test:integration": "node --test \"tests/integration/*.test.ts\"",
+    "test:e2e": "node --test \"tests/e2e/*.test.ts\"",
+    "check": "npm run typecheck && npm run lint && npm run build && npm test && npm run test:integration"
+  },
+  "dependencies": {
+    "hono": "5.0.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "axe-core": "4.14.1",
+    "miniflare": "5.20261217.1",
+    "playwright-core": "1.64.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "wrangler": "4.177.0"
+  }
+}

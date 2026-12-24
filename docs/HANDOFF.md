@@ -2,15 +2,16 @@
 
 Version: 0.3 | Date: 2026-12-24
 
-## Latest: G1 freeze and local G2 authorization
+## Latest: G2-C corrections to the local foundation
 
-- Scope: documentation only. All 26 findings from the feasibility run and the audit have a disposition in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md).
-- State: PR #1 merged at `defb5bd`. Pull requests 2 and 3 remain independent evidence and are not to be merged as application code.
-- Open: owner decisions OD-01 to OD-06 and legal questions LR-01 to LR-04 in [RISKS](RISKS_AND_OPEN_QUESTIONS.md).
+- Scope: the 16 findings of the two independent reviews, on the existing branch and pull request 4. Dispositions and evidence are in [G2_C_CORRECTION_REPORT](G2_C_CORRECTION_REPORT.md).
+- State: ready for coordinator review, not merged. Pull requests 2, 3 and 5 and the browser review branch stay independent evidence and are not merged as application code.
+- Everything runs on one machine with invented verses and mock providers. The release build answers no chat.
+- Open: OD-01 to OD-06 and LR-01 to LR-04 in [RISKS](RISKS_AND_OPEN_QUESTIONS.md), native-language review, screen reader run, reviewed safety screen.
 
 ## Next assignment
 
-Claude Code may implement the bounded local foundation with synthetic fixtures and mocked providers only. See [G2_LOCAL_APPROVAL](G2_LOCAL_APPROVAL.md). Corrected-design regressions, reference parsing, security triage and all cloud, corpus and qualified-review gates remain open. No live inference or deployment.
+The coordinator decides on pull request 4. After a merge, work that needs no cloud, corpus or reviewer can be taken from "After G2-C" in [BACKLOG](BACKLOG.md). Live inference, deployment and ingestion remain unauthorized.
 
 ## Google Drive
 

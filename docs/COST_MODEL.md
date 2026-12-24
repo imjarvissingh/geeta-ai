@@ -107,10 +107,20 @@ Local development with `wrangler dev` uses the same daily allowance when it call
 | Resource | Use per turn (estimate) | Free limit | Turns/day allowed |
 |---|---|---|---|
 | Worker requests | 2 | 100,000/day | 50,000 |
-| D1 rows read | 800: 392 measured locally for corpus queries, plus about 3 ledger sums over the day's rows | 5M/day | 6,250 |
+| D1 rows read | 800, an estimate to be replaced in FEA-11; see below | 5M/day | 6,250 |
 | D1 rows written | 15 | 100,000/day | 6,600 |
 | Vectorize, 1,024 dimensions, 3,500 vectors | 1 query | 30M queried dimensions/month | 859 |
 | Vectorize, 768 dimensions, 3,500 vectors | 1 query | 30M queried dimensions/month | 1,185 |
+
+Corpus rows read per whole turn, measured in G2-C on local D1 with invented text. These replace the figure of 392, which came from the G1 experiment and covered single queries only:
+
+| Turn | Corpus rows read |
+|---|---|
+| A verse reference only | 49 |
+| Guidance, in English or Hindi, with or without a reference | 538 to 655 |
+| Ceiling checked by a test | 1,000 |
+
+Operations rows are separate and not in that table: the ledger sums over the day's rows, the session counter, and one feedback row at most. Clearing a conversation reads and writes nothing. The 800 above was planned with the older figure; 655 corpus rows leave about 145 for the ledger, so it holds only while the day has few rows. Local time and memory figures are not evidence of Cloudflare CPU use.
 
 Vectorize formula: `(queries + stored vectors) × dimensions`. Inference is the binding limit. Every allowance is shared with other projects in the account. Ledger sums grow with the day's rows, so many reference-only turns could pass 1,000 rows read per turn. FEA-11 measures it; a stored daily total is the fallback.
 

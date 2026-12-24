@@ -32,7 +32,7 @@ IDs are kept and not reused.
 | ACC-01 | P0 | Confirm the Cloudflare account and plan | OD-02 | Workers Free confirmed read-only |
 | FEA-01 to FEA-14 | P0 | [Feasibility plan](FEASIBILITY_PLAN.md) | Listed per experiment | Results reviewed |
 
-## Implementation, locked until G2
+## Implementation
 
 | ID | Task | Depends on | Requirements |
 |---|---|---|---|
@@ -53,5 +53,16 @@ IDs are kept and not reused.
 | ENG-15 | Feedback and health | ENG-09 | PRD-08, PRV-06 |
 | ENG-16 | Evaluation harness and holdout | ENG-12 | EVL-01 to EVL-09 |
 | ENG-17 | Privacy tests, rollback drill, release evidence | ENG-13 to ENG-16, LEG-01 | PRV-01 to PRV-08, OPS-01 to OPS-03, PRD-13 |
+
+## After G2-C
+
+Parts of ENG-01, ENG-02, ENG-04, ENG-05, ENG-07, ENG-09 and ENG-12 to ENG-15 exist locally with invented data. None is complete. Left open on purpose:
+
+| Item | Why it waits | Part of |
+|---|---|---|
+| Local history, installed app, offline chapter files | Not in the foundation | ENG-13, ENG-14 |
+| Scheduled index check on a live corpus | No live corpus | ENG-03 |
+| Reviewed deterministic screen | SFT-01 | ENG-08 |
+| Screen reader run, native-language review | Need people | ENG-13, ENG-17 |
 
 ENG-05 and ENG-08 to ENG-09 can run in parallel. Each task needs an owner and estimate before assignment.

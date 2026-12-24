@@ -128,8 +128,10 @@ interface VectorStore { query(input: { vector: number[]; topK: number }, ctx: Ca
 interface GraphRetriever { expand(input: { conceptIds: string[]; excludeVerseIds: string[]; limit: number }, ctx: CallContext): Promise<Result<{ verseId: string; weight: number }[]>> }
 
 type SafetyLevel = "ordinary" | "distress" | "ambiguous" | "acute" | "abuse" | "medical" | "dangerous_request";
+interface SafetyScreen {   // local, synchronous, injected on its own; missing means chat is paused, never "none"
+  signals(message: string): { level: SafetyLevel | "none"; ruleIds: string[] };
+}
 interface SafetyAssessment {
-  signals(message: string): { level: SafetyLevel | "none"; ruleIds: string[] };   // local, synchronous, no provider
   assess(input: { message: string; history: string[]; lang: Lang }, ctx: CallContext): Promise<Result<{ level: SafetyLevel; uncertain: boolean; usage: Usage | null }>>;
 }
 type SafetyState = "SCREEN_MATCHED" | "ASSESSED" | "SAFETY_UNAVAILABLE" | "OFFLINE";
@@ -186,7 +188,8 @@ interface BudgetGuard {
 | `LexicalRetriever` | D1 FTS5 | Parameterised queries only |
 | `VectorStore` | Vectorize | IDs and scores only |
 | `GraphRetriever` | D1 | Depth fixed at 1 |
-| `SafetyAssessment` | Local rules plus Workers AI | `signals` works with no provider |
+| `SafetyScreen` | Local rules; none reviewed yet | Independent of every provider |
+| `SafetyAssessment` | Workers AI | Contextual assessment only |
 | `GroundingValidator` | Local checks plus Workers AI | Deterministic checks run first |
 | `BudgetGuard` | D1 | Fails closed: an error means not granted. SQL in [DATA_MODEL](DATA_MODEL.md#budget-ledger) |
 

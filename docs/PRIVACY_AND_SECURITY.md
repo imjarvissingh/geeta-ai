@@ -25,7 +25,7 @@ No legal compliance is claimed.
 - **PRV-03** Only models documented as zero data retention are used. No AI Gateway, no provider that trains on input, no batch or stored-response features.
 - **PRV-04** Local history is off by default, needs an explicit choice, stays in the browser, and can be cleared in one action.
 - **PRV-05** The service worker caches only the app, approved verse files and the support page. It never caches `/api/` responses. For support it stores the final address, never a redirected response.
-- **PRV-06** Feedback has no text, session or request reference.
+- **PRV-06** Feedback has no text, session or request reference. A random receipt ID prevents duplicates and is removed within two days.
 - **PRV-07** A short notice before the first message says what is processed, by whom, and what not to type.
 - **PRV-08** A qualified legal review is recorded before public launch.
 
@@ -64,6 +64,8 @@ Exceptions are caught and mapped to a code. The original message is dropped, bec
 | Boundary | Data | Purpose | Retention | Access | Logged | Deletion | Main risk and mitigation | Unverified |
 |---|---|---|---|---|---|---|---|---|
 | Browser | Current chat | Display | Until tab closes | User | No | Close or clear | Shared device; one-action clear | None |
+| Browser cookie | Random session ID, signed | Limits | One hour, also after a clear | Not readable by page code | No | Expires; clearing the page keeps it on purpose (ADR-023) | Reuse of the session; `HttpOnly`, `Secure`, `SameSite=Strict` | None |
+| Browser, feedback receipt | Model and corpus version, language, random ID, times | Honest feedback records | In memory until the tab closes or the page is cleared; valid one hour | User | No | Close or clear | Forgery; signed, bound to the session, no text inside | None |
 | Browser, optional | Local history | Continue later | Until cleared, 30 days proposed | Anyone using the device | No | Clear control | Shared device; off by default, warning | Browser storage eviction |
 | Browser to edge | Message, IP address, headers | Delivery | Set by Cloudflare | Cloudflare | Platform metadata | Not under our control | Metadata exposure; none added by us | Exact metadata retention |
 | Turnstile | Token, browser signals | Bot check | Set by Cloudflare | Cloudflare | Platform | Not under our control | Extra processing; disclose it | Exact signals and retention |
@@ -73,7 +75,7 @@ Exceptions are caught and mapped to a code. The original message is dropped, bec
 | Retrieval | Query vector, tokens | Search | Request only | D1, Vectorize | No | End of request | Query text in database metrics | Whether D1 insights keep parameters |
 | Generation and validation | Message, history, evidence | Answer | Request only | Provider | No | End of request | Provider retention; PRV-03 | Provider exceptions |
 | Response | Verified segments | Display | Not stored | User | No | Not applicable | Cache leak; `no-store` | None |
-| Operations database | Session hash and counters; budget ledger with amounts, times and a random ID; fixed-choice feedback | Limits, budget, quality | 24 h; 30 days after closing; 180 days | Maintainers | No | Scheduled delete | Linkage; hash is keyed and short-lived | D1 Time Travel keeps 7 days of history |
+| Operations database | Session hash and counters; budget ledger with amounts, times and a random ID; fixed-choice feedback with a random receipt ID | Limits, budget, quality | 24 h; 30 days after closing; 180 days, receipt ID two days | Maintainers | No | Scheduled delete | Linkage; hash is keyed and short-lived | D1 Time Travel keeps 7 days of history |
 
 Cloudflare's Workers AI data page, dated 2026-10-16, describes zero data retention for standard inference with limited exceptions, no training on customer content, and retention of operational metadata. That is a provider statement, not something this project has tested.
 

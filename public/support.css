@@ -1,0 +1,30 @@
+:root {
+  color-scheme: light dark;
+}
+body {
+  margin: 0;
+  background: light-dark(#faf7f1, #181511);
+  color: light-dark(#2a241c, #f1eadf);
+  font:
+    1.125rem / 1.8 "Noto Serif",
+    "Noto Serif Devanagari",
+    "Kohinoor Devanagari",
+    "Nirmala UI",
+    Georgia,
+    serif;
+}
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: light-dark(#8a3b12, #f0a873);
+}
+:focus-visible {
+  outline: 3px solid light-dark(#8a3b12, #f0a873);
+  outline-offset: 2px;
+}
