@@ -1,7 +1,7 @@
 /** Operations database: budget ledger, session counters, feedback and their retention. docs/DATA_MODEL.md. */
-import type * as z from "zod";
-import type { FeedbackRequest } from "../../contracts/api.ts";
+import type { FeedbackReason } from "../../contracts/api.ts";
 import { LIMITS } from "../../contracts/limits.ts";
+import type { Receipt } from "../guard/session.ts";
 import type { BudgetGuard, BudgetRefusal, Clock, Pool, SessionCounters } from "../ports.ts";
 
 const COMMITTED = `SELECT COALESCE(SUM(CASE WHEN state IN ('RESERVED','INVOKED') THEN reserved ELSE used END), 0)
@@ -116,13 +116,17 @@ export function d1Counters(db: D1Database, clock: Clock): SessionCounters {
   };
 }
 
-export async function saveFeedback(db: D1Database, clock: Clock, f: z.infer<typeof FeedbackRequest>) {
+export async function saveFeedback(
+  db: D1Database,
+  clock: Clock,
+  f: { rating: "helpful" | "not_helpful"; reason: FeedbackReason | null; receipt: Receipt },
+) {
   await db
     .prepare(
-      `INSERT INTO anonymous_feedback (day_utc, rating, reason, lang, corpus_version, model_version)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6)`,
+      `INSERT INTO anonymous_feedback (day_utc, rating, reason, lang, corpus_version, model_version, receipt_id)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT DO NOTHING`,
     )
-    .bind(utcDay(clock.now()), f.rating, f.reason ?? null, f.lang, f.corpus_version, f.model_version)
+    .bind(utcDay(clock.now()), f.rating, f.reason, f.receipt.lang, f.receipt.corpus, f.receipt.model, f.receipt.id)
     .run();
 }
 
@@ -135,6 +139,10 @@ export async function maintain(db: D1Database, clock: Clock): Promise<{ disputed
     db.prepare(LEDGER.close).bind(ago(2)), // the day has been over for at least 24 hours
     db.prepare(LEDGER.expire).bind(ago(30)),
     db.prepare("DELETE FROM session_counters WHERE window_start < ?1").bind(now - 86_400),
+    // A receipt lives for an hour, so its ID has done its work within two days.
+    db
+      .prepare("UPDATE anonymous_feedback SET receipt_id = NULL WHERE receipt_id IS NOT NULL AND day_utc < ?1")
+      .bind(ago(1)),
     db.prepare("DELETE FROM anonymous_feedback WHERE day_utc < ?1").bind(ago(180)),
   ]);
   const row = await db

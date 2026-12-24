@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { SUPPORT_URL, type VerseBundle } from "../contracts/api.ts";
-import type { TurnView } from "./chat.ts";
+import { canRetry, type TurnView } from "./chat.ts";
+import { Feedback } from "./Feedback.tsx";
 import { clock, htmlLang, type Text } from "./text.ts";
 
 type Passage = VerseBundle["passages"][number];
@@ -11,29 +12,37 @@ function PassageText({ p, t }: { p: Passage; t: Text }) {
         {t[p.kind]} · {p.attribution}
         {p.tradition ? ` · ${p.tradition}` : ""}
       </p>
-      <p lang={p.lang}>{p.text}</p>
+      <p lang={htmlLang(p.lang)}>{p.text}</p>
     </div>
   );
 }
 
-function VerseCard({ verse, t }: { verse: VerseBundle; t: Text }) {
+export function VerseCard({
+  verse,
+  t,
+  heading: Heading = "h4",
+}: {
+  verse: VerseBundle;
+  t: Text;
+  heading?: "h3" | "h4";
+}) {
   const main = verse.passages.filter((p) => p.kind !== "commentary");
   const notes = verse.passages.filter((p) => p.kind === "commentary");
   return (
     <article className="rounded border border-line bg-card p-4" data-verse={verse.verse_id}>
-      <h4 className="font-semibold">
+      <Heading className="font-semibold">
         {t.verse} {verse.ref}{" "}
         <span className="font-normal text-soft text-sm">
           ({t.scheme} {verse.scheme}
           {verse.also.map((a) => `; ${t.also} ${a.ref} (${a.scheme})`)})
         </span>
-      </h4>
+      </Heading>
       {main.map((p) => (
         <PassageText key={p.id} p={p} t={t} />
       ))}
       {notes.length > 0 && (
         <details className="mt-3">
-          <summary className="min-h-6 cursor-pointer">{t.commentary}</summary>
+          <summary className="min-h-11 cursor-pointer py-2 text-accent underline">{t.commentary}</summary>
           {notes.map((p) => (
             <PassageText key={p.id} p={p} t={t} />
           ))}
@@ -47,6 +56,8 @@ function cause(turn: TurnView, t: Text): string | null {
   const e = turn.error;
   if (turn.safety === "OFFLINE") return t.offline;
   if (turn.ending === "refresh") return t.refresh;
+  if (turn.ending === "stopped") return t.stopped;
+  if (turn.ending === "unreachable") return t.unreachable;
   if (turn.ending === "interrupted") return t.interrupted;
   switch (e?.code) {
     case undefined:
@@ -57,9 +68,9 @@ function cause(turn: TurnView, t: Text): string | null {
     case "BUSY":
       return t.busy;
     case "BUDGET_EXHAUSTED":
-      return e?.resets_at ? `${t.budget} ${clock(Date.parse(e.resets_at))}` : t.down;
+      return e?.resets_at ? `${t.budget} ${clock(Date.parse(e.resets_at), t)}` : t.down;
     case "RATE_LIMITED":
-      return `${t.limited} ${clock(Date.now() + (e?.retry_after_s ?? 60) * 1000)}`;
+      return `${t.limited} ${clock((turn.endedAt ?? 0) + (e?.retry_after_s ?? 60) * 1000, t)}`;
     case "VERSE_NOT_FOUND":
       return t.missing;
     case "INVALID_INPUT":
@@ -78,18 +89,36 @@ const WARNINGS = {
   NO_RELEVANT_VERSE: "none",
   CHAPTER_NEEDED: "chapter",
   SOURCE_NOT_AVAILABLE: "source",
+  REFERENCE_UNCLEAR: "unclear",
 } as const satisfies Record<TurnView["warnings"][number], keyof Text>;
 
-export function Answer({ turn, t, onVerify }: { turn: TurnView; t: Text; onVerify: (() => void) | null }) {
+export interface Actions {
+  verify(): void;
+  retry(): void;
+  show(ref: string): void;
+  /** Until this passes, trying again would only be refused. */
+  waiting: boolean;
+}
+/** `actions` is given for the newest turn only, once it has ended. */
+export function Answer({ turn, t, actions }: { turn: TurnView; t: Text; actions: Actions | null }) {
+  const top = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const supported = !!turn.support;
   useEffect(() => {
     if (supported) heading.current?.focus();
   }, [supported]);
+  // Once per turn, when the visitor sends it. Later changes never move the page under someone who is reading.
+  useEffect(() => {
+    top.current?.scrollIntoView({ block: "start" });
+    // The button that started this attempt left with the old one. Focus must not fall back to the top of the page.
+    if (document.activeElement === document.body) top.current?.focus({ preventScroll: true });
+  }, []);
   const why = cause(turn, t);
   const unchecked = turn.safety === "SAFETY_UNAVAILABLE" || turn.safety === "OFFLINE";
   return (
     <section
+      ref={top}
+      tabIndex={-1}
       className="space-y-4 border-line border-t pt-4"
       aria-busy={!turn.ending}
       data-safety={turn.safety}
@@ -97,7 +126,7 @@ export function Answer({ turn, t, onVerify }: { turn: TurnView; t: Text; onVerif
       data-outcome={turn.outcome}
       data-code={turn.error?.code}
     >
-      <h3 className="text-soft text-sm">{t.you}</h3>
+      <h2 className="text-soft text-sm">{t.you}</h2>
       <p className="whitespace-pre-wrap break-words">{turn.message}</p>
       {!turn.ending && <p className="text-soft">{t[turn.stage]}…</p>}
 
@@ -115,10 +144,17 @@ export function Answer({ turn, t, onVerify }: { turn: TurnView; t: Text; onVerif
           {unchecked && <p data-testid="not-assessed">{t.notAssessed}</p>}
           {why && <p>{why}</p>}
           <a href={SUPPORT_URL}>{t.support}</a>
-          {onVerify && (
+          {actions && turn.error?.code === "VERIFICATION_REQUIRED" && (
             <p className="mt-3">
-              <button type="button" onClick={onVerify}>
+              <button type="button" onClick={actions.verify}>
                 {t.verifyButton}
+              </button>
+            </p>
+          )}
+          {actions && canRetry(turn) && (
+            <p className="mt-3">
+              <button type="button" disabled={actions.waiting} onClick={actions.retry}>
+                {t.retry}
               </button>
             </p>
           )}
@@ -156,6 +192,14 @@ export function Answer({ turn, t, onVerify }: { turn: TurnView; t: Text; onVerif
           {t[WARNINGS[w]]}
         </p>
       ))}
+      {actions && turn.suggested && (
+        <p>
+          <button type="button" onClick={() => turn.suggested && actions.show(turn.suggested)}>
+            {t.open} {turn.suggested}
+          </button>
+        </p>
+      )}
+      {turn.receipt && <Feedback id={`feedback-${turn.id}`} receipt={turn.receipt} t={t} />}
     </section>
   );
 }

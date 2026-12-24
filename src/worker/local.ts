@@ -1,6 +1,7 @@
 /** LOCAL ENTRY. Mock providers and synthetic data. Answers only on this machine, so it is useless if ever deployed. */
 import { createFakeBotCheck, createFakes, SYNTHETIC_PROFILES } from "./adapters/fakes.ts";
 import { d1Ops } from "./adapters/schedule.ts";
+import { syntheticScreen } from "./adapters/synthetic-screen.ts";
 import { createApp } from "./api/app.ts";
 import { TIMING } from "./chat/deadline.ts";
 import { CORPUS, type Env } from "./config.ts";
@@ -13,6 +14,7 @@ const app = createApp<Env>((env) => ({
   opsDb: env.OPS,
   addressLimit: env.ADDRESS_LIMIT,
   sessionKey: env.SESSION_KEY,
+  screen: syntheticScreen,
   providers: createFakes,
   profiles: SYNTHETIC_PROFILES,
   botCheck,

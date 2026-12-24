@@ -82,6 +82,28 @@ test("a disconnect stops later stages and settles at the reservation", async () 
   assert.deepEqual([row?.state, row?.used], ["SETTLED_UNCONFIRMED", row?.reserved]);
 });
 
+test("clear after a disconnect: the running call still settles in full and nothing is refunded", async () => {
+  await settled();
+  await wipe(w.ops);
+  const { cookie } = await chat("2.47");
+  const stop = new AbortController();
+  const r = await fetch(chatRequest(w.url, `${ASK} mock:generate=slow`, { cookie, signal: stop.signal }));
+  const reader = (r.body as ReadableStream<Uint8Array>).getReader();
+  for (let text = ""; !text.includes("reflecting"); ) text += new TextDecoder().decode((await reader.read()).value);
+  stop.abort();
+  const cleared = await fetch(`${w.url}/api/session/clear`, {
+    method: "POST",
+    headers: { origin: w.url, "content-type": "application/json", cookie },
+    body: '{"v":1}',
+  });
+  assert.equal(cleared.status, 204);
+  assert.ok(await settled());
+  // Rows from the same second have no order, so the interrupted one is found by its state.
+  const open = (await reservations(w.ops)).filter((r) => r.state === "SETTLED_UNCONFIRMED");
+  assert.deepEqual([open.length, open[0]?.used], [1, open[0]?.reserved]);
+  assert.deepEqual(await counters(w.ops), [{ attempts: 2, turns: 1 }]);
+});
+
 test("EVAL-183 killed during a call: the reservation survives a restart and is later settled in full", async () => {
   const dir = mkdtempSync(`${ROOT}.tmp/kill-`);
   try {
@@ -261,6 +283,9 @@ test("PRV-01 canary: no user text in logs, databases, headers or errors", async 
   const echoes = await Promise.all([
     post("/api/chat", { v: 1, message: CANARY, lang: CANARY }),
     post("/api/verses/search", { v: 1, q: CANARY }),
+    post("/api/feedback", { v: 1, rating: "helpful", receipt: CANARY }),
+    post("/api/feedback", { v: 1, rating: "helpful", receipt: CANARY, comment: CANARY }),
+    post("/api/session/clear", { v: 1, message: CANARY }),
     post("/api/verses/search", { v: 1, q: CANARY, limit: 99 }),
     fetch(`${w.url}/api/verses/search?q=${CANARY}`),
     fetch(`${w.url}/api/${CANARY}`),
@@ -280,7 +305,7 @@ test("PRV-01 canary: no user text in logs, databases, headers or errors", async 
   for (const l of lines) {
     const entry = JSON.parse(JSON.parse(l).message);
     assert.deepEqual(Object.keys(entry), ["route", "status", "code", "ms"], l);
-    assert.match(entry.route, /^(\/api\/(chat|health|feedback|verses|verses\/search)|other)$/);
+    assert.match(entry.route, /^(\/api\/(chat|health|feedback|session\/clear|verses|verses\/search)|other)$/);
   }
   for (const db of [w.ops, w.corpus]) {
     const { results } = await db
@@ -299,6 +324,9 @@ test("the release Worker answers no chat and serves no synthetic verse", async (
   try {
     const c = await readChat(await fetch(chatRequest(r.url, ASK)));
     assert.deepEqual([c.status, c.error?.code, c.body?.safety], [503, "UNAVAILABLE", "SAFETY_UNAVAILABLE"]);
+    // No reviewed screen exists, so the release cannot claim to have screened anything.
+    const marker = await readChat(await fetch(chatRequest(r.url, "synthetic-acute")));
+    assert.deepEqual([marker.status, marker.body?.safety], [503, "SAFETY_UNAVAILABLE"]);
     assert.deepEqual(await (await fetch(`${r.url}/api/health`)).json(), { v: 1, status: "degraded", chat: "paused" });
     assert.equal((await fetch(`${r.url}/api/verses/1/1`)).status, 503);
     assert.equal((await fetch(`${r.url}/support`)).status, 200);

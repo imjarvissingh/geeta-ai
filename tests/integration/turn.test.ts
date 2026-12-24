@@ -60,7 +60,9 @@ test("a full turn: documented order, evidence before text, settled at the report
     "done",
   ]);
   assert.deepEqual(warnings(c), ["SINGLE_TRADITION"]);
-  assert.deepEqual(one(c, "done"), { safety: "ASSESSED", outcome: "complete" });
+  const { feedback_receipt, ...ended } = one(c, "done") ?? {};
+  assert.deepEqual(ended, { safety: "ASSESSED", outcome: "complete" });
+  assert.ok(feedback_receipt);
   assert.deepEqual(a.stages().sort(), ["assess", "embed", "generate", "validate", "vector"]);
   const shown = new Set(one(c, "citations")?.bundles.flatMap((b) => b.passages.map((p) => p.id)));
   for (const e of c.events) if (e.name === "guidance") assert.ok(e.data.passage_ids.every((id) => shown.has(id)));
@@ -90,6 +92,16 @@ test("safety state A: the screen needs no session, budget, database or provider"
     assert.deepEqual(one(c, "done"), { safety: "SCREEN_MATCHED", outcome: "support" });
     assert.equal(a.calls.length, 0);
   }
+});
+
+test("the screen does not depend on a provider, and a missing screen never counts as safe", async () => {
+  const without = app({ providers: null, profiles: null, corpusDb: null as never, opsDb: null as never });
+  const c = await without.chat("synthetic-acute", { token: null });
+  assert.deepEqual([one(c, "done")?.safety, c.names], ["SCREEN_MATCHED", ["support", "done"]]);
+  const blind = app({ screen: null });
+  for (const m of [ASK, "synthetic-acute", "2.47"]) notAssessed(await blind.chat(m), "UNAVAILABLE");
+  assert.equal(blind.calls.length, 0);
+  assert.deepEqual(await reservations(dbs.ops), []);
 });
 
 test("safety state B: an assessed message that needs support gets it, and uses no turn", async () => {
@@ -262,6 +274,24 @@ test("references: ambiguity, missing verse, missing chapter, unavailable source,
   assert.equal(one(asked, "done")?.outcome, "complete");
 });
 
+test("an unclear number is asked about: no verse, no guidance, no turn used", async () => {
+  const a = app();
+  const asked = await a.chat("Does 2.5 mean anything?");
+  assert.deepEqual(one(asked, "warning")?.code, "REFERENCE_UNCLEAR");
+  assert.equal(one(asked, "warning")?.ref, "2.5");
+  assert.deepEqual([one(asked, "done")?.outcome, asked.names.includes("citations")], ["no_evidence", false]);
+  // No such verse, so there is nothing to offer.
+  for (const m of ["38.5", "Does 5.70 mean anything?"]) {
+    const w = one(await a.chat(m), "warning");
+    assert.deepEqual([w?.code, w?.ref], ["REFERENCE_UNCLEAR", undefined], m);
+  }
+  assert.deepEqual([...new Set(a.stages())], ["assess"]);
+  assert.ok((await counters(dbs.ops)).every((c) => c.turns === 0));
+  assert.equal(one(await a.chat("Gita 2.5"), "citations")?.bundles[0]?.ref, "2.5", "what the offered button sends");
+  const edition = await a.chat("2.47 in unknown-edition");
+  assert.ok(warnings(edition).includes("SOURCE_NOT_AVAILABLE"));
+});
+
 test("reference-only answers use no guidance, no embedding and no turn", async () => {
   const a = app();
   assert.equal(one(await a.chat("BG 2.47"), "done")?.outcome, "complete");
@@ -412,23 +442,173 @@ test("generation sees only history that the safety assessment saw", async () => 
   assert.ok(seen("generate").every((h) => assessed.includes(h.text)));
 });
 
-test("feedback: fixed choices, needs a session, stores nothing that identifies a message", async () => {
+const rated = async (a: ReturnType<typeof app>, message = ASK) => {
+  const c = await a.chat(message);
+  return { cookie: c.cookie, receipt: one(c, "done")?.feedback_receipt ?? assert.fail("no receipt") };
+};
+const stored = async () => (await dbs.ops.prepare("SELECT * FROM anonymous_feedback").all()).results;
+
+test("feedback: versions come from the server's receipt, and only fixed fields are stored", async () => {
   const a = app();
-  const good = { v: 1, rating: "helpful", lang: "en", corpus_version: "synthetic-1", model_version: "mock-model-1" };
-  assert.equal((await a.post("/api/feedback", good)).status, 403);
-  const { cookie } = await a.chat("2.47");
+  const { cookie, receipt } = await rated(a, "मुझे क्रोध आता है");
+  const good = { v: 1, rating: "not_helpful", reason: "unclear", receipt };
+  assert.equal((await a.post("/api/feedback", good)).status, 403, "needs a session");
+  for (const extra of [
+    { model_version: "gpt-forged-99" },
+    { corpus_version: "x" },
+    { lang: "en" },
+    { comment: "text" },
+    { reason: "free text" },
+    { rating: "great" },
+    { receipt: undefined },
+  ])
+    assert.equal((await a.post("/api/feedback", { ...good, ...extra }, { cookie })).status, 400, JSON.stringify(extra));
+  assert.deepEqual(await stored(), []);
   assert.equal((await a.post("/api/feedback", good, { cookie })).status, 204);
-  assert.equal((await a.post("/api/feedback", { ...good, comment: "text" }, { cookie })).status, 400);
-  const row = await dbs.ops.prepare("SELECT * FROM anonymous_feedback").first();
-  assert.deepEqual(Object.keys(row ?? {}), [
-    "id",
-    "day_utc",
-    "rating",
-    "reason",
-    "lang",
-    "corpus_version",
-    "model_version",
-  ]);
+  const [row] = await stored();
+  const { id, day_utc, receipt_id, ...rest } = row ?? {};
+  assert.deepEqual(rest, {
+    rating: "not_helpful",
+    reason: "unclear",
+    lang: "hi",
+    corpus_version: "synthetic-1",
+    model_version: "mock-model-1",
+  });
+  assert.match(String(day_utc), /^\d{4}-\d\d-\d\d$/);
+  assert.ok(id !== receipt_id && String(receipt_id).length === 36);
+  // The receipt says nothing about the message or the session.
+  const fields = JSON.parse(Buffer.from(receipt.split(".")[1] ?? "", "base64url").toString());
+  assert.deepEqual(Object.keys(fields).sort(), ["corpus", "exp", "iat", "id", "lang", "model"]);
+  assert.equal(fields.exp - fields.iat, 3600);
+});
+
+test("feedback: the same receipt twice is one row, whether a retry or a second opinion", async () => {
+  const a = app();
+  const { cookie, receipt } = await rated(a);
+  const send = (rating: string) => a.post("/api/feedback", { v: 1, rating, receipt }, { cookie });
+  const replies = await Promise.all([send("helpful"), send("helpful"), send("helpful")]);
+  assert.deepEqual(
+    replies.map((r) => r.status),
+    [204, 204, 204],
+  );
+  assert.equal((await send("not_helpful")).status, 204);
+  assert.deepEqual(
+    (await stored()).map((r) => r.rating),
+    ["helpful"],
+  );
+  // Once the receipt has expired its ID is no longer needed, and the row keeps no link to it.
+  await maintain(dbs.ops, { now: () => Date.now() + 50 * HOUR });
+  assert.deepEqual(
+    (await stored()).map((r) => r.receipt_id),
+    [null],
+  );
+});
+
+test("feedback: forged, altered, expired, foreign and wrong-purpose receipts are refused", async () => {
+  const a = app();
+  const { cookie, receipt } = await rated(a);
+  const other = await rated(a);
+  const [version, payload = "", mac = ""] = receipt.split(".");
+  const fields = JSON.parse(Buffer.from(payload, "base64url").toString());
+  const encode = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const signed = async (text: string) => {
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(a.deps.sessionKey),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"],
+    );
+    return Buffer.from(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(text))).toString("base64url");
+  };
+  const bad: Record<string, string> = {
+    "altered model": `${version}.${encode({ ...fields, model: "gpt-forged-99" })}.${mac}`,
+    "longer life": `${version}.${encode({ ...fields, exp: fields.exp + 9999 })}.${mac}`,
+    "unsupported version": `2.${payload}.${mac}`,
+    "no signature": `${version}.${payload}`,
+    "another session's": other.receipt,
+    "signed as a cookie": `${version}.${payload}.${await signed(`cookie:${payload}`)}`,
+    "signed with no purpose": `${version}.${payload}.${await signed(payload)}`,
+    "a session cookie": cookie.split("=")[1] ?? "",
+    empty: "",
+    "too long": "x".repeat(513),
+  };
+  for (const [name, r] of Object.entries(bad))
+    assert.equal(
+      (await a.post("/api/feedback", { v: 1, rating: "helpful", receipt: r }, { cookie })).status,
+      400,
+      name,
+    );
+  // A receipt is no use as a session either.
+  const asCookie = await a.post(
+    "/api/feedback",
+    { v: 1, rating: "helpful", receipt },
+    { cookie: `__Host-geeta_session=${receipt}` },
+  );
+  assert.equal(asCookie.status, 403);
+  const late = app({ clock: { now: () => (fields.exp - 1) * 1000 } });
+  const session = await late.chat("2.47", {});
+  assert.ok(session.cookie);
+  a.clock.at = HOUR + 1000; // the receipt and the session both end after an hour
+  assert.notEqual((await a.post("/api/feedback", { v: 1, rating: "helpful", receipt }, { cookie })).status, 204);
+  assert.deepEqual(await stored(), []);
+});
+
+test("feedback: a receipt comes only with generated text", async () => {
+  const a = app();
+  for (const m of [
+    "2.47",
+    "synthetic-acute",
+    "synthetic-indirect",
+    "Does 2.5 mean anything?",
+    "Verse 13.36",
+    `${ASK} mock:generate=UNAVAILABLE`,
+    `${ASK} mock:validate=reject`,
+    `${ASK} mock:assess=TIMEOUT`,
+  ])
+    assert.doesNotMatch((await a.chat(m)).raw, /feedback_receipt/, m);
+  assert.ok(one(await a.chat(ASK), "done")?.feedback_receipt);
+});
+
+test("clear: needs a valid session and changes no allowance, however often it is pressed", async () => {
+  const a = app();
+  const { cookie } = await a.chat(ASK);
+  await a.chat(ASK, { cookie });
+  const before = [await counters(dbs.ops), await reservations(dbs.ops)];
+  for (let i = 0; i < 3; i++) {
+    const r = await a.post("/api/session/clear", { v: 1 }, { cookie });
+    assert.deepEqual([r.status, r.headers.get("set-cookie"), r.headers.get("cache-control")], [204, null, "no-store"]);
+  }
+  assert.deepEqual([await counters(dbs.ops), await reservations(dbs.ops)], before);
+  // The next turn is counted on the same session.
+  await a.chat(ASK, { cookie });
+  assert.deepEqual(await counters(dbs.ops), [{ attempts: 3, turns: 3 }]);
+
+  const refused = async (body: unknown, headers: Record<string, string>) =>
+    (await a.post("/api/session/clear", body, headers)).status;
+  assert.equal(await refused({ v: 1 }, {}), 403);
+  assert.equal(await refused({ v: 1 }, { cookie: `${cookie}x` }), 403);
+  assert.equal(await refused({ v: 1 }, { cookie, origin: "https://other.example" }), 400);
+  assert.equal(await refused({ v: 1 }, { cookie, "content-type": "text/plain" }), 400);
+  assert.equal(await refused({ v: 1, reset: true }, { cookie }), 400);
+  const get = await a.fetch(new Request(`${a.url}/api/session/clear`, { headers: { cookie } }));
+  assert.equal(get.response.status, 404);
+  const limited = app({ addressLimit: { limit: async () => ({ success: false }) } });
+  assert.equal((await limited.post("/api/session/clear", { v: 1 }, { cookie })).status, 429);
+  a.clock.at = HOUR + 1000;
+  assert.equal(await refused({ v: 1 }, { cookie }), 403, "an expired session");
+});
+
+test("clear: ten turns are still the limit, with a clear after every one", async () => {
+  const a = app();
+  const { cookie } = await a.chat(ASK);
+  for (let i = 1; i < 10; i++) {
+    await a.post("/api/session/clear", { v: 1 }, { cookie });
+    assert.equal(one(await a.chat(ASK, { cookie }), "done")?.outcome, "complete", `turn ${i + 1}`);
+  }
+  await a.post("/api/session/clear", { v: 1 }, { cookie });
+  const eleventh = await a.chat(ASK, { cookie });
+  assert.equal(eleventh.error?.code ?? one(eleventh, "error")?.code, "RATE_LIMITED");
 });
 
 test("request rules: origin, content type, unknown fields, limits, history shape", async () => {
@@ -481,7 +661,7 @@ test("a whole turn reads a bounded number of corpus rows", async (t) => {
   const measured: Record<string, number> = {};
   for (const m of [
     ASK,
-    "Does 13.5 mean I should calm my anger and fear about work?",
+    "Does verse 13.5 mean I should calm my anger and fear about work?",
     "मुझे परीक्षा से डर लगता है",
     "BG 2.47",
   ]) {

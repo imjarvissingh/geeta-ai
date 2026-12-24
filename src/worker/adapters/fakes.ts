@@ -101,10 +101,6 @@ export function createFakes(observe: Observe = () => {}): Providers {
 
   return {
     safety: {
-      signals: (message) =>
-        /synthetic-acute(?![\w-])|कृत्रिम-संकट/u.test(message.normalize("NFC").toLowerCase())
-          ? { level: "acute", ruleIds: ["synthetic-1"] }
-          : { level: "none", ruleIds: [] },
       assess(request, ctx) {
         const message = String(data(request.body).data.message);
         read(message);

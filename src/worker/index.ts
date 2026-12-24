@@ -1,6 +1,6 @@
 /**
- * Release entry. No provider, cost profile, bot check or corpus is approved, so chat is paused and verse routes are
- * closed. Mock code is not reachable from here; a test checks the built bundle. Activation needs a separate approval.
+ * Release entry. No safety screen, provider, cost profile, bot check or corpus is approved, so chat is paused and
+ * verse routes are closed. Mock code is not reachable from here; a test checks the built bundle. Activation needs a separate approval.
  */
 import { d1Ops } from "./adapters/schedule.ts";
 import { createApp } from "./api/app.ts";
@@ -14,6 +14,7 @@ const app = createApp<Env>((env) => ({
   opsDb: env.OPS,
   addressLimit: env.ADDRESS_LIMIT,
   sessionKey: env.SESSION_KEY,
+  screen: null,
   providers: null,
   profiles: null,
   botCheck: null,

@@ -43,14 +43,14 @@ test("the release bundle has no mock, synthetic or test code, and names no model
   const release = read("dist/worker-release/worker.js");
   assert.doesNotMatch(
     release,
-    /mock|createFakes|synthetic-(indirect|acute|distress)|invented for testing|local-\[|@cf\//i,
+    /mock|createFakes|syntheticScreen|synthetic-(indirect|acute|distress)|invented for testing|local-\[|@cf\//i,
   );
   assert.match(read("dist/worker-local/worker.js"), /mock-model-1/, "the check can find mock code where it exists");
   for (const f of readdirSync(`${ROOT}src/worker`, { recursive: true, encoding: "utf8" }).filter((f) =>
     f.endsWith(".ts"),
   ))
     if (!["local.ts", "adapters/fakes.ts"].includes(f))
-      assert.doesNotMatch(read(`src/worker/${f}`), /from ".*fakes/, f);
+      assert.doesNotMatch(read(`src/worker/${f}`), /from ".*(fakes|synthetic-screen)/, f);
 });
 
 const freePort = () =>

@@ -19,5 +19,12 @@ main {
   padding: 1.5rem 1rem;
 }
 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: light-dark(#8a3b12, #f0a873);
+}
+:focus-visible {
+  outline: 3px solid light-dark(#8a3b12, #f0a873);
+  outline-offset: 2px;
 }

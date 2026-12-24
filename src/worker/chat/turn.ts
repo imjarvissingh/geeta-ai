@@ -36,6 +36,8 @@ export interface TurnDeps {
   corpusVersion: string;
   defaultEdition: string;
   timing: Timing;
+  /** Signs which model and corpus wrote an answer, for feedback. */
+  receipt(sessionHash: string, lang: Lang): Promise<string>;
 }
 const LEVELS: Record<SafetyLevel, "continue" | "support"> = {
   ordinary: "continue",
@@ -88,8 +90,12 @@ export class Turn {
     this.#safetyRequest = request;
     this.#history = history;
   }
+  /** The reply will be a question about the number, so no verse is chosen and nothing is generated. */
+  get #clarify() {
+    return this.#parsed.kind === "chapter_needed" || this.#parsed.kind === "unclear";
+  }
   get #referenceOnly() {
-    return this.#parsed.kind === "chapter_needed" || (this.#parsed.kind === "reference" && this.#parsed.only);
+    return this.#clarify || (this.#parsed.kind === "reference" && this.#parsed.only);
   }
 
   /** Step 4. Returns a refusal only when neither pool can pay for the assessment. */
@@ -173,6 +179,16 @@ export class Turn {
     const parsed = this.#parsed;
     if (parsed.kind === "chapter_needed") {
       await gate.send("warning", { code: "CHAPTER_NEEDED" });
+      await done("no_evidence");
+      return null;
+    }
+    if (parsed.kind === "unclear") {
+      const { ref } = parsed;
+      const exists = ref && (await corpus.resolveReference(ref));
+      await gate.send("warning", {
+        code: "REFERENCE_UNCLEAR",
+        ...(exists ? { ref: `${ref.chapter}.${ref.verse}` } : {}),
+      });
       await done("no_evidence");
       return null;
     }
@@ -305,11 +321,14 @@ export class Turn {
 
     const good = Array.from({ length: LIMITS.segments }, (_, i) => slots[i]).filter((s) => s != null);
     for (const s of good) await gate.guidance(s);
-    const finish = (code: EventFields<"warning">["code"], outcome: "partial" | "cards_only") =>
-      gate.send("warning", { code }).then(() => gate.send("done", { safety: this.safety, outcome }));
+    const finish = (code: EventFields<"warning">["code"], outcome: "partial" | "cards_only", extra = {}) =>
+      gate.send("warning", { code }).then(() => gate.send("done", { safety: this.safety, outcome, ...extra }));
     if (!good.length) return finish(withheld ? "GUIDANCE_WITHHELD" : "GUIDANCE_UNAVAILABLE", "cards_only");
-    if (good.length < wanted) return finish("PARTIAL_GUIDANCE", "partial");
-    return gate.send("done", { safety: this.safety, outcome: "complete" });
+    // Only an answer that showed generated text can be rated. Without a receipt the page offers no feedback.
+    const receipt = await this.#d.receipt(this.#sessionHash, this.lang).catch(() => null);
+    const extra = receipt ? { feedback_receipt: receipt } : {};
+    if (good.length < wanted) return finish("PARTIAL_GUIDANCE", "partial", extra);
+    return gate.send("done", { safety: this.safety, outcome: "complete", ...extra });
   }
 
   /** Late failure rule: end with whatever was already delivered, or say plainly that nothing was. */

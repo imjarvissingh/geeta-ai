@@ -95,9 +95,14 @@ export interface GraphRetriever {
 
 export type SafetyLevel = "ordinary" | "distress" | "ambiguous" | "acute" | "abuse" | "medical" | "dangerous_request";
 export type SupportLevel = Exclude<SafetyLevel, "ordinary">;
-export interface SafetyAssessment {
-  /** Local, synchronous, no provider. */
+/**
+ * The deterministic screen: local, synchronous, and independent of every provider (ADR-018, state A). It is injected
+ * on its own. No reviewed screen exists yet, and a missing one keeps chat paused; it is never replaced by "none".
+ */
+export interface SafetyScreen {
   signals(message: string): { level: SupportLevel | "none"; ruleIds: string[] };
+}
+export interface SafetyAssessment {
   assess(request: ModelRequest, ctx: CallContext): Promise<Result<{ level: SafetyLevel; uncertain: boolean }>>;
 }
 

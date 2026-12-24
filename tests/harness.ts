@@ -1,6 +1,6 @@
 /** Test support. Everything runs on this machine; any attempt to reach another one fails and is counted. */
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { publishSql, splitSql } from "../corpus/publish.ts";
@@ -8,6 +8,7 @@ import { syntheticCorpus } from "../corpus/synthetic.ts";
 import type { StreamEvent } from "../src/contracts/api.ts";
 import { type Ending, readStream } from "../src/web/stream.ts";
 import { createFakeBotCheck, createFakes, type Observe, SYNTHETIC_PROFILES } from "../src/worker/adapters/fakes.ts";
+import { syntheticScreen } from "../src/worker/adapters/synthetic-screen.ts";
 import { type AppDeps, createApp } from "../src/worker/api/app.ts";
 import { TIMING } from "../src/worker/chat/deadline.ts";
 import { CORPUS } from "../src/worker/config.ts";
@@ -31,7 +32,13 @@ export async function seed(mf: Miniflare, corpus = true) {
   const [c, o] = await Promise.all([mf.getD1Database("CORPUS"), mf.getD1Database("OPS")]);
   await Promise.all([
     corpus ? load(c as D1Database, publishSql(syntheticCorpus()).sql) : null,
-    load(o as D1Database, read("migrations/ops/0001_init.sql")),
+    load(
+      o as D1Database,
+      readdirSync(`${ROOT}migrations/ops`)
+        .sort()
+        .map((f) => read(`migrations/ops/${f}`))
+        .join("\n"),
+    ),
   ]);
   return { corpus: c as D1Database, ops: o as D1Database };
 }
@@ -180,6 +187,7 @@ export function inProcess(dbs: { corpus: D1Database; ops: D1Database }, change: 
     opsDb: dbs.ops,
     addressLimit: { limit: async () => ({ success: true }) },
     sessionKey: TEST_KEY,
+    screen: syntheticScreen,
     providers: () => createFakes(observe),
     profiles: SYNTHETIC_PROFILES,
     botCheck: createFakeBotCheck(),

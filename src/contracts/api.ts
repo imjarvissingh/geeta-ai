@@ -34,14 +34,18 @@ export const SearchRequest = z.strictObject({
   limit: z.int().min(1).max(LIMITS.searchResults).optional(),
 });
 
+export const FeedbackReason = z.enum(["wrong_verse", "unclear", "not_relevant", "tone", "language", "other"]);
+export type FeedbackReason = z.infer<typeof FeedbackReason>;
+const RECEIPT_CHARS = 512;
 export const FeedbackRequest = z.strictObject({
   v: version,
   rating: z.enum(["helpful", "not_helpful"]),
-  reason: z.enum(["wrong_verse", "unclear", "not_relevant", "tone", "language", "other"]).optional(),
-  lang: Lang,
-  corpus_version: z.string().regex(/^[a-z0-9.-]{1,32}$/),
-  model_version: z.string().regex(/^[a-z0-9.-]{1,32}$/),
+  reason: FeedbackReason.optional(),
+  /** From `done`. The Worker reads the versions and language from it, never from the browser (ADR-022). */
+  receipt: z.string().max(RECEIPT_CHARS),
 });
+
+export const ClearRequest = z.strictObject({ v: version });
 
 /** The only mapping from code to HTTP status. */
 export const ERROR_STATUS = {
@@ -101,6 +105,7 @@ export const VerseResponse = z.strictObject({
   primary: VerseBundle,
   alternatives: z.array(VerseBundle),
 });
+export type VerseResponse = z.infer<typeof VerseResponse>;
 export const SearchResponse = z.strictObject({
   v: version,
   corpus_version: z.string(),
@@ -167,12 +172,17 @@ export const EVENTS = {
       "NO_RELEVANT_VERSE",
       "CHAPTER_NEEDED", // ADR-020
       "SOURCE_NOT_AVAILABLE", // ADR-020
+      "REFERENCE_UNCLEAR", // ADR-021
     ]),
+    /** With REFERENCE_UNCLEAR: the verse the number would be, if the visitor meant one. */
+    ref: z.string().optional(),
   }),
   error: z.strictObject({ ...errorFields, retryable: z.boolean(), safety: SafetyState, support: Support }),
   done: z.strictObject({
     safety: SafetyState,
     outcome: z.enum(["complete", "partial", "support", "cards_only", "no_evidence"]),
+    /** Present only when generated text was shown. */
+    feedback_receipt: z.string().max(RECEIPT_CHARS).optional(),
   }),
 };
 export type EventName = keyof typeof EVENTS;

@@ -100,6 +100,45 @@ test("numbers that are not references stay ordinary text", () => {
     assert.equal(show(message), "none", message);
 });
 
+/** ADR-021 after review: what cannot be settled is asked about, never picked. Counts are in the correction report. */
+test("a number that may or may not be a verse is asked about", () => {
+  const ref = (m: string) => {
+    const p = parseReference(m);
+    return p.kind === "unclear" ? (p.ref ? `ask ${p.ref.chapter}.${p.ref.verse}` : "ask") : show(m);
+  };
+  for (const [message, expected] of [
+    ["Does 2.5 mean anything?", "ask 2.5"],
+    ["Did 9.30 say the meeting moved?", "ask 9.30"],
+    ["What does 2.47 teach?", "ask 2.47"],
+    ["क्या 2.47 का अर्थ है", "ask 2.47"],
+    ["२.४७ का अर्थ क्या है?", "ask 2.47"],
+    ["2.47 ka matlab kya hai", "ask 2.47"],
+    ["2.47 mein kya likha hai", "ask 2.47"],
+    ["38.5", "ask"],
+    ["19.1", "ask"],
+    // a word about the text or its subject settles it
+    ["What does verse 2.47 mean?", "2.47"],
+    ["Does 2.47 mean anything in the Gita?", "2.47"],
+    ["gita 2.47 ka matlab kya hai", "2.47"],
+    ["गीता 2.47 का अर्थ", "2.47"],
+    ["2.47 में कर्म का क्या अर्थ है, 2.47 का अर्थ बताओ", "2.47"],
+    ["Does 18.66 mean giving up all duties?", "18.66"],
+    ["2.47", "2.47"],
+    ["47", "chapter_needed"],
+    // still ordinary
+    ["मेरे 7.5 सीजीपीए का मतलब क्या है gpa", "none"],
+    ["What does 19.2 mean?", "none"],
+  ] as const)
+    assert.equal(ref(message), expected, message);
+});
+
+test("an edition that is not listed is recognised without keeping its name", () => {
+  for (const m of ["2.47 in unknown-edition", "2.47 in the Someone Else edition", "2.47 अनजान संस्करण में"]) {
+    const p = parseReference(m);
+    assert.deepEqual(p, { kind: "reference", ref: { chapter: 2, verse: 47 }, only: true, source: "unlisted" }, m);
+  }
+});
+
 test("only a bare reference skips guidance", () => {
   const only = (m: string) => {
     const p = parseReference(m);
@@ -113,6 +152,6 @@ test("only a bare reference skips guidance", () => {
     "chapter 2 verse 47".replace("chapter 2 verse 47", "2:47"),
   ])
     assert.equal(only(m), true, m);
-  for (const m of ["Gita 2.47 and my exam results", "Explain 2.47", "Does 18.66 mean I can give up?"])
+  for (const m of ["Gita 2.47 and my exam results", "Explain 2.47", "Does 18.66 mean I can give up my duties?"])
     assert.equal(only(m), false, m);
 });

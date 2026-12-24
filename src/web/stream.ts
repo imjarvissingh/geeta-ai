@@ -1,7 +1,8 @@
 /** Client side of docs/API_CONTRACT.md "Stream rules". */
 import { API_VERSION, EVENTS, type StreamEvent } from "../contracts/api.ts";
 
-export type Ending = "done" | "error" | "interrupted" | "refresh";
+/** The last two are decided in chat.ts: the visitor pressed Stop, or no connection could be made at all. */
+export type Ending = "done" | "error" | "interrupted" | "refresh" | "stopped" | "unreachable";
 const MAX_BUFFER = 262_144;
 
 /** Accepts fields this build does not know, because additive fields keep version 1. */

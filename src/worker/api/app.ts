@@ -3,10 +3,12 @@ import { type Context, Hono } from "hono";
 import {
   API_VERSION,
   ChatRequest,
+  ClearRequest,
   ERROR_STATUS,
   type ErrorBody,
   type ErrorCode,
   FeedbackRequest,
+  Lang,
   SearchRequest,
   type SearchResponse,
 } from "../../contracts/api.ts";
@@ -17,9 +19,9 @@ import { Deadline, type Timing } from "../chat/deadline.ts";
 import { SseGate } from "../chat/stream.ts";
 import { notAssessed, refusalFields, sendSupport, Turn, type TurnDeps } from "../chat/turn.ts";
 import { verifyProfiles } from "../guard/cost.ts";
-import { createSession, readSession, sessionHash } from "../guard/session.ts";
+import { createSession, issueReceipt, readReceipt, readSession, sessionHash } from "../guard/session.ts";
 import { detectLang } from "../language.ts";
-import type { BotCheck, Clock, CostProfiles, Pool, Providers } from "../ports.ts";
+import type { BotCheck, Clock, CostProfiles, Pool, Providers, SafetyScreen } from "../ports.ts";
 import { parseReference } from "../retrieval/references.ts";
 import { toVerse } from "../retrieval/retrieve.ts";
 import { ftsQuery } from "../retrieval/search.ts";
@@ -29,6 +31,8 @@ export interface AppDeps {
   opsDb: D1Database;
   addressLimit: Pick<RateLimit, "limit">;
   sessionKey: string | undefined;
+  /** null until a reviewed screen exists. Independent of the providers, and null keeps chat paused too. */
+  screen: SafetyScreen | null;
   /** null until a provider, its cost profile and its bot check are approved. Any null keeps chat paused. */
   providers: (() => Providers) | null;
   profiles: CostProfiles | null;
@@ -108,7 +112,8 @@ async function limitAddress(c: Ctx) {
 /** Startup check: any missing or mismatched part disables chat rather than running with less protection. */
 async function chatDeps(d: AppDeps, providers: Providers | null): Promise<TurnDeps | null> {
   const profiles = verifyProfiles(d.profiles);
-  if (!providers || !profiles || !d.botCheck || !d.sessionKey) return null;
+  const key = d.sessionKey;
+  if (!d.screen || !providers || !profiles || !d.botCheck || !key) return null;
   const corpus = d1Corpus(d.corpusDb, d.defaultEdition);
   const meta = await corpus.meta();
   if (!servable(d, meta?.corpusVersion) || meta?.embeddingVersion !== providers.embedding.embeddingVersion) return null;
@@ -121,7 +126,16 @@ async function chatDeps(d: AppDeps, providers: Providers | null): Promise<TurnDe
     corpusVersion: d.corpusVersion,
     defaultEdition: d.defaultEdition,
     timing: d.timing,
+    receipt: (session, lang) =>
+      issueReceipt(key, session, { model: providers.llm.modelVersion, corpus: d.corpusVersion, lang }, d.clock.now()),
   };
+}
+/** The hash of a valid session cookie, or a refusal. */
+async function requireSession(c: Ctx): Promise<{ key: string; hash: string }> {
+  const { sessionKey: key, clock } = c.var.deps;
+  const id = key ? await readSession(key, c.req.header("cookie"), clock.now()) : null;
+  if (!key || !id) throw new Refused("VERIFICATION_REQUIRED");
+  return { key, hash: await sessionHash(key, id) };
 }
 const servable = (d: AppDeps, version: string | undefined) =>
   version === d.corpusVersion && (d.allowSynthetic || !version.startsWith("synthetic"));
@@ -170,7 +184,7 @@ export function createApp<B extends object>(wire: (env: B) => AppDeps) {
     const input = await body(c, ChatRequest); // step 1
     const providers = d.providers?.() ?? null;
     const requestId = crypto.randomUUID();
-    const screen = providers?.safety.signals(input.message).level ?? "none"; // step 2
+    const screen = d.screen?.signals(input.message).level ?? "none"; // step 2; without a screen, step 3 refuses
     if (screen !== "none") {
       const lang = input.lang === "auto" ? detectLang(input.message) : input.lang;
       return stream(c, requestId, (gate) => sendSupport(gate, "SCREEN_MATCHED", screen, lang));
@@ -227,14 +241,16 @@ export function createApp<B extends object>(wire: (env: B) => AppDeps) {
   app.get("/api/verses/:chapter/:verse", async (c) => {
     const { chapter, verse } = c.req.param();
     const edition = c.req.query("edition");
+    const lang = Lang.safeParse(c.req.query("lang") ?? "en");
     if (!/^\d{1,2}$/.test(chapter) || !/^\d{1,3}$/.test(verse) || (edition && !/^[a-z0-9-]{1,40}$/.test(edition)))
       throw new Refused("INVALID_INPUT");
+    if (!lang.success) throw new Refused("INVALID_INPUT");
     await limitAddress(c);
     const d = c.var.deps;
     const corpus = await openCorpus(d);
     const found = await corpus.resolveReference({ chapter: Number(chapter), verse: Number(verse) }, edition);
     if (!found) throw new Refused("VERSE_NOT_FOUND");
-    const bundles = await corpus.loadBundles([found.primary, ...found.alternatives], "en");
+    const bundles = await corpus.loadBundles([found.primary, ...found.alternatives], lang.data);
     const asked = `${Number(chapter)}.${Number(verse)}`;
     const [primary, ...alternatives] = bundles.map((b) => toVerse(b, edition ?? d.defaultEdition, asked));
     if (primary?.verse_id !== found.primary) throw new Refused("VERSE_NOT_FOUND");
@@ -248,9 +264,22 @@ export function createApp<B extends object>(wire: (env: B) => AppDeps) {
     const d = c.var.deps;
     const input = await body(c, FeedbackRequest);
     await limitAddress(c);
-    if (!d.sessionKey || !(await readSession(d.sessionKey, c.req.header("cookie"), d.clock.now())))
-      throw new Refused("VERIFICATION_REQUIRED");
-    await saveFeedback(d.opsDb, d.clock, input);
+    const { key, hash } = await requireSession(c);
+    const receipt = await readReceipt(key, hash, input.receipt, d.clock.now());
+    if (!receipt) throw new Refused("INVALID_INPUT");
+    // Sending the same receipt again is a retry after a lost reply: it succeeds and the first rating stands.
+    await saveFeedback(d.opsDb, d.clock, { rating: input.rating, reason: input.reason ?? null, receipt });
+    return c.body(null, 204);
+  });
+
+  /**
+   * Confirms a clear for a valid session. There is no stored conversation to delete. The session, its counters and
+   * the budget stay as they are, because a clear that reset them would hand out a new allowance (ADR-023).
+   */
+  app.post("/api/session/clear", async (c) => {
+    await body(c, ClearRequest);
+    await limitAddress(c);
+    await requireSession(c);
     return c.body(null, 204);
   });
 
@@ -266,7 +295,7 @@ export function createApp<B extends object>(wire: (env: B) => AppDeps) {
 
   return app;
 }
-const ROUTES = new Set(["/api/chat", "/api/verses/search", "/api/feedback", "/api/health"]);
+const ROUTES = new Set(["/api/chat", "/api/verses/search", "/api/feedback", "/api/session/clear", "/api/health"]);
 
 const encoder = new TextEncoder();
 function stream(
