@@ -1,6 +1,6 @@
 # Backlog — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction | Date: 2026-12-24
 
 ## Original tasks
 
@@ -40,11 +40,11 @@ IDs are kept and not reused.
 | ENG-02 | D1 schemas and migrations | ENG-01, FEA-04 | TRD-09, TRD-12, OPS-03 |
 | ENG-03 | Corpus build with approval gate | ENG-02, COR-01, COR-04 | TRD-02, LIC-01 to LIC-08 |
 | ENG-04 | Corpus repository, verse and search endpoints | ENG-03 | PRD-02, TRD-08, SEC-03 |
-| ENG-05 | Language handling, lexical search, aliases | ENG-04 | TRD-10, PRD-01 |
+| ENG-05 | Language handling, reference parser, lexical search, aliases | ENG-04 | TRD-10, PRD-01 |
 | ENG-06 | Embedding adapter and Vectorize | ENG-05, FEA-06 | TRD-07, TRD-10 |
 | ENG-07 | Fusion and graph expansion | ENG-06 | TRD-10 |
 | ENG-08 | Static support page and safety assessment | ENG-01, SFT-01 | SAF-01 to SAF-12, PRD-06 |
-| ENG-09 | Session, Turnstile, rate limits, budget guard | ENG-02, FEA-11 | TRD-12, TRD-13, CST-01 to CST-04, SEC-08 |
+| ENG-09 | Session, Turnstile, attempt and turn limits, budget ledger, reservation pricing, scheduled jobs | ENG-02, FEA-11 | TRD-12, TRD-13, CST-01 to CST-04, SEC-08 |
 | ENG-10 | LLM adapter and context construction | ENG-07, FEA-07 | TRD-04, TRD-07, SEC-02, PRV-03 |
 | ENG-11 | Citation, grounding and output validation | ENG-10, FEA-08 | TRD-11, PRD-04 |
 | ENG-12 | Chat orchestration and streaming | ENG-08, ENG-09, ENG-11, FEA-09 | TRD-11, TRD-16, PRD-05 |

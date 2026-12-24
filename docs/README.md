@@ -1,8 +1,8 @@
 # Documentation index — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation, pending coordinator review | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
 
-Git is canonical. [G0_APPROVAL](G0_APPROVAL.md) takes precedence over every other document here.
+Git is canonical. [G0_APPROVAL](G0_APPROVAL.md) takes precedence over every other document here, then [G1_R_APPROVAL](G1_R_APPROVAL.md).
 
 ## Read first
 
@@ -27,7 +27,7 @@ Git is canonical. [G0_APPROVAL](G0_APPROVAL.md) takes precedence over every othe
 
 ## Evidence, not edited
 
-[RESEARCH_REPORT](RESEARCH_REPORT.md) is Phase 0 research. Corrections are in [G1_RECONCILIATION_REPORT](G1_RECONCILIATION_REPORT.md). [RESEARCH_PLAN](RESEARCH_PLAN.md) is its original plan.
+[RESEARCH_REPORT](RESEARCH_REPORT.md) is Phase 0 research. Corrections are in [G1_RECONCILIATION_REPORT](G1_RECONCILIATION_REPORT.md). Later audit findings and what was done about each are in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md). [RESEARCH_PLAN](RESEARCH_PLAN.md) is its original plan.
 
 ## Rules
 

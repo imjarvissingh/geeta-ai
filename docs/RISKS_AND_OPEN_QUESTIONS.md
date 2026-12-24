@@ -1,6 +1,6 @@
 # Risks and open questions — Geeta AI
 
-Version: 0.2 | Status: G1 reconciliation | Date: 2026-12-24
+Version: 0.3 | Status: G1-C correction | Date: 2026-12-24
 
 ## Owner decisions
 
@@ -27,11 +27,11 @@ Version: 0.2 | Status: G1 reconciliation | Date: 2026-12-24
 | ID | Risk | Severity | Mitigation | State |
 |---|---|---|---|---|
 | R-01 | Misquoted or misattributed scripture | High | Text from database, deterministic checks, reviewer | Designed |
-| R-02 | Harmful reply to someone in distress | Critical | Layered safety, qualified review, critical cases | Designed, unreviewed |
+| R-02 | Harmful reply to someone in distress, or distress that is never assessed because a check, limit or budget refused the message | Critical | Four safety states, safety pool, qualified review, critical cases | Designed, unreviewed. Blocks public release |
 | R-03 | Unlicensed text published | High | Edition registry, build gate | No source cleared |
-| R-04 | Private message exposure | Critical | No storage, canary tests | Designed |
+| R-04 | Private message exposure | Critical | No storage, POST-only search, tracing off, canary tests | Designed. Deployed platform unverified |
 | R-05 | One school presented as "the Gita" | High | Attribution, single-tradition disclosure | Designed |
-| R-06 | Free quota supports only about 40 users a day | High | Budget guard, honest capacity | Calculated |
+| R-06 | Free quota supports few visitors. The old figure of 40 a day was calculated, never verified | High | Budget ledger, honest capacity | Unmeasured |
 | R-07 | CPU over 10 ms per request | High | FEA-01 first | Unknown |
 | R-08 | Model retired at short notice, as already happened | High | Provider interface, monthly check of deprecations | Active |
 | R-09 | Validator accepts unsupported claims | High | Measure in FEA-08, extractive fallback | Unknown |
@@ -40,5 +40,8 @@ Version: 0.2 | Status: G1 reconciliation | Date: 2026-12-24
 | R-12 | Other projects in the account use the quota | Medium | Dedicated account preferred | Unknown |
 | R-13 | No redistributable Sanskrit text found | High | COR-02 | Open |
 | R-14 | Support numbers go out of date | High | 90-day check | Designed |
+| R-15 | A provider bills more than was reserved | High | Verified cost profile, full recording, guidance stops until reconciled | Provider behaviour unknown |
+| R-16 | Turns around 00:00 UTC draw on two of our days but one provider day | Medium | Recorded; provider refuses on Workers Free | Deferred to FEA-10 |
+| R-17 | Hindi spelling variants are missed in search | Medium | Deferred to FEA-05 with a language reviewer | Open |
 
 The research report's RSK-01 to RSK-06 remain in that report as evidence.

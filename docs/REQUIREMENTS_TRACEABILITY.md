@@ -1,6 +1,6 @@
 # Requirements traceability — Geeta AI
 
-Version: 0.1 | Status: G1, pending coordinator review | Date: 2026-12-24
+Version: 0.2 | Status: G1-C, pending coordinator review | Date: 2026-12-24
 
 Requirements are defined once, in the document named below. This file only links them. `scripts/check_docs.py` fails if a requirement is missing here or defined twice.
 
@@ -9,6 +9,7 @@ Requirements are defined once, in the document named below. This file only links
 ```mermaid
 flowchart TB
     G0[G0_APPROVAL] --> ADR[ADR_LOG]
+    RA[G1_R_APPROVAL] --> ADR
     RR[RESEARCH_REPORT] --> RT[Findings RES-001 to RES-018]
     RT --> ADR
     ADR --> PRD & TRD & LIC[CORPUS_AND_LICENSING]
@@ -46,6 +47,10 @@ Each finding has one disposition. Details and corrections are in [G1_RECONCILIAT
 | RES-017 | `RESOLVED_IN_SPEC` | ADR-007 | LIC-05, OPS-01 | LICENSE, DATA_LICENSE, DEVOPS_AND_RELEASE | License text matches the official copy; docs check runs |
 | RES-018 | `RESOLVED_IN_SPEC` | ADR-014 | TRD-02 | TRD, ADR_LOG | No R2 binding |
 
+## Audit findings
+
+The 26 findings FEAF-001 to FEAF-019 and G1R-001 to G1R-007 are traced to documents, requirements, tests and remaining work in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md#dispositions).
+
 ## Requirements
 
 Definitions: PRD in [PRD](PRD.md); TRD in [TRD](TRD.md); UXR in [UX_SPEC](UX_SPEC.md); LIC in [CORPUS_AND_LICENSING](CORPUS_AND_LICENSING.md); SAF in [SAFETY_AND_ESCALATION](SAFETY_AND_ESCALATION.md); PRV and SEC in [PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md); CST in [COST_MODEL](COST_MODEL.md); EVL in [EVALUATION](EVALUATION.md); OPS in [DEVOPS_AND_RELEASE](DEVOPS_AND_RELEASE.md).
@@ -70,15 +75,15 @@ Definitions: PRD in [PRD](PRD.md); TRD in [TRD](TRD.md); UXR in [UX_SPEC](UX_SPE
 | TRD-01 | Contracts | All schemas | FEA-09 | ENG-01 | G3 |
 | TRD-02 | Corpus build | `corpus_meta` | Rebuild hash | ENG-03 | G3 |
 | TRD-03 | Whole Worker | Data model | Storage inspection | ENG-01 | G3 |
-| TRD-04 | LLM provider, orchestration | Port `Result` | FEA-12 | ENG-10 | G3 |
+| TRD-04 | LLM provider, orchestration | Port `Result`, shared deadline | FEA-09, FEA-12 | ENG-10 | G3 |
 | TRD-05 | CI | None | CI evidence | ENG-01 | G3 |
 | TRD-06 | All modules | Dependency diagram | Import rule | ENG-01 | G3 |
 | TRD-07 | Ports, adapters | Port interfaces | Import rule | ENG-06, ENG-10 | G3 |
 | TRD-08 | Corpus repository | Evidence bundle | EVL-02 | ENG-04 | G3 |
-| TRD-09 | Corpus repository | `edition_verse_mappings` | FEA-04 | ENG-02 | G2 |
+| TRD-09 | Corpus repository | `edition_verse_mappings`, reference grammar | FEA-04, EVAL-025 to EVAL-042 | ENG-02 | G2 |
 | TRD-10 | Retrieval | `Ranked` | FEA-05 | ENG-05 to ENG-07 | G3 |
 | TRD-11 | Validation, orchestration | `guidance` | FEA-08 | ENG-11, ENG-12 | G3 |
-| TRD-12 | Budget controls | `budget_counters` | FEA-11 | ENG-09 | G2 |
+| TRD-12 | Budget controls | `budget_reservations`, `BudgetGuard` | FEA-10, FEA-11 | ENG-09 | G2 |
 | TRD-13 | Abuse prevention | Session cookie | FEA-14 | ENG-09 | G3 |
 | TRD-14 | Static assets, orchestration | Failure table | FEA-12 | ENG-14 | G3 |
 | TRD-15 | Whole Worker | None | FEA-01 | ENG-01 | G2 |
@@ -100,7 +105,7 @@ Definitions: PRD in [PRD](PRD.md); TRD in [TRD](TRD.md); UXR in [UX_SPEC](UX_SPE
 | LIC-08 | Corpus build | Source list | Build review | ENG-03 | G3 |
 | SAF-01 | LLM provider, response safety | Prompt policy | EVL-03 | ENG-08 | G4 |
 | SAF-02 | Safety assessment | `SafetyAssessment` | EVL-03 | ENG-08 | G4 |
-| SAF-03 | Support page | Static file | FEA-12 | ENG-08 | G3 |
+| SAF-03 | Support page, orchestration | Static file, `safety` state | FEA-12 | ENG-08 | G3 |
 | SAF-04 | Safety assessment | `uncertain` | Distress cases | ENG-08 | G4 |
 | SAF-05 | Response safety | `GroundingValidator` | EVL-03 | ENG-11 | G4 |
 | SAF-06 | Support page | Resource directory | Dated check | SFT-01 | G4 |
@@ -110,7 +115,7 @@ Definitions: PRD in [PRD](PRD.md); TRD in [TRD](TRD.md); UXR in [UX_SPEC](UX_SPE
 | SAF-10 | Safety assessment | Support text | Dangerous-request cases | ENG-08 | G4 |
 | SAF-11 | Safety assessment | Prompt isolation | Injection cases | ENG-08 | G4 |
 | SAF-12 | Release | Signed review | Review record | SFT-01 | G4 |
-| PRV-01 | Whole Worker | Log allow-list | FEA-14 | ENG-17 | G3 |
+| PRV-01 | Whole Worker | Log allow-list, POST search, trace setting | FEA-14 | ENG-17 | G3 |
 | PRV-02 | Documentation | Inventory table | Review at release | ENG-17 | G4 |
 | PRV-03 | LLM provider | Model eligibility | Terms check | ENG-10 | G4 |
 | PRV-04 | Web UI | Local storage | UI test | ENG-13 | G3 |
@@ -127,9 +132,9 @@ Definitions: PRD in [PRD](PRD.md); TRD in [TRD](TRD.md); UXR in [UX_SPEC](UX_SPE
 | SEC-07 | Whole repository | Worker secrets | Secret scan | ENG-01 | G3 |
 | SEC-08 | Abuse prevention | Limits table | FEA-11 | ENG-09 | G3 |
 | CST-01 | Account | Workers Free | ACC-01 | ENG-09 | G2 |
-| CST-02 | Budget controls | `budget_counters` | FEA-10, FEA-11 | ENG-09 | G3 |
+| CST-02 | Budget controls | `budget_reservations` | FEA-10, FEA-11 | ENG-09 | G3 |
 | CST-03 | Budget controls | `day_utc` | FEA-11 | ENG-09 | G3 |
-| CST-04 | Release | Activation gate | ACC-01 | ENG-17 | G4 |
+| CST-04 | Release | Activation gate, `CostProfile` | ACC-01, FEA-10, FEA-13 | ENG-17 | G4 |
 | EVL-01 | Evaluation | Case manifest | Evaluation run | ENG-16 | G4 |
 | EVL-02 | Evaluation | Case manifest | Evaluation run | ENG-16 | G4 |
 | EVL-03 | Evaluation | Case manifest | Evaluation run | ENG-16 | G4 |

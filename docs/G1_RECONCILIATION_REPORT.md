@@ -8,6 +8,8 @@ The v0.1 drafts now agree with the G0 approval and with each other. All 18 findi
 
 Nothing was built, deployed, provisioned, purchased or ingested. No G0 decision was changed.
 
+Note, 2026-12-24: this is the G1 record. Its capacity figures and some contracts were later corrected; see [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md).
+
 ## Corrections to the research report
 
 The report is unchanged. These points in it should not be relied on:

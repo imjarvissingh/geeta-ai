@@ -1,23 +1,25 @@
 # Handoff — Geeta AI
 
-Version: 0.2 | Date: 2026-12-24
+Version: 0.3 | Date: 2026-12-24
 
-## Latest: G1 specification reconciliation, Claude Code
+## Latest: G1-C specification corrections, Claude Code
 
-- Scope: documentation only. Results in [G1_RECONCILIATION_REPORT](G1_RECONCILIATION_REPORT.md).
-- State: draft pull request for coordinator review. Not merged.
+- Scope: documentation only. All 26 findings from the feasibility run and the audit have a disposition in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md).
+- State: draft pull request 1, for freeze review. Not merged. Pull requests 2 and 3 are evidence and stay unmerged.
 - Open: owner decisions OD-01 to OD-06 and legal questions LR-01 to LR-04 in [RISKS](RISKS_AND_OPEN_QUESTIONS.md).
 
 ## Proposed next assignment
 
 | Item | Value |
 |---|---|
-| Agent | Codex |
-| Objective | Run the local, zero-cost parts of FEA-01 to FEA-04, FEA-09, FEA-11, FEA-12 and FEA-14 |
-| Inputs | [FEASIBILITY_PLAN](FEASIBILITY_PLAN.md), [DATA_MODEL](DATA_MODEL.md), [API_CONTRACT](API_CONTRACT.md), [AI_BEHAVIOR](AI_BEHAVIOR.md) |
-| Depends on | G1 reviewed; coordinator authorizes the experiments. No Cloudflare account, corpus or inference needed |
-| Accept when | Each experiment has commands, raw results, pass or fail and stated limits; throwaway code is kept out of `main` |
-| Reason | These can overturn the architecture cheaply, before any owner spend or corpus work depends on it |
+| Agent | Coordinator |
+| Objective | Freeze review of pull request 1 |
+| Inputs | [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md), [ADR_LOG](ADR_LOG.md) ADR-016 to ADR-019 |
+| Depends on | Nothing |
+| Accept when | The dispositions are accepted or returned with a named finding |
+| Reason | Every later step depends on a stable baseline. Another full audit is not needed |
+
+G2 implementation is **not authorized**.
 
 In parallel, the owner can settle OD-02, OD-03 and OD-04.
 

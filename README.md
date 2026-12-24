@@ -15,7 +15,7 @@ A planned open-source guide that helps people explore the Bhagavad Gita and its 
 ## Known limits
 
 - No translation or commentary has been cleared for use.
-- Free capacity is estimated at about 40 users a day and is unmeasured.
+- Free capacity is small and unmeasured. No user figure is claimed until real use is measured.
 - Checks reduce unsupported statements. They cannot guarantee there are none.
 - Age eligibility and legal review are open.
 
