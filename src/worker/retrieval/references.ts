@@ -64,8 +64,17 @@ const AFTER_PREPOSITION = re(`${B}(?:in|about|of) ${DOT}${UNIT}`);
 const FILLER =
   /(?<![\p{L}\p{M}\p{N}])(?:please|show|read|open|give|quote|me|the|what|is|what's|bhagavad|bhagwad|gita|geeta|bg|verse|shlok|shloka|in|original|sanskrit|only|dikhao|batao|दिखाओ|बताओ|गीता|भगवद्गीता|श्लोक)(?![\p{L}\p{M}\p{N}])/gu;
 
+const readable = (s: string) => normalise(s).replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x966));
+
+/** For generated text that may not name a verse. Broad on purpose: a time or a fraction is refused too. */
+const ANY_PAIR = /\d{1,3} ?[.:/] ?\d{1,3}/;
+export function mentionsVerse(text: string): boolean {
+  const t = readable(text);
+  return ANY_PAIR.test(t) || LONE_VERSE.test(t) || LAST.test(t) || RULES.some((r) => r.test(t));
+}
+
 export function parseReference(message: string): Parsed {
-  const t = normalise(message).replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x966));
+  const t = readable(message);
   const name = t.match(NAMED)?.[1];
   const source = name ? (SOURCES[name] ?? null) : null;
   const found = (matched: string, chapter: number, verse: number | "last"): Parsed => ({

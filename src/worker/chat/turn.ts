@@ -1,5 +1,5 @@
 /** One guidance turn: docs/API_CONTRACT.md "Order of work", steps 4 to 12. */
-import type { ChatRequest, ErrorCode, EventFields, Lang, SafetyState } from "../../contracts/api.ts";
+import type { ChatRequest, ErrorCode, EventFields, HistoryItem, Lang, SafetyState } from "../../contracts/api.ts";
 import { SUPPORT_URL } from "../../contracts/api.ts";
 import { LIMITS } from "../../contracts/limits.ts";
 import { callBound, requestBound, Tally } from "../guard/cost.ts";
@@ -63,7 +63,8 @@ export class Turn {
   safety: SafetyState = "SAFETY_UNAVAILABLE";
   readonly #d: TurnDeps;
   readonly #message: string;
-  readonly #history: NonNullable<ChatRequest["history"]>;
+  /** Only the part that was assessed. */
+  readonly #history: HistoryItem[];
   readonly #requestId: string;
   readonly #sessionHash: string;
   readonly #parsed: Parsed;
@@ -79,12 +80,13 @@ export class Turn {
   constructor(d: TurnDeps, input: ChatRequest, requestId: string, sessionHash: string) {
     this.#d = d;
     this.#message = input.message;
-    this.#history = input.history ?? [];
     this.#requestId = requestId;
     this.#sessionHash = sessionHash;
     this.lang = input.lang === "auto" ? detectLang(input.message) : input.lang;
     this.#parsed = parseReference(input.message);
-    this.#safetyRequest = safetyRequest(this.#message, this.#history, this.lang);
+    const { request, history } = safetyRequest(input.message, input.history ?? [], this.lang);
+    this.#safetyRequest = request;
+    this.#history = history;
   }
   get #referenceOnly() {
     return this.#parsed.kind === "chapter_needed" || (this.#parsed.kind === "reference" && this.#parsed.only);

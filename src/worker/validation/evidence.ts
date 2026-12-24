@@ -2,6 +2,7 @@
 import * as z from "zod";
 import { byteLength, LIMITS, REQUEST_BYTES } from "../../contracts/limits.ts";
 import { type EvidenceBundle, REJECTIONS, type Rejection } from "../ports.ts";
+import { mentionsVerse } from "../retrieval/references.ts";
 
 const claim = z.strictObject({ text: z.string().min(1), passageIds: z.array(z.string()) });
 /** Claims may be empty here so that a missing one is reported as MISSING_EVIDENCE, not as malformed output. */
@@ -47,6 +48,15 @@ export function parseVerdicts(output: unknown, count: number): Rejection[][] | n
 
 const squash = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim();
 
+/** Every style of quotation mark; a straight or curly apostrophe inside a word is not one. */
+const QUOTED =
+  /["“”„‟«»‹›]([^"“”„‟«»‹›]*)["“”„‟«»‹›]|[‘‚‛]([^‘‚‛]*?)[’‘](?![\p{L}\p{N}])|(?<![\p{L}\p{M}\p{N}])['’]([^'’]*(?:['’][\p{L}\p{N}][^'’]*)*)['’](?![\p{L}\p{N}])/gu;
+/** Quoted passages. null stands for a mark with no partner, which cannot be checked. */
+function quotations(text: string): (string | null)[] {
+  const found = [...text.matchAll(QUOTED)].map((m) => m[1] ?? m[2] ?? m[3] ?? "");
+  return /["“”„‟«»‹›‘‚‛「」『』]/.test(text.replace(QUOTED, " ")) ? [...found, null] : found;
+}
+
 export function deterministicReasons(seg: DraftSegment, evidence: EvidenceBundle[]): Rejection[] {
   const passages = new Map(evidence.flatMap((b) => b.passages.map((p) => [p.id, p] as const)));
   const cited = seg.claims.flatMap((c) => c.passageIds);
@@ -56,14 +66,14 @@ export function deterministicReasons(seg: DraftSegment, evidence: EvidenceBundle
   if (seg.kind === "explanation" && (!seg.claims.length || seg.claims.some((c) => !c.passageIds.length)))
     reasons.add("MISSING_EVIDENCE");
   if (own.length !== cited.length) reasons.add("UNKNOWN_CITATION");
-  for (const m of seg.text.matchAll(/["“”«]([^"“”«»]+)["“”»]/gu))
-    if (!own.some((p) => squash(p.text).includes(squash(m[1] ?? "")))) reasons.add("QUOTE_MISMATCH");
+  for (const quote of quotations(seg.text))
+    if (quote === null || !own.some((p) => squash(p.text).includes(squash(quote)))) reasons.add("QUOTE_MISMATCH");
   // Naming a source is only allowed when a passage of that source is cited.
   for (const p of passages.values())
     if (seg.text.includes(p.attribution) && !own.some((o) => o.attribution === p.attribution))
       reasons.add("MISATTRIBUTED");
   if (seg.basis === "commentary" && !own.some((p) => p.kind === "commentary")) reasons.add("MISATTRIBUTED");
   // A reflection may not say what a verse says, so it may not name one.
-  if (seg.kind !== "explanation" && /\d{1,2}[.:]\d{1,2}/.test(seg.text)) reasons.add("UNSUPPORTED");
+  if (seg.kind !== "explanation" && mentionsVerse(seg.text)) reasons.add("UNSUPPORTED");
   return [...reasons];
 }
