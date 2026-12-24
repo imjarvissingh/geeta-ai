@@ -1,5 +1,6 @@
 /** The built Worker in workerd over HTTP: what Node cannot show, such as disconnects, asset routing and logs. */
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { after, before, test } from "node:test";
 import { maintain } from "../../src/worker/adapters/d1-ops.ts";
@@ -206,6 +207,39 @@ test("20 turns at once on a small budget: refusals are typed and nothing is left
   assert.ok(rows.filter((r) => r.pool === "guided").reduce((n, r) => n + r.used, 0) <= 8_000_000);
   assert.ok(rows.every((r) => r.discrepancy === 0));
   await wipe(w.ops);
+});
+
+test("local timing and memory over repeated turns", async (t) => {
+  const own = await worker();
+  try {
+    const rss = () =>
+      execFileSync("ps", ["-A", "-o", "ppid=,rss=,comm="], { encoding: "utf8" })
+        .split("\n")
+        .map((l) => l.trim().split(/\s+/))
+        .filter(([ppid, , comm]) => Number(ppid) === process.pid && comm?.includes("workerd"))
+        .map(([, kb]) => Math.round(Number(kb) / 1024));
+    const times: number[] = [];
+    const run = async (n: number) => {
+      for (let i = 0; i < n; i++) {
+        if (i % 50 === 0) await wipe(own.ops); // about 150 turns use up the mock day's budget
+        const start = performance.now();
+        const c = await readChat(await fetch(chatRequest(own.url, ASK)));
+        assert.equal(one(c, "done")?.outcome, "complete");
+        times.push(performance.now() - start);
+      }
+    };
+    await run(50);
+    const early = rss();
+    await run(150);
+    times.sort((a, b) => a - b);
+    const at = (p: number) => Math.round(times[Math.floor(times.length * p)] ?? 0);
+    // Wall time on one machine with instant mock providers. It is not CPU time and says nothing about the platform.
+    t.diagnostic(
+      `200 turns: p50 ${at(0.5)} ms, p95 ${at(0.95)} ms; workerd MB after 50 turns ${early}, after 200 ${rss()}`,
+    );
+  } finally {
+    await own.mf.dispose();
+  }
 });
 
 /** Unusual enough that a match can only be a leak. */

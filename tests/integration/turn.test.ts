@@ -64,6 +64,8 @@ test("a full turn: documented order, evidence before text, settled at the report
   assert.deepEqual(a.stages().sort(), ["assess", "embed", "generate", "validate", "vector"]);
   const shown = new Set(one(c, "citations")?.bundles.flatMap((b) => b.passages.map((p) => p.id)));
   for (const e of c.events) if (e.name === "guidance") assert.ok(e.data.passage_ids.every((id) => shown.has(id)));
+  for (const p of one(c, "citations")?.bundles.flatMap((b) => b.passages) ?? [])
+    assert.equal(p.text, await dbs.corpus.prepare("SELECT text FROM passages WHERE id = ?").bind(p.id).first("text"));
   const [r] = await reservations(dbs.ops);
   assert.ok(r && r.state === "SETTLED_CONFIRMED" && r.used === r.reported && r.used < r.reserved);
   assert.deepEqual(await counters(dbs.ops), [{ attempts: 1, turns: 1 }]);
@@ -399,6 +401,17 @@ test("priced text is sent text, and the reservation covers what was sent", async
   assert.ok(r && r.discrepancy === 0 && r.used <= r.reserved);
 });
 
+test("generation sees only history that the safety assessment saw", async () => {
+  const a = app();
+  const history = Array.from({ length: 4 }, (_, i) => ({ role: "user", text: `${i}${"क".repeat(480)}` }));
+  await a.chat(`${"क".repeat(1200)} क्रोध`, { history });
+  const seen = (stage: string) =>
+    JSON.parse(a.calls.find((c) => c.stage === stage)?.body ?? "{}").data.history as { text: string }[];
+  const assessed = seen("assess").map((h) => h.text);
+  assert.ok(assessed.length < 4 && assessed.length > 0, `${assessed.length}`);
+  assert.ok(seen("generate").every((h) => assessed.includes(h.text)));
+});
+
 test("feedback: fixed choices, needs a session, stores nothing that identifies a message", async () => {
   const a = app();
   const good = { v: 1, rating: "helpful", lang: "en", corpus_version: "synthetic-1", model_version: "mock-model-1" };
@@ -447,4 +460,35 @@ test("request rules: origin, content type, unknown fields, limits, history shape
 test("maintenance leaves a running turn alone", async () => {
   await app().chat(ASK);
   assert.deepEqual(await maintain(dbs.ops, Date), { disputed: 0, overdue: 0 });
+});
+
+test("a whole turn reads a bounded number of corpus rows", async (t) => {
+  let rows = 0;
+  const counted = {
+    prepare: (sql: string) => ({
+      bind: (...args: unknown[]) => ({
+        all: async () => {
+          const r = await dbs.corpus
+            .prepare(sql)
+            .bind(...args)
+            .all();
+          rows += r.meta.rows_read;
+          return r;
+        },
+      }),
+    }),
+  } as unknown as D1Database;
+  const measured: Record<string, number> = {};
+  for (const m of [
+    ASK,
+    "Does 13.5 mean I should calm my anger and fear about work?",
+    "मुझे परीक्षा से डर लगता है",
+    "BG 2.47",
+  ]) {
+    rows = 0;
+    assert.equal(one(await app({ corpusDb: counted }).chat(m), "done")?.outcome, "complete");
+    measured[m.slice(0, 16)] = rows;
+  }
+  t.diagnostic(`corpus rows read per turn: ${JSON.stringify(measured)}`);
+  assert.ok(Math.max(...Object.values(measured)) <= 1000, JSON.stringify(measured));
 });

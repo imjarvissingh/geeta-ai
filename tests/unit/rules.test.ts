@@ -109,9 +109,9 @@ test("requests stay inside their byte limits for the worst input", () => {
   const nasty = '\u0000\ud800"\\क'.repeat(300);
   const history = Array.from({ length: 4 }, () => ({ role: "user" as const, text: "क".repeat(500) }));
   const safety = safetyRequest(nasty, history, "hi");
-  assert.ok(byteLength(safety.body) <= REQUEST_BYTES.safety);
+  assert.ok(byteLength(safety.request.body) <= REQUEST_BYTES.safety);
   const devanagari = safetyRequest("क".repeat(1500), history, "hi");
-  assert.ok(byteLength(devanagari.body) <= REQUEST_BYTES.safety);
+  assert.ok(byteLength(devanagari.request.body) <= REQUEST_BYTES.safety);
   const g = generationRequest(
     "क".repeat(1500),
     history,
@@ -133,6 +133,9 @@ test("requests stay inside their byte limits for the worst input", () => {
     ] as const,
   ])
     assert.ok(byteLength(g.request(reasons ? [...reasons] : undefined).body) <= REQUEST_BYTES.generation);
+  // The model never sees history that the safety assessment did not see.
+  assert.ok(devanagari.history.length < history.length);
+  assert.deepEqual(devanagari.history, JSON.parse(devanagari.request.body).data.history);
   assert.equal(generationRequest("x", [], [bundle("x".repeat(13_000))], "en"), null);
   // The estimate made before the draft exists covers the largest draft that is accepted.
   const draft = [{ kind: "reflection" as const, basis: "none" as const, text: "x".repeat(5900), claims: [] }];
@@ -155,9 +158,24 @@ test("evidence rules reject each kind of unsupported text", () => {
   assert.deepEqual(reasons({ claims: [{ text: "c", passageIds: ["P9"] }] }), ["UNKNOWN_CITATION"]);
   assert.deepEqual(reasons({ text: 'It says "waters the seeds"' }), []);
   assert.deepEqual(reasons({ text: "It says “burns the seeds”" }), ["QUOTE_MISMATCH"]);
+  for (const [open, close] of ["“”", "„“", "«»", "‹›", "‘’", "‚‘", "''", "’’"]) {
+    assert.deepEqual(
+      reasons({ text: `It says ${open}burns the seeds${close}.` }),
+      ["QUOTE_MISMATCH"],
+      `${open}${close}`,
+    );
+    assert.deepEqual(reasons({ text: `It says ${open}waters the seeds${close}.` }), [], `${open}${close}`);
+  }
+  for (const text of ['It says "burns the seeds', "It says “burns", "「burns」", "It says 'it's burnt'"])
+    assert.deepEqual(reasons({ text }), ["QUOTE_MISMATCH"], text);
+  for (const text of ["It's a gardener's work", "The gardeners’ seeds don’t hurry"])
+    assert.deepEqual(reasons({ text }), [], text);
   assert.deepEqual(reasons({ text: "Notes Beta says so" }), ["MISATTRIBUTED"]);
   assert.deepEqual(reasons({ basis: "commentary" }), ["MISATTRIBUTED"]);
   assert.deepEqual(reasons({ kind: "reflection", basis: "none", claims: [], text: "As 2.47 says" }), ["UNSUPPORTED"]);
+  for (const text of ["जैसा २.४७ में है", "२ : ४७", "chapter 2 verse 47", "अध्याय २ श्लोक ४७", "verse 47", "2/47"])
+    assert.deepEqual(reasons({ kind: "reflection", basis: "none", claims: [], text }), ["UNSUPPORTED"], text);
+  assert.deepEqual(reasons({ kind: "reflection", basis: "none", claims: [], text: "Take 2 slow breaths" }), []);
   for (const bad of [
     null,
     "text",
