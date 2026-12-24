@@ -1,0 +1,52 @@
+/** Local development: builds, loads the synthetic databases once, and starts the Worker on this machine only. */
+import { execFileSync, spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { publishSql } from "../corpus/publish.ts";
+import { syntheticCorpus } from "../corpus/synthetic.ts";
+import { buildWeb } from "./build.ts";
+
+const root = new URL("..", import.meta.url).pathname;
+process.chdir(root);
+mkdirSync(".tmp/home", { recursive: true });
+/** An empty home, so a saved Cloudflare login cannot be found or used, and no telemetry. */
+const env = {
+  PATH: process.env.PATH ?? "",
+  HOME: `${root}.tmp/home`,
+  WRANGLER_SEND_METRICS: "false",
+  CLOUDFLARE_CF_FETCH_ENABLED: "false",
+  WRANGLER_LOG_PATH: `${root}.tmp/wrangler-logs`,
+};
+const wrangler = (...args: string[]) => ["node_modules/wrangler/bin/wrangler.js", ...args];
+
+if (!existsSync(".dev.vars")) writeFileSync(".dev.vars", `SESSION_KEY=${randomBytes(32).toString("base64url")}\n`);
+
+const corpus = publishSql(syntheticCorpus());
+const stamp = ".wrangler/seeded";
+const current = existsSync(stamp) ? readFileSync(stamp, "utf8") : "";
+if (current !== corpus.manifest) {
+  // A corpus is never edited in place, so a changed one needs a fresh database.
+  if (current) throw new Error("The synthetic corpus changed. Delete the .wrangler folder and run this again.");
+  writeFileSync(".tmp/corpus.sql", corpus.sql);
+  const load = (db: string, file: string) =>
+    execFileSync(process.execPath, wrangler("d1", "execute", db, "--local", "--yes", "--file", file), {
+      env,
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+  load("corpus-synthetic-1", ".tmp/corpus.sql");
+  load("ops", "migrations/ops/0001_init.sql");
+  writeFileSync(stamp, corpus.manifest);
+}
+await buildWeb();
+const args = wrangler(
+  "dev",
+  "--local",
+  "--ip",
+  "localhost",
+  "--show-interactive-dev-session=false",
+  ...process.argv.slice(2),
+);
+const child = spawn(process.execPath, args, { env, stdio: "inherit" });
+for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
+child.on("exit", (code) => process.exit(code ?? 0));
+if (!process.env.CI) await buildWeb(true); // rebuild the page when it changes; Wrangler reloads the Worker itself

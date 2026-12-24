@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2026", "dom", "dom.iterable", "dom.asynciterable"],
+    "types": ["node", "vite/client", "@cloudflare/workers-types"],
+    "jsx": "react-jsx"
+  },
+  "include": ["src/contracts", "src/web", "tests/e2e"]
+}

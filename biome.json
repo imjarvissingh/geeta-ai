@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "root": true,
+  "files": {
+    "includes": [
+      "src/**",
+      "corpus/**",
+      "scripts/**/*.ts",
+      "tests/**",
+      "public/**/*.js",
+      "public/**/*.css",
+      "*.json",
+      "*.jsonc"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "linter": { "enabled": true },
+  "css": { "parser": { "tailwindDirectives": true } }
+}
