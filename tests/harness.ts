@@ -1,5 +1,7 @@
 /** Test support. Everything runs on this machine; any attempt to reach another one fails and is counted. */
+
 import { readFileSync } from "node:fs";
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { publishSql, splitSql } from "../corpus/publish.ts";
 import { syntheticCorpus } from "../corpus/synthetic.ts";
@@ -10,6 +12,9 @@ import { type AppDeps, createApp } from "../src/worker/api/app.ts";
 import { TIMING } from "../src/worker/chat/deadline.ts";
 import { CORPUS } from "../src/worker/config.ts";
 import { CAPS } from "../src/worker/guard/cost.ts";
+
+// "localhost" has two addresses and Node gives each 250 ms, which is too short while several browsers start.
+setDefaultAutoSelectFamilyAttemptTimeout(5000);
 
 export const ROOT = new URL("..", import.meta.url).pathname;
 export const read = (path: string) => readFileSync(ROOT + path, "utf8");
@@ -79,11 +84,16 @@ export async function worker(
       },
     } as Parameters<typeof convertV4MiniflareOptions>[0]),
   );
-  const url = (await mf.ready).origin;
-  const dbs = options.seeded
-    ? { corpus: (await mf.getD1Database("CORPUS")) as D1Database, ops: (await mf.getD1Database("OPS")) as D1Database }
-    : await seed(mf);
-  return { mf, url, logs, outbound: () => outbound, ...dbs };
+  try {
+    const url = (await mf.ready).origin;
+    const dbs = options.seeded
+      ? { corpus: (await mf.getD1Database("CORPUS")) as D1Database, ops: (await mf.getD1Database("OPS")) as D1Database }
+      : await seed(mf);
+    return { mf, url, logs, outbound: () => outbound, ...dbs };
+  } catch (e) {
+    await mf.dispose(); // otherwise the runtime keeps the test process alive for ever
+    throw e;
+  }
 }
 
 export interface Chat {
