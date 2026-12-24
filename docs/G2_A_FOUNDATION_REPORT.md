@@ -187,7 +187,23 @@ See the [README](../README.md#run-it-locally).
 
 macOS on Apple silicon, Node 24.16.0, fresh copy installed from the lockfile.
 
-@@EVIDENCE@@
+| Command | Exit | Run | Passed | Failed | Skipped |
+|---|---|---|---|---|---|
+| `npm ci` | 0 | None | None | None | None |
+| `npm run typecheck` | 0 | None | None | None | None |
+| `npm run lint` | 0 | 53 files | 53 | 0 | 0 |
+| `npm run build` | 0 | None | None | None | None |
+| `npm test` | 0 | 59 | 59 | 0 | 0 |
+| `npm run test:integration` | 0 | 69 | 69 | 0 | 0 |
+| `npm run test:e2e` | 0 | 10 | 10 | 0 | 0 |
+| `python3 scripts/check_docs.py` | 0 | 43 documents | 43 | 0 | 0 |
+| `npm audit` | 0 | All packages | No known vulnerability | 0 | 0 |
+| `gitleaks git` | 0 | All new commits | No leak | 0 | 0 |
+| `git diff --check` | 0 | None | None | None | None |
+
+- Counts are from the test runner, which also counts groups. The 10 browser entries are 6 scenarios: two in each of three browsers.
+- Suites: unit, database, ledger concurrency, API, streaming, privacy, local-only and browser. Semantic evaluation is separate and does not exist yet.
+- Line coverage was not measured.
 
 - **Evaluation.** The 197 evaluation cases remain **unexecuted** as evaluations. Test names that quote an EVAL number check that case's mechanical rule against mocks.
 - **Semgrep.** Its rule registry answered HTTP 403, so no full local scan ran. CodeQL runs in CI instead. The four historical Semgrep findings are still not accessible.
@@ -196,7 +212,7 @@ macOS on Apple silicon, Node 24.16.0, fresh copy installed from the lockfile.
 
 - **Canary.** A unique word was sent as message, history and search text. It was not in logs, either database, response headers, error bodies, other responses, local or session storage, IndexedDB, caches, cookies or addresses.
 - **Network.** The test runtime records every outgoing request. There were none.
-- **Independent automated review** of the first commits found three gaps. All are fixed and tested: history dropped from the safety request could still reach generation; verse numbers in Devanagari digits passed in text that may not name verses; and single and low quotation marks were not checked.
+- **Automated security review** of the commits found five gaps. All are fixed and tested: history dropped from the safety request could still reach generation; verse numbers in Devanagari digits, or as "verse 47." and "Gita 2-47", passed in text that may not name verses; and single, low, doubled and unclosed quotation marks were not checked.
 - **Remaining risk.** Prompt injection, unsafe output and missed distress depend on a real model and are untested.
 
 ### Local performance
@@ -206,7 +222,7 @@ macOS on Apple silicon, Node 24.16.0, fresh copy installed from the lockfile.
 | Rows read: reference; search | 6; 119 | Synthetic text |
 | Rows read, whole turn | 49 for a reference, 538 to 654 for guidance | Under the 1,000 limit. Above the 392 in [COST_MODEL](COST_MODEL.md), which needs updating |
 | 200 turns in sequence | p50 8 ms, p95 10 ms | Wall time with instant mocks. Not CPU time, not capacity |
-| Local runtime memory | One process grew from 181 to 243 MB over 150 turns; the other stayed at 170 MB | One short run. Growth is not explained; see [section 11](#11-known-defects-and-limits) |
+| Local runtime memory | 39,000 turns in 55 s: rose to about 790 MB by turn 33,000, then stayed between 758 and 791 MB | Local runtime including both databases. It levels off, but this is not evidence for the platform's 128 MB limit |
 | Bundle sizes | Page script 329 KB, release Worker 274 KB, both before compression | None |
 
 ## 10. Remaining activation gates
@@ -227,7 +243,7 @@ macOS on Apple silicon, Node 24.16.0, fresh copy installed from the lockfile.
 4. **The safety screen matches synthetic markers only.** It does not recognise a real crisis message. This alone rules out any real use.
 5. **Support contacts are placeholders**, and Hindi and Hinglish wording has had no native review.
 6. **Offline verse browsing** waits for cleared text.
-7. **Memory growth** in the local runtime was seen in one short run. It may be normal caching. Measure a longer run before any deployment.
+7. **Memory on the platform is unmeasured.** The local runtime levels off far above 128 MB, but it also holds both databases, so the Worker's own share is unknown.
 8. **A message of only "38.5"** is read as a reference, as the grammar says, and answers "no such verse".
 9. **WebKit logs one content-policy message** for any page with a `<select>`, including an empty test page. The browser test ignores that message only.
 10. **Distributed D1** may order concurrent writes differently from the local simulation. The ledger limits what this application admits. It cannot stop a provider from billing more.
@@ -236,5 +252,5 @@ macOS on Apple silicon, Node 24.16.0, fresh copy installed from the lockfile.
 
 1. **Independent review of this branch**, then merge by the owner or coordinator.
 2. **Contract decisions** on items 1 and 2 above and on ADR-020 and ADR-021. Small, and they unblock the remaining interface work.
-3. **G2-B, local only:** feedback form, opt-in history, manual accessibility procedure, longer memory run.
+3. **G2-B, local only:** feedback form, opt-in history, manual accessibility procedure.
 4. **Safety reviewer and corpus clearance.** Neither needs engineering, and both take longest.
