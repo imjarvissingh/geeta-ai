@@ -1,6 +1,6 @@
 # Requirements traceability — Geeta AI
 
-Version: 0.2 | Status: G1-C, pending coordinator review | Date: 2026-12-24
+Version: 0.2 | Status: G2-C, pending coordinator review | Date: 2026-12-24
 
 Requirements are defined once, in the document named below. This file only links them. `scripts/check_docs.py` fails if a requirement is missing here or defined twice.
 
@@ -47,6 +47,8 @@ Each finding has one disposition. Details and corrections are in [G1_RECONCILIAT
 | RES-017 | `RESOLVED_IN_SPEC` | ADR-007 | LIC-05, OPS-01 | LICENSE, DATA_LICENSE, DEVOPS_AND_RELEASE | License text matches the official copy; docs check runs |
 | RES-018 | `RESOLVED_IN_SPEC` | ADR-014 | TRD-02 | TRD, ADR_LOG | No R2 binding |
 
+The six G2R and ten G2V findings from the reviews of the local application are in the [correction report](G2_C_CORRECTION_REPORT.md#4-findings).
+
 ## Audit findings
 
 The 26 findings FEAF-001 to FEAF-019 and G1R-001 to G1R-007 are traced to documents, requirements, tests and remaining work in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md#dispositions).
@@ -65,8 +67,8 @@ Definitions: PRD in [PRD](PRD.md); TRD in [TRD](TRD.md); UXR in [UX_SPEC](UX_SPE
 | PRD-04 | Validation, Web UI | Passage attribution | Attribution cases | ENG-11, ENG-13 | G3 |
 | PRD-05 | Chat, LLM provider | Segment kinds | Dilemma cases | ENG-12 | G3 |
 | PRD-06 | Support page | `support` | FEA-12 | ENG-08 | G3 |
-| PRD-07 | Web UI, API | No storage tables | Storage inspection | ENG-13 | G3 |
-| PRD-08 | Feedback | POST /api/feedback | Schema test | ENG-15 | G3 |
+| PRD-07 | Web UI, API | No storage tables, POST /api/session/clear | Storage inspection, clear tests | ENG-13 | G3 |
+| PRD-08 | Feedback | POST /api/feedback, signed receipt | Schema and receipt tests | ENG-15 | G3 |
 | PRD-09 | Web UI | None | UXR-02 procedure | ENG-13 | G3 |
 | PRD-10 | Web UI, orchestration | `warning`, `error` | FEA-12 | ENG-13 | G3 |
 | PRD-11 | LLM provider, Web UI | Prompt policy | Persona cases | ENG-10, ENG-13 | G3 |
@@ -84,7 +86,7 @@ Definitions: PRD in [PRD](PRD.md); TRD in [TRD](TRD.md); UXR in [UX_SPEC](UX_SPE
 | TRD-10 | Retrieval | `Ranked` | FEA-05 | ENG-05 to ENG-07 | G3 |
 | TRD-11 | Validation, orchestration | `guidance` | FEA-08 | ENG-11, ENG-12 | G3 |
 | TRD-12 | Budget controls | `budget_reservations`, `BudgetGuard` | FEA-10, FEA-11 | ENG-09 | G2 |
-| TRD-13 | Abuse prevention | Session cookie | FEA-14 | ENG-09 | G3 |
+| TRD-13 | Abuse prevention | Session cookie, kept by a clear | FEA-14, clear tests | ENG-09 | G3 |
 | TRD-14 | Static assets, orchestration | Failure table | FEA-12 | ENG-14 | G3 |
 | TRD-15 | Whole Worker | None | FEA-01 | ENG-01 | G2 |
 | TRD-16 | Orchestration | Metrics fields | FEA-09, FEA-13 | ENG-12 | G3 |
@@ -104,7 +106,7 @@ Definitions: PRD in [PRD](PRD.md); TRD in [TRD](TRD.md); UXR in [UX_SPEC](UX_SPE
 | LIC-07 | Registry | Record template | Reviewer check | COR-02 | G2 |
 | LIC-08 | Corpus build | Source list | Build review | ENG-03 | G3 |
 | SAF-01 | LLM provider, response safety | Prompt policy | EVL-03 | ENG-08 | G4 |
-| SAF-02 | Safety assessment | `SafetyAssessment` | EVL-03 | ENG-08 | G4 |
+| SAF-02 | Safety assessment | `SafetyScreen`, `SafetyAssessment` | EVL-03 | ENG-08 | G4 |
 | SAF-03 | Support page, orchestration | Static file, `safety` state | FEA-12 | ENG-08 | G3 |
 | SAF-04 | Safety assessment | `uncertain` | Distress cases | ENG-08 | G4 |
 | SAF-05 | Response safety | `GroundingValidator` | EVL-03 | ENG-11 | G4 |
@@ -120,7 +122,7 @@ Definitions: PRD in [PRD](PRD.md); TRD in [TRD](TRD.md); UXR in [UX_SPEC](UX_SPE
 | PRV-03 | LLM provider | Model eligibility | Terms check | ENG-10 | G4 |
 | PRV-04 | Web UI | Local storage | UI test | ENG-13 | G3 |
 | PRV-05 | Service worker | Cache allow-list | FEA-14 | ENG-14 | G3 |
-| PRV-06 | Feedback | `anonymous_feedback` | Schema test | ENG-15 | G3 |
+| PRV-06 | Feedback | `anonymous_feedback`, receipt | Schema and receipt tests | ENG-15 | G3 |
 | PRV-07 | Web UI | Notice text | Legal review | ENG-13, LEG-01 | G4 |
 | PRV-08 | Release | LR-01 to LR-04 | Dated advice | LEG-01 | G4 |
 | SEC-01 | Web UI | Text rendering | FEA-14 | ENG-13 | G3 |

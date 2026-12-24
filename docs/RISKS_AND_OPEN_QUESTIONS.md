@@ -43,5 +43,8 @@ Version: 0.3 | Status: G1-C correction | Date: 2026-12-24
 | R-15 | A provider bills more than was reserved | High | Verified cost profile, full recording, guidance stops until reconciled | Provider behaviour unknown |
 | R-16 | Turns around 00:00 UTC draw on two of our days but one provider day | Medium | Recorded; provider refuses on Workers Free | Deferred to FEA-10 |
 | R-17 | Hindi spelling variants are missed in search | Medium | Deferred to FEA-05 with a language reviewer | Open |
+| R-18 | An ordinary number is read as a verse, or a verse is missed, in Hindi or Hinglish | Medium | Unclear numbers are asked about; fluent review | Provisional, TRD-09 open |
+| R-19 | Interface wording in Hindi and Hinglish misleads | Medium | Native-language review before release | Unreviewed |
+| R-20 | No reviewed deterministic screen exists | Critical | Release refuses chat without one; SFT-01 | Blocks public release |
 
 The research report's RSK-01 to RSK-06 remain in that report as evidence.

@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { StreamEvent } from "../../src/contracts/api.ts";
-import { apply, historyOf, type TurnView } from "../../src/web/chat.ts";
+import { LIMITS } from "../../src/contracts/limits.ts";
+import { apply, canRetry, chatBody, historyOf, type TurnView } from "../../src/web/chat.ts";
 import { readStream } from "../../src/web/stream.ts";
 
 const passage = { id: "P", kind: "translation", lang: "hi", text: "क्रोध", attribution: "a", tradition: null };
@@ -94,4 +95,37 @@ test("history sent back is bounded and only holds answered turns", () => {
     apply(view(1, ""), { name: "done", data: { safety: "ASSESSED", outcome: "partial" } }).outcome,
     "partial",
   );
+});
+
+test("a permitted message always fits: the oldest exchanges are left out first", () => {
+  const item = (text: string) => ({ role: "user" as const, text });
+  const long = "\u0001"; // six bytes once escaped, so characters say little about size
+  const history = [item(`old${long.repeat(990)}`), item(`new${long.repeat(990)}`)];
+  const request = { message: long.repeat(LIMITS.messageChars), lang: "auto" as const, history };
+  const body = chatBody(request);
+  assert.ok(new TextEncoder().encode(body).length <= LIMITS.bodyBytes);
+  assert.deepEqual(
+    (JSON.parse(body).history as { text: string }[]).map((h) => h.text.slice(0, 3)),
+    ["new"],
+  );
+  assert.equal(JSON.parse(body).message, request.message);
+  assert.equal(JSON.parse(chatBody({ message: "hi", lang: "en", history: [item("a"), item("b")] })).history.length, 2);
+});
+
+test("trying again is offered only where it could help", () => {
+  const turn = (t: Partial<TurnView>): TurnView => ({
+    id: 1,
+    message: "m",
+    stage: "searching",
+    guidance: [],
+    warnings: [],
+    ...t,
+  });
+  const error = (code: string) => turn({ ending: "error", error: { code } as TurnView["error"] });
+  for (const ending of ["interrupted", "stopped", "unreachable"] as const)
+    assert.ok(canRetry(turn({ ending })), ending);
+  for (const c of ["BUSY", "RATE_LIMITED", "UNAVAILABLE", "SAFETY_UNAVAILABLE"]) assert.ok(canRetry(error(c)), c);
+  for (const c of ["BUDGET_EXHAUSTED", "VERSE_NOT_FOUND", "INVALID_INPUT", "VERIFICATION_REQUIRED"])
+    assert.ok(!canRetry(error(c)), c);
+  assert.ok(!canRetry(turn({ ending: "done", outcome: "support" })));
 });

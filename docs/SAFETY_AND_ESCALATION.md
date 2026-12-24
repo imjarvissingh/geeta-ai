@@ -51,6 +51,7 @@ flowchart TB
 ```
 
 - **Deterministic signals** are high-precision phrase rules with spelling variants. They catch clear cases when everything else is down. They will miss indirect wording and can misfire on quotations, so they add support and never close a conversation permanently.
+- **The screen is a separate part** (G2R-001). It needs no provider, session or budget. The only one that exists matches two neutral test words and runs in the local build only. The release build has none, so it refuses every message as not assessed. A reviewed screen is part of SFT-01; an empty one must never be used in its place.
 - **Contextual assessment** reads the message and supplied history, returns a level and an `uncertain` flag, and treats uncertainty as `ambiguous`.
 - **Disagreement** resolves to the more cautious level.
 - **Independent of inference:** size and schema validation, the deterministic screen, static support, limits and bot check. Only the contextual assessment and the output check need a model.

@@ -2,6 +2,8 @@
 
 Date: 2026-12-24 | Status: Ready for review; local only | Branch: `feat/g2-a-local-foundation`
 
+Kept as written at commit `1e56514`. Later corrections, including to sections 5, 9 and 11, are in [G2_C_CORRECTION_REPORT](G2_C_CORRECTION_REPORT.md).
+
 **This is not production-ready.** Every verse is invented, every provider is a mock and nothing is deployed. A passing test here says the design works on one machine. It says nothing about Cloudflare, a real model, real scripture or real people in distress.
 
 ## 1. Scope and baseline

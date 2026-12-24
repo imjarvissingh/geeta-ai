@@ -1,8 +1,8 @@
 # API contract — Geeta AI
 
-Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
+Version: 0.4 | Status: G2-C correction, pending coordinator review | Date: 2026-12-24
 
-Implemented locally with synthetic data and mock providers; nothing is deployed. Contract version: 1. Details settled while implementing are in ADR-020.
+Implemented locally with synthetic data and mock providers; nothing is deployed. Contract version: 1. Details settled while implementing are in ADR-020 to ADR-023.
 
 ## Common rules
 
@@ -28,7 +28,7 @@ Implemented locally with synthetic data and mock providers; nothing is deployed.
 
 Every error screen in the client links to the static support page. That link is not an assessment.
 
-`BUSY` never means the day's budget is spent, and `BUDGET_EXHAUSTED` is never used for a temporary hold. The client does not retry any of these by itself. After `retry_after_s` it enables the send button again, and attempts are limited per session.
+`BUSY` never means the day's budget is spent, and `BUDGET_EXHAUSTED` is never used for a temporary hold. The client does not retry any of these by itself. After `retry_after_s` it enables the send and "Try again" buttons, and attempts are limited per session.
 
 ## Safety states
 
@@ -63,7 +63,7 @@ If deterministic signals find an acute risk, the support response is returned wi
 ### Order of work
 
 1. Read at most 16,384 raw bytes, then validate the schema. This bounds all later work. A refused message is state C, because it was not assessed.
-2. Deterministic safety signals. A match sends `support` and `done`: state A.
+2. Deterministic safety signals, from a screen that is independent of every provider. A match sends `support` and `done`: state A. With no screen configured, step 3 refuses: state C. A missing screen is never read as "no signal".
 3. Address limit, Turnstile or session, then the attempt and turn limits. A refusal is state C.
 4. Reserve the safety assessment and embedding from the guided pool. If refused, reserve the assessment alone from the safety pool. If both refuse, state C.
 5. `status`, then the contextual assessment. If it fails, state C. If support is needed, `support` and `done`: state B.
@@ -108,13 +108,15 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 | `citations` | `bundles[]`, `corpus_version`, `ambiguity?: { requested, shown, alternatives[] }` | 0 or 1 |
 | `guidance` | `segment_id`, `kind`, `basis: "scripture"\|"commentary"\|"synthesis"\|"none"`, `text`, `passage_ids[]`, `lang`, `ai_generated: true` | 0 to 3 |
 | `support` | `safety`, `level`, `resources[]`, `text_id` | 0 or 1 |
-| `warning` | `code: "LEXICAL_ONLY"\|"GUIDANCE_WITHHELD"\|"GUIDANCE_UNAVAILABLE"\|"PARTIAL_GUIDANCE"\|"SINGLE_TRADITION"\|"NO_RELEVANT_VERSE"\|"CHAPTER_NEEDED"\|"SOURCE_NOT_AVAILABLE"` | 0 or more |
+| `warning` | `code: "LEXICAL_ONLY"\|"GUIDANCE_WITHHELD"\|"GUIDANCE_UNAVAILABLE"\|"PARTIAL_GUIDANCE"\|"SINGLE_TRADITION"\|"NO_RELEVANT_VERSE"\|"CHAPTER_NEEDED"\|"SOURCE_NOT_AVAILABLE"\|"REFERENCE_UNCLEAR"`, `ref?` | 0 or more |
 | `error` | `code`, `retryable`, `retry_after_s?`, `resets_at?`, `safety`, `support` | 0 or 1, last |
-| `done` | `safety`, `outcome: "complete"\|"partial"\|"support"\|"cards_only"\|"no_evidence"` | 0 or 1, last |
+| `done` | `safety`, `outcome: "complete"\|"partial"\|"support"\|"cards_only"\|"no_evidence"`, `feedback_receipt?` | 0 or 1, last |
 
-Each bundle in `citations` carries its passages, with attribution, and `also`: the numbers other schemes print for the same verse. `CHAPTER_NEEDED` means a verse number came without a chapter. `SOURCE_NOT_AVAILABLE` means the named edition or commentator is not in the corpus. A reference that does not exist ends the stream with `error`, `VERSE_NOT_FOUND` and `safety: "ASSESSED"`.
+Each bundle in `citations` carries its passages, with attribution, and `also`: the numbers other schemes print for the same verse. `CHAPTER_NEEDED` means a verse number came without a chapter. `SOURCE_NOT_AVAILABLE` means the named edition or commentator is not in the corpus. `REFERENCE_UNCLEAR` means a number may or may not be a verse: no verse is chosen, the outcome is `no_evidence`, no turn is used, and `ref` names the possible verse if it exists. A reference that does not exist ends the stream with `error`, `VERSE_NOT_FOUND` and `safety: "ASSESSED"`.
 
 `passage_ids` is never empty when `kind` is `explanation`. `GUIDANCE_WITHHELD` means text was generated and failed its checks. `GUIDANCE_UNAVAILABLE` means it could not be generated or checked, because of budget, time or a provider.
+
+`feedback_receipt` is present only when at least one `guidance` segment was sent. The client returns it unchanged and does not read it.
 
 | `outcome` | Meaning |
 |---|---|
@@ -139,7 +141,7 @@ data: {"v":1,"request_id":"r_7f3a","seq":2,"corpus_version":"c1","bundles":[{"ve
 - **Encoding.** JSON on one line, so line breaks inside text are escaped. Clients decode with a streaming UTF-8 decoder and buffer until a blank line, because network chunks can split a Devanagari character or an event.
 - **Client transport.** `fetch` with a stream reader. `EventSource` cannot send a POST body.
 - **Heartbeat.** Comment line `: hb` while a provider call is open, every 2 s **provisionally**. The experiment missed a disconnect at 10 s and caught it at 200 ms; 2 s itself is untested.
-- **Duplicates and gaps.** Ignore a repeated `seq`. On a gap, or a stream that ends without a terminal event, keep received segments and show "This answer was interrupted".
+- **Duplicates and gaps.** Ignore a repeated `seq`. On a gap, or a stream that ends without a terminal event, keep received segments and show "This answer was interrupted". The client tells this apart from an answer the visitor stopped, and from a request that never reached the service.
 - **Disconnect.** Noticed at the next write, so up to one heartbeat late. A failed write triggers the request's abort signal, which every open and later stage receives; no new provider call starts, and timers and readers are released. Aborting ends our wait. It does not show that the provider stopped computing or billing, so a cancelled call without a usage report is charged its reservation. Settlement uses `waitUntil`; if it is lost, the reservation stands.
 - **Resume.** Not supported, because answers are not stored.
 - **Backpressure.** Await each write. At most three small segments are queued.
@@ -151,7 +153,7 @@ data: {"v":1,"request_id":"r_7f3a","seq":2,"corpus_version":"c1","bundles":[{"ve
 | Aspect | Rule |
 |---|---|
 | Purpose | Resolve a printed reference to verified records |
-| Request | Integers; optional `edition` |
+| Request | Integers; optional `edition`; optional `lang` for the translation shown, default `en` |
 | Response | `{ v, corpus_version, primary, alternatives[] }` following [verse identity](DATA_MODEL.md#verse-identity) |
 | Errors | `INVALID_INPUT`, `VERSE_NOT_FOUND`, `UNAVAILABLE` |
 | Guest, limits | No session; address limit only |
@@ -178,11 +180,25 @@ Offline browsing uses static chapter files, not this route.
 | Aspect | Rule |
 |---|---|
 | Purpose | Fixed-choice quality signal |
-| Request | `{ v: 1, rating, reason?, lang, corpus_version, model_version }` |
+| Request | `{ v: 1, rating, reason?, receipt }`. Versions and language sent by the browser are refused as unknown fields |
 | Response | `204` |
+| Receipt | `1.<payload>.<signature>`, up to 512 characters, from `done`. HMAC-SHA-256 with the session key, over the purpose `feedback:`, the version, the session hash and the payload. Valid for one hour in the session that received it (ADR-022) |
+| Errors | `INVALID_INPUT` for a receipt that is altered, expired, of another version, purpose or session; `VERIFICATION_REQUIRED` without a session; `RATE_LIMITED` |
 | Validation | Enumerated values only. No free text and no request ID, so a row cannot be tied to a message |
-| Guest, limits | Valid session cookie; address limit |
-| Caching, idempotency, timeout | `no-store`; duplicates accepted; 2 s |
+| Guest, limits | Valid session cookie; address limit; one row per receipt, so at most one per admitted turn |
+| Caching, idempotency, timeout | `no-store`; the same receipt again returns `204` and changes nothing, so a lost reply can be retried; 2 s |
+
+## POST /api/session/clear
+
+| Aspect | Rule |
+|---|---|
+| Purpose | Confirms a clear to a visitor with a valid session (ADR-023) |
+| Request | `{ v: 1 }`, with the session cookie |
+| Response | `204`, with no `Set-Cookie` |
+| What it guarantees | The session is valid and the server holds no conversation for it. It deletes nothing, because nothing is stored |
+| What it does not do | It does not end the session, reset attempts or turns, return a reservation or change the budget. It does not stop a running call; the client's disconnect does that, and the call settles as usual |
+| Errors | `VERIFICATION_REQUIRED` without a valid session; `INVALID_INPUT`; `RATE_LIMITED` |
+| Idempotency, caching | Repeating it has no further effect; `no-store`. It reads and writes no database |
 
 ## GET /api/health
 

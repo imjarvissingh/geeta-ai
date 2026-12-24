@@ -166,14 +166,15 @@ Arrows point to what a module may import. Only `api` wires adapters to ports.
 | Streaming orchestration | Stage order, cancellation, event sequence | Emit unvalidated guidance |
 | Abuse prevention | Turnstile, session cookie, rate limits | Block safety support |
 | Budget controls | Price, reserve, extend, settle, stop | Store or log message text |
-| Safety assessment and response safety | Signals, contextual assessment, support routing, output check | Depend on retrieval |
+| Deterministic screen | Signals, before every other check | Depend on a provider, or be replaced by a pass when missing |
+| Safety assessment and response safety | Contextual assessment, support routing, output check | Depend on retrieval |
 | Language handling | Detection, normalisation, transliteration keys | Alter stored text |
 | Corpus repository | Verses, mappings, bundles | Contain a write statement |
 | Lexical, vector and graph retrieval; fusion | Candidates and ranking | Generate text |
 | Context construction | Select and delimit evidence within limits | Include unapproved sources |
 | LLM provider | Model calls behind an interface | Leak provider types |
 | Citation and groundedness validation | Evidence checks on each segment | Repair text |
-| Feedback | Store fixed choices | Accept free text |
+| Feedback | Issue and check receipts, store fixed choices | Accept free text or versions from the browser |
 | Evaluation | Offline runs over the manifest | Ship in the Worker bundle |
 
 ## Failure and degraded modes
@@ -224,9 +225,7 @@ Each is testable. Where one depends on a condition, the condition is part of it.
 
 ## Repository layout
 
-Present now: `README.md`, `AGENTS.md`, `LICENSE`, `DATA_LICENSE.md`, `docs/`, `scripts/check_docs.py` and one documentation workflow.
-
-Created only after G2 authorization:
+`README.md`, `AGENTS.md`, `LICENSE`, `DATA_LICENSE.md`, `docs/`, `scripts/` and the workflows, plus the application, which exists in pull request 4:
 
 ```text
 src/web/        React application

@@ -1,6 +1,6 @@
 # Test plan — Geeta AI
 
-Version: 0.3 | Status: G1-C correction, no application tests exist | Date: 2026-12-24
+Version: 0.4 | Status: G2-C correction, local tests exist | Date: 2026-12-24
 
 ## Layers
 
@@ -43,7 +43,20 @@ These tests are required of the application. The last column says what has run s
 | Claims | Explanation without evidence rejected | Defect: G1-F, G1-R. Correction: type check only |
 | Memory | Repeated requests in an isolated Worker, without a harness that keeps records | Not executed |
 
-Application CI, when it exists, runs build, lint, typecheck, these tests, dependency, secret and static-analysis scans. Current CI checks documents only. It does not run the experiment suites in pull requests 2 and 3.
+Application CI runs build, lint, typecheck, these tests and a dependency audit, next to the documentation check and CodeQL. It does not run the experiment suites in pull requests 2 and 3.
+
+## G2-C regressions
+
+The table above records what had run at G1-C. Since then its rows run in the application's own tests, as listed in the [G2-A report](G2_A_FOUNDATION_REPORT.md#6-corrected-design-regression-coverage). G2-C added:
+
+| Area | Must show | Where |
+|---|---|---|
+| Clear | Session, counters and budget unchanged; ten turns stay ten; page empty; late events ignored; focus; failure reported | `turn`, `http` and `browser` tests |
+| Feedback | Forged, altered, expired, foreign, wrong-purpose and unsupported receipts refused; one row per receipt; no receipt without generated text | `turn` and `browser` tests |
+| Screen | Works with no provider or database; missing screen never counts as safe | `turn`, `http` and `local-only` tests |
+| References | Unclear numbers are asked about, in three languages; the EVAL expectations are unchanged | `references` and `turn` tests |
+| Page | Every axe finding level, headings, target sizes, linked errors, distinct endings, manual retry, search results | `browser` tests |
+| Corpus | The full-text index is not locked and drift is found; reviewer rules | `corpus` tests |
 
 ## Evidence
 

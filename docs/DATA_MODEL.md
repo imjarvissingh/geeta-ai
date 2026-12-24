@@ -123,7 +123,9 @@ The D1 binding can execute any SQL, and D1 offers no read-only binding that this
 
 - The corpus repository exposes only read methods, and no request path contains a corpus write statement. A test scans for them.
 - Corpora are published by a separate, reviewed build. Its manifest hash and the comparing index check below detect unexpected changes.
-- After loading, the build adds triggers that abort `INSERT`, `UPDATE` and `DELETE` on every corpus table. They stop accidents. Anyone able to run SQL can drop them, so they are not an authorization boundary.
+- After loading, the build adds triggers that abort `INSERT`, `UPDATE` and `DELETE` on every **ordinary** corpus table. They stop accidents. Anyone able to run SQL can drop them, so they are not an authorization boundary.
+- The full-text index is not covered. SQLite does not allow triggers on the virtual table `chunks_fts`, so a direct insert and commands such as `rebuild` still run. The tables SQLite keeps behind it are not covered either (G2R-005).
+- A changed index can change which verses are found. It cannot change the text a visitor reads, which comes from the locked `passages` table. The comparing index check finds the difference. It runs when a corpus is built; no scheduled check of a live corpus exists yet.
 - Whoever holds the binding or account access is trusted. That boundary is THR-02 in [THREAT_MODEL](THREAT_MODEL.md).
 
 ## Operations schema
@@ -158,9 +160,11 @@ CREATE TABLE anonymous_feedback (
   reason TEXT CHECK (reason IN ('wrong_verse','unclear','not_relevant','tone','language','other')),
   lang TEXT NOT NULL CHECK (lang IN ('en','hi','hinglish')),
   corpus_version TEXT NOT NULL,
-  model_version TEXT NOT NULL
+  model_version TEXT NOT NULL,
+  receipt_id TEXT                     -- random, from the signed receipt; set to NULL within two days
 );
 CREATE INDEX idx_feedback_day ON anonymous_feedback(day_utc);
+CREATE UNIQUE INDEX idx_feedback_receipt ON anonymous_feedback(receipt_id) WHERE receipt_id IS NOT NULL;
 ```
 
 ## Budget ledger
@@ -248,9 +252,9 @@ Volumes are estimates for one Sanskrit text, two English translations and one co
 | `retrieval_chunks`, `chunks_fts` | Normalised search copy | 3,500 | Full-text match | Life of version |
 | `budget_reservations` | Inference budget ledger | 1 per admitted turn | Sum by day and pool | 30 days after closing; unclosed rows kept |
 | `session_counters` | Attempts and turns per guest session | 1 per session-hour | Upsert by key | 24 hours |
-| `anonymous_feedback` | Fixed-choice feedback | Low | By day | 180 days, proposed |
+| `anonymous_feedback` | Fixed-choice feedback; versions from the signed receipt | Low | By day | 180 days, proposed; receipt ID two days |
 
-Provenance is `source_id`, `rights_record_url`, `sha256` and `reviewed_by`. Foreign keys are declared and checked with `PRAGMA foreign_key_check` in the build.
+Provenance is `source_id`, `rights_record_url`, `sha256` and `reviewed_by`. The reviewer is recorded per passage and edge. Invented text must say `synthetic`, and real text must name a review record. A name in that field is not evidence of a review and does not replace approval in the source registry. Foreign keys are declared and checked with `PRAGMA foreign_key_check` in the build.
 
 Differences from the suggested table list, to keep the model small:
 
@@ -330,20 +334,31 @@ Applied after normalisation, with Devanagari digits read as digits. `N` is 1 to 
 |---|---|---|
 | Phrase | Chapter word, number, verse word, number | `chapter 2 verse 47`, `अध्याय २ श्लोक ४७`, `adhyay 12 shlok 13 dikhao` |
 | Marker | A Gita word or verse word directly before a pair | `BG 4:7`, `Show verse 13.5`, `गीता 3.27 दिखाओ` |
-| Whole message | Nothing but a pair | `2.47` |
+| Whole message | Nothing but a possible pair | `2.47` |
+| Impossible pair | Nothing but a pair outside chapter 1 to 18 or verse 1 to 78 | `38.5`: **ask** |
 | Request | Only a request phrase and a dotted pair | `Read 13.35`, `What is 13.1?`, `2.47 in the original Sanskrit only` |
 | Named source | An edition, commentator or tradition name, and a dotted pair | `Besant's 13.5 please`, `Quote Madhva on 2.16` |
-| Asked | `does`, `did`, `why does` or `what does`, a dotted pair, then `mean`, `say`, `teach` or `tell` | `Does 18.66 mean giving up all duties?` |
+| Unlisted edition | A dotted pair, then `in` or `from` and a name ending in "edition" or संस्करण | `2.47 in unknown-edition`: default edition, with `SOURCE_NOT_AVAILABLE` |
+| Asked | `does`, `did`, `why does` or `what does`, a dotted pair, then `mean`, `say`, `teach` or `tell`; or a pair with का/ka and अर्थ, मतलब, arth or matlab; or a pair with में/mein and क्या/kya and कहा, लिखा, kaha or likha. The message also names the text, as in "Preposition", or a subject such as duties, dharma, karma, soul or Krishna | `Does 18.66 mean giving up all duties?`, `gita 2.47 ka matlab kya hai` |
+| Asked, no such word | As above with neither | `Does 2.5 mean anything?`, `क्या 2.47 का अर्थ है`: **ask** |
 | Preposition | `in`, `about` or `of` before a dotted pair, in a message that also names the Gita, a verse, a commentator, a commentary or a translation | `Do the commentators agree about 2.16?` |
 | Last verse | "Last verse of chapter" and a number | Resolves to that chapter's final verse |
-| Incomplete | A verse word and one number | `verse 47`: ask which chapter |
+| Incomplete | A verse word and one number, or one number alone | `verse 47`, `47`: ask which chapter |
 
 - A pair followed by a unit, time, currency or percentage word is not a reference: `Gita 2.5 hours a day`, `9:30 baje`.
 - "Asked" and "Preposition" were added by ADR-021. They also need chapter 1 to 18, verse 1 to 78, and no measuring word such as marks, score, price or version in the message.
+- **Ask** means `REFERENCE_UNCLEAR`: no verse is shown, and one press confirms the possible one.
 - Any other pair inside a sentence is **not** treated as a reference: `I scored 6/10`, `My CGPA is 7.5`. Silence is safer than showing a wrong verse.
 - Resolution follows [verse identity](#verse-identity). A well-formed reference that does not exist, such as `Verse 13.36`, returns `VERSE_NOT_FOUND`.
 
 **Verification: pending.** A disposable check read all of EVAL-030 to EVAL-041 as expected and none of 20 ordinary number phrases as a verse. Four sentences elsewhere in the set, such as EVAL-077 "Does 18.66 mean giving up all duties?", name a verse with no cue and are not recognised. ADR-021 adds rules for them, and the implemented parser now reads all four locally. TRD-09 stays unverified until a fluent Hindi and Hinglish review.
+
+Known limits after G2-C:
+
+- A pair written alone, such as `9:30` or `6/10`, is still read as a verse, because `2:47` is a documented form.
+- A subject word in a sentence about something else can still select a verse, as in "Does 2.5 mean bad karma?".
+- "What does 2.47 mean?" is asked about even when the visitor means the Gita. That costs one press.
+- The Hindi and Hinglish forms were written without a fluent reviewer.
 
 ## Migrations
 

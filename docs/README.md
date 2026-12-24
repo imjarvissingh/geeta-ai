@@ -2,7 +2,7 @@
 
 Version: 0.3 | Status: G1 frozen conditionally, G2 local foundation authorized | Date: 2026-12-24
 
-Git is canonical. [G0_APPROVAL](G0_APPROVAL.md) takes precedence over every other document here, then [G1_R_APPROVAL](G1_R_APPROVAL.md). The later [G2_LOCAL_APPROVAL](G2_LOCAL_APPROVAL.md) changes the phase authorization only.
+Git is canonical. [G0_APPROVAL](G0_APPROVAL.md) takes precedence over every other document here, then [G1_R_APPROVAL](G1_R_APPROVAL.md). The later [G2_LOCAL_APPROVAL](G2_LOCAL_APPROVAL.md) changes the phase authorization only, and [G2_C_APPROVAL](G2_C_APPROVAL.md) decides the questions raised by the reviews of the local application.
 
 ## Read first
 
@@ -27,7 +27,7 @@ Git is canonical. [G0_APPROVAL](G0_APPROVAL.md) takes precedence over every othe
 
 ## Evidence, not edited
 
-[RESEARCH_REPORT](RESEARCH_REPORT.md) is Phase 0 research. Corrections are in [G1_RECONCILIATION_REPORT](G1_RECONCILIATION_REPORT.md). Later audit findings and what was done about each are in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md). [RESEARCH_PLAN](RESEARCH_PLAN.md) is its original plan. What the local application does and does not do is in [G2_A_FOUNDATION_REPORT](G2_A_FOUNDATION_REPORT.md).
+[RESEARCH_REPORT](RESEARCH_REPORT.md) is Phase 0 research. Corrections are in [G1_RECONCILIATION_REPORT](G1_RECONCILIATION_REPORT.md). Later audit findings and what was done about each are in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md). [RESEARCH_PLAN](RESEARCH_PLAN.md) is its original plan. What the local application does and does not do is in [G2_A_FOUNDATION_REPORT](G2_A_FOUNDATION_REPORT.md), and what changed after its reviews is in [G2_C_CORRECTION_REPORT](G2_C_CORRECTION_REPORT.md).
 
 ## Rules
 

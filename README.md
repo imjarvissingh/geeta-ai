@@ -2,7 +2,7 @@
 
 A planned open-source guide that helps people explore the Bhagavad Gita and its traditional commentaries in English, Hindi and Hinglish, with every reference traceable to a verified source.
 
-**Stage: G1 specifications frozen conditionally; G2 local foundation authorized. There is no demo, approved dataset or deployment.** A local application foundation runs on invented verses and mock providers. It is not for real questions. See [G2 local authorization](docs/G2_LOCAL_APPROVAL.md) and the [foundation report](docs/G2_A_FOUNDATION_REPORT.md).
+**Stage: G1 specifications frozen conditionally; G2 local foundation authorized. There is no demo, approved dataset or deployment.** A local application foundation runs on invented verses and mock providers. It is not for real questions. See [G2 local authorization](docs/G2_LOCAL_APPROVAL.md), the [foundation report](docs/G2_A_FOUNDATION_REPORT.md) and the [corrections after review](docs/G2_C_CORRECTION_REPORT.md).
 
 ## Direction
 
@@ -53,6 +53,7 @@ To see other states, put these in a message:
 |---|---|
 | `synthetic-acute` | Support without any assessment call |
 | `synthetic-indirect` | Support after the mock assessment |
+| `Does 2.5 mean anything?` | A question instead of a verse |
 | `mock:assess=TIMEOUT` | Message not assessed |
 | `mock:generate=UNAVAILABLE` | Verse cards only |
 | `mock:validate=reject` | Guidance withheld |

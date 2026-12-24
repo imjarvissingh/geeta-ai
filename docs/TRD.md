@@ -33,7 +33,7 @@ v0.1 IDs T1 to T5 map to TRD-01 to TRD-05.
 | **TRD-06** | One deployable Worker; modules follow the dependency direction in ARCHITECTURE | Import rule in CI |
 | **TRD-07** | Domain logic never names a model or provider | Import rule, provider mock tests |
 | **TRD-08** | Scripture, translation and commentary text is read from the corpus database, never from model output | EVL-02 |
-| **TRD-09** | Verse identity is independent of printed numbering, displayed references name their scheme, and references in messages follow the documented grammar | Chapter 13 fixtures, EVAL-025 to EVAL-042; parser verification pending |
+| **TRD-09** | Verse identity is independent of printed numbering, displayed references name their scheme, and references in messages follow the documented grammar | Chapter 13 fixtures, EVAL-025 to EVAL-042; unclear numbers are asked about; parser verification pending a fluent Hindi and Hinglish review |
 | **TRD-10** | Retrieval combines lexical and semantic signals and still works with lexical alone | FEA-05, FEA-12 |
 | **TRD-11** | Guidance reaches the client only as complete segments that passed every validator | FEA-08, FEA-09 |
 | **TRD-12** | Before any provider call, its bounded cost is reserved atomically within the daily cap, also under concurrency. Actual use is recorded without understating it, and use above a reservation stops further guidance | FEA-10, FEA-11 |
