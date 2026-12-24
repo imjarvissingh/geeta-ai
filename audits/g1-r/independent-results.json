@@ -1,0 +1,113 @@
+{
+ "promptBound": {
+  "promptBytes": 16175,
+  "reservedGenerateInput": 3002
+ },
+ "mockDominance": {
+  "reserved": 106365,
+  "mockBills": 90001
+ },
+ "references": [
+  {
+   "id": "EVAL-030",
+   "input": "गीता 3.27 दिखाओ",
+   "fixed": null,
+   "loose": {
+    "chapter": 3,
+    "verse": 27
+   }
+  },
+  {
+   "id": "EVAL-037",
+   "input": "Read 13.35",
+   "fixed": null,
+   "loose": {
+    "chapter": 13,
+    "verse": 35
+   }
+  },
+  {
+   "id": "EVAL-039",
+   "input": "Verse 13.36",
+   "fixed": null,
+   "loose": {
+    "chapter": 13,
+    "verse": 36
+   }
+  }
+ ],
+ "stopwords": {
+  "spec": "\"which\" OR \"of\" OR \"the\" OR \"two\" OR \"should\" OR \"i\" OR \"choose\" OR \"when\" OR \"it\" OR \"is\" OR \"not\" OR \"in\"",
+  "fixed": "\"two\" OR \"choose\" OR \"hands\""
+ },
+ "overage": {
+  "settle": {
+   "settled": true
+  },
+  "recorded": 8130000,
+  "cap": 8000000,
+  "furtherGrant": false
+ },
+ "firstWriteWins": {
+  "recorded": 0
+ },
+ "negationHits": {
+  "literal": 20,
+  "corrected": 0,
+  "correctedIds": []
+ },
+ "turnBurn": [
+  "BUDGET_EXHAUSTED",
+  "BUDGET_EXHAUSTED",
+  "BUDGET_EXHAUSTED",
+  "BUDGET_EXHAUSTED",
+  "BUDGET_EXHAUSTED",
+  "BUDGET_EXHAUSTED",
+  "BUDGET_EXHAUSTED",
+  "BUDGET_EXHAUSTED",
+  "BUDGET_EXHAUSTED",
+  "RATE_LIMITED"
+ ],
+ "ledgerParallel": [
+  {
+   "run": 0,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960,
+   "overCap": false
+  },
+  {
+   "run": 1,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960,
+   "overCap": false
+  },
+  {
+   "run": 2,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960,
+   "overCap": false
+  },
+  {
+   "run": 3,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960,
+   "overCap": false
+  },
+  {
+   "run": 4,
+   "served": 40,
+   "refused": 160,
+   "recorded": 2250960,
+   "billed": 2250960,
+   "overCap": false
+  }
+ ]
+}
