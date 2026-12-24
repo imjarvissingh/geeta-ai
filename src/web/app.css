@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* One palette for both themes; the browser picks a side from color-scheme. */
+@theme {
+  --color-paper: light-dark(#faf7f1, #181511);
+  --color-card: light-dark(#fffdf9, #221e18);
+  --color-ink: light-dark(#2a241c, #f1eadf);
+  --color-soft: light-dark(#665b4c, #bdb1a0);
+  --color-line: light-dark(#8d806d, #857a69);
+  --color-accent: light-dark(#8a3b12, #f0a873);
+  --color-notice: light-dark(#fff0c9, #3d300c);
+  --font-body: "Noto Serif", "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", Georgia, serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-paper font-body text-base text-ink leading-relaxed;
+  }
+  /* UXR-03: room for vowel signs above and below the line. */
+  :lang(hi),
+  :lang(sa) {
+    line-height: 1.8;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  button {
+    @apply min-h-11 rounded border border-line bg-card px-4 py-2 disabled:opacity-60;
+  }
+  a {
+    @apply text-accent underline;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-semibold;
+  }
+}
+/* There is no animation or transition anywhere, so prefers-reduced-motion needs no rule. */
