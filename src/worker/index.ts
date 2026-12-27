@@ -25,6 +25,7 @@ export interface WorkerEnv {
   MODEL_REASONING_BILLING?: ReasoningBillingMode;
   GUIDED_POOL_DAILY_NEURONS?: string;
   SAFETY_POOL_DAILY_NEURONS?: string;
+  SESSION_SIGNING_SECRET?: string;
   SESSION_SECRET?: string;
   TURNSTILE_SECRET_KEY?: string;
 }
@@ -77,7 +78,7 @@ export default {
       ai,
       vectorIndex,
       turnstile,
-      sessionSecret: env.SESSION_SECRET ?? "local-dev-ephemeral-secret-not-for-prod",
+      sessionSecret: env.SESSION_SIGNING_SECRET ?? env.SESSION_SECRET ?? "local-dev-ephemeral-secret-not-for-prod",
       pricingConfig: {
         modelVersion: env.MODEL_VERSION ?? ai.modelVersion,
         reasoningBilling: env.MODEL_REASONING_BILLING ?? "none",

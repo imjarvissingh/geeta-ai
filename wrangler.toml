@@ -1,6 +1,6 @@
-# Geeta AI — Cloudflare Workers configuration (G2 local foundation)
-# Production activation is DISABLED by default (PRODUCTION_ACTIVATION_ENABLED = "false").
-# Do NOT provision remote Cloudflare resources or deploy without explicit owner authorization (OPS-02, OD-02, CST-04).
+# Geeta AI — Cloudflare Workers configuration (Voidjarvis account preview)
+# Production activation remains DISABLED by default (PRODUCTION_ACTIVATION_ENABLED = "false")
+# until cleared scripture corpus and qualified safety/legal reviews are completed.
 
 name = "geeta-ai"
 main = "src/worker/index.ts"
@@ -10,6 +10,7 @@ send_metrics = false
 [assets]
 directory = "./dist/web"
 binding = "ASSETS"
+not_found_handling = "none"
 
 # Privacy-hardened observability settings (DEVOPS_AND_RELEASE.md, PRIVACY_AND_SECURITY.md, ADR-019)
 [observability]
@@ -26,7 +27,7 @@ enabled = false
 enabled = false
 
 [vars]
-APP_ENV = "local"
+APP_ENV = "preview"
 PRODUCTION_ACTIVATION_ENABLED = "false"
 PROVIDER_MODE = "mock"
 CORPUS_VERSION = "synthetic-v1"
@@ -36,22 +37,21 @@ MODEL_REASONING_BILLING = "none"
 GUIDED_POOL_DAILY_NEURONS = "8000"
 SAFETY_POOL_DAILY_NEURONS = "1000"
 
-# Bindings below are declared for Cloudflare runtime readiness; IDs are placeholders until authorized provisioning.
 [[d1_databases]]
 binding = "CORPUS_DB"
-database_name = "geeta-corpus-local"
-database_id = "00000000-0000-0000-0000-000000000001"
+database_name = "geeta-ai-corpus"
+database_id = "a1fa2183-b55d-40b5-b8ea-a0dfe80749e0"
 migrations_dir = "migrations/corpus"
 
 [[d1_databases]]
 binding = "OPS_DB"
-database_name = "geeta-ops-local"
-database_id = "00000000-0000-0000-0000-000000000002"
+database_name = "geeta-ai-ops"
+database_id = "14a4cb64-f3a3-4cc9-96d1-d4ed5c970858"
 migrations_dir = "migrations/ops"
 
 [[vectorize]]
 binding = "VECTOR_INDEX"
-index_name = "geeta-synthetic-v1-mock-bge-m3-1024-v1"
+index_name = "geeta-synthetic-v1-bge-m3"
 
 [ai]
 binding = "AI"
