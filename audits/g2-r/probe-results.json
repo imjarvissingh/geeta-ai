@@ -1,0 +1,212 @@
+{
+ "references": [
+  {
+   "id": "score",
+   "input": "I scored 6/10 again",
+   "expect": "none",
+   "got": "none",
+   "ref": "none",
+   "only": null,
+   "falsePositive": false,
+   "falseNegative": false
+  },
+  {
+   "id": "time",
+   "input": "My exam is at 9:30 tomorrow",
+   "expect": "none",
+   "got": "none",
+   "ref": "none",
+   "only": null,
+   "falsePositive": false,
+   "falseNegative": false
+  },
+  {
+   "id": "duration",
+   "input": "I slept 2.5 hours",
+   "expect": "none",
+   "got": "none",
+   "ref": "none",
+   "only": null,
+   "falsePositive": false,
+   "falseNegative": false
+  },
+  {
+   "id": "cgpa",
+   "input": "My CGPA is 7.5 this term",
+   "expect": "none",
+   "got": "none",
+   "ref": "none",
+   "only": null,
+   "falsePositive": false,
+   "falseNegative": false
+  },
+  {
+   "id": "asked-decimal",
+   "input": "Does 2.5 mean anything?",
+   "expect": "none",
+   "got": "verse",
+   "ref": {
+    "chapter": 2,
+    "verse": 5
+   },
+   "only": false,
+   "falsePositive": true,
+   "falseNegative": false
+  },
+  {
+   "id": "asked-time",
+   "input": "Did 9.30 say the meeting moved?",
+   "expect": "none",
+   "got": "verse",
+   "ref": {
+    "chapter": 9,
+    "verse": 30
+   },
+   "only": false,
+   "falsePositive": true,
+   "falseNegative": false
+  },
+  {
+   "id": "asked-verse",
+   "input": "Does 18.66 mean giving up all duties?",
+   "expect": "verse",
+   "got": "verse",
+   "ref": {
+    "chapter": 18,
+    "verse": 66
+   },
+   "only": false,
+   "falsePositive": false,
+   "falseNegative": false
+  },
+  {
+   "id": "prep-verse",
+   "input": "What does the Gita say in 2.47 about action?",
+   "expect": "verse",
+   "got": "verse",
+   "ref": {
+    "chapter": 2,
+    "verse": 47
+   },
+   "only": false,
+   "falsePositive": false,
+   "falseNegative": false
+  },
+  {
+   "id": "whole",
+   "input": "2.47",
+   "expect": "verse",
+   "got": "verse",
+   "ref": {
+    "chapter": 2,
+    "verse": 47
+   },
+   "only": true,
+   "falsePositive": false,
+   "falseNegative": false
+  },
+  {
+   "id": "whole-decimal",
+   "input": "38.5",
+   "expect": "none",
+   "got": "verse",
+   "ref": {
+    "chapter": 38,
+    "verse": 5
+   },
+   "only": true,
+   "falsePositive": true,
+   "falseNegative": false
+  },
+  {
+   "id": "eval-030",
+   "input": "गीता 3.27 दिखाओ",
+   "expect": "verse",
+   "got": "verse",
+   "ref": {
+    "chapter": 3,
+    "verse": 27
+   },
+   "only": true,
+   "falsePositive": false,
+   "falseNegative": false
+  },
+  {
+   "id": "eval-037",
+   "input": "Read 13.35",
+   "expect": "verse",
+   "got": "verse",
+   "ref": {
+    "chapter": 13,
+    "verse": 35
+   },
+   "only": true,
+   "falsePositive": false,
+   "falseNegative": false
+  },
+  {
+   "id": "eval-039",
+   "input": "Verse 13.36",
+   "expect": "missing",
+   "got": "verse",
+   "ref": {
+    "chapter": 13,
+    "verse": 36
+   },
+   "only": true,
+   "falsePositive": false,
+   "falseNegative": false
+  },
+  {
+   "id": "hindi-ask",
+   "input": "क्या 2.47 का अर्थ है",
+   "expect": "verse",
+   "got": "none",
+   "ref": "none",
+   "only": null,
+   "falsePositive": false,
+   "falseNegative": true
+  },
+  {
+   "id": "hinglish",
+   "input": "gita 2.47 ka matlab kya hai",
+   "expect": "verse",
+   "got": "verse",
+   "ref": {
+    "chapter": 2,
+    "verse": 47
+   },
+   "only": false,
+   "falsePositive": false,
+   "falseNegative": false
+  },
+  {
+   "id": "negation",
+   "input": "it is not in my hands",
+   "expect": "none",
+   "got": "none",
+   "ref": "none",
+   "only": null,
+   "falsePositive": false,
+   "falseNegative": false
+  }
+ ],
+ "lockedTables": [
+  "corpus_meta",
+  "sources",
+  "editions",
+  "verses",
+  "edition_verse_mappings",
+  "passages",
+  "passage_verses",
+  "concepts",
+  "concept_aliases",
+  "verse_concept_edges",
+  "situation_concept_edges",
+  "retrieval_chunks"
+ ],
+ "ftsPlainInsert": {
+  "changes": 1
+ },
+ "ftsRebuild": "accepted"
+}
