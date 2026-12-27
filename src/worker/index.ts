@@ -56,7 +56,7 @@ export default {
       ? new CloudflareWorkersAIProvider(env.AI, env.MODEL_VERSION)
       : new MockAIProvider();
 
-    const expectedIndexName = `geeta-${env.CORPUS_VERSION ?? "synthetic-v1"}-${env.EMBEDDING_VERSION ?? "mock-bge-m3-1024-v1"}`;
+    const expectedIndexName = env.CORPUS_VERSION === "pd-besant-1922-v1" ? "geeta-corpus-v1-bge-m3" : `geeta-${env.CORPUS_VERSION ?? "synthetic-v1"}-${env.EMBEDDING_VERSION ?? "mock-bge-m3-1024-v1"}`;
     const vectorIndex =
       useLiveProviders && env.VECTOR_INDEX
         ? new CloudflareVectorizeAdapter(env.VECTOR_INDEX, expectedIndexName)

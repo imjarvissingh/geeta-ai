@@ -8,6 +8,7 @@
     <meta name="theme-color" content="#7c4a24" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/src/styles.css" />
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -90,7 +91,10 @@
           ></textarea>
           <p id="chat-error" class="field-error" role="alert" hidden></p>
           <div class="composer-actions">
-            <label class="toggle-label small">
+            <div id="turnstile-container" class="turnstile-widget">
+              <div class="cf-turnstile" data-sitekey="0x4AAAAAAHEMfN7IaocXER2W" data-callback="onGeetaTurnstileSuccess" data-expired-callback="onGeetaTurnstileExpired" data-error-callback="onGeetaTurnstileExpired"></div>
+            </div>
+            <label id="turnstile-local-wrap" class="toggle-label small" hidden>
               <input type="checkbox" id="turnstile-mock" checked />
               <span>Local verification check passed (mock Turnstile)</span>
             </label>
@@ -103,7 +107,7 @@
       <section id="panel-browse" class="tab-panel" aria-label="Verse Browser" hidden>
         <div class="section-header">
           <h2>Verse &amp; Chapter Browser</h2>
-          <p class="muted">Synthetic G2 fixture corpus. Searches use private POST requests and are never placed in URLs.</p>
+          <p class="muted">Verified public-domain Bhagavad Gita corpus (18 chapters, 701 verses; Ancient Sanskrit &amp; Annie Wood Besant 1922). Searches use private POST requests and are never placed in URLs.</p>
         </div>
         <form id="search-form" class="search-bar" novalidate>
           <label for="search-input" class="sr-only">Search verses</label>
@@ -131,7 +135,7 @@
 
     <footer class="site-footer" role="contentinfo">
       <p>
-        Geeta AI · Open-source G2 local foundation (synthetic fixture corpus; no cleared scripture sources yet).
+        Geeta AI · Open-source Bhagavad Gita AI guide (Public-domain Sanskrit &amp; Annie Wood Besant 1922).
         <a href="/support">Support &amp; Emergency Helplines</a>
       </p>
     </footer>

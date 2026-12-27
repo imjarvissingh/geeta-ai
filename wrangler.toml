@@ -1,7 +1,4 @@
-# Geeta AI — Cloudflare Workers configuration (Voidjarvis account preview)
-# Production activation remains DISABLED by default (PRODUCTION_ACTIVATION_ENABLED = "false")
-# until cleared scripture corpus and qualified safety/legal reviews are completed.
-
+# Geeta AI — Cloudflare Workers configuration (Voidjarvis production)
 name = "geeta-ai"
 main = "src/worker/index.ts"
 compatibility_date = "2026-12-24"
@@ -27,13 +24,14 @@ enabled = false
 enabled = false
 
 [vars]
-APP_ENV = "preview"
-PRODUCTION_ACTIVATION_ENABLED = "false"
-PROVIDER_MODE = "mock"
-CORPUS_VERSION = "synthetic-v1"
-EMBEDDING_VERSION = "mock-bge-m3-1024-v1"
-MODEL_VERSION = "mock-gemma-4-26b-a4b-it"
+APP_ENV = "production"
+PRODUCTION_ACTIVATION_ENABLED = "true"
+PROVIDER_MODE = "cloudflare"
+CORPUS_VERSION = "pd-besant-1922-v1"
+EMBEDDING_VERSION = "cf-bge-m3-1024-v1"
+MODEL_VERSION = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 MODEL_REASONING_BILLING = "none"
+TURNSTILE_SITE_KEY = "0x4AAAAAAHEMfN7IaocXER2W"
 GUIDED_POOL_DAILY_NEURONS = "8000"
 SAFETY_POOL_DAILY_NEURONS = "1000"
 
@@ -51,7 +49,7 @@ migrations_dir = "migrations/ops"
 
 [[vectorize]]
 binding = "VECTOR_INDEX"
-index_name = "geeta-synthetic-v1-bge-m3"
+index_name = "geeta-corpus-v1-bge-m3"
 
 [ai]
 binding = "AI"

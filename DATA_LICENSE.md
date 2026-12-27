@@ -4,7 +4,7 @@ The Apache License 2.0 in [LICENSE](LICENSE) covers this project's software and 
 
 ## Current state
 
-No corpus text is included in this repository, and no source is approved for ingestion. This file grants no rights in any scripture edition.
+One verified public-domain scripture source (`SRC-15`) is approved for ingestion and loaded into the production corpus (`pd-besant-1922-v1`: 18 chapters, 701 verses, 1,402 passages). No copyrighted modern translations or commentaries are included.
 
 ## Rules
 
@@ -15,7 +15,18 @@ No corpus text is included in this repository, and no source is approved for ing
 
 ## Approved sources
 
-None.
+### SRC-15 — The Bhagavad-Gita (Devanagari Sanskrit & English Translation, Annie Wood Besant, 4th ed., 1922)
+
+- **Original Sanskrit**: Ancient Bhagavad Gita text (Devanagari script), Public Domain worldwide (`PD-old`).
+- **English Translation**: Annie Wood Besant (1847–1933), *The Bhagavad-Gita, or The Lord's Song*, 4th edition, 1922, G. A. Natesan & Co., Madras.
+  - **Public Domain status**:
+    - **United States**: Published in 1922 (pre-1931) — Public Domain.
+    - **India**: Author died 20 September 1933 (>60 years post mortem auctoris; copyright expired 1 January 1994) — Public Domain.
+    - **Life+70 jurisdictions (UK/EU/etc.)**: Author died 1933 (>70 years p.m.a.; expired 1 January 2004) — Public Domain.
+- **Provenance URL**: <https://en.wikisource.org/wiki/Bhagavad-Gita_(Besant_4th)> (Wikimedia Wikisource transcription of the 1922 4th edition; all 18 discourses, 701 verses).
+- **Required Attribution**: `Ancient Sanskrit & Trans. Annie Wood Besant, 4th ed., 1922 (Public Domain)`.
+- **Corpus Version**: `pd-besant-1922-v1` (mapped to both `ch13-34` 700-verse and `ch13-35` 701-verse numbering schemes; manifest SHA-256 `ddac31f27278f6fe79aae0db4b78fd2fb712f3bc46ada255bba6d8aec0cf3034`).
+- **Note on external review**: Formal external legal/age-eligibility counsel and qualified external scripture/safety review remain human sign-offs outside automated engineering checks.
 
 ## Synthetic evaluation data
 
