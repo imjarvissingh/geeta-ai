@@ -1,0 +1,27 @@
+{
+  "name": "geeta-ai",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Geeta AI — G2 local foundation with synthetic corpus, mocked providers, and Cloudflare Workers/D1/Vectorize/Workers AI runtime bindings",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:web": "vite build",
+    "build:worker": "tsc -p tsconfig.worker.json",
+    "build": "npm run typecheck && npm run build:web && npm run build:worker",
+    "ingest:synthetic": "tsx scripts/ingest-synthetic.ts",
+    "dev": "tsx src/server/local-server.ts",
+    "test": "vitest run",
+    "eval": "tsx scripts/run-eval.ts",
+    "check:docs": "python3 scripts/check_docs.py",
+    "check:all": "npm run check:docs && npm run typecheck && npm run test && npm run eval && npm run build"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250501.0",
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  }
+}

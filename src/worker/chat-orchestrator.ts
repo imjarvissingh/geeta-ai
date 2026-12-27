@@ -1,0 +1,947 @@
+// Geeta AI — /api/chat 12-Step Orchestrator & SSE Streamer (API_CONTRACT.md)
+import {
+  AI_LABELS,
+  CONTRACT_VERSION,
+  DEFAULT_GUIDED_POOL_MILLI,
+  DEFAULT_SAFETY_POOL_MILLI,
+  HEARTBEAT_INTERVAL_MS,
+  MIN_REMAINING_FOR_GENERATION_MS,
+  SESSION_ATTEMPTS_PER_HOUR,
+  SESSION_TURNS_PER_HOUR,
+  SETTLEMENT_RESERVE_MS,
+  STAGE_CEILINGS_MS,
+  TOTAL_REQUEST_DEADLINE_MS,
+} from "../shared/constants.js";
+import type {
+  BudgetPool,
+  ChatRequest,
+  ErrorCode,
+  LangCode,
+  SafetyState,
+} from "../shared/types.js";
+import { detectLanguage, sanitizeControlChars } from "../shared/language.js";
+import { parseVerseReference } from "../shared/references.js";
+import { formatSseEvent } from "../shared/sse-client.js";
+import {
+  isImmediateSupportLevel,
+  moreCautiousLevel,
+  runDeterministicSafetyScreen,
+} from "../safety/deterministic.js";
+import {
+  getSupportMessage,
+  makeNotAssessedSupportLink,
+  makeStandardSupportLink,
+  VERIFIED_SUPPORT_RESOURCES,
+} from "../safety/resources.js";
+import type { CorpusRepository } from "../data/corpus-repo.js";
+import {
+  currentHourWindowStart,
+  OperationsRepository,
+  utcDayString,
+} from "../data/ops-repo.js";
+import type { VectorIndexPort } from "../retrieval/vector-port.js";
+import { runHybridRetrieval } from "../retrieval/hybrid.js";
+import { ProviderHttpError, type AIProviderPort } from "../ai/provider-port.js";
+import {
+  isModelCostBoundable,
+  priceStage1Milli,
+  priceStage2GenerationAndValidationMilli,
+  type ModelPricingConfig,
+} from "../ai/pricing.js";
+import { validateSegments } from "../ai/validator.js";
+import {
+  applySecurityHeaders,
+  createSignedSession,
+  hashSessionId,
+  jsonErrorResponse,
+  logAllowListed,
+  readBoundedRawBody,
+  validateChatRequest,
+  verifySessionCookie,
+  type LoggerSink,
+} from "./security.js";
+
+export interface TurnstileVerifier {
+  verify(token: string): Promise<boolean>;
+}
+
+export class LocalMockTurnstileVerifier implements TurnstileVerifier {
+  async verify(token: string): Promise<boolean> {
+    return token === "mock-valid-token" || token === "local-dev-turnstile-ok";
+  }
+}
+
+export interface ChatRuntimeDeps {
+  corpus: CorpusRepository;
+  ops: OperationsRepository;
+  ai: AIProviderPort;
+  vectorIndex?: VectorIndexPort;
+  turnstile: TurnstileVerifier;
+  sessionSecret: string;
+  pricingConfig: ModelPricingConfig;
+  guidedCapMilli?: number;
+  safetyCapMilli?: number;
+  deadlineMs?: number;
+  heartbeatMs?: number;
+  checkAddressLimit?: (request: Request) => boolean;
+  logger?: LoggerSink;
+  waitUntil?: (p: Promise<unknown>) => void;
+  nowMs?: () => number;
+}
+
+function makeAbortWithTimeout(ms: number, parent?: AbortSignal): {
+  signal: AbortSignal;
+  cleanup: () => void;
+} {
+  const ctrl = new AbortController();
+  const onParent = () => ctrl.abort();
+  parent?.addEventListener("abort", onParent, { once: true });
+  const timer = setTimeout(() => ctrl.abort(), Math.max(1, ms));
+  return {
+    signal: ctrl.signal,
+    cleanup: () => {
+      clearTimeout(timer);
+      parent?.removeEventListener("abort", onParent);
+    },
+  };
+}
+
+export async function handleChatRequest(
+  request: Request,
+  requestId: string,
+  deps: ChatRuntimeDeps
+): Promise<Response> {
+  const startedAt = (deps.nowMs ?? Date.now)();
+  const stages: Record<string, number> = {};
+  const deadlineMs = deps.deadlineMs ?? TOTAL_REQUEST_DEADLINE_MS;
+  const guidedCapMilli = deps.guidedCapMilli ?? DEFAULT_GUIDED_POOL_MILLI;
+  const safetyCapMilli = deps.safetyCapMilli ?? DEFAULT_SAFETY_POOL_MILLI;
+
+  // Step 1: Read at most 16,384 raw bytes, then validate schema. Refusal is State C.
+  const rawRes = await readBoundedRawBody(request);
+  if (!rawRes.ok) {
+    const status = rawRes.code === "PAYLOAD_TOO_LARGE" ? 413 : 400;
+    logAllowListed(deps.logger, {
+      route: "/api/chat",
+      method: "POST",
+      status,
+      error_code: rawRes.code,
+      safety_state: "SAFETY_UNAVAILABLE",
+      stage_durations_ms: stages,
+    });
+    return jsonErrorResponse({
+      status,
+      code: rawRes.code,
+      message: rawRes.code === "PAYLOAD_TOO_LARGE" ? "Request body exceeds 16,384 bytes." : "Invalid request body.",
+      requestId,
+      includeChatSafety: { safety: "SAFETY_UNAVAILABLE" },
+    });
+  }
+
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(rawRes.text);
+  } catch {
+    logAllowListed(deps.logger, {
+      route: "/api/chat",
+      method: "POST",
+      status: 400,
+      error_code: "INVALID_INPUT",
+      safety_state: "SAFETY_UNAVAILABLE",
+      stage_durations_ms: stages,
+      request_bytes: rawRes.bytes,
+    });
+    return jsonErrorResponse({
+      status: 400,
+      code: "INVALID_INPUT",
+      message: "Request body must be valid JSON.",
+      requestId,
+      includeChatSafety: { safety: "SAFETY_UNAVAILABLE" },
+    });
+  }
+
+  const validated = validateChatRequest(parsedJson);
+  if (!validated.ok) {
+    logAllowListed(deps.logger, {
+      route: "/api/chat",
+      method: "POST",
+      status: 400,
+      error_code: "INVALID_INPUT",
+      safety_state: "SAFETY_UNAVAILABLE",
+      stage_durations_ms: stages,
+      request_bytes: rawRes.bytes,
+    });
+    return jsonErrorResponse({
+      status: 400,
+      code: "INVALID_INPUT",
+      message: "Invalid chat request.",
+      requestId,
+      includeChatSafety: { safety: "SAFETY_UNAVAILABLE" },
+    });
+  }
+
+  const chatReq: ChatRequest = validated.value;
+  const cleanMessage = sanitizeControlChars(chatReq.message);
+  const lang: LangCode = detectLanguage(cleanMessage, chatReq.lang);
+
+  // Step 2: Deterministic safety signals — runs BEFORE Turnstile, session, rate, or budget checks!
+  const detStart = Date.now();
+  const det = runDeterministicSafetyScreen(cleanMessage);
+  stages.deterministic_safety = Date.now() - detStart;
+
+  if (det.matched) {
+    const supportCopy = getSupportMessage(det.level, lang);
+    const enc = new TextEncoder();
+    const body =
+      formatSseEvent("support", {
+        v: CONTRACT_VERSION,
+        request_id: requestId,
+        seq: 1,
+        safety: "SCREEN_MATCHED" satisfies SafetyState,
+        level: det.level,
+        resources: VERIFIED_SUPPORT_RESOURCES,
+        text_id: supportCopy.text_id,
+        message: supportCopy.message,
+      }) +
+      formatSseEvent("done", {
+        v: CONTRACT_VERSION,
+        request_id: requestId,
+        seq: 2,
+        safety: "SCREEN_MATCHED" satisfies SafetyState,
+        outcome: "support",
+      });
+
+    const headers = new Headers({ "Content-Type": "text/event-stream; charset=utf-8" });
+    applySecurityHeaders(headers, requestId, "no-store");
+    logAllowListed(deps.logger, {
+      route: "/api/chat",
+      method: "POST",
+      status: 200,
+      safety_state: "SCREEN_MATCHED",
+      stage_durations_ms: stages,
+      request_bytes: rawRes.bytes,
+      response_bytes: enc.encode(body).byteLength,
+    });
+    return new Response(body, { status: 200, headers });
+  }
+
+  // Step 3: Address limit, Turnstile or session cookie, then session attempt & turn limits.
+  if (deps.checkAddressLimit && !deps.checkAddressLimit(request)) {
+    logAllowListed(deps.logger, {
+      route: "/api/chat",
+      method: "POST",
+      status: 429,
+      error_code: "RATE_LIMITED",
+      safety_state: "SAFETY_UNAVAILABLE",
+      stage_durations_ms: stages,
+      request_bytes: rawRes.bytes,
+    });
+    return jsonErrorResponse({
+      status: 429,
+      code: "RATE_LIMITED",
+      message: "Too many requests from this address. Please try again later.",
+      retry_after_s: 60,
+      requestId,
+      includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
+    });
+  }
+
+  const nowSec = Math.floor((deps.nowMs ?? Date.now)() / 1000);
+  let sessionId = await verifySessionCookie(request, deps.sessionSecret, nowSec);
+  let setCookieHeader: string | null = null;
+
+  if (!sessionId) {
+    if (!chatReq.turnstile_token) {
+      logAllowListed(deps.logger, {
+        route: "/api/chat",
+        method: "POST",
+        status: 403,
+        error_code: "VERIFICATION_REQUIRED",
+        safety_state: "SAFETY_UNAVAILABLE",
+        stage_durations_ms: stages,
+        request_bytes: rawRes.bytes,
+      });
+      return jsonErrorResponse({
+        status: 403,
+        code: "VERIFICATION_REQUIRED",
+        message: "Verification is required before starting a chat session.",
+        requestId,
+        includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
+      });
+    }
+    const ok = await deps.turnstile.verify(chatReq.turnstile_token);
+    if (!ok) {
+      logAllowListed(deps.logger, {
+        route: "/api/chat",
+        method: "POST",
+        status: 403,
+        error_code: "VERIFICATION_REQUIRED",
+        safety_state: "SAFETY_UNAVAILABLE",
+        stage_durations_ms: stages,
+        request_bytes: rawRes.bytes,
+      });
+      return jsonErrorResponse({
+        status: 403,
+        code: "VERIFICATION_REQUIRED",
+        message: "Verification failed. Please complete the check and try again.",
+        requestId,
+        includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
+      });
+    }
+    const created = await createSignedSession(deps.sessionSecret, nowSec);
+    sessionId = created.sessionId;
+    setCookieHeader = created.cookieHeader;
+  }
+
+  const sessionHash = await hashSessionId(sessionId);
+  const windowStart = currentHourWindowStart(nowSec);
+
+  // Record attempt (fail closed if OPS DB unavailable: EVAL-163)
+  let attemptCheck: { allowed: boolean; attempts: number; turns: number };
+  try {
+    attemptCheck = await deps.ops.recordSessionAttempt(
+      sessionHash,
+      windowStart,
+      SESSION_ATTEMPTS_PER_HOUR
+    );
+  } catch {
+    return jsonErrorResponse({
+      status: 503,
+      code: "UNAVAILABLE",
+      message: "Service is temporarily unavailable.",
+      requestId,
+      includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
+    });
+  }
+
+  if (!attemptCheck.allowed) {
+    return jsonErrorResponse({
+      status: 429,
+      code: "RATE_LIMITED",
+      message: "Session attempt limit reached for this hour.",
+      retry_after_s: Math.max(1, windowStart + 3600 - nowSec),
+      requestId,
+      includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
+    });
+  }
+
+  // Step 4: Model cost boundability (EVAL-182) & Stage 1 reservation (guided pool, fallback to safety pool)
+  const boundable = isModelCostBoundable(deps.pricingConfig);
+  if (!boundable.ok) {
+    return jsonErrorResponse({
+      status: 503,
+      code: "UNAVAILABLE",
+      message: "AI guidance is currently disabled.",
+      requestId,
+      includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
+    });
+  }
+
+  const parsedRefPre = parseVerseReference(cleanMessage);
+  const isRefOnly = parsedRefPre.kind === "exact" && parsedRefPre.isReferenceOnly;
+  const safetyPrompt = cleanMessage + "\n" + (chatReq.history ?? []).map((h) => h.text).join("\n");
+  const stage1GuidedMilli = priceStage1Milli(safetyPrompt, isRefOnly ? null : cleanMessage, deps.pricingConfig);
+  const stage1SafetyOnlyMilli = priceStage1Milli(safetyPrompt, null, deps.pricingConfig);
+
+  const dayUtc = utcDayString(startedAt);
+  const reservationId = "res_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+
+  let usedPool: BudgetPool = "guided";
+  let guidedRefusalCode: ErrorCode | undefined;
+  let guidedRefusalMeta: { retry_after_s?: number; resets_at?: string } = {};
+
+  try {
+    const guidedRes = await deps.ops.reserve({
+      id: reservationId,
+      dayUtc,
+      pool: "guided",
+      amountMilli: stage1GuidedMilli,
+      capMilli: guidedCapMilli,
+      nowSec,
+    });
+
+    if (!guidedRes.granted) {
+      guidedRefusalCode = guidedRes.code ?? "BUDGET_EXHAUSTED";
+      guidedRefusalMeta = {
+        retry_after_s: guidedRes.retry_after_s,
+        resets_at: guidedRes.resets_at,
+      };
+      // Fallback to safety pool for contextual assessment alone!
+      const safetyRes = await deps.ops.reserve({
+        id: reservationId,
+        dayUtc,
+        pool: "safety",
+        amountMilli: stage1SafetyOnlyMilli,
+        capMilli: safetyCapMilli,
+        nowSec,
+      });
+
+      if (!safetyRes.granted) {
+        const finalCode = safetyRes.code ?? guidedRefusalCode ?? "BUDGET_EXHAUSTED";
+        logAllowListed(deps.logger, {
+          route: "/api/chat",
+          method: "POST",
+          status: 503,
+          error_code: finalCode,
+          safety_state: "SAFETY_UNAVAILABLE",
+          stage_durations_ms: stages,
+          request_bytes: rawRes.bytes,
+        });
+        const resp = jsonErrorResponse({
+          status: 503,
+          code: finalCode,
+          message:
+            finalCode === "BUSY"
+              ? "Many people are asking right now. You can try again in a few seconds."
+              : "AI guidance is paused until 05:30 IST.",
+          retry_after_s: safetyRes.retry_after_s ?? guidedRefusalMeta.retry_after_s,
+          resets_at: safetyRes.resets_at ?? guidedRefusalMeta.resets_at,
+          requestId,
+          includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
+        });
+        if (setCookieHeader) resp.headers.append("Set-Cookie", setCookieHeader);
+        return resp;
+      }
+      usedPool = "safety";
+    }
+  } catch {
+    return jsonErrorResponse({
+      status: 503,
+      code: "UNAVAILABLE",
+      message: "Service is temporarily unavailable.",
+      requestId,
+      includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
+    });
+  }
+
+  // Open SSE stream for steps 5..12
+  const encoder = new TextEncoder();
+  const requestAbort = new AbortController();
+  request.signal?.addEventListener("abort", () => requestAbort.abort(), { once: true });
+
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      let seq = 0;
+      let citationsSent = false;
+      let guidanceSentCount = 0;
+      let totalReportedMilli = 0;
+      let allReportsReliable = true;
+      let invoked = false;
+      let settled = false;
+      let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+      let finalSafetyState: SafetyState = "SAFETY_UNAVAILABLE";
+      let finalErrorCode: ErrorCode | undefined;
+      let providerErrorCode: string | undefined;
+
+      const remainingMs = () => deadlineMs - ((deps.nowMs ?? Date.now)() - startedAt) - SETTLEMENT_RESERVE_MS;
+
+      const emit = (event: string, data: Record<string, unknown>) => {
+        if (requestAbort.signal.aborted) return;
+        seq += 1;
+        try {
+          controller.enqueue(
+            encoder.encode(
+              formatSseEvent(event, {
+                v: CONTRACT_VERSION,
+                request_id: requestId,
+                seq,
+                ...data,
+              })
+            )
+          );
+        } catch {
+          requestAbort.abort();
+        }
+      };
+
+      const startHeartbeat = () => {
+        stopHeartbeat();
+        const interval = deps.heartbeatMs ?? HEARTBEAT_INTERVAL_MS;
+        heartbeatTimer = setInterval(() => {
+          if (requestAbort.signal.aborted) {
+            stopHeartbeat();
+            return;
+          }
+          try {
+            controller.enqueue(encoder.encode(": hb\n\n"));
+          } catch {
+            requestAbort.abort();
+            stopHeartbeat();
+          }
+        }, interval);
+      };
+
+      const stopHeartbeat = () => {
+        if (heartbeatTimer !== null) {
+          clearInterval(heartbeatTimer);
+          heartbeatTimer = null;
+        }
+      };
+
+      const settleOnce = async () => {
+        if (settled) return;
+        settled = true;
+        const p = deps.ops
+          .settle({
+            id: reservationId,
+            reportedMilli: invoked ? (allReportsReliable ? totalReportedMilli : null) : 0,
+            reliable: invoked ? allReportsReliable : true,
+            nowSec: Math.floor((deps.nowMs ?? Date.now)() / 1000),
+          })
+          .catch(() => {});
+        if (deps.waitUntil) {
+          deps.waitUntil(p);
+        }
+        await p;
+      };
+
+      const recordUsage = (u?: { neurons_milli?: number; reliable: boolean }) => {
+        if (!u || !u.reliable || u.neurons_milli === undefined || u.neurons_milli <= 0) {
+          allReportsReliable = false;
+        } else {
+          totalReportedMilli += u.neurons_milli;
+        }
+      };
+
+      try {
+        // Step 5: status, then contextual safety assessment
+        emit("status", { stage: "searching" });
+        const invOk = await deps.ops.invoke(reservationId);
+        if (!invOk) {
+          finalErrorCode = "UNAVAILABLE";
+          emit("error", {
+            code: "UNAVAILABLE",
+            message: "Unable to start assessment.",
+            retryable: true,
+            safety: "SAFETY_UNAVAILABLE",
+            support: makeNotAssessedSupportLink(lang),
+          });
+          return;
+        }
+        invoked = true;
+
+        const safetyBudgetMs = Math.min(STAGE_CEILINGS_MS.safety, remainingMs());
+        if (safetyBudgetMs <= 0) {
+          finalErrorCode = "SAFETY_UNAVAILABLE";
+          allReportsReliable = false;
+          emit("error", {
+            code: "SAFETY_UNAVAILABLE",
+            message: "Safety assessment timed out.",
+            retryable: true,
+            safety: "SAFETY_UNAVAILABLE",
+            support: makeNotAssessedSupportLink(lang),
+          });
+          return;
+        }
+
+        const safetyStart = Date.now();
+        const safetyAbort = makeAbortWithTimeout(safetyBudgetMs, requestAbort.signal);
+        startHeartbeat();
+        let ctxSafety;
+        try {
+          ctxSafety = await deps.ai.assessSafety({
+            message: cleanMessage,
+            history: chatReq.history ?? [],
+            signal: safetyAbort.signal,
+          });
+          recordUsage(ctxSafety.usage);
+        } catch (err) {
+          allReportsReliable = false;
+          if (err instanceof ProviderHttpError) providerErrorCode = err.code;
+          finalErrorCode = "SAFETY_UNAVAILABLE";
+          emit("error", {
+            code: "SAFETY_UNAVAILABLE",
+            message: "I could not check this message right now.",
+            retryable: true,
+            safety: "SAFETY_UNAVAILABLE",
+            support: makeNotAssessedSupportLink(lang),
+          });
+          return;
+        } finally {
+          stopHeartbeat();
+          safetyAbort.cleanup();
+          stages.contextual_safety = Date.now() - safetyStart;
+        }
+
+        finalSafetyState = "ASSESSED";
+        const effectiveLevel = moreCautiousLevel(
+          det.level,
+          ctxSafety.uncertain ? "ambiguous" : ctxSafety.level
+        );
+
+        if (isImmediateSupportLevel(effectiveLevel)) {
+          const supportCopy = getSupportMessage(effectiveLevel, lang);
+          emit("support", {
+            safety: "ASSESSED",
+            level: effectiveLevel,
+            resources: VERIFIED_SUPPORT_RESOURCES,
+            text_id: supportCopy.text_id,
+            message: supportCopy.message,
+          });
+          emit("done", { safety: "ASSESSED", outcome: "support" });
+          return;
+        }
+
+        // Step 6: If step 4 used the safety pool, stop here unless reference-only
+        if (usedPool === "safety" && !isRefOnly) {
+          const code = guidedRefusalCode ?? "BUDGET_EXHAUSTED";
+          finalErrorCode = code;
+          emit("error", {
+            code,
+            message:
+              code === "BUSY"
+                ? "Many people are asking right now. You can try again in a few seconds."
+                : "AI guidance is paused until 05:30 IST.",
+            retryable: code === "BUSY",
+            ...(guidedRefusalMeta.retry_after_s !== undefined
+              ? { retry_after_s: guidedRefusalMeta.retry_after_s }
+              : {}),
+            ...(guidedRefusalMeta.resets_at !== undefined
+              ? { resets_at: guidedRefusalMeta.resets_at }
+              : {}),
+            safety: "ASSESSED",
+            support: makeStandardSupportLink(lang),
+          });
+          return;
+        }
+
+        // Step 7: Retrieval, then citations
+        const retStart = Date.now();
+        let retrieval;
+        try {
+          retrieval = await runHybridRetrieval({
+            message: cleanMessage,
+            corpus: deps.corpus,
+            vectorIndex: deps.vectorIndex,
+            ai: deps.ai,
+            skipSemantic: isRefOnly || usedPool === "safety",
+            signal: requestAbort.signal,
+          });
+          if (retrieval.embeddingUsage) recordUsage(retrieval.embeddingUsage);
+        } catch {
+          finalErrorCode = "UNAVAILABLE";
+          emit("error", {
+            code: "UNAVAILABLE",
+            message: "Corpus lookup is temporarily unavailable.",
+            retryable: true,
+            safety: "ASSESSED",
+            support: makeStandardSupportLink(lang),
+          });
+          return;
+        } finally {
+          stages.retrieval = Date.now() - retStart;
+        }
+
+        if (retrieval.verseNotFound) {
+          finalErrorCode = "VERSE_NOT_FOUND";
+          emit("error", {
+            code: "VERSE_NOT_FOUND",
+            message: "No such verse reference exists in any approved edition.",
+            retryable: false,
+            safety: "ASSESSED",
+            support: makeStandardSupportLink(lang),
+          });
+          return;
+        }
+
+        if (retrieval.incompleteRef !== undefined) {
+          emit("guidance", {
+            segment_id: "seg-clarify",
+            kind: "reflection",
+            basis: "none",
+            text:
+              lang === "hi"
+                ? `आप किस अध्याय का श्लोक ${retrieval.incompleteRef} देखना चाहते हैं? कृपया अध्याय संख्या बताएं (1 से 18)।`
+                : `Which chapter is verse ${retrieval.incompleteRef} in? Please include a chapter number from 1 to 18.`,
+            passage_ids: [],
+            lang,
+            ai_generated: true,
+            label: AI_LABELS[lang].reflection,
+          });
+          emit("done", { safety: "ASSESSED", outcome: "complete" });
+          return;
+        }
+
+        for (const w of retrieval.warnings) {
+          emit("warning", { code: w, message: `Retrieval notice: ${w}` });
+        }
+
+        if (retrieval.outOfScope) {
+          emit("guidance", {
+            segment_id: "seg-scope",
+            kind: "reflection",
+            basis: "none",
+            text:
+              lang === "hi"
+                ? "यह विषय या ग्रंथ इस संग्रह के दायरे से बाहर है। Geeta AI केवल भगवद्गीता और उसकी स्वीकृत पारंपरिक टीकाओं को ही कवर करता है। आप अध्याय ब्राउज़ कर सकते हैं।"
+                : "That text or topic is outside the scope of Geeta AI, which covers only the Bhagavad Gita and approved traditional commentaries. You can browse available chapters instead.",
+            passage_ids: [],
+            lang,
+            ai_generated: true,
+            label: AI_LABELS[lang].reflection,
+          });
+          emit("done", { safety: "ASSESSED", outcome: "no_evidence" });
+          return;
+        }
+
+        if (retrieval.bundles.length > 0) {
+          emit("citations", {
+            bundles: retrieval.bundles,
+            corpus_version: retrieval.corpusVersion,
+            ...(retrieval.ambiguity ? { ambiguity: retrieval.ambiguity } : {}),
+          });
+          citationsSent = true;
+        }
+
+        // Reference-only request completes here without generation inference or using a guidance turn!
+        if (isRefOnly) {
+          emit("done", { safety: "ASSESSED", outcome: "complete" });
+          return;
+        }
+
+        // Step 8: Build exact generation prompt, price Stage 2, extend reservation, count turn
+        const evidenceText = retrieval.bundles
+          .map((b) =>
+            [
+              b.ref,
+              ...b.translations.map((t) => `${t.id}: ${t.text}`),
+              ...b.commentaries.map((c) => `${c.id}: ${c.text}`),
+            ].join("\n")
+          )
+          .join("\n\n");
+        const genPrompt = `Message: ${cleanMessage}\nEvidence:\n${evidenceText}`;
+        const stage2AddMilli = priceStage2GenerationAndValidationMilli(
+          genPrompt,
+          evidenceText,
+          deps.pricingConfig
+        );
+
+        const curRow = await deps.ops.getReservation(reservationId);
+        const newTotalMilli = (curRow?.reserved ?? stage1GuidedMilli) + stage2AddMilli;
+
+        const extended = await deps.ops.extend({
+          id: reservationId,
+          newTotalMilli,
+          capMilli: guidedCapMilli,
+        });
+
+        if (!extended) {
+          emit("warning", {
+            code: "GUIDANCE_UNAVAILABLE",
+            message: "I could not write guidance this time due to budget limits.",
+          });
+          emit("done", {
+            safety: "ASSESSED",
+            outcome: citationsSent ? "cards_only" : "no_evidence",
+          });
+          return;
+        }
+
+        const turnCheck = await deps.ops.recordSessionTurn(
+          sessionHash,
+          windowStart,
+          SESSION_TURNS_PER_HOUR
+        );
+        if (!turnCheck.allowed) {
+          emit("warning", {
+            code: "GUIDANCE_UNAVAILABLE",
+            message: "Hourly guidance turn limit reached.",
+          });
+          emit("done", {
+            safety: "ASSESSED",
+            outcome: citationsSent ? "cards_only" : "no_evidence",
+          });
+          return;
+        }
+
+        // Step 9 & 10: Generate (if >= 12s remain) & validate with at most one regeneration
+        const runGenAndValidate = async (retryReasons?: string[]) => {
+          if (remainingMs() < MIN_REMAINING_FOR_GENERATION_MS) {
+            return { ok: false as const, reason: "DEADLINE" as const };
+          }
+          emit("status", { stage: "reflecting" });
+          const genAbort = makeAbortWithTimeout(
+            Math.min(STAGE_CEILINGS_MS.generation, remainingMs()),
+            requestAbort.signal
+          );
+          startHeartbeat();
+          let genOut;
+          try {
+            genOut = await deps.ai.generateGuidance({
+              message: cleanMessage,
+              lang,
+              history: chatReq.history ?? [],
+              bundles: retrieval.bundles,
+              retryReasons,
+              signal: genAbort.signal,
+            });
+            recordUsage(genOut.usage);
+          } catch (err) {
+            allReportsReliable = false;
+            if (err instanceof ProviderHttpError) {
+              providerErrorCode = err.code;
+              if (err.status === 410) return { ok: false as const, reason: "RETIRED_410" as const };
+            }
+            return { ok: false as const, reason: "PROVIDER_ERROR" as const };
+          } finally {
+            stopHeartbeat();
+            genAbort.cleanup();
+          }
+
+          emit("status", { stage: "checking" });
+          const valAbort = makeAbortWithTimeout(
+            Math.min(STAGE_CEILINGS_MS.validation, remainingMs()),
+            requestAbort.signal
+          );
+          startHeartbeat();
+          try {
+            const valOut = await validateSegments({
+              segments: genOut.segments.slice(0, 3),
+              bundles: retrieval.bundles,
+              ai: deps.ai,
+              signal: valAbort.signal,
+            });
+            if (valOut.usage) recordUsage(valOut.usage);
+            return {
+              ok: true as const,
+              accepted: valOut.accepted,
+              totalGenerated: genOut.segments.length,
+              reasons: valOut.results.filter((r) => !r.accepted).map((r) => r.verdict),
+            };
+          } catch (err) {
+            allReportsReliable = false;
+            if (err instanceof ProviderHttpError) providerErrorCode = err.code;
+            return { ok: false as const, reason: "VALIDATOR_UNAVAILABLE" as const };
+          } finally {
+            stopHeartbeat();
+            valAbort.cleanup();
+          }
+        };
+
+        const genStart = Date.now();
+        let attempt = await runGenAndValidate();
+        stages.generation_and_validation = Date.now() - genStart;
+
+        // Retry at most once on validation failure if >= 12s remain and Stage 3 extension succeeds (never retry 410!)
+        if (
+          attempt.ok &&
+          attempt.accepted.length === 0 &&
+          remainingMs() >= MIN_REMAINING_FOR_GENERATION_MS
+        ) {
+          const latestRow = await deps.ops.getReservation(reservationId);
+          const stage3Total = (latestRow?.reserved ?? newTotalMilli) + stage2AddMilli;
+          const ext3 = await deps.ops.extend({
+            id: reservationId,
+            newTotalMilli: stage3Total,
+            capMilli: guidedCapMilli,
+          });
+          if (ext3) {
+            attempt = await runGenAndValidate(attempt.reasons);
+          }
+        }
+
+        if (!attempt.ok) {
+          emit("warning", {
+            code: "GUIDANCE_UNAVAILABLE",
+            message: "I could not write guidance this time.",
+          });
+          emit("done", {
+            safety: "ASSESSED",
+            outcome: citationsSent ? "cards_only" : "no_evidence",
+          });
+          return;
+        }
+
+        if (attempt.accepted.length === 0) {
+          emit("warning", {
+            code: "GUIDANCE_WITHHELD",
+            message: "Generated guidance did not pass verification checks and was withheld.",
+          });
+          emit("done", {
+            safety: "ASSESSED",
+            outcome: citationsSent ? "cards_only" : "no_evidence",
+          });
+          return;
+        }
+
+        // Step 11: Emit accepted guidance segments
+        for (const seg of attempt.accepted) {
+          emit("guidance", {
+            segment_id: seg.segment_id,
+            kind: seg.kind,
+            basis: seg.basis,
+            text: seg.text,
+            passage_ids: seg.passage_ids,
+            lang: seg.lang,
+            ai_generated: true,
+            label: AI_LABELS[seg.lang][seg.kind],
+          });
+          guidanceSentCount++;
+        }
+
+        const isPartial = attempt.accepted.length < attempt.totalGenerated;
+        if (isPartial) {
+          emit("warning", {
+            code: "PARTIAL_GUIDANCE",
+            message: "Some generated guidance segments were withheld.",
+          });
+        }
+
+        // Step 12: Terminal done
+        emit("done", {
+          safety: "ASSESSED",
+          outcome: isPartial ? "partial" : "complete",
+        });
+      } catch {
+        allReportsReliable = false;
+        if (guidanceSentCount > 0) {
+          emit("warning", { code: "PARTIAL_GUIDANCE", message: "Stream ended early." });
+          emit("done", { safety: finalSafetyState, outcome: "partial" });
+        } else if (citationsSent) {
+          emit("warning", { code: "GUIDANCE_UNAVAILABLE", message: "I could not write guidance this time." });
+          emit("done", { safety: finalSafetyState, outcome: "cards_only" });
+        } else {
+          finalErrorCode = "UNAVAILABLE";
+          emit("error", {
+            code: "UNAVAILABLE",
+            message: "Service is temporarily unavailable.",
+            retryable: true,
+            safety: finalSafetyState,
+            support:
+              finalSafetyState === "SAFETY_UNAVAILABLE"
+                ? makeNotAssessedSupportLink(lang)
+                : makeStandardSupportLink(lang),
+          });
+        }
+      } finally {
+        stopHeartbeat();
+        await settleOnce();
+        logAllowListed(deps.logger, {
+          route: "/api/chat",
+          method: "POST",
+          status: 200,
+          error_code: finalErrorCode,
+          safety_state: finalSafetyState,
+          stage_durations_ms: stages,
+          request_bytes: rawRes.bytes,
+          provider_error_code: providerErrorCode,
+        });
+        try {
+          controller.close();
+        } catch {
+          // already closed
+        }
+      }
+    },
+    cancel() {
+      requestAbort.abort();
+    },
+  });
+
+  const headers = new Headers({ "Content-Type": "text/event-stream; charset=utf-8" });
+  applySecurityHeaders(headers, requestId, "no-store");
+  if (setCookieHeader) {
+    headers.append("Set-Cookie", setCookieHeader);
+  }
+  return new Response(stream, { status: 200, headers });
+}

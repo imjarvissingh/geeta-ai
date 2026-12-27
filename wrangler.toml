@@ -1,0 +1,61 @@
+# Geeta AI — Cloudflare Workers configuration (Voidjarvis account preview)
+# Production activation remains DISABLED by default (PRODUCTION_ACTIVATION_ENABLED = "false")
+# until cleared scripture corpus and qualified safety/legal reviews are completed.
+
+name = "geeta-ai"
+main = "src/worker/index.ts"
+compatibility_date = "2026-12-24"
+send_metrics = false
+
+[assets]
+directory = "./dist/web"
+binding = "ASSETS"
+not_found_handling = "none"
+
+# Privacy-hardened observability settings (DEVOPS_AND_RELEASE.md, PRIVACY_AND_SECURITY.md, ADR-019)
+[observability]
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+[observability.traces]
+enabled = false
+
+[observability.issues]
+enabled = false
+
+[vars]
+APP_ENV = "preview"
+PRODUCTION_ACTIVATION_ENABLED = "false"
+PROVIDER_MODE = "mock"
+CORPUS_VERSION = "synthetic-v1"
+EMBEDDING_VERSION = "mock-bge-m3-1024-v1"
+MODEL_VERSION = "mock-gemma-4-26b-a4b-it"
+MODEL_REASONING_BILLING = "none"
+GUIDED_POOL_DAILY_NEURONS = "8000"
+SAFETY_POOL_DAILY_NEURONS = "1000"
+
+[[d1_databases]]
+binding = "CORPUS_DB"
+database_name = "geeta-ai-corpus"
+database_id = "a1fa2183-b55d-40b5-b8ea-a0dfe80749e0"
+migrations_dir = "migrations/corpus"
+
+[[d1_databases]]
+binding = "OPS_DB"
+database_name = "geeta-ai-ops"
+database_id = "14a4cb64-f3a3-4cc9-96d1-d4ed5c970858"
+migrations_dir = "migrations/ops"
+
+[[vectorize]]
+binding = "VECTOR_INDEX"
+index_name = "geeta-synthetic-v1-bge-m3"
+
+[ai]
+binding = "AI"
+
+[triggers]
+# Hourly abandoned reservation settlement; daily ledger reconciliation & 30-day cleanup
+crons = ["0 * * * *", "15 0 * * *"]

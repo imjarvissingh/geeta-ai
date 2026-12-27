@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Geeta AI — Grounded Bhagavad Gita Guide</title>
+    <meta name="description" content="Explore the Bhagavad Gita and traditional commentaries in English, Hindi, and Hinglish with verified citations." />
+    <meta name="theme-color" content="#7c4a24" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header" role="banner">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">॥</span>
+          <div>
+            <h1 class="brand-title">Geeta AI</h1>
+            <p class="brand-sub" id="brand-subtitle">AI guide · Not a deity, guru, therapist, or emergency service</p>
+          </div>
+        </div>
+        <div class="header-controls">
+          <label class="sr-only" for="lang-select">Language</label>
+          <select id="lang-select" aria-label="Language selection">
+            <option value="auto">Auto</option>
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="hinglish">Hinglish</option>
+          </select>
+          <button id="theme-toggle" type="button" class="btn-ghost" aria-pressed="false">Dark mode</button>
+          <a href="/support" class="btn-support-link">Support &amp; Helplines</a>
+        </div>
+      </div>
+      <nav class="primary-nav" aria-label="Primary sections">
+        <button type="button" class="nav-tab active" data-tab="chat" aria-selected="true">Guide Chat</button>
+        <button type="button" class="nav-tab" data-tab="browse" aria-selected="false">Verse Browser</button>
+        <button type="button" class="nav-tab" data-tab="concepts" aria-selected="false">Topics &amp; Concepts</button>
+      </nav>
+    </header>
+
+    <div id="offline-banner" class="banner banner-offline" role="status" hidden>
+      <strong>Offline:</strong> Messages cannot be checked while you are offline. You can browse cached verses or open the <a href="/support">Support page</a>.
+    </div>
+
+    <main id="main-content" class="container" tabindex="-1">
+      <!-- TAB 1: GUIDE CHAT -->
+      <section id="panel-chat" class="tab-panel" aria-label="Guide Chat">
+        <aside class="notice-card" aria-label="Identity and privacy notice">
+          <h2 id="intro-heading">What Geeta AI is — and is not</h2>
+          <p id="intro-body">
+            Geeta AI is an AI guide for exploring the Bhagavad Gita and traditional commentaries. Every verse and commentary card comes from reviewed records, never from the model. AI explanations are labelled and checked before display.
+          </p>
+          <p class="privacy-summary" id="privacy-summary">
+            <strong>Privacy:</strong> No sign-in and no chat history stored on project servers. Messages are processed briefly in memory by the Worker and the inference provider, and standard network metadata exists. Do not type personal details such as phone numbers or medical records.
+          </p>
+          <div class="privacy-controls">
+            <label class="toggle-label">
+              <input type="checkbox" id="local-history-toggle" />
+              <span>Keep local history in this browser only (off by default)</span>
+            </label>
+            <button type="button" id="clear-session-btn" class="btn-secondary">Clear session &amp; history</button>
+          </div>
+          <p id="clear-confirm" class="status-note" role="status" aria-live="polite"></p>
+        </aside>
+
+        <div class="starter-prompts" aria-label="Starter prompts">
+          <span class="starter-label">Try asking:</span>
+          <button type="button" class="chip" data-prompt="Show me Bhagavad Gita 2.47">BG 2.47</button>
+          <button type="button" class="chip" data-prompt="How do I work hard without being consumed by the outcome?">Work &amp; outcomes</button>
+          <button type="button" class="chip" data-prompt="मुझे छोटी-छोटी बातों पर बहुत गुस्सा आता है, क्या करूँ?">गुस्सा (हिन्दी)</button>
+          <button type="button" class="chip" data-prompt="Show verse 13.5">Ambiguous 13.5</button>
+          <button type="button" class="chip" data-prompt="Does 18.66 mean giving up all duties?">Compare commentaries (18.66)</button>
+        </div>
+
+        <div id="chat-feed" class="chat-feed" aria-live="polite" aria-relevant="additions"></div>
+
+        <form id="chat-form" class="composer" novalidate>
+          <div class="composer-top">
+            <label for="chat-input" class="composer-label">Ask a question or enter a verse reference</label>
+            <span id="char-count" class="char-count" aria-live="polite">0 / 1500</span>
+          </div>
+          <textarea
+            id="chat-input"
+            name="message"
+            rows="3"
+            maxlength="1500"
+            placeholder="e.g. Show me 2.47, or ask about anger, duty, or a life situation..."
+            aria-describedby="chat-error"
+          ></textarea>
+          <p id="chat-error" class="field-error" role="alert" hidden></p>
+          <div class="composer-actions">
+            <label class="toggle-label small">
+              <input type="checkbox" id="turnstile-mock" checked />
+              <span>Local verification check passed (mock Turnstile)</span>
+            </label>
+            <button type="submit" id="send-btn" class="btn-primary">Ask Geeta AI</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 2: VERSE BROWSER & PRIVATE POST SEARCH -->
+      <section id="panel-browse" class="tab-panel" aria-label="Verse Browser" hidden>
+        <div class="section-header">
+          <h2>Verse &amp; Chapter Browser</h2>
+          <p class="muted">Synthetic G2 fixture corpus. Searches use private POST requests and are never placed in URLs.</p>
+        </div>
+        <form id="search-form" class="search-bar" novalidate>
+          <label for="search-input" class="sr-only">Search verses</label>
+          <input id="search-input" type="text" maxlength="200" placeholder="Search keywords (e.g. karma, anger, गुस्सा, field)..." aria-describedby="search-error" />
+          <button type="submit" class="btn-primary">Search</button>
+        </form>
+        <p id="search-error" class="field-error" role="alert" hidden></p>
+        <div id="search-results" class="results-list"></div>
+
+        <div class="chapter-layout">
+          <div id="chapter-list" class="chapter-pills" role="list" aria-label="Chapters"></div>
+          <div id="chapter-verses" class="verses-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: KNOWLEDGE GRAPH / TOPIC EXPLORER -->
+      <section id="panel-concepts" class="tab-panel" aria-label="Topics and Concepts" hidden>
+        <div class="section-header">
+          <h2>Topics, Concepts &amp; Life Situations</h2>
+          <p class="muted">Explore curated Bhagavad Gita concepts and linked verses across English, Hindi, and Hinglish aliases.</p>
+        </div>
+        <div id="concepts-grid" class="concepts-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+      <p>
+        Geeta AI · Open-source G2 local foundation (synthetic fixture corpus; no cleared scripture sources yet).
+        <a href="/support">Support &amp; Emergency Helplines</a>
+      </p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

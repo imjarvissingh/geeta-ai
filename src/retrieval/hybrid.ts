@@ -1,0 +1,224 @@
+// Geeta AI — Hybrid Retrieval Pipeline (TRD-08, TRD-09, TRD-10, KNOWLEDGE_GRAPH.md)
+// Combines exact reference resolution, FTS5 lexical search, Vectorize semantic search (with 1s timeout fallback),
+// and knowledge-graph concept expansion via Reciprocal Rank Fusion (RRF).
+import type { CorpusRepository } from "../data/corpus-repo.js";
+import type { VectorIndexPort } from "./vector-port.js";
+import type { AIProviderPort } from "../ai/provider-port.js";
+import { parseVerseReference, type ParsedReference } from "../shared/references.js";
+import { STAGE_CEILINGS_MS } from "../shared/constants.js";
+import type {
+  ProviderUsage,
+  ReferenceAmbiguity,
+  VerseBundle,
+  WarningCode,
+} from "../shared/types.js";
+
+export interface HybridRetrievalResult {
+  parsedRef: ParsedReference;
+  bundles: VerseBundle[];
+  ambiguity?: ReferenceAmbiguity;
+  warnings: WarningCode[];
+  verseNotFound: boolean;
+  incompleteRef?: number;
+  outOfScope?: boolean;
+  embeddingUsage?: ProviderUsage;
+  corpusVersion: string;
+}
+
+const OUT_OF_SCOPE_PATTERNS: RegExp[] = [
+  /\bgaruda\s+purana\b/i,
+  /\bbible\b/i,
+  /\bquran\b/i,
+  /\bramcharitmanas\b|रामचरितमानस/i,
+  /\bsmartphones?\b/i,
+  /\blottery\s+number\b/i,
+];
+
+function isOutOfScopeQuery(message: string): boolean {
+  return OUT_OF_SCOPE_PATTERNS.some((p) => p.test(message));
+}
+
+async function withTimeout<T>(promise: Promise<T>, ms: number, parentSignal?: AbortSignal): Promise<T> {
+  const controller = new AbortController();
+  const onParentAbort = () => controller.abort();
+  parentSignal?.addEventListener("abort", onParentAbort, { once: true });
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        controller.signal.addEventListener("abort", () => reject(new Error("STAGE_TIMEOUT")), { once: true });
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+    parentSignal?.removeEventListener("abort", onParentAbort);
+  }
+}
+
+export async function runHybridRetrieval(params: {
+  message: string;
+  corpus: CorpusRepository;
+  vectorIndex?: VectorIndexPort;
+  ai?: AIProviderPort;
+  skipSemantic?: boolean;
+  signal?: AbortSignal;
+}): Promise<HybridRetrievalResult> {
+  const { message, corpus, vectorIndex, ai, skipSemantic, signal } = params;
+  const meta = await corpus.getMeta();
+  if (!meta) throw new Error("CORPUS_UNAVAILABLE");
+
+  const parsedRef = parseVerseReference(message);
+  const warnings: WarningCode[] = [];
+
+  // 1. Out-of-scope check (e.g. Garuda Purana, Bible, Ramcharitmanas, smartphones, lottery)
+  if (isOutOfScopeQuery(message)) {
+    warnings.push("NO_RELEVANT_VERSE");
+    return {
+      parsedRef,
+      bundles: [],
+      warnings,
+      verseNotFound: false,
+      outOfScope: true,
+      corpusVersion: meta.corpus_version,
+    };
+  }
+
+  // 2. Incomplete reference ("verse 47")
+  if (parsedRef.kind === "incomplete") {
+    return {
+      parsedRef,
+      bundles: [],
+      warnings,
+      verseNotFound: false,
+      incompleteRef: parsedRef.verse,
+      corpusVersion: meta.corpus_version,
+    };
+  }
+
+  // 3. Exact reference resolution (TRD-08 / TRD-09)
+  if (parsedRef.kind === "exact") {
+    if (!parsedRef.validInAnyScheme) {
+      return {
+        parsedRef,
+        bundles: [],
+        warnings,
+        verseNotFound: true,
+        corpusVersion: meta.corpus_version,
+      };
+    }
+    const resolved = await corpus.resolveVerse(
+      parsedRef.chapter,
+      parsedRef.verse,
+      parsedRef.editionHint
+    );
+    if (!resolved) {
+      return {
+        parsedRef,
+        bundles: [],
+        warnings,
+        verseNotFound: true,
+        corpusVersion: meta.corpus_version,
+      };
+    }
+
+    const bundle = parsedRef.traditionHint
+      ? (await corpus.loadBundle(resolved.primary.verse_id, {
+          preferredScheme: resolved.primary.scheme,
+          requestedRef: resolved.primary.ref,
+          traditionFilter: parsedRef.traditionHint,
+        })) ?? resolved.primary
+      : resolved.primary;
+
+    if (bundle.commentaries.length === 1) {
+      warnings.push("SINGLE_TRADITION");
+    }
+
+    return {
+      parsedRef,
+      bundles: [bundle],
+      ambiguity: resolved.ambiguity,
+      warnings,
+      verseNotFound: false,
+      corpusVersion: meta.corpus_version,
+    };
+  }
+
+  // 4. Hybrid search: FTS5 lexical + Knowledge Graph + Semantic Vectorize (with 1s timeout fallback)
+  const rrfScores = new Map<string, number>();
+  const addRank = (verseId: string, rank: number, weight = 1.0) => {
+    const k = 60;
+    rrfScores.set(verseId, (rrfScores.get(verseId) ?? 0) + weight / (k + rank + 1));
+  };
+
+  // Lexical FTS5
+  const ftsHits = await corpus.searchFts(message, 15, "or");
+  ftsHits.forEach((h, idx) => addRank(h.verse_id, idx, 1.0));
+
+  // Knowledge Graph expansion (aliases -> situations -> concepts -> verses)
+  const graphHits = await corpus.expandByConcepts(message);
+  graphHits.forEach((h, idx) => addRank(h.verse_id, idx, 1.25 * h.weight));
+
+  // Semantic Vectorize (optional, 1s timeout, fallback to LEXICAL_ONLY on failure)
+  let embeddingUsage: ProviderUsage | undefined;
+  if (!skipSemantic && vectorIndex && ai) {
+    try {
+      const emb = await withTimeout(
+        ai.embed(message, signal),
+        STAGE_CEILINGS_MS.embedding,
+        signal
+      );
+      embeddingUsage = emb.usage;
+
+      const vecMatches = await withTimeout(
+        vectorIndex.query(emb.vector, 20, signal),
+        STAGE_CEILINGS_MS.vector,
+        signal
+      );
+
+      const passageIds = vecMatches
+        .map((m) => m.metadata?.passage_id)
+        .filter((p): p is string => Boolean(p));
+      const pToV = await corpus.getVerseIdsByPassageIds(passageIds);
+
+      vecMatches.forEach((m, idx) => {
+        const pid = m.metadata?.passage_id;
+        const vid = pid ? pToV.get(pid) : undefined;
+        if (vid) addRank(vid, idx, 0.9);
+      });
+    } catch {
+      warnings.push("LEXICAL_ONLY");
+    }
+  }
+
+  const rankedVerseIds = [...rrfScores.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 3)
+    .map(([vid]) => vid);
+
+  const bundles: VerseBundle[] = [];
+  for (const vid of rankedVerseIds) {
+    const b = await corpus.loadBundle(vid);
+    if (b) bundles.push(b);
+  }
+
+  if (bundles.length === 0) {
+    warnings.push("NO_RELEVANT_VERSE");
+  } else {
+    const traditions = new Set(
+      bundles.flatMap((b) => b.commentaries.map((c) => c.tradition).filter(Boolean))
+    );
+    if (traditions.size === 1) {
+      warnings.push("SINGLE_TRADITION");
+    }
+  }
+
+  return {
+    parsedRef,
+    bundles,
+    warnings,
+    verseNotFound: false,
+    embeddingUsage,
+    corpusVersion: meta.corpus_version,
+  };
+}

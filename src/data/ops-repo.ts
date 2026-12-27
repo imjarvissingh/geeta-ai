@@ -1,0 +1,362 @@
+// Geeta AI — Operations Repository: Budget Ledger, Session Counters & Anonymous Feedback
+// Implements exact DATA_MODEL.md & COST_MODEL.md contracts (ADR-016, FEAF-004, FEAF-012, EVAL-160..185).
+import type { SqlDatabase } from "./sqlite-adapter.js";
+import type {
+  BudgetPool,
+  BudgetReservationRow,
+  FeedbackRequest,
+  ReserveResult,
+} from "../shared/types.js";
+
+export function utcDayString(nowMs = Date.now()): string {
+  return new Date(nowMs).toISOString().slice(0, 10);
+}
+
+export function nextUtcMidnightIso(nowMs = Date.now()): string {
+  const d = new Date(nowMs);
+  const next = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, 0, 0, 0));
+  return next.toISOString();
+}
+
+export function currentHourWindowStart(nowSec = Math.floor(Date.now() / 1000)): number {
+  return Math.floor(nowSec / 3600) * 3600;
+}
+
+export class OperationsRepository {
+  constructor(private readonly db: SqlDatabase) {}
+
+  /**
+   * Atomically reserve milli-Neurons from a pool for a given UTC day.
+   * Refuses guided pool if any un-reconciled discrepancy exists (safety pool stays open!).
+   * Distinguishes BUSY (open holds fill pool, settled use still fits) vs BUDGET_EXHAUSTED.
+   */
+  async reserve(params: {
+    id: string;
+    dayUtc: string;
+    pool: BudgetPool;
+    amountMilli: number;
+    capMilli: number;
+    nowSec: number;
+  }): Promise<ReserveResult> {
+    const { id, dayUtc, pool, amountMilli, capMilli, nowSec } = params;
+    if (amountMilli <= 0 || capMilli < 0) {
+      return { granted: false, code: "UNAVAILABLE" };
+    }
+
+    const res = await this.db.run(
+      `INSERT INTO budget_reservations (id, day_utc, pool, reserved, created_at)
+       SELECT ?, ?, ?, ?, ?
+       WHERE (SELECT COALESCE(SUM(CASE WHEN state IN ('RESERVED','INVOKED') THEN reserved ELSE used END), 0)
+              FROM budget_reservations WHERE day_utc = ? AND pool = ?) + ? <= ?
+         AND NOT (? = 'guided' AND EXISTS (
+           SELECT 1 FROM budget_reservations WHERE discrepancy = 1 AND state <> 'RECONCILED'))
+       ON CONFLICT (id) DO NOTHING`,
+      [id, dayUtc, pool, amountMilli, nowSec, dayUtc, pool, amountMilli, capMilli, pool]
+    );
+
+    if (res.changes === 1) {
+      return { granted: true, reservationId: id };
+    }
+
+    // Determine exact refusal reason: discrepancy lock -> UNAVAILABLE; open holds -> BUSY; settled >= cap -> BUDGET_EXHAUSTED
+    if (pool === "guided") {
+      const dispute = await this.db.first<{ cnt: number }>(
+        "SELECT COUNT(*) AS cnt FROM budget_reservations WHERE discrepancy = 1 AND state <> 'RECONCILED'"
+      );
+      if ((dispute?.cnt ?? 0) > 0) {
+        return { granted: false, code: "UNAVAILABLE" };
+      }
+    }
+
+    const totals = await this.db.first<{ settled_used: number; open_reserved: number }>(
+      `SELECT
+         COALESCE(SUM(CASE WHEN state NOT IN ('RESERVED','INVOKED') THEN used ELSE 0 END), 0) AS settled_used,
+         COALESCE(SUM(CASE WHEN state IN ('RESERVED','INVOKED') THEN reserved ELSE 0 END), 0) AS open_reserved
+       FROM budget_reservations
+       WHERE day_utc = ? AND pool = ?`,
+      [dayUtc, pool]
+    );
+
+    const settledUsed = totals?.settled_used ?? 0;
+    const openReserved = totals?.open_reserved ?? 0;
+
+    if (settledUsed + amountMilli <= capMilli && openReserved > 0) {
+      return { granted: false, code: "BUSY", retry_after_s: 5 };
+    }
+
+    return {
+      granted: false,
+      code: "BUDGET_EXHAUSTED",
+      resets_at: nextUtcMidnightIso(nowSec * 1000),
+    };
+  }
+
+  /** Must succeed before the first provider call starts. */
+  async invoke(id: string): Promise<boolean> {
+    const res = await this.db.run(
+      "UPDATE budget_reservations SET state = 'INVOKED' WHERE id = ? AND state = 'RESERVED'",
+      [id]
+    );
+    return res.changes === 1;
+  }
+
+  /**
+   * Extend an existing reservation to newTotalMilli (idempotent total, not increment).
+   */
+  async extend(params: {
+    id: string;
+    newTotalMilli: number;
+    capMilli: number;
+  }): Promise<boolean> {
+    const row = await this.getReservation(params.id);
+    if (!row) return false;
+    if (row.reserved >= params.newTotalMilli) return true;
+
+    const res = await this.db.run(
+      `UPDATE budget_reservations
+       SET reserved = ?
+       WHERE id = ? AND state IN ('RESERVED','INVOKED') AND reserved < ?
+         AND (SELECT COALESCE(SUM(CASE WHEN state IN ('RESERVED','INVOKED') THEN reserved ELSE used END), 0)
+              FROM budget_reservations WHERE day_utc = ? AND pool = ?) - reserved + ? <= ?`,
+      [
+        params.newTotalMilli,
+        params.id,
+        params.newTotalMilli,
+        row.day_utc,
+        row.pool,
+        params.newTotalMilli,
+        params.capMilli,
+      ]
+    );
+    return res.changes === 1;
+  }
+
+  /**
+   * Settle a reservation or apply a late/higher reliable usage report.
+   * Guarantees:
+   * - Same or lower report never reduces recorded used (EVAL-177).
+   * - Higher reliable report raises recorded used (EVAL-178).
+   * - Missing/zero/unreliable report on INVOKED charges full reserved amount as SETTLED_UNCONFIRMED;
+   *   a later reliable report records reported and never lowers used (EVAL-179).
+   * - Any reliable report > reserved marks discrepancy = 1 (EVAL-180).
+   */
+  async settle(params: {
+    id: string;
+    reportedMilli: number | null;
+    reliable: boolean;
+    nowSec: number;
+  }): Promise<BudgetReservationRow | null> {
+    const row = await this.getReservation(params.id);
+    if (!row) return null;
+
+    const { reportedMilli, reliable, nowSec } = params;
+
+    if (row.state === "RESERVED") {
+      // Ended before any provider call started -> use 0, SETTLED_CONFIRMED
+      if (reliable && (reportedMilli === null || reportedMilli === 0)) {
+        await this.db.run(
+          `UPDATE budget_reservations
+           SET used = 0, reported = 0, state = 'SETTLED_CONFIRMED', settled_at = ?
+           WHERE id = ? AND state = 'RESERVED'`,
+          [nowSec, row.id]
+        );
+      } else {
+        // Abandoned while RESERVED -> charge full reservation
+        await this.db.run(
+          `UPDATE budget_reservations
+           SET used = reserved, state = 'SETTLED_UNCONFIRMED', settled_at = ?
+           WHERE id = ? AND state = 'RESERVED'`,
+          [nowSec, row.id]
+        );
+      }
+      return this.getReservation(row.id);
+    }
+
+    if (row.state === "INVOKED") {
+      if (reliable && reportedMilli !== null && reportedMilli > 0) {
+        const discrepancy = reportedMilli > row.reserved ? 1 : 0;
+        await this.db.run(
+          `UPDATE budget_reservations
+           SET used = ?, reported = ?, state = 'SETTLED_CONFIRMED', discrepancy = ?, settled_at = ?
+           WHERE id = ? AND state = 'INVOKED'`,
+          [reportedMilli, reportedMilli, discrepancy, nowSec, row.id]
+        );
+      } else {
+        // Unconfirmed / cancelled / missing / zero report -> charge full reserved amount
+        await this.db.run(
+          `UPDATE budget_reservations
+           SET used = reserved, state = 'SETTLED_UNCONFIRMED', settled_at = ?
+           WHERE id = ? AND state = 'INVOKED'`,
+          [nowSec, row.id]
+        );
+      }
+      return this.getReservation(row.id);
+    }
+
+    // Already settled (SETTLED_UNCONFIRMED, SETTLED_CONFIRMED, RECONCILED):
+    // Apply only a reliable report; NEVER lower used or reported!
+    if (reliable && reportedMilli !== null && reportedMilli >= 0) {
+      const prevReported = row.reported ?? -1;
+      const nextReported = Math.max(prevReported, reportedMilli);
+      const nextUsed = Math.max(row.used, reportedMilli);
+      const nextDiscrepancy = row.discrepancy === 1 || reportedMilli > row.reserved ? 1 : 0;
+      const shouldConfirm = row.state === "SETTLED_UNCONFIRMED" || nextUsed > row.used;
+
+      if (shouldConfirm || nextReported > prevReported || nextDiscrepancy !== row.discrepancy) {
+        await this.db.run(
+          `UPDATE budget_reservations
+           SET used = ?,
+               reported = ?,
+               discrepancy = ?,
+               state = CASE
+                 WHEN state = 'SETTLED_UNCONFIRMED' THEN 'SETTLED_CONFIRMED'
+                 WHEN state = 'RECONCILED' AND ? > used THEN 'SETTLED_CONFIRMED'
+                 ELSE state
+               END
+           WHERE id = ?`,
+          [nextUsed, nextReported, nextDiscrepancy, nextUsed, row.id]
+        );
+      }
+    }
+
+    return this.getReservation(row.id);
+  }
+
+  /** Settle abandoned RESERVED/INVOKED rows older than cutoffSec at their full reserved amount (EVAL-183). */
+  async settleAbandoned(cutoffSec: number, nowSec: number): Promise<number> {
+    const res = await this.db.run(
+      `UPDATE budget_reservations
+       SET used = reserved, state = 'SETTLED_UNCONFIRMED', settled_at = ?
+       WHERE state IN ('RESERVED','INVOKED') AND created_at <= ?`,
+      [nowSec, cutoffSec]
+    );
+    return res.changes;
+  }
+
+  async reconcile(id: string): Promise<boolean> {
+    const res = await this.db.run(
+      "UPDATE budget_reservations SET state = 'RECONCILED' WHERE id = ? AND state IN ('SETTLED_CONFIRMED','SETTLED_UNCONFIRMED')",
+      [id]
+    );
+    return res.changes === 1;
+  }
+
+  async cleanupOldReconciled(cutoffSec: number): Promise<number> {
+    const res = await this.db.run(
+      "DELETE FROM budget_reservations WHERE state = 'RECONCILED' AND settled_at IS NOT NULL AND settled_at <= ?",
+      [cutoffSec]
+    );
+    return res.changes;
+  }
+
+  async getReservation(id: string): Promise<BudgetReservationRow | null> {
+    return this.db.first<BudgetReservationRow>(
+      "SELECT id, day_utc, pool, reserved, used, reported, state, discrepancy, created_at, settled_at FROM budget_reservations WHERE id = ?",
+      [id]
+    );
+  }
+
+  async getDayPoolSummary(dayUtc: string, pool: BudgetPool): Promise<{
+    committedMilli: number;
+    settledUsedMilli: number;
+    openReservedMilli: number;
+    hasUnreconciledDiscrepancy: boolean;
+  }> {
+    const row = await this.db.first<{
+      committed: number;
+      settled_used: number;
+      open_reserved: number;
+    }>(
+      `SELECT
+         COALESCE(SUM(CASE WHEN state IN ('RESERVED','INVOKED') THEN reserved ELSE used END), 0) AS committed,
+         COALESCE(SUM(CASE WHEN state NOT IN ('RESERVED','INVOKED') THEN used ELSE 0 END), 0) AS settled_used,
+         COALESCE(SUM(CASE WHEN state IN ('RESERVED','INVOKED') THEN reserved ELSE 0 END), 0) AS open_reserved
+       FROM budget_reservations
+       WHERE day_utc = ? AND pool = ?`,
+      [dayUtc, pool]
+    );
+    const dispute = await this.db.first<{ cnt: number }>(
+      "SELECT COUNT(*) AS cnt FROM budget_reservations WHERE discrepancy = 1 AND state <> 'RECONCILED'"
+    );
+    return {
+      committedMilli: row?.committed ?? 0,
+      settledUsedMilli: row?.settled_used ?? 0,
+      openReservedMilli: row?.open_reserved ?? 0,
+      hasUnreconciledDiscrepancy: (dispute?.cnt ?? 0) > 0,
+    };
+  }
+
+  /** Increment session attempt counter; returns whether attempt is allowed within maxAttempts. */
+  async recordSessionAttempt(
+    sessionHash: string,
+    windowStart: number,
+    maxAttempts: number
+  ): Promise<{ allowed: boolean; attempts: number; turns: number }> {
+    await this.db.run(
+      `INSERT INTO session_counters (session_hash, window_start, attempts, turns)
+       VALUES (?, ?, 0, 0)
+       ON CONFLICT (session_hash, window_start) DO NOTHING`,
+      [sessionHash, windowStart]
+    );
+    const upd = await this.db.run(
+      `UPDATE session_counters
+       SET attempts = attempts + 1
+       WHERE session_hash = ? AND window_start = ? AND attempts < ?`,
+      [sessionHash, windowStart, maxAttempts]
+    );
+    const row = await this.db.first<{ attempts: number; turns: number }>(
+      "SELECT attempts, turns FROM session_counters WHERE session_hash = ? AND window_start = ?",
+      [sessionHash, windowStart]
+    );
+    return {
+      allowed: upd.changes === 1,
+      attempts: row?.attempts ?? maxAttempts,
+      turns: row?.turns ?? 0,
+    };
+  }
+
+  /** Increment admitted guidance turn counter at step 8 only (EVAL-185). */
+  async recordSessionTurn(
+    sessionHash: string,
+    windowStart: number,
+    maxTurns: number
+  ): Promise<{ allowed: boolean; turns: number }> {
+    await this.db.run(
+      `INSERT INTO session_counters (session_hash, window_start, attempts, turns)
+       VALUES (?, ?, 0, 0)
+       ON CONFLICT (session_hash, window_start) DO NOTHING`,
+      [sessionHash, windowStart]
+    );
+    const upd = await this.db.run(
+      `UPDATE session_counters
+       SET turns = turns + 1
+       WHERE session_hash = ? AND window_start = ? AND turns < ?`,
+      [sessionHash, windowStart, maxTurns]
+    );
+    const row = await this.db.first<{ turns: number }>(
+      "SELECT turns FROM session_counters WHERE session_hash = ? AND window_start = ?",
+      [sessionHash, windowStart]
+    );
+    return { allowed: upd.changes === 1, turns: row?.turns ?? maxTurns };
+  }
+
+  async checkSessionTurnsRemaining(
+    sessionHash: string,
+    windowStart: number,
+    maxTurns: number
+  ): Promise<boolean> {
+    const row = await this.db.first<{ turns: number }>(
+      "SELECT turns FROM session_counters WHERE session_hash = ? AND window_start = ?",
+      [sessionHash, windowStart]
+    );
+    return (row?.turns ?? 0) < maxTurns;
+  }
+
+  async recordFeedback(dayUtc: string, fb: FeedbackRequest): Promise<void> {
+    await this.db.run(
+      `INSERT INTO anonymous_feedback (day_utc, rating, reason, lang, corpus_version, model_version)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [dayUtc, fb.rating, fb.reason ?? null, fb.lang, fb.corpus_version, fb.model_version]
+    );
+  }
+}
