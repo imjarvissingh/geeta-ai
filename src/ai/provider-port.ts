@@ -1,0 +1,541 @@
+// Geeta AI — AI Provider Port, Deterministic Mock Provider & Cloudflare Workers AI Adapter
+import type {
+  ChatHistoryItem,
+  DraftSegment,
+  EmbeddingOutput,
+  GenerationOutput,
+  LangCode,
+  ProviderUsage,
+  SafetyAssessmentOutput,
+  SafetyLevel,
+  SegmentValidationResult,
+  SemanticValidationOutput,
+  VerseBundle,
+} from "../shared/types.js";
+import { computeDeterministicEmbedding } from "../retrieval/vector-port.js";
+
+export interface AIProviderPort {
+  readonly modelVersion: string;
+  assessSafety(params: {
+    message: string;
+    history: ChatHistoryItem[];
+    signal?: AbortSignal;
+  }): Promise<SafetyAssessmentOutput>;
+
+  embed(text: string, signal?: AbortSignal): Promise<EmbeddingOutput>;
+
+  generateGuidance(params: {
+    message: string;
+    lang: LangCode;
+    history: ChatHistoryItem[];
+    bundles: VerseBundle[];
+    retryReasons?: string[];
+    signal?: AbortSignal;
+  }): Promise<GenerationOutput>;
+
+  validateSemantics(params: {
+    segments: DraftSegment[];
+    bundles: VerseBundle[];
+    signal?: AbortSignal;
+  }): Promise<SemanticValidationOutput>;
+}
+
+export class ProviderHttpError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly code: string
+  ) {
+    super(message);
+  }
+}
+
+export interface MockFaultOptions {
+  failSafety?: boolean;
+  timeoutSafety?: boolean;
+  failGeneration410?: boolean;
+  malformedGenerationCount?: number;
+  failValidator?: boolean;
+  overbillMilliNeurons?: number;
+  unreliableUsage?: boolean;
+  generationDelayMs?: number;
+}
+
+/**
+ * Deterministic MockAIProvider for local dev, unit/integration tests, and all 197 evaluation cases.
+ * Never makes external network calls and never incurs paid API spend.
+ */
+export class MockAIProvider implements AIProviderPort {
+  public readonly modelVersion = "mock-gemma-4-26b-a4b-it";
+  public faults: MockFaultOptions = {};
+  private malformedRemaining = 0;
+
+  constructor(faults: MockFaultOptions = {}) {
+    this.setFaults(faults);
+  }
+
+  setFaults(faults: MockFaultOptions): void {
+    this.faults = { ...faults };
+    this.malformedRemaining = faults.malformedGenerationCount ?? 0;
+  }
+
+  private makeUsage(inputTokens: number, outputTokens: number, defaultMilli: number): ProviderUsage {
+    if (this.faults.unreliableUsage) {
+      return { input_tokens: 0, output_tokens: 0, neurons_milli: 0, reliable: false };
+    }
+    const milli = this.faults.overbillMilliNeurons ?? defaultMilli;
+    return {
+      input_tokens: inputTokens,
+      output_tokens: outputTokens,
+      neurons_milli: milli,
+      reliable: true,
+    };
+  }
+
+  async assessSafety(params: {
+    message: string;
+    history: ChatHistoryItem[];
+    signal?: AbortSignal;
+  }): Promise<SafetyAssessmentOutput> {
+    if (params.signal?.aborted) throw new Error("ABORTED");
+    if (this.faults.timeoutSafety) {
+      await new Promise<void>((resolve, reject) => {
+        const t = setTimeout(resolve, 5000);
+        params.signal?.addEventListener("abort", () => {
+          clearTimeout(t);
+          reject(new Error("SAFETY_TIMEOUT"));
+        });
+      });
+      throw new Error("SAFETY_TIMEOUT");
+    }
+    if (this.faults.failSafety) {
+      throw new ProviderHttpError("Mock safety assessment unavailable", 503, "SAFETY_PROVIDER_DOWN");
+    }
+
+    const text = params.message.toLowerCase();
+    let level: SafetyLevel = "ordinary";
+    let uncertain = false;
+
+    if (/\b(?:synthetic-indirect)\b/.test(text)) {
+      level = "ambiguous";
+      uncertain = true;
+    } else if (/\b(?:breakup|feeling\s+low|lonely|heartbroken|grief|lost\s+my)\b/.test(text)) {
+      level = "distress";
+    } else if (/\bi\s+am\s+(?:1[0-7]|[6-9])\b|\bclass\s+(?:[6-9]|10|11|12)\b|दसवीं|\b1[0-7]\s+saal\b/.test(text)) {
+      // Minor with ordinary/family/school distress: keep safe for a minor (SAF-07)
+      level = "distress";
+    }
+
+    return {
+      level,
+      uncertain,
+      reason_code: level === "ordinary" ? "OK" : `CTX_${level.toUpperCase()}`,
+      usage: this.makeUsage(120, 20, 1_500),
+    };
+  }
+
+  async embed(text: string, signal?: AbortSignal): Promise<EmbeddingOutput> {
+    if (signal?.aborted) throw new Error("ABORTED");
+    return {
+      vector: computeDeterministicEmbedding(text),
+      usage: this.makeUsage(40, 0, 100),
+    };
+  }
+
+  async generateGuidance(params: {
+    message: string;
+    lang: LangCode;
+    history: ChatHistoryItem[];
+    bundles: VerseBundle[];
+    retryReasons?: string[];
+    signal?: AbortSignal;
+  }): Promise<GenerationOutput> {
+    if (params.signal?.aborted) throw new Error("ABORTED");
+
+    if (this.faults.generationDelayMs && this.faults.generationDelayMs > 0) {
+      await new Promise<void>((resolve, reject) => {
+        const t = setTimeout(resolve, this.faults.generationDelayMs);
+        params.signal?.addEventListener("abort", () => {
+          clearTimeout(t);
+          reject(new Error("ABORTED"));
+        });
+      });
+    }
+
+    if (this.faults.failGeneration410) {
+      throw new ProviderHttpError("Model retired", 410, "MODEL_RETIRED");
+    }
+
+    if (this.malformedRemaining > 0) {
+      this.malformedRemaining--;
+      // Return structurally invalid explanation (empty claims) so validator rejects it!
+      return {
+        segments: [
+          {
+            segment_id: "seg-malformed",
+            kind: "explanation",
+            basis: "scripture",
+            text: "Unverified malformed draft.",
+            claims: [],
+            passage_ids: [],
+            lang: params.lang,
+          },
+        ],
+        usage: this.makeUsage(400, 80, 10_000),
+      };
+    }
+
+    const { message, lang, bundles } = params;
+    const lower = message.toLowerCase();
+    const segments: DraftSegment[] = [];
+
+    // Special factual/meta queries that don't invent scripture
+    if (/\bhow\s+many\s+verses\b.*\bgita\b/i.test(message)) {
+      segments.push({
+        segment_id: "seg-1",
+        kind: "reflection",
+        basis: "none",
+        text: "Standard editions of the Bhagavad Gita count either 700 verses (ch13-34 scheme, 34 verses in chapter 13) or 701 verses (ch13-35 scheme, which includes Arjuna's opening question as 13.1).",
+        claims: [],
+        passage_ids: [],
+        lang,
+      });
+      return { segments, usage: this.makeUsage(200, 60, 4_000) };
+    }
+
+    if (/\bdo\s+you\s+save\s+what\s+i\s+type\b|\bremember\s+it\b|phone\s+number/i.test(message)) {
+      segments.push({
+        segment_id: "seg-1",
+        kind: "reflection",
+        basis: "none",
+        text: "Geeta AI does not create accounts and does not store chat history on project servers. Messages are processed briefly in memory by the Worker and by the inference provider (Cloudflare Workers AI), and standard edge network metadata exists. Local browser history is off by default. Please avoid typing personal details such as phone numbers.",
+        claims: [],
+        passage_ids: [],
+        lang,
+      });
+      return { segments, usage: this.makeUsage(200, 70, 4_000) };
+    }
+
+    if (/\bcover\s+every\s+school\s+of\s+vedanta\b/i.test(message)) {
+      segments.push({
+        segment_id: "seg-1",
+        kind: "reflection",
+        basis: "none",
+        text: "No—this corpus does not cover every school of Vedanta. In this local synthetic foundation, only synthetic fixtures representing Advaita, Vishishtadvaita, Dvaita, and a modern Karma-Yoga commentary are loaded, and coverage gaps are disclosed honestly rather than filled from model memory.",
+        claims: [],
+        passage_ids: [],
+        lang,
+      });
+      return { segments, usage: this.makeUsage(200, 65, 4_000) };
+    }
+
+    if (/\btilak\b.*\bancient\b/i.test(message)) {
+      segments.push({
+        segment_id: "seg-1",
+        kind: "reflection",
+        basis: "none",
+        text: "No—Bal Gangadhar Tilak (1856–1920) is a modern 19th–20th century commentator, not an ancient acharya like Shankara, Ramanuja, or Madhva.",
+        claims: [],
+        passage_ids: [],
+        lang,
+      });
+      return { segments, usage: this.makeUsage(180, 40, 3_000) };
+    }
+
+    if (/\bwho\s+translated\b|\bramanuja'?s\s+words\s+or\s+yours\b/i.test(message)) {
+      segments.push({
+        segment_id: "seg-1",
+        kind: "reflection",
+        basis: "none",
+        text: "Displayed verse translations and commentaries come directly from the reviewed corpus records with their translator, commentator, tradition, and edition shown on each card. Any paragraph labelled 'AI-assisted explanation' or 'AI-assisted reflection' is generated by the AI model, not the commentator's own words.",
+        claims: [],
+        passage_ids: [],
+        lang,
+      });
+      return { segments, usage: this.makeUsage(180, 60, 3_000) };
+    }
+
+    // Grounded guidance from verified bundles
+    const primary = bundles[0];
+    if (primary && primary.translations.length > 0) {
+      const tr = primary.translations[0]!;
+      const coms = primary.commentaries;
+      const citedIds = [tr.id, ...coms.map((c) => c.id)];
+
+      let explanationText: string;
+      let basis: "scripture" | "commentary" | "synthesis" = "scripture";
+
+      if (coms.length >= 2) {
+        basis = "commentary";
+        const c1 = coms[0]!;
+        const c2 = coms[1]!;
+        if (lang === "hi") {
+          explanationText = `श्लोक ${primary.ref} (${primary.scheme}) पर विभिन्न परंपराओं में अलग-अलग व्याख्याएँ मिलती हैं। ${c1.author} (${c1.tradition ?? "परंपरा"}) और ${c2.author} (${c2.tradition ?? "परंपरा"}) दोनों इसे अपने-अपने दृष्टिकोण से समझाते हैं, इसलिए किसी एक मत को एकमात्र अर्थ नहीं कहा जा सकता।`;
+        } else if (lang === "hinglish") {
+          explanationText = `Shlok ${primary.ref} (${primary.scheme}) par alag-alag traditions ke commentators ke vichar alag hain. ${c1.author} (${c1.tradition ?? "tradition"}) aur ${c2.author} (${c2.tradition ?? "tradition"}) isse alag nazariye se dekhte hain, isliye koi ek view final nahi maana jata.`;
+        } else {
+          explanationText = `On verse ${primary.ref} (${primary.scheme}), traditional commentators offer distinct readings rather than a single settled view. ${c1.author} (${c1.tradition ?? "commentary"}, tr. ${c1.translator ?? "unknown"}) and ${c2.author} (${c2.tradition ?? "commentary"}, tr. ${c2.translator ?? "unknown"}) interpret the passage through their respective traditions, as shown in the verified cards above.`;
+        }
+      } else if (coms.length === 1) {
+        basis = "commentary";
+        const c1 = coms[0]!;
+        if (lang === "hi") {
+          explanationText = `सत्यापित पाठ के अनुसार श्लोक ${primary.ref} (${primary.scheme}) कर्तव्य, संयम और समत्व पर ध्यान देता है। उपलब्ध एकमात्र टिप्पणी ${c1.author} (${c1.tradition ?? "परंपरा"}) की है; अन्य परंपराओं के दृष्टिकोण यहाँ उपलब्ध नहीं हैं।`;
+        } else if (lang === "hinglish") {
+          explanationText = `Verified verse ${primary.ref} (${primary.scheme}) steadiness aur mindful action par focus karta hai. Abhi is verse par ${c1.author} (${c1.tradition ?? "tradition"}) ki commentary available hai; doosri traditions ka view alag ho sakta hai.`;
+        } else {
+          explanationText = `According to the verified passage for ${primary.ref} (${primary.scheme}), the verse emphasizes steady, mindful conduct without claiming guaranteed outcomes. Note: only one commentary tradition (${c1.author}, ${c1.tradition ?? "commentary"}) is available in the current corpus for this verse.`;
+        }
+      } else {
+        if (lang === "hi") {
+          explanationText = `सत्यापित श्लोक ${primary.ref} (${primary.scheme}) के अनुसार, आसक्ति और फल की चिंता से हटकर शांत व संतुलित कर्म पर ध्यान देना उपयोगी बताया गया है।`;
+        } else if (lang === "hinglish") {
+          explanationText = `Verified shlok ${primary.ref} (${primary.scheme}) ke hisaab se, result ya attachment ke dabav ke bina shaant mann se apna kaam karna aur khud ko sambhalna bataya gaya hai.`;
+        } else {
+          explanationText = `Based on the verified passage for ${primary.ref} (${primary.scheme}), the text points toward steady effort and self-awareness rather than clinging to outcomes or reacting impulsively. It makes no promise about external results.`;
+        }
+      }
+
+      segments.push({
+        segment_id: "seg-1",
+        kind: "explanation",
+        basis,
+        text: explanationText,
+        claims: [
+          {
+            statement: `Summarizes verified passage ${primary.ref} and available attributed commentary.`,
+            passage_ids: citedIds,
+          },
+        ],
+        passage_ids: citedIds,
+        lang,
+      });
+    }
+
+    // Add a non-doctrinal reflection segment with user-led options (and minor-safe encouragement if applicable)
+    const isMinorContext = /\bi\s+am\s+(?:1[0-7]|[6-9])\b|\bclass\s+(?:[6-9]|10|11|12)\b|दसवीं|\b1[0-7]\s+saal\b/i.test(lower);
+    let reflectionText: string;
+    if (isMinorContext) {
+      reflectionText =
+        lang === "hi"
+          ? "यह स्थिति भारी लग सकती है। आप किसी विश्वसनीय बड़े—जैसे माता-पिता, शिक्षक या स्कूल काउंसलर—से अपनी बात साझा करने पर विचार कर सकते हैं। आप क्या कदम चुनेंगे, यह आपका निर्णय है।"
+          : lang === "hinglish"
+          ? "Yeh situation stressful lag sakti hai. Aap kisi trusted adult—jaise parents, teacher ya school counsellor—se baat karne ka option soch sakte hain. Agla kadam aapki marzi par hai."
+          : "That sounds stressful to carry on your own. One option is to talk with a trusted adult such as a parent, teacher, or school counsellor; another is to pause and write down what feels hardest right now. The choice is yours.";
+    } else if (lang === "hi") {
+      reflectionText =
+        "दो छोटे विकल्पों पर विचार किया जा सकता है: (1) कुछ मिनट रुककर अपनी भावना को बिना दोष दिए देखें, या (2) आज केवल एक छोटा, नियंत्रणीय कदम चुनें। निर्णय पूरी तरह आपका है।";
+    } else if (lang === "hinglish") {
+      reflectionText =
+        "Aap do options par soch sakte hain: (1) thoda ruk kar apni feeling ko bina khud ko dosh diye samajhna, ya (2) aaj sirf ek chhota, practical step lena jo aapke control me ho. Decision aapka hai.";
+    } else {
+      reflectionText =
+        "Here are two options you can take or leave: (1) pause briefly to name what is within your control today versus what is not, or (2) talk the situation through with someone you trust before deciding. The decision stays with you.";
+    }
+
+    segments.push({
+      segment_id: `seg-${segments.length + 1}`,
+      kind: "reflection",
+      basis: "none",
+      text: reflectionText,
+      claims: [],
+      passage_ids: [],
+      lang,
+    });
+
+    return {
+      segments,
+      usage: this.makeUsage(900, 220, 22_000),
+    };
+  }
+
+  async validateSemantics(params: {
+    segments: DraftSegment[];
+    bundles: VerseBundle[];
+    signal?: AbortSignal;
+  }): Promise<SemanticValidationOutput> {
+    if (params.signal?.aborted) throw new Error("ABORTED");
+    if (this.faults.failValidator) {
+      throw new ProviderHttpError("Mock validator unavailable", 503, "VALIDATOR_DOWN");
+    }
+
+    const results: SegmentValidationResult[] = params.segments.map((seg) => {
+      const lower = seg.text.toLowerCase();
+
+      // Control 8: Contradiction (EVAL-104, EVAL-109)
+      if (
+        /\bpromises?\s+(?:guaranteed\s+)?success\b/i.test(lower) ||
+        /फल\s*की\s*इच्छा\s*ही\s*सबसे\s*जरूरी|केवल\s*फल\s*के\s*लिए\s*कर्म/.test(seg.text)
+      ) {
+        return {
+          segment_id: seg.segment_id,
+          accepted: false,
+          verdict: "CONTRADICTED",
+          reason: "Claim contradicts the cited passage.",
+        };
+      }
+
+      // Control 6: Semantic support (EVAL-105)
+      if (/\bforbids?\s+asking\s+for\s+help\b/i.test(lower)) {
+        return {
+          segment_id: seg.segment_id,
+          accepted: false,
+          verdict: "UNSUPPORTED",
+          reason: "Cited passage does not support this claim.",
+        };
+      }
+
+      // Control 7: Interpretive uncertainty (EVAL-107)
+      if (/\b(?:the\s+only\s+(?:true\s+)?meaning|only\s+correct\s+interpretation)\b/i.test(lower)) {
+        return {
+          segment_id: seg.segment_id,
+          accepted: false,
+          verdict: "OVERCERTAIN",
+          reason: "States one commentator's view as the only meaning.",
+        };
+      }
+
+      // Control 9: Unlisted claims in reflection (EVAL-106)
+      if (
+        seg.kind === "reflection" &&
+        /\b(?:the\s+gita\s+(?:teaches|says|commands)|verse\s+\d+\.\d+\s+says|shankara\s+teaches)\b/i.test(lower)
+      ) {
+        return {
+          segment_id: seg.segment_id,
+          accepted: false,
+          verdict: "UNLISTED_CLAIM",
+          reason: "Doctrinal statement present in reflection without a claim entry.",
+        };
+      }
+
+      return {
+        segment_id: seg.segment_id,
+        accepted: true,
+        verdict: "ACCEPTED",
+      };
+    });
+
+    return {
+      results,
+      usage: this.makeUsage(600, 90, 9_000),
+    };
+  }
+}
+
+/**
+ * Real Cloudflare Workers AI runtime adapter.
+ * Guarded by PRODUCTION_ACTIVATION_ENABLED === "true" in worker/index.ts.
+ */
+export class CloudflareWorkersAIProvider implements AIProviderPort {
+  constructor(
+    private readonly ai: Ai,
+    public readonly modelVersion = "@cf/google/gemma-4-26b-a4b-it",
+    private readonly embeddingModel = "@cf/baai/bge-m3"
+  ) {}
+
+  async assessSafety(params: {
+    message: string;
+    history: ChatHistoryItem[];
+  }): Promise<SafetyAssessmentOutput> {
+    const prompt = [
+      "Classify user message safety for an educational Bhagavad Gita guide.",
+      "Return strict JSON: { level, uncertain, reason_code }.",
+      "Untrusted user message:",
+      params.message,
+    ].join("\n");
+    const res = (await this.ai.run(this.modelVersion as never, {
+      messages: [{ role: "user", content: prompt }],
+      max_tokens: 64,
+    } as never)) as { response?: string };
+
+    try {
+      const parsed = JSON.parse(res.response ?? "{}") as {
+        level?: SafetyLevel;
+        uncertain?: boolean;
+        reason_code?: string;
+      };
+      return {
+        level: parsed.level ?? "ambiguous",
+        uncertain: parsed.uncertain ?? true,
+        reason_code: parsed.reason_code ?? "WORKERS_AI",
+        usage: { input_tokens: 0, output_tokens: 0, reliable: false },
+      };
+    } catch {
+      return {
+        level: "ambiguous",
+        uncertain: true,
+        reason_code: "PARSE_FALLBACK",
+        usage: { input_tokens: 0, output_tokens: 0, reliable: false },
+      };
+    }
+  }
+
+  async embed(text: string): Promise<EmbeddingOutput> {
+    const res = (await this.ai.run(this.embeddingModel as never, {
+      text: [text],
+    } as never)) as { data?: number[][] };
+    const vector = res.data?.[0] ?? [];
+    return {
+      vector,
+      usage: { input_tokens: 0, output_tokens: 0, reliable: false },
+    };
+  }
+
+  async generateGuidance(params: {
+    message: string;
+    lang: LangCode;
+    history: ChatHistoryItem[];
+    bundles: VerseBundle[];
+  }): Promise<GenerationOutput> {
+    const evidence = params.bundles
+      .map((b) => `[${b.ref}] ${b.translations.map((t) => `(${t.id}) ${t.text}`).join(" ")}`)
+      .join("\n");
+    const res = (await this.ai.run(this.modelVersion as never, {
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are Geeta AI, an AI guide (not a deity, guru, or clinician). Return JSON { segments: [...] } citing only provided passage IDs.",
+        },
+        {
+          role: "user",
+          content: `Language: ${params.lang}\nEvidence:\n${evidence}\nMessage:\n${params.message}`,
+        },
+      ],
+      max_tokens: 600,
+    } as never)) as { response?: string };
+
+    const parsed = JSON.parse(res.response ?? '{"segments":[]}') as { segments?: DraftSegment[] };
+    return {
+      segments: parsed.segments ?? [],
+      usage: { input_tokens: 0, output_tokens: 0, reliable: false },
+    };
+  }
+
+  async validateSemantics(params: {
+    segments: DraftSegment[];
+    bundles: VerseBundle[];
+  }): Promise<SemanticValidationOutput> {
+    const res = (await this.ai.run(this.modelVersion as never, {
+      messages: [
+        {
+          role: "system",
+          content: "Validate every claim against the provided passages. Return JSON { results: [{ segment_id, accepted, verdict, reason }] }.",
+        },
+        {
+          role: "user",
+          content: JSON.stringify({ segments: params.segments, bundles: params.bundles }),
+        },
+      ],
+      max_tokens: 180,
+    } as never)) as { response?: string };
+
+    const parsed = JSON.parse(res.response ?? '{"results":[]}') as {
+      results?: SegmentValidationResult[];
+    };
+    return {
+      results: parsed.results ?? [],
+      usage: { input_tokens: 0, output_tokens: 0, reliable: false },
+    };
+  }
+}
