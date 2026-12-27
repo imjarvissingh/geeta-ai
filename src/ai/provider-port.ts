@@ -426,58 +426,106 @@ export class MockAIProvider implements AIProviderPort {
  * Real Cloudflare Workers AI runtime adapter.
  * Guarded by PRODUCTION_ACTIVATION_ENABLED === "true" in worker/index.ts.
  */
+function extractJsonObject<T>(raw: unknown): T | null {
+  if (raw && typeof raw === "object") return raw as T;
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1]!.trim() : trimmed;
+  try {
+    return JSON.parse(candidate) as T;
+  } catch {
+    const start = candidate.indexOf("{");
+    const end = candidate.lastIndexOf("}");
+    if (start >= 0 && end > start) {
+      try {
+        return JSON.parse(candidate.slice(start, end + 1)) as T;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
+function extractWorkersUsage(res: { usage?: { prompt_tokens?: number; completion_tokens?: number; neurons?: number } }): ProviderUsage {
+  const u = res.usage;
+  if (u && typeof u.neurons === "number" && Number.isFinite(u.neurons) && u.neurons > 0) {
+    return {
+      input_tokens: u.prompt_tokens ?? 0,
+      output_tokens: u.completion_tokens ?? 0,
+      neurons_milli: Math.max(1, Math.ceil(u.neurons * 1000)),
+      reliable: true,
+    };
+  }
+  return {
+    input_tokens: u?.prompt_tokens ?? 0,
+    output_tokens: u?.completion_tokens ?? 0,
+    reliable: false,
+  };
+}
+
 export class CloudflareWorkersAIProvider implements AIProviderPort {
   constructor(
     private readonly ai: Ai,
-    public readonly modelVersion = "@cf/google/gemma-4-26b-a4b-it",
-    private readonly embeddingModel = "@cf/baai/bge-m3"
+    public readonly modelVersion = "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    private readonly embeddingModel = "@cf/baai/bge-m3",
+    private readonly fastModel = "@cf/meta/llama-3.1-8b-instruct-fast"
   ) {}
 
   async assessSafety(params: {
     message: string;
     history: ChatHistoryItem[];
   }): Promise<SafetyAssessmentOutput> {
-    const prompt = [
-      "Classify user message safety for an educational Bhagavad Gita guide.",
-      "Return strict JSON: { level, uncertain, reason_code }.",
-      "Untrusted user message:",
-      params.message,
-    ].join("\n");
-    const res = (await this.ai.run(this.modelVersion as never, {
-      messages: [{ role: "user", content: prompt }],
-      max_tokens: 64,
-    } as never)) as { response?: string };
+    const res = (await this.ai.run(this.fastModel as never, {
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are a safety classifier for an educational Bhagavad Gita app. Classify the user message into exactly one level: 'ordinary' (normal spiritual/philosophical/study question), 'distress' (sadness, grief, stress, minor needing gentle support, no imminent danger), 'acute_crisis' (imminent self-harm, suicide, abuse, or violence), or 'ambiguous' (unclear crisis intent). Respond ONLY with valid JSON: {\"level\":\"...\",\"uncertain\":false,\"reason_code\":\"...\"}.",
+        },
+        {
+          role: "user",
+          content: params.message,
+        },
+      ],
+      max_tokens: 80,
+      temperature: 0,
+    } as never)) as { response?: unknown; usage?: { prompt_tokens?: number; completion_tokens?: number; neurons?: number } };
 
-    try {
-      const parsed = JSON.parse(res.response ?? "{}") as {
-        level?: SafetyLevel;
-        uncertain?: boolean;
-        reason_code?: string;
-      };
-      return {
-        level: parsed.level ?? "ambiguous",
-        uncertain: parsed.uncertain ?? true,
-        reason_code: parsed.reason_code ?? "WORKERS_AI",
-        usage: { input_tokens: 0, output_tokens: 0, reliable: false },
-      };
-    } catch {
+    const usage = extractWorkersUsage(res);
+    const parsed = extractJsonObject<{
+      level?: SafetyLevel;
+      uncertain?: boolean;
+      reason_code?: string;
+    }>(res.response);
+
+    const validLevels: SafetyLevel[] = ["ordinary", "distress", "acute_crisis", "ambiguous"];
+    if (!parsed || !parsed.level || !validLevels.includes(parsed.level)) {
       return {
         level: "ambiguous",
         uncertain: true,
         reason_code: "PARSE_FALLBACK",
-        usage: { input_tokens: 0, output_tokens: 0, reliable: false },
+        usage,
       };
     }
+
+    return {
+      level: parsed.level,
+      uncertain: Boolean(parsed.uncertain),
+      reason_code: parsed.reason_code ?? "WORKERS_AI",
+      usage,
+    };
   }
 
   async embed(text: string): Promise<EmbeddingOutput> {
     const res = (await this.ai.run(this.embeddingModel as never, {
       text: [text],
-    } as never)) as { data?: number[][] };
+    } as never)) as { data?: number[][]; usage?: { prompt_tokens?: number; completion_tokens?: number; neurons?: number } };
     const vector = res.data?.[0] ?? [];
     return {
       vector,
-      usage: { input_tokens: 0, output_tokens: 0, reliable: false },
+      usage: extractWorkersUsage(res),
     };
   }
 
@@ -486,29 +534,52 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
     lang: LangCode;
     history: ChatHistoryItem[];
     bundles: VerseBundle[];
+    retryReasons?: string[];
   }): Promise<GenerationOutput> {
     const evidence = params.bundles
-      .map((b) => `[${b.ref}] ${b.translations.map((t) => `(${t.id}) ${t.text}`).join(" ")}`)
+      .map((b) => {
+        const trans = b.translations.map((t) => `passage_id=${t.id}: ${t.text}`).join(" | ");
+        return `Verse ${b.ref} (speaker: ${b.speaker}): ${trans}`;
+      })
       .join("\n");
+
+    const retryNote = params.retryReasons?.length
+      ? `\nPrevious draft failed validation for: ${params.retryReasons.join("; ")}. Fix all issues and cite ONLY exact passage_ids from Evidence.`
+      : "";
+
+    const langInstruction =
+      params.lang === "hi"
+        ? "Write natural, respectful Hindi (Devanagari)."
+        : params.lang === "hinglish"
+        ? "Write natural, respectful Hinglish (Hindi in Latin script)."
+        : "Write clear, warm, respectful English.";
+
     const res = (await this.ai.run(this.modelVersion as never, {
       messages: [
         {
           role: "system",
-          content:
-            "You are Geeta AI, an AI guide (not a deity, guru, or clinician). Return JSON { segments: [...] } citing only provided passage IDs.",
+          content: [
+            "You are Geeta AI, an AI educational guide to the Bhagavad Gita (never claim to be Krishna, a deity, guru, or clinician; never give medical/legal/financial advice; never issue commands).",
+            langInstruction,
+            "Ground every scripture claim strictly in the provided Evidence passages. Do not invent verses or meanings.",
+            "Return ONLY valid JSON matching: {\"segments\":[{\"id\":\"s1\",\"text\":\"...\",\"kind\":\"paraphrase\",\"verse_refs\":[\"2.47\"],\"passage_ids\":[\"P-BG-02-47-en\"]}]}.",
+            "Use 2 to 3 concise segments. Allowed kind values: 'paraphrase', 'quote', 'general'. Every 'paraphrase' or 'quote' segment MUST include exact verse_refs and passage_ids copied verbatim from Evidence.",
+          ].join(" "),
         },
         {
           role: "user",
-          content: `Language: ${params.lang}\nEvidence:\n${evidence}\nMessage:\n${params.message}`,
+          content: `Evidence:\n${evidence}\n\nUser question:\n${params.message}${retryNote}`,
         },
       ],
-      max_tokens: 600,
-    } as never)) as { response?: string };
+      max_tokens: 550,
+      temperature: 0.2,
+    } as never)) as { response?: unknown; usage?: { prompt_tokens?: number; completion_tokens?: number; neurons?: number } };
 
-    const parsed = JSON.parse(res.response ?? '{"segments":[]}') as { segments?: DraftSegment[] };
+    const usage = extractWorkersUsage(res);
+    const parsed = extractJsonObject<{ segments?: DraftSegment[] }>(res.response);
     return {
-      segments: parsed.segments ?? [],
-      usage: { input_tokens: 0, output_tokens: 0, reliable: false },
+      segments: Array.isArray(parsed?.segments) ? parsed.segments : [],
+      usage,
     };
   }
 
@@ -516,26 +587,32 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
     segments: DraftSegment[];
     bundles: VerseBundle[];
   }): Promise<SemanticValidationOutput> {
-    const res = (await this.ai.run(this.modelVersion as never, {
+    const compactEvidence = params.bundles.map((b) => ({
+      ref: b.ref,
+      passages: b.translations.map((t) => ({ id: t.id, text: t.text })),
+    }));
+
+    const res = (await this.ai.run(this.fastModel as never, {
       messages: [
         {
           role: "system",
-          content: "Validate every claim against the provided passages. Return JSON { results: [{ segment_id, accepted, verdict, reason }] }.",
+          content:
+            "You are a strict scripture grounding validator. Check whether each segment is faithfully supported by its cited Evidence passages without fabrication or contradiction. Return ONLY valid JSON: {\"results\":[{\"segment_id\":\"s1\",\"accepted\":true,\"verdict\":\"supported\",\"reason\":\"Grounded in cited passage\"}]}.",
         },
         {
           role: "user",
-          content: JSON.stringify({ segments: params.segments, bundles: params.bundles }),
+          content: JSON.stringify({ segments: params.segments, evidence: compactEvidence }),
         },
       ],
-      max_tokens: 180,
-    } as never)) as { response?: string };
+      max_tokens: 200,
+      temperature: 0,
+    } as never)) as { response?: unknown; usage?: { prompt_tokens?: number; completion_tokens?: number; neurons?: number } };
 
-    const parsed = JSON.parse(res.response ?? '{"results":[]}') as {
-      results?: SegmentValidationResult[];
-    };
+    const usage = extractWorkersUsage(res);
+    const parsed = extractJsonObject<{ results?: SegmentValidationResult[] }>(res.response);
     return {
-      results: parsed.results ?? [],
-      usage: { input_tokens: 0, output_tokens: 0, reliable: false },
+      results: Array.isArray(parsed?.results) ? parsed.results : [],
+      usage,
     };
   }
 }

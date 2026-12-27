@@ -175,10 +175,53 @@ function appendFeedbackControls(container: HTMLElement, lang: LangCode, corpusVe
   container.appendChild(row);
 }
 
+
+let currentTurnstileToken: string | undefined;
+const isLocalDevHost =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+(window as unknown as Record<string, unknown>).onGeetaTurnstileSuccess = (token: string) => {
+  currentTurnstileToken = token;
+};
+(window as unknown as Record<string, unknown>).onGeetaTurnstileExpired = () => {
+  currentTurnstileToken = undefined;
+};
+
+function initTurnstileMode(): void {
+  const widgetWrap = document.getElementById("turnstile-container");
+  const localWrap = document.getElementById("turnstile-local-wrap");
+  if (isLocalDevHost) {
+    if (widgetWrap) widgetWrap.hidden = true;
+    if (localWrap) localWrap.hidden = false;
+  } else {
+    if (widgetWrap) widgetWrap.hidden = false;
+    if (localWrap) localWrap.hidden = true;
+  }
+}
+
+function getTurnstileToken(): string | undefined {
+  if (isLocalDevHost) {
+    const turnstileBox = document.getElementById("turnstile-mock") as HTMLInputElement | null;
+    return turnstileBox?.checked ? "local-dev-turnstile-ok" : undefined;
+  }
+  if (currentTurnstileToken) return currentTurnstileToken;
+  const hiddenInput = document.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]');
+  return hiddenInput?.value || undefined;
+}
+
+function resetTurnstileWidget(): void {
+  currentTurnstileToken = undefined;
+  const ts = (window as unknown as { turnstile?: { reset?: () => void } }).turnstile;
+  if (!isLocalDevHost && ts?.reset) {
+    try { ts.reset(); } catch { /* ignore */ }
+  }
+}
+
 async function sendChatMessage(message: string): Promise<void> {
   const feed = document.getElementById("chat-feed")!;
   const sendBtn = document.getElementById("send-btn") as HTMLButtonElement;
-  const turnstileBox = document.getElementById("turnstile-mock") as unknown as HTMLInputElement;
+  const turnstileToken = getTurnstileToken();
 
   const userBubble = el("div", "turn-user", message);
   feed.appendChild(userBubble);
@@ -201,7 +244,7 @@ async function sendChatMessage(message: string): Promise<void> {
         message,
         lang: state.lang,
         history: state.history.slice(-6),
-        turnstile_token: turnstileBox.checked ? "local-dev-turnstile-ok" : undefined,
+        turnstile_token: turnstileToken,
       }),
     });
 

@@ -22,7 +22,7 @@ Rules and status meanings are in [CORPUS_AND_LICENSING](CORPUS_AND_LICENSING.md)
 | SRC-12 | Sivananda | None | `BLOCKED` | US and commercial status unresolved |
 | SRC-13 | Hindi translation gap | Hindi | `DISCOVERED` | Placeholder; see SRC-14 |
 | SRC-14 | Tilak, Hindi by Sapre, 1916 | Hindi translation | `EVIDENCE_PENDING` | Edition year, OCR quality, scope decision |
-| SRC-15 | Besant with Devanagari text, Natesan 1922 | Sanskrit text | `DISCOVERED` | Scan and text not inspected |
+| SRC-15 | Besant with Devanagari text, Natesan 1922 | Sanskrit & English translation | `APPROVED_FOR_INGESTION` | Ingested in `pd-besant-1922-v1` (701 verses, 1,402 passages); external legal/scholarly sign-off remains human review |
 
 ## SRC-04: GRETIL Sanskrit files
 
