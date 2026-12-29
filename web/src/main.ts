@@ -230,6 +230,8 @@ async function clearChat(): Promise<boolean> {
     // Storage is off, so nothing was kept.
   }
   byId("chat-feed").textContent = "";
+  // A question that failed waits in the box. It goes too.
+  byId<HTMLTextAreaElement>("chat-input").value = "";
   const toggle = document.getElementById("local-history-toggle") as HTMLInputElement | null;
   if (toggle) toggle.checked = false;
   const res = await fetch("/api/session/clear", { method: "POST" }).catch(() => null);

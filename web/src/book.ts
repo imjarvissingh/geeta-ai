@@ -63,6 +63,9 @@ function failed(home: HTMLElement, again: () => void): void {
 
 let further = 0;
 
+/** Each reading screen that opens gets a number. A slow answer for an earlier one is dropped. */
+let opened = 0;
+
 export async function showToday(home: HTMLElement, act: BookActions, step = 0): Promise<void> {
   further += step;
   const ref = dailyRef(new Date(), further);
@@ -72,7 +75,8 @@ export async function showToday(home: HTMLElement, act: BookActions, step = 0): 
     const leaf = renderLeaf(bundle, { ask: () => act.ask(ref) });
     leaf.classList.add("arrive");
     const more = el("div", "stack");
-    add(more, 
+    add(
+      more,
       button("btn btn-main", t("makeCard"), () => act.card(ref)),
       button("btn", t("another"), () => void showToday(home, act, 1).then(() => window.scrollTo(0, 0)))
     );
@@ -94,6 +98,7 @@ function row(words: HTMLElement[], onPress: () => void): HTMLButtonElement {
 
 /** The front of the book: search, the 18 chapters, then topics. */
 export function showContents(home: HTMLElement, act: BookActions): void {
+  opened++;
   home.textContent = "";
   home.appendChild(el("p", "", t("readSub")));
 
@@ -175,19 +180,21 @@ async function search(q: string, results: HTMLElement, act: BookActions): Promis
 }
 
 export async function showTopic(home: HTMLElement, index: number, act: BookActions): Promise<void> {
+  const mine = ++opened;
   home.textContent = t("loading");
   try {
     topics ??= getJson<{ concepts: ConceptNode[] }>("/api/browse/concepts").then((d) => d.concepts);
     const topic = (await topics)[index];
     if (!topic) return act.go("read");
     const verses = await Promise.all(topic.verses.map((v) => verseByRef(v.ref)));
+    if (mine !== opened) return;
     home.textContent = "";
     const title = el("h2", "section-title", (reading.lang === "hi" && topic.label_hi) || topic.label_en);
     home.appendChild(title);
     for (const b of verses) home.appendChild(renderLeaf(b, { card: () => act.card(b.ref) }));
   } catch {
     topics = null;
-    failed(home, () => void showTopic(home, index, act));
+    if (mine === opened) failed(home, () => void showTopic(home, index, act));
   }
 }
 
@@ -195,9 +202,11 @@ export async function showTopic(home: HTMLElement, index: number, act: BookActio
 export async function showChapter(home: HTMLElement, chapter: number, verse: number, act: BookActions): Promise<void> {
   const info = CHAPTERS[chapter - 1];
   if (!info) return act.go("read");
+  const mine = ++opened;
   if (!home.querySelector(".where")) home.textContent = t("loading");
   try {
     const verses = await chapterVerses(chapter);
+    if (mine !== opened) return;
     const at = Math.max(0, verses.findIndex((v) => v.verse_no === verse));
     const bundle = verses[at];
     if (!bundle) throw new Error("Empty chapter");
@@ -224,7 +233,8 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
     const pager = el("div", "pager");
     const before = verses[at - 1];
     const after = verses[at + 1];
-    add(pager, 
+    add(
+      pager,
       before ? button("btn", `← ${t("prev")}`, () => act.go(`read-${chapter}-${before.verse_no}`)) : el("span"),
       after
         ? button("btn btn-main", `${t("next")} →`, () => act.go(`read-${chapter}-${after.verse_no}`))
@@ -234,6 +244,6 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
     );
     add(home, where, leaf, pager);
   } catch {
-    failed(home, () => void showChapter(home, chapter, verse, act));
+    if (mine === opened) failed(home, () => void showChapter(home, chapter, verse, act));
   }
 }

@@ -235,6 +235,17 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: none.
 - Condition: a live check in each language before release. Review trigger: FEA-07, a deprecation notice, or any harmful live answer.
 
+## ADR-027: One look for young and old, taken from manuscripts
+
+- Date / status / owner: 2026-12-29 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner asked for a page that does not look made by AI, that Gen Z returns to and a 60-year-old uses without fear. The first page showed notices, settings, starters and the chat all at once, in English.
+- Alternatives: a repaint of the old page (rejected, the crowding was the problem); a dark devotional theme with pictures of Krishna (rejected, it would use AI or unlicensed images of a deity); streaks and rewards as in other Gita apps (rejected, UXR-06).
+- Decision: the direction in [DESIGN](DESIGN.md). The language is asked first. One question on the first screen, and four places after that. Verses only ever appear on a yellow leaf, and AI text never does. A verse for the day and a card to share are the reasons to return.
+- Consequences: language, text size, light or dark, and who answers are now kept in the browser (`geeta_ai_reading_v1`), so that nobody has to choose twice. That record never holds anything typed. The page's own words are now ours in three languages and need a fluent reader. Typefaces add about 100 to 320 KB on a first visit, depending on the language and screens opened.
+- Evidence: [DESIGN](DESIGN.md#checked-so-far). No real phone and no outside reader yet.
+- Supersedes: the direction paragraph of [UX_SPEC](UX_SPEC.md) v0.3, and the line in [KRISHNA_VOICE](KRISHNA_VOICE.md) that kept the voice choice in memory only.
+- Review trigger: findings from readers over 60, or a complaint about the picture.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

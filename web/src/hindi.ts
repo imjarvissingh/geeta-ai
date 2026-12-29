@@ -68,7 +68,7 @@ export async function fillHindi(slot: HTMLElement, verseId: string): Promise<boo
     const view = await hindiMeaning(verseId);
     slot.textContent = "";
     if (!view) return false;
-    slot.appendChild(el("p", "leaf-mean", view.text)).lang = "hi";
+    slot.appendChild(el("p", view.credit ? "leaf-mean" : "leaf-src", view.text)).lang = "hi";
     if (!view.credit) return false;
     const src = el("p", "leaf-src", "हिन्दी अर्थ: ");
     add(src, link(view.credit.verseUrl, view.credit.attribution.replace(/^.*from /, "")), ", ", link(view.credit.licenceUrl, view.credit.licence));

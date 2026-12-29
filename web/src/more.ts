@@ -75,7 +75,8 @@ export function showMore(home: HTMLElement, act: MoreActions): void {
   clear.id = "clear-session-btn";
   add(privacy, clear, done);
 
-  add(home, 
+  add(
+    home,
     choices("textSize", "size", [["m", t("sizeM")], ["l", t("sizeL")], ["xl", t("sizeXl")]], s.size, (size) => act.change({ size })),
     language,
     choices("look", "look", [["auto", t("lookAuto")], ["light", t("lookLight")], ["dark", t("lookDark")]], s.look, (look) => act.change({ look })),

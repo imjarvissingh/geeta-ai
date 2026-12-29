@@ -8,7 +8,7 @@ The owner chose that the AI answers as Krishna, so that asking feels like Arjuna
 
 1. **His real words.** One or two verse cards, headed "Krishna's own words to Arjuna, from the Gita". They come from the stored text, never from the model.
 2. **The voice.** A separate card under a label that stays in place: "AI voice based on the Gita · not Lord Krishna's own words", in the language of the answer.
-3. **A choice.** "Who answers" offers Krishna's voice or the plain guide at any time. The choice is kept in memory only. Words in a message cannot switch the voice on.
+3. **A choice.** "Who answers" offers Krishna's voice or the plain guide at any time. The choice is kept in the browser with the other reading settings (ADR-027). Words in a message cannot switch the voice on.
 
 No verse of Krishna's own counsel on screen means no voice. If no checked segment rests on such a verse, the voice is withheld.
 

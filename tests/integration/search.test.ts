@@ -58,20 +58,21 @@ describe("Verse Browser search", () => {
 
 describe("Search results on the page", () => {
   const resultFor = async (reply: Response) => {
-    const page = await openPage(async () => reply);
+    const page = await openPage(async () => reply.clone());
+    await page.go("read");
     page.$("search-input").value = "anger";
-    page.$("search-form").fire("submit");
+    page.$("read-body").all("form")[0]!.fire("submit");
     await settle();
     return page.$("search-results").textContent;
   };
 
   it("does not call an outage an empty result", async () => {
-    expect(await resultFor(Response.json({ error: { code: "UNAVAILABLE" } }, { status: 503 }))).toBe("Search is unavailable right now.");
+    expect(await resultFor(Response.json({ error: { code: "UNAVAILABLE" } }, { status: 503 }))).toContain("could not open");
   });
 
   it("does not talk about test data", async () => {
     const text = await resultFor(Response.json({ results: [] }));
-    expect(text).toContain("No matching verses found");
+    expect(text).toContain("No verse has that word");
     expect(text).not.toContain("synthetic");
   });
 });

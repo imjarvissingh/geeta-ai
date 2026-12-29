@@ -68,7 +68,7 @@ function scripted(script: Script): AIProviderPort {
       const usage = { neurons: 1 };
       if (input.text) return { data: [new Array(1024).fill(0.01)], usage };
       const [system, user] = input.messages!.map((m) => m.content) as [string, string];
-      if (system.includes("safety classifier")) return { response: { level: "ordinary", uncertain: false, reason_code: "OK" }, usage };
+      if (system.toLowerCase().includes("safety classifier")) return { response: { level: "ordinary", uncertain: false, reason_code: "OK" }, usage };
       script.seen?.push({ model, system, user });
       if (system.startsWith("You sort messages")) {
         if (script.topic === "stall") return new Promise(() => {});
