@@ -10,6 +10,7 @@ import { LocalMockTurnstileVerifier } from "../../src/worker/chat-orchestrator.j
 import { routeRequest } from "../../src/worker/router.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import type { ParsedSseMessage, VerseBundle } from "../../src/shared/types.js";
+import { SAFETY_PROMPT } from "../../src/ai/safety-check.js";
 import { KRISHNA_VOICE_LABEL } from "../../src/voice/copy.js";
 import { buildPublicCorpus } from "../helpers/public-corpus.js";
 
@@ -68,7 +69,7 @@ function scripted(script: Script): AIProviderPort {
       const usage = { neurons: 1 };
       if (input.text) return { data: [new Array(1024).fill(0.01)], usage };
       const [system, user] = input.messages!.map((m) => m.content) as [string, string];
-      if (system.toLowerCase().includes("safety classifier")) return { response: { level: "ordinary", uncertain: false, reason_code: "OK" }, usage };
+      if (system === SAFETY_PROMPT) return { response: { level: "ordinary", uncertain: false, reason_code: "OK" }, usage };
       script.seen?.push({ model, system, user });
       if (system.startsWith("You sort messages")) {
         if (script.topic === "stall") return new Promise(() => {});
