@@ -57,7 +57,8 @@ export type WarningCode =
   | "GUIDANCE_UNAVAILABLE"
   | "PARTIAL_GUIDANCE"
   | "SINGLE_TRADITION"
-  | "NO_RELEVANT_VERSE";
+  | "NO_RELEVANT_VERSE"
+  | "SUPPORT_AVAILABLE";
 
 export type ChatOutcome = "complete" | "partial" | "support" | "cards_only" | "no_evidence";
 export type StatusStage = "searching" | "reflecting" | "checking";

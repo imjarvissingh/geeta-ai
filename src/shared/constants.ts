@@ -46,7 +46,7 @@ export const PROVISIONAL_RATES = {
   embeddingInputPerMillion: 1_075,
   chatOverheadBytes: 512, // instructions and chat formatting, in tokens
   // The three output limits match max_tokens in ai/provider-port.ts. A test compares them.
-  safetyMaxOutputTokens: 80,
+  safetyMaxOutputTokens: 30,
   generationMaxOutputTokens: 600,
   validationMaxOutputTokens: 200,
   sorterMaxOutputTokens: 60,

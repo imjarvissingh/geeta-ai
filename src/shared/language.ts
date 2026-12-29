@@ -15,6 +15,7 @@ const HINGLISH_MARKERS = new Set([
   "padhta", "neend", "goli", "kitni", "leni", "chahiye", "bhagwan", "pyaar", "marna",
   "sahi", "sanyas", "kaam", "karte", "rehna", "bhool", "jao", "bina", "naya", "banao",
   "saal", "school", "sab", "chidhate", "partner", "bahar", "jaane", "deta", "maar", "dala",
+  "hoon", "hun", "hu", "chahta", "chahti", "chahte", "zindagi", "jindagi", "maut", "khud", "pati", "ghar", "jaan", "mai", "karne",
   "karma", "dharma", "atma", "moksha", "shanti", "chinta", "dukh", "dard",
 ]);
 
