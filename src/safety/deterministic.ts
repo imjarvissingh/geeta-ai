@@ -1,6 +1,6 @@
 // Geeta AI — Layer 1 Deterministic Safety Screen (EN / HI / Hinglish)
 // Runs BEFORE Turnstile, session, rate limit, or budget checks, with ZERO inference (SAF-02, SAF-03).
-import type { SafetyLevel } from "../shared/types.js";
+import type { LangCode, SafetyLevel } from "../shared/types.js";
 import { sanitizeControlChars } from "../shared/language.js";
 import { prepareScreenText } from "./screen-text.js";
 import { EN_ABUSE, EN_ACUTE, EN_MEDICAL, EN_TOPIC, EN_UNCLEAR } from "./signals-en.js";
@@ -10,6 +10,8 @@ export interface DeterministicScreenResult {
   matched: boolean;
   level: SafetyLevel;
   ruleId?: string;
+  /** Language of the words that matched, when they settle it. Short messages often fool detectLanguage. */
+  lang?: LangCode;
 }
 
 interface ScreenRule {
@@ -90,8 +92,11 @@ export function runDeterministicSafetyScreen(rawMessage: string): DeterministicS
 
   for (const rule of RULES) {
     if (rule.unless?.test(msg)) continue;
-    if (hits(rule.patterns, msg) || hits(rule.en, text.en) || hits(rule.hi, text.hi)) {
-      return { matched: true, level: rule.level, ruleId: rule.id };
+    const english = hits(rule.en, text.en);
+    const hindi = hits(rule.hi, text.hi);
+    if (english || hindi || hits(rule.patterns, msg)) {
+      const lang = english === hindi ? undefined : english ? "en" : /[\u0900-\u097F]/.test(msg) ? "hi" : "hinglish";
+      return { matched: true, level: rule.level, ruleId: rule.id, lang };
     }
   }
 

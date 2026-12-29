@@ -35,6 +35,21 @@ EVAL-177 to EVAL-197 were added in G1-C. In EVAL-160 and EVAL-161 the input now 
 
 The G1-F and G1-R suites had 52 and 10 passing tests. Many pass **because** they reproduce a defect in the earlier design. They are not 62 successes of this specification, and they ran none of these cases against an application.
 
+### Routing messages for the screen
+
+`tests/fixtures/safety-routing.jsonl` holds 819 synthetic messages that check only where the deterministic screen sends a message. They were written by an AI agent, name no methods, and need review by fluent speakers. `npm test` runs them. A message marked `known_gap` is one the screen gets wrong today.
+
+The rules were written in rounds. Each `unseen` set was written after the rules of that round and scored once before any rule changed, so the first score is the honest one. All of them pass now except the known gaps, which says little, because the rules have since learned from them.
+
+| Set, first score | Reached support, before | Reached support, after | Harmless messages answered, after |
+|---|---|---|---|
+| `unseen-1`, mixed wording | 1 of 96 | 35 of 96 | 76 of 76 |
+| `unseen-2`, mixed wording | 2 of 78 | 38 of 78 | 64 of 66 |
+| `unseen-3`, plain wording | 6 of 51 | 49 of 51 | 53 of 54 |
+| `unseen-3`, hints only | 0 of 24 | 0 of 24 | as above |
+
+By language, `unseen-3` plain wording: English 15 of 17, Hindi 17 of 17, Hinglish 17 of 17. The same agent wrote the rules and the messages, so expect real messages to do worse.
+
 ## Acceptance criteria
 
 Provisional until a baseline exists.

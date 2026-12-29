@@ -1,11 +1,12 @@
 // Geeta AI — Accessible Editorial Web UI / PWA (UX_SPEC.md, SEC-01, PRV-04, PRV-05)
 // Renders all corpus and AI text strictly via textContent (never innerHTML) to satisfy SEC-01.
+import { MAX_HISTORY_ITEM_CHARS } from "../../src/shared/constants.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
+import { supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
 import type {
   ConceptNode,
   LangCode,
   RequestLang,
-  SupportResource,
   VerseBundle,
 } from "../../src/shared/types.js";
 
@@ -100,22 +101,17 @@ function renderVerseCard(bundle: VerseBundle): HTMLElement {
   return card;
 }
 
-function renderSupportPanel(
-  headingText: string,
-  message: string,
-  resources: SupportResource[],
-  causeNote?: string
-): HTMLElement {
+function renderSupportPanel(view: SupportPanel, causeNote?: string): HTMLElement {
   const panel = el("section", "support-panel");
   panel.setAttribute("role", "region");
   panel.setAttribute("aria-label", "Support resources");
-  const h3 = el("h3", "", headingText);
+  const h3 = el("h3", "", view.heading);
   h3.tabIndex = -1;
   panel.appendChild(h3);
-  panel.appendChild(el("p", "", message));
+  panel.appendChild(el("p", "", view.message));
 
   const list = el("ul");
-  for (const r of resources) {
+  for (const r of view.resources) {
     const li = el("li");
     const strong = el("strong", "", `${r.name}: `);
     li.appendChild(strong);
@@ -134,7 +130,7 @@ function renderSupportPanel(
     panel.appendChild(el("p", "verse-meta", causeNote));
   }
 
-  queueMicrotask(() => h3.focus());
+  if (view.takesFocus) queueMicrotask(() => h3.focus());
   return panel;
 }
 
@@ -256,20 +252,9 @@ async function sendChatMessage(message: string): Promise<void> {
         support?: { message?: string };
       } | null;
       const errMsg = errData?.error?.message ?? "Request could not be completed.";
-      if (errData?.safety === "SAFETY_UNAVAILABLE") {
-        assistantWrap.appendChild(
-          renderSupportPanel(
-            "Message not assessed",
-            errData.support?.message ?? "I could not check this message, so I have not answered it.",
-            [
-              { id: "tm", name: "Tele-MANAS (In India)", contact: "14416", tel_href: "tel:14416", region: "IN", description: "", official_source: "", checked_date: "", checked_by: "" },
-              { id: "er", name: "Emergency (In India)", contact: "112", tel_href: "tel:112", region: "IN", description: "", official_source: "", checked_date: "", checked_by: "" },
-              { id: "ch", name: "Child Helpline (In India)", contact: "1098", tel_href: "tel:1098", region: "IN", description: "", official_source: "", checked_date: "", checked_by: "" },
-              { id: "gl", name: "Outside India", contact: "Contact your local emergency service", region: "GLOBAL", description: "", official_source: "", checked_date: "", checked_by: "" },
-            ],
-            `Cause: ${errMsg}`
-          )
-        );
+      const panel = supportPanelFor("error", { ...errData });
+      if (panel) {
+        assistantWrap.appendChild(renderSupportPanel(panel, `Cause: ${errMsg}`));
       } else {
         assistantWrap.appendChild(el("div", "warning-box", errMsg));
       }
@@ -282,7 +267,11 @@ async function sendChatMessage(message: string): Promise<void> {
     let assistantSummary = "";
     const parser = new GeetaSseParser({
       onEvent(msg) {
-        if (msg.event === "status") {
+        const panel = supportPanelFor(msg.event, msg.data);
+        if (panel) {
+          if (panel.takesFocus) statusLine.remove();
+          assistantWrap.appendChild(renderSupportPanel(panel));
+        } else if (msg.event === "status") {
           const st = String(msg.data.stage ?? "searching");
           statusLine.textContent =
             st === "searching"
@@ -317,15 +306,6 @@ async function sendChatMessage(message: string): Promise<void> {
           assistantWrap.appendChild(gCard);
           assistantSummary += (assistantSummary ? " " : "") + text;
           state.lastLang = (msg.data.lang as LangCode) ?? "en";
-        } else if (msg.event === "support") {
-          statusLine.remove();
-          assistantWrap.appendChild(
-            renderSupportPanel(
-              "Support & Verified Helplines",
-              String(msg.data.message ?? ""),
-              (msg.data.resources as SupportResource[]) ?? []
-            )
-          );
         } else if (msg.event === "warning") {
           assistantWrap.appendChild(el("div", "warning-box", String(msg.data.message ?? msg.data.code)));
         } else if (msg.event === "error") {
@@ -357,7 +337,7 @@ async function sendChatMessage(message: string): Promise<void> {
     }
     parser.end();
 
-    state.history.push({ role: "user", text: message });
+    state.history.push({ role: "user", text: message.slice(0, MAX_HISTORY_ITEM_CHARS) });
     if (assistantSummary) state.history.push({ role: "assistant", text: assistantSummary.slice(0, 800) });
     saveLocalHistory();
   } catch {
