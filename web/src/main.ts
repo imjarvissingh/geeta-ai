@@ -10,8 +10,8 @@ import type {
   VerseBundle,
   VoiceId,
 } from "../../src/shared/types.js";
-import { verseSetAside } from "../../src/voice/verses.js";
 import { readsHindi } from "../../src/shared/hindi-meanings.js";
+import { verseSetAside } from "../../src/voice/verses.js";
 import { quoteNoteFor } from "../../src/shared/quoted-speech.js";
 import { hindiSlot, setHindiReader } from "./hindi.js";
 
@@ -62,8 +62,18 @@ function saveLocalHistory(): void {
 
 /** Who speaks the verse, and whose words they are when the speaker is quoting someone. */
 function appendSpeaker(card: HTMLElement, verseId: string, speaker: string | null): void {
-  if (speaker) card.appendChild(el("div", "verse-meta", `Speaker: ${speaker}`));
   const quote = quoteNoteFor(verseId);
+  const [, chapter, verse] = verseId.split("-").map(Number);
+  const repeating = !quote && verseSetAside({ chapter: chapter ?? 0, verse_no: verse ?? 0 }) === "quoting_others";
+  if (speaker) {
+    const who =
+      speaker !== "Krishna" || quote
+        ? `Spoken by ${speaker}`
+        : repeating
+        ? "Krishna is repeating what others say here. This is not his own advice."
+        : "Krishna's own words to Arjuna, from the Gita";
+    card.appendChild(el("div", "verse-speaker", who));
+  }
   if (quote) card.appendChild(el("p", "quote-note", quote.en));
 }
 
@@ -71,19 +81,7 @@ function renderVerseCard(bundle: VerseBundle): HTMLElement {
   const card = el("article", "verse-card");
   card.appendChild(el("span", "badge-label", `Verified scripture · ${bundle.ref} (${bundle.scheme})`));
 
-<<<<<<< HEAD
-  if (bundle.speaker) {
-    const quoting = bundle.speaker === "Krishna" && verseSetAside(bundle) === "quoting_others";
-    const who = quoting
-      ? "Krishna is repeating what others say here. This is not his own advice."
-      : bundle.speaker === "Krishna"
-      ? "Krishna's own words to Arjuna, from the Gita"
-      : `Spoken by ${bundle.speaker}`;
-    card.appendChild(el("div", "verse-speaker", who));
-  }
-=======
   appendSpeaker(card, bundle.verse_id, bundle.speaker);
->>>>>>> origin/jarvis/project-thread-wwxngk
   if (bundle.sanskrit) {
     const p = el("p", "verse-sanskrit devanagari", bundle.sanskrit.text);
     p.lang = "sa";

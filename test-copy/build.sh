@@ -2,7 +2,11 @@
 # Checks the merged drafts, then builds the test copy into test-copy/built/ with a list of file fingerprints.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-npm run typecheck && npm test && npm run eval && npm run check:docs
+! git grep -nE "^(<<<<<<<|>>>>>>>) " || { echo "Unsettled clash"; exit 1; }
+npm run typecheck
+npm test
+npm run eval
+npm run check:docs
 rm -rf test-copy/built
 npx vite build -c test-copy/vite.config.ts
 npx esbuild test-copy/worker.ts --bundle --format=esm --target=es2022 --minify-syntax --minify-whitespace --outfile=test-copy/built/worker.js
