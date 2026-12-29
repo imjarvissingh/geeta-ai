@@ -72,7 +72,7 @@ export default {
       vectorIndex,
       turnstile,
       chatConfigured: live !== null,
-      checkAddressLimit: (req) => withinAddressLimit(req, env.ADDRESS_LIMITER),
+      checkAddressLimit: (req, purpose) => withinAddressLimit(req, env.ADDRESS_LIMITER, purpose),
       sessionSecret: live?.sessionSecret ?? crypto.randomUUID(),
       pricingConfig: live?.pricing ?? { modelVersion: ai.modelVersion, reasoningBilling: "unknown" },
       guidedCapMilli,

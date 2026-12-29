@@ -14,6 +14,7 @@ import {
   logAllowListed,
   readBoundedRawBody,
   validateFeedbackRequest,
+  validateHindiReport,
   validateSearchRequest,
   verifySessionCookie,
 } from "./security.js";
@@ -205,6 +206,43 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
         status: 503,
         code: "UNAVAILABLE",
         message: "Search is temporarily unavailable.",
+        requestId,
+      });
+    }
+  }
+
+  // POST /api/verses/report — "This Hindi looks wrong". Needs no session and stores nothing about the person.
+  if (path === "/api/verses/report" && method === "POST") {
+    if (deps.checkAddressLimit && !(await deps.checkAddressLimit(request, "report"))) {
+      return jsonErrorResponse({
+        status: 429,
+        code: "RATE_LIMITED",
+        message: "Too many reports. Try again in a minute.",
+        retry_after_s: 60,
+        requestId,
+      });
+    }
+    const raw = await readBoundedRawBody(request);
+    let body: unknown;
+    try {
+      body = raw.ok ? JSON.parse(raw.text) : undefined;
+    } catch {
+      body = undefined;
+    }
+    const report = validateHindiReport(body);
+    try {
+      if (!report.ok || !(await deps.corpus.loadBundle(report.verseId))) {
+        return jsonErrorResponse({ status: 400, code: "INVALID_INPUT", message: "Invalid report.", requestId });
+      }
+      await deps.ops.recordHindiReport(utcDayString((deps.nowMs ?? Date.now)()), report.verseId);
+      const headers = new Headers();
+      applySecurityHeaders(headers, requestId, "no-store");
+      return new Response(null, { status: 204, headers });
+    } catch {
+      return jsonErrorResponse({
+        status: 503,
+        code: "UNAVAILABLE",
+        message: "The report could not be saved.",
         requestId,
       });
     }

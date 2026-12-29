@@ -35,16 +35,6 @@ export interface HindiMeaningView {
   text: string;
   notes: string[];
   credit?: { attribution: string; verseUrl: string; licence: string; licenceUrl: string };
-  /** Opens a report with the verse filled in. Nothing is stored by the app. */
-  reportUrl?: string;
-}
-
-const REPORT_PAGE = "https://github.com/imjarvissingh/geeta-ai/issues/new";
-
-function reportUrl(ref: string): string {
-  const title = `हिन्दी अर्थ में गलती: श्लोक ${ref}`;
-  const body = `श्लोक ${ref} के हिन्दी अर्थ में क्या गलत है?\n\n\n(यह सबको दिखेगा। अपनी निजी जानकारी न लिखें।)`;
-  return `${REPORT_PAGE}?${new URLSearchParams({ title, body })}`;
 }
 
 export const HINDI_LABEL = "हिन्दी अर्थ · आज की भाषा में";
@@ -70,7 +60,6 @@ export function hindiMeaningFor(file: HindiMeaningsFile, verseId: string): Hindi
       licence: file.licence,
       licenceUrl: file.licence_url,
     },
-    reportUrl: reportUrl(entry.source_ref),
   };
 }
 

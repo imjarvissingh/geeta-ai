@@ -227,6 +227,16 @@ export function validateSearchRequest(
   return { ok: true, value: { v: 1, q: obj.q, limit } };
 }
 
+/** Only a verse ID and the language. No text can get in (PRV-06). */
+export function validateHindiReport(raw: unknown): { ok: true; verseId: string } | { ok: false } {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ok: false };
+  const obj = raw as Record<string, unknown>;
+  if (hasUnknownKeys(obj, new Set(["v", "verse_id", "lang"]))) return { ok: false };
+  if (obj.v !== CONTRACT_VERSION || obj.lang !== "hi") return { ok: false };
+  if (typeof obj.verse_id !== "string" || !/^[A-Z0-9-]{1,16}$/.test(obj.verse_id)) return { ok: false };
+  return { ok: true, verseId: obj.verse_id };
+}
+
 export function validateFeedbackRequest(
   raw: unknown
 ): { ok: true; value: FeedbackRequest } | { ok: false; reason: string } {

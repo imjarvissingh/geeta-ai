@@ -112,7 +112,7 @@ Rules and status meanings are in [CORPUS_AND_LICENSING](CORPUS_AND_LICENSING.md)
 - Attribution: "Bhagavad Gita verse data from readgita.com", linked, with the licence.
 - Not stated by the source: whether a Gita scholar checked the Hindi, and whether AI helped to write it. The site describes its own proofreading pass in December 2026 and says nine Hindi meanings were corrected to follow Besant's English, 4.32 and 11.32 among them.
 - Permitted use proposed: display beside the verse with credit and a label. Not ingestion, not search, not evidence for AI answers.
-- Matching: 700 of the app's 701 verses, paired by their Sanskrit and confirmed by Besant's English. Unmatched: `BG-13-01`, Arjuna's opening question in chapter 13, which 700-verse editions leave out. The Hindi of 93 verses is held back, because an AI reading doubted it and no scholar has checked it.
+- Matching: 700 of the app's 701 verses, paired by their Sanskrit and confirmed by Besant's English. Unmatched: `BG-13-01`, Arjuna's opening question in chapter 13, which 700-verse editions leave out. The Hindi of 106 verses is held back, because an AI reading doubted it and no scholar has checked it.
 - Outstanding: owner sign-off. No scholar has done the check in [HINDI_REVIEW](HINDI_REVIEW.md).
 
 ## Sources kept blocked

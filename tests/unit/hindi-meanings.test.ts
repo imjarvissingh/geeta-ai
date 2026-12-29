@@ -73,29 +73,24 @@ describe("What a Hindi reader sees", () => {
     expect(hindiMeaningFor({ ...file, review_status: "reviewed" }, "BG-02-47")!.notes.join(" ")).not.toContain(unchecked);
   });
 
-  it("offers a way to report a mistake that already names the verse", () => {
-    const url = new URL(hindiMeaningFor(file, "BG-13-02")!.reportUrl!);
-    expect(url.searchParams.get("title")).toMatch(/श्लोक 13\.1$/);
-    expect(url.searchParams.get("body")).toContain("निजी जानकारी न लिखें");
-  });
-
-  it("does not ship or show the Hindi of any verse in parts 1 to 4 of the review list", () => {
+  it("does not ship or show the Hindi of any verse in parts 1 to 5 of the review list", () => {
     const list = readFileSync(resolve(process.cwd(), "docs/HINDI_REVIEW.md"), "utf8");
     const doubted = new Set<string>();
-    for (const row of list.slice(list.indexOf("## 1."), list.indexOf("## 5.")).matchAll(/^\| ([\d., to]+) \|/gm)) {
+    for (const row of list.slice(list.indexOf("## 1."), list.indexOf("## 6.")).matchAll(/^\| ([\d., to]+) \|/gm)) {
       for (const range of row[1]!.split(", ")) {
         const [first, last = first] = range.split(" to ") as [string, string?];
         const [chapter, from] = first.split(".");
         for (let v = Number(from); v <= Number(last.split(".")[1]); v++) doubted.add(`${chapter}.${v}`);
       }
     }
-    expect(doubted.size).toBe(93);
+    expect(doubted.size).toBe(106);
+    expect(file.meanings).toHaveLength(594);
     expect(file.withheld.map((w) => w.source_ref).sort()).toEqual([...doubted].sort());
     for (const w of file.withheld) {
       expect(file.meanings.some((m) => m.verse_id === w.verse_id)).toBe(false);
       const view = hindiMeaningFor(file, w.verse_id)!;
       expect(view.text).toContain("पूरा भरोसा नहीं");
-      expect(view.credit ?? view.reportUrl).toBeUndefined();
+      expect(view.credit).toBeUndefined();
     }
   });
 

@@ -14,7 +14,7 @@ const MIN_LIKENESS = 0.75;
 
 /**
  * Source verses whose Hindi is held back, because no scholar has checked it and at least one of two AI readings doubted it.
- * They are parts 1 to 4 of docs/HINDI_REVIEW.md, and a test keeps the two the same. Take a verse out of both only when a
+ * They are parts 1 to 5 of docs/HINDI_REVIEW.md, and a test keeps the two the same. Take a verse out of both only when a
  * reader's answer is recorded there.
  */
 const WITHHELD: [refs: string, reason: string][] = [
@@ -24,6 +24,7 @@ const WITHHELD: [refs: string, reason: string][] = [
   ["1.10 2.59 3.15 3.19 5.14-5.17 5.24 6.7 6.27 8.9 10.6", "Schools read the Sanskrit differently, and the Hindi picks one."],
   ["13.2 13.12 13.30 14.2 14.26 15.7 15.16-15.18 17.27 18.53 18.54", "Schools read the Sanskrit differently, and the Hindi picks one."],
   ["1.23 2.9 2.53 2.64 2.65 3.9 3.37 4.18 9.21 12.15 17.8 18.14 18.24 18.73", "A word in the Hindi may miss the sense."],
+  ["1.36 3.28 5.9 8.15 10.34 11.25 11.31 11.44 11.45 14.23 17.24 18.16 18.55", "Stiff Hindi, meaning right."],
 ];
 
 const withheldReasons = new Map<string, string>();
