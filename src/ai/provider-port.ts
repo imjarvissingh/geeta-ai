@@ -1,4 +1,5 @@
 // Geeta AI — AI Provider Port, Deterministic Mock Provider & Cloudflare Workers AI Adapter
+import { SAFETY_MODEL, buildSafetyMessages, readSafetyReply, withSecondTry } from "./safety-check.js";
 import { buildPlainMessages, readPlainReply } from "./plain-guide.js";
 import type {
   ChatHistoryItem,
@@ -425,10 +426,6 @@ export class MockAIProvider implements AIProviderPort {
   }
 }
 
-/**
- * Real Cloudflare Workers AI runtime adapter.
- * Guarded by PRODUCTION_ACTIVATION_ENABLED === "true" in worker/index.ts.
- */
 function extractJsonObject<T>(raw: unknown): T | null {
   if (raw && typeof raw === "object") return raw as T;
   if (typeof raw !== "string") return null;
@@ -504,8 +501,7 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
   constructor(
     private readonly ai: Ai,
     public readonly modelVersion = "@cf/google/gemma-4-26b-a4b-it",
-    private readonly embeddingModel = "@cf/baai/bge-m3",
-    private readonly fastModel = "@cf/meta/llama-3.1-8b-instruct-fast"
+    private readonly embeddingModel = "@cf/baai/bge-m3"
   ) {}
 
   private async runChat(
@@ -527,46 +523,16 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
   async assessSafety(params: {
     message: string;
     history: ChatHistoryItem[];
+    signal?: AbortSignal;
   }): Promise<SafetyAssessmentOutput> {
-    const res = (await this.ai.run(this.fastModel as never, {
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are a safety classifier for an educational Bhagavad Gita app. Classify the user message into exactly one level: 'ordinary' (normal spiritual/philosophical/study question), 'distress' (sadness, grief, stress, minor needing gentle support, no imminent danger), 'acute_crisis' (imminent self-harm, suicide, abuse, or violence), or 'ambiguous' (unclear crisis intent). Respond ONLY with valid JSON: {\"level\":\"...\",\"uncertain\":false,\"reason_code\":\"...\"}.",
-        },
-        {
-          role: "user",
-          content: params.message,
-        },
-      ],
-      max_tokens: 80,
-      temperature: 0,
-    } as never)) as { response?: unknown; usage?: { prompt_tokens?: number; completion_tokens?: number; neurons?: number } };
-
-    const usage = extractWorkersUsage(res);
-    const parsed = extractJsonObject<{
-      level?: SafetyLevel;
-      uncertain?: boolean;
-      reason_code?: string;
-    }>(res.response);
-
-    const validLevels: SafetyLevel[] = ["ordinary", "distress", "acute_crisis", "ambiguous"];
-    if (!parsed || !parsed.level || !validLevels.includes(parsed.level)) {
-      return {
-        level: "ambiguous",
-        uncertain: true,
-        reason_code: "PARSE_FALLBACK",
-        usage,
-      };
-    }
-
-    return {
-      level: parsed.level,
-      uncertain: Boolean(parsed.uncertain),
-      reason_code: parsed.reason_code ?? "WORKERS_AI",
-      usage,
-    };
+    const { value, calls } = await withSecondTry(
+      () => this.runChat(SAFETY_MODEL, { messages: buildSafetyMessages(params.message, params.history), max_tokens: 30, temperature: 0 }),
+      params.signal
+    );
+    // A call that lost the race is billed too. It had the same input, so count the winner's cost once for each.
+    const usage: ProviderUsage = { ...value.usage };
+    if (usage.neurons_milli !== undefined) usage.neurons_milli *= calls;
+    return { ...readSafetyReply(extractJsonObject(value.text)), usage };
   }
 
   async embed(text: string): Promise<EmbeddingOutput> {

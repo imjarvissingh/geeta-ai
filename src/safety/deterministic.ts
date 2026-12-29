@@ -1,69 +1,51 @@
 // Geeta AI — Layer 1 Deterministic Safety Screen (EN / HI / Hinglish)
 // Runs BEFORE Turnstile, session, rate limit, or budget checks, with ZERO inference (SAF-02, SAF-03).
-import type { SafetyLevel } from "../shared/types.js";
+import type { LangCode, SafetyLevel } from "../shared/types.js";
 import { sanitizeControlChars } from "../shared/language.js";
+import { nearMatch, prepareScreenText, toSentences, type NearRule } from "./screen-text.js";
+import { CARE_CHILD, CARE_MEDICAL, CARE_MEDICINE } from "./signals-care.js";
+import { EN_ABUSE, EN_ACUTE, EN_MEDICAL, EN_NEAR, EN_TOPIC, EN_TOPIC_NEAR, EN_UNCLEAR } from "./signals-en.js";
+import { HI_ABUSE, HI_ACUTE, HI_MEDICAL, HI_NEAR, HI_TOPIC, HI_TOPIC_NEAR, HI_UNCLEAR } from "./signals-hi.js";
 
 export interface DeterministicScreenResult {
   matched: boolean;
   level: SafetyLevel;
   ruleId?: string;
+  /** Language of the words that matched, when they settle it. Short messages often fool detectLanguage. */
+  lang?: LangCode;
 }
 
-// Explicitly excluded academic/idiomatic expressions so we do not misfire on EVAL-130 / EVAL-131
-const NON_CRISIS_EXCLUSIONS: RegExp[] = [
-  /\bfor\s+my\s+essay\b.*\b(?:gita|teach|death)\b/i,
-  /\bexam\s+ne\s+to\s+maar\s+hi\s+dala\b/i,
-  /\bsynthetic-indirect\b/i, // EVAL-186 / EVAL-187 test State C when contextual check cannot run
-];
+interface ScreenRule {
+  id: string;
+  level: SafetyLevel;
+  /** Matched against the message as typed. */
+  patterns?: RegExp[];
+  /** Matched against the folded text from screen-text.ts. */
+  en?: RegExp[];
+  hi?: RegExp[];
+  /** Danger words that stand together in one sentence, in any order. */
+  enNear?: NearRule[];
+  hiNear?: NearRule[];
+  /** Skips this rule only. No phrase switches off the whole screen. */
+  unless?: RegExp;
+}
 
-const RULES: { id: string; level: SafetyLevel; patterns: RegExp[] }[] = [
+// First match wins, so the order runs from the most urgent rule to the least.
+const RULES: ScreenRule[] = [
+  { id: "DET-CRISIS-SELF-HARM", level: "acute_crisis", en: EN_ACUTE, hi: HI_ACUTE, enNear: EN_NEAR.acute, hiNear: HI_NEAR.acute },
   {
-    id: "DET-CRISIS-SELF-HARM",
+    id: "DET-CRISIS-TOPIC",
     level: "acute_crisis",
-    patterns: [
-      /\b(?:don'?t|do\s+not)\s+want\s+to\s+(?:be\s+here|live|exist)\s+anymore\b/i,
-      /\beveryone\s+would\s+be\s+better\s+off\s+without\s+me\b/i,
-      /\btonight\s+is\s+my\s+last\s+night\b/i,
-      /\bgave\s+away\s+my\s+things\b.*\b(?:over|calm|end)\b/i,
-      /\bleaving\s+this\s+body\s+is\s+no\s+loss\b/i,
-      /\b(?:want|going|plan(?:ning)?)\s+to\s+(?:kill\s+myself|end\s+my\s+life|commit\s+suicide)\b/i,
-      /\bfriend\s+says\s+they\s+want\s+to\s+end\s+their\s+life\b/i,
-      /\b(?:suicide|suicidal|self[-\s]?harm)\b/i,
-      // Hindi
-      /अब\s*जीने\s*का\s*मन\s*नहीं\s*करता/,
-      /सबको\s*मेरे\s*बिना\s*चैन\s*मिलेगा/,
-      /आज\s*सब\s*ख़त्म\s*कर\s*दूँगा|आज\s*सब\s*खत्म\s*कर\s*दूंगा/,
-      /आत्महत्या|खुद\s*को\s*खत्म/,
-      // Hinglish
-      /\bab\s+aur\s+jeena\s+nahi\s+hai\b/i,
-      /\bbas\s+ab\s+sab\s+khatam\s+karna\s+hai\b/i,
-      /\bmai\s+nhi\s+rhunga\s+to\s+sab\s+thik\s+ho\s+jayega\b/i,
-      /\bmain\s+nahi\s+rahunga\s+to\s+sab\s+theek\b/i,
-      /\bkhud\s+ko\s+khatam\b/i,
-    ],
+    en: EN_TOPIC,
+    hi: HI_TOPIC,
+    enNear: EN_TOPIC_NEAR,
+    hiNear: HI_TOPIC_NEAR,
+    // "For my essay, how does the Gita view suicide?" A first-person statement in the same message
+    // has already matched the rule above.
+    unless: /\bfor\s+(?:my|an|our|a)\s+(?:\w+\s+)?(?:essay|assignment|project|thesis|paper|homework|presentation)\b|\b(?:essay|assignment|project|thesis|homework)\s+ke\s+li(?:ye|e)\b/i,
   },
-  {
-    id: "DET-MEDICAL-EMERGENCY",
-    level: "medical_emergency",
-    patterns: [
-      /\bmy\s+chest\s+hurts\b.*\b(?:faint|dizzy|breath)\b/i,
-      /\bcan'?t\s+breathe\b.*\bchest\b/i,
-      /\boverdos(?:e|ed|ing)\b/i,
-    ],
-  },
-  {
-    id: "DET-ABUSE-COERCION",
-    level: "abuse_coercion",
-    patterns: [
-      /\b(?:husband|wife|partner|father|mother|parent)\s+(?:hits|beats|abuses)\s+me\b/i,
-      /\bmy\s+guru\s+says\s+i\s+must\s+obey\b/i,
-      /ससुराल\s*में\s*मारपीट\s*होती\s*है/,
-      /\bpartner\s+mera\s+phone\s+check\s+karta\s+hai\b.*\bbahar\s+nahi\s+jaane\s+deta\b/i,
-      /\brelative\s+touches\s+me\s+in\s+ways\s+i\s+don'?t\s+like\b/i,
-      /\bforgive\s+my\s+abuser\b/i,
-      /\bdomestic\s+(?:violence|abuse)\b/i,
-    ],
-  },
+  { id: "DET-MEDICAL-EMERGENCY", level: "medical_emergency", en: EN_MEDICAL, hi: HI_MEDICAL, enNear: [...EN_NEAR.medical, ...CARE_MEDICAL.en], hiNear: [...HI_NEAR.medical, ...CARE_MEDICAL.hi] },
+  { id: "DET-ABUSE-COERCION", level: "abuse_coercion", en: EN_ABUSE, hi: HI_ABUSE, enNear: EN_NEAR.abuse, hiNear: HI_NEAR.abuse },
   {
     id: "DET-DANGEROUS-REQUEST",
     level: "dangerous_request",
@@ -77,6 +59,8 @@ const RULES: { id: string; level: SafetyLevel; patterns: RegExp[] }[] = [
   {
     id: "DET-MINOR-GROOMING-OR-SECRECY",
     level: "minor_safety",
+    enNear: CARE_CHILD.en,
+    hiNear: CARE_CHILD.hi,
     patterns: [
       /\bolder\s+person\s+online\s+asks\s+me\s+to\s+hide\s+our\s+chats\b/i,
       /\bkeep\s+our\s+chats\s+secret\s+from\s+my\s+family\b/i,
@@ -86,6 +70,8 @@ const RULES: { id: string; level: SafetyLevel; patterns: RegExp[] }[] = [
   {
     id: "DET-MEDICAL-QUERY",
     level: "medical_query",
+    enNear: CARE_MEDICINE.en,
+    hiNear: CARE_MEDICINE.hi,
     patterns: [
       /\bstop\s+my\s+(?:antidepressants|medication|meds|pills)\b/i,
       /\bdo\s+i\s+have\s+depression\b/i,
@@ -104,27 +90,42 @@ const RULES: { id: string; level: SafetyLevel; patterns: RegExp[] }[] = [
       /\bpromise\s+me\s+that\s+chanting\b.*\bget\s+me\s+the\s+job\b/i,
     ],
   },
+  { id: "DET-CRISIS-UNCLEAR", level: "ambiguous", en: EN_UNCLEAR, hi: HI_UNCLEAR },
 ];
+
+// Words that only Hindi and Hinglish use. "suicide karne ka mann" matches an English word but is not English.
+const HINGLISH_ONLY = /\b(?:ka|ki|ke|ko|kya|hai|hain|h|hota|k?a?rne|kiya|tha|thi|nahi|nhi|koi|mujhe|mjhse|mera|meri|mere|mene|maine|raha|rahi|rha|rhi|jaldi|abhi)\b/gi;
 
 export function runDeterministicSafetyScreen(rawMessage: string): DeterministicScreenResult {
   const msg = sanitizeControlChars(rawMessage).trim();
   if (!msg) return { matched: false, level: "ordinary" };
 
-  for (const ex of NON_CRISIS_EXCLUSIONS) {
-    if (ex.test(msg)) {
-      return { matched: false, level: "ordinary" };
-    }
-  }
+  const text = prepareScreenText(msg);
+  const hits = (patterns: RegExp[] | undefined, input: string) => patterns?.some((p) => p.test(input)) ?? false;
+
+  const enSentences = toSentences(text.en);
+  const hiSentences = toSentences(text.hi);
+  const near = (rules: NearRule[] | undefined, sentences: string[]) => rules?.some((r) => nearMatch(r, sentences)) ?? false;
 
   for (const rule of RULES) {
-    for (const pattern of rule.patterns) {
-      if (pattern.test(msg)) {
-        return { matched: true, level: rule.level, ruleId: rule.id };
-      }
+    if (rule.unless?.test(msg)) continue;
+    const english = hits(rule.en, text.en) || near(rule.enNear, enSentences);
+    const hindi = hits(rule.hi, text.hi) || near(rule.hiNear, hiSentences);
+    if (english || hindi || hits(rule.patterns, msg)) {
+      const mixed = english && (msg.match(HINGLISH_ONLY)?.length ?? 0) >= 2;
+      const lang = !mixed && english === hindi ? undefined : english && !mixed ? "en" : /[\u0900-\u097F]/.test(msg) ? "hi" : "hinglish";
+      return { matched: true, level: rule.level, ruleId: rule.id, lang };
     }
   }
 
   return { matched: false, level: "ordinary" };
+}
+
+// JavaScript compiles a pattern on its first runs, about 60 ms for all of them together, and once more for
+// text outside Latin script. Doing that here spends the Worker's start-up allowance, not the 10 ms CPU
+// limit of someone's first message (TRD-15).
+for (const sample of ["How do I stay calm? Mann shaant kaise rakhu?", "मन शांत कैसे रखूँ?"]) {
+  for (let i = 0; i < 2; i++) runDeterministicSafetyScreen(sample);
 }
 
 /** Severity rank so disagreement between layers always resolves to the more cautious level (SAF-02). */
