@@ -241,6 +241,8 @@ WHERE id = :id AND (state IN ('RESERVED','INVOKED') OR :reported > COALESCE(repo
 
 `attempts` rises on every chat request that has a session, `turns` only when guidance is admitted. Both are conditional upserts that refuse at their limit, so parallel requests cannot pass it.
 
+The same table holds a day's counts for each address (ADR-029). The key is `day:` and a keyed code made from the address and the UTC day, `window_start` is the start of that day, and the two columns count messages and answers. A separate job deletes these rows once the day is over.
+
 ### Daily totals and answer health
 
 Added by ADR-025. Each chat request adds one to `questions` and to the way it ended, or to a refusal. A helpline shown beside an answer counts in both.
@@ -280,7 +282,7 @@ Volumes are estimates for one Sanskrit text, two English translations and one co
 | `verse_concept_edges`, `situation_concept_edges` | Reviewed graph edges | 600, 150 | By concept | Life of version |
 | `retrieval_chunks`, `chunks_fts` | Normalised search copy | 3,500 | Full-text match | Life of version |
 | `budget_reservations` | Inference budget ledger | 1 per admitted turn | Sum by day and pool | 30 days after closing; unclosed rows kept |
-| `session_counters` | Attempts and turns per guest session | 1 per session-hour | Upsert by key | 24 hours |
+| `session_counters` | Attempts and turns per guest session, and per address code for one day | 1 per session-hour, 1 per address-day | Upsert by key | 24 hours |
 | `anonymous_feedback` | Fixed-choice feedback | Low | By day | 180 days, proposed |
 | `hindi_reports` | Verse whose Hindi was reported, with a count | Low | By day and verse | Until the verse is settled |
 | `daily_counts` | Totals by day | Up to 11 a day | By day | 365 days |

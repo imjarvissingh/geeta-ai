@@ -1,7 +1,7 @@
 // Geeta AI — Hourly check that people are getting answers, with an email to the owner when they are not (ADR-025).
 // The email holds totals and codes only. Helpline totals are left out of it.
 import type { AlertReason, HealthRepository } from "../data/health-repo.js";
-import { utcDayString } from "../data/ops-repo.js";
+import { utcDayString, type OperationsRepository } from "../data/ops-repo.js";
 
 /** This many questions in a row without an answer means answers have stopped. */
 export const STOPPED_AFTER = 3;
@@ -123,6 +123,35 @@ export async function checkAnswers(params: {
     if (!(await sendAlert(settings, noAnswers ? "no answers yesterday" : "nobody got past the human check", lines, log))) return;
   }
   await health.markDailyNotice(yesterday);
+}
+
+const DISPUTE_EMAIL_SENT = "DISPUTE_EMAIL_SENT";
+
+/**
+ * A call that cost more than was reserved stops AI answers for everyone until a person has looked (ADR-016). Tells the
+ * owner in the next hourly run, then once a day. That the email went out is kept as a code in failure_counts.
+ */
+export async function checkLedger(params: {
+  ops: OperationsRepository;
+  health: HealthRepository;
+  settings: AlertSettings;
+  nowSec: number;
+  log: OpsLog;
+}): Promise<void> {
+  const { ops, health, settings, nowSec, log } = params;
+  const { count, newestAt } = await ops.openDisputes();
+  if (count === 0) return;
+  log({ event: "ledger_disputed", rows: count });
+  const told = await health.lastNoted(DISPUTE_EMAIL_SENT, nowSec - REMIND_AFTER_SEC);
+  if (told !== null && told >= newestAt) return;
+  const lines = [
+    `${count === 1 ? "One AI call" : `${count} AI calls`} cost more than was set aside, so AI answers are stopped for everyone.`,
+    "They stay stopped, also tomorrow, until you have compared the cost with Cloudflare's own figures and closed it.",
+    "Helplines, verses and search still work.",
+  ];
+  if (await sendAlert(settings, "answers are paused by a cost dispute", lines, log)) {
+    await health.addFailure(nowSec, { route: "other", reason: DISPUTE_EMAIL_SENT });
+  }
 }
 
 /** The counts themselves cannot be read, so nothing can be remembered between runs. This repeats each hour. */

@@ -269,7 +269,7 @@ export function validateFeedbackRequest(
 }
 
 // Signed __Host-geeta_sid session cookie using Web Crypto HMAC-SHA256
-async function hmacSign(payload: string, secret: string): Promise<string> {
+export async function hmacSign(payload: string, secret: string): Promise<string> {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",

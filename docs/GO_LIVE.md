@@ -9,6 +9,7 @@ Merging does not deploy. These steps do, and they need the owner's yes on the da
 - Everything in `main` goes live together.
 - The hourly job starts to delete old rows for good: session records older than 24 hours and feedback older than 180 days ([PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md)).
 - The writing model changes to Gemma 4 (ADR-026). The daily AI limits stay as they are.
+- For one day the app keeps a code made from each visitor's address, so that one person cannot use up the day's AI. The page says so, and it needs no new secret (ADR-029).
 - No scholar has checked the Hindi or the Sanskrit, and the outside safety, scripture and legal reviews are still open ([STATUS](STATUS.md)).
 
 ## What the live app lacks today

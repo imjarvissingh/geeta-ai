@@ -1,5 +1,8 @@
 // Geeta AI — /api/chat 12-Step Orchestrator & SSE Streamer (API_CONTRACT.md)
 import {
+  ADDRESS_ANSWERS_SHARE,
+  ADDRESS_MESSAGES_PER_DAY,
+  ADDRESS_MESSAGES_SHARE,
   AI_LABELS,
   CONTRACT_VERSION,
   DEFAULT_GUIDED_POOL_MILLI,
@@ -89,6 +92,8 @@ export interface ChatRuntimeDeps {
   heartbeatMs?: number;
   /** A purpose has a count of its own, so using one thing never uses up another. Chat has none. */
   checkAddressLimit?: (request: Request, purpose?: string) => boolean | Promise<boolean>;
+  /** A keyed code for this visitor's address that changes every day (ADR-029). Null when the address is not known. */
+  dailyAddressCode?: (request: Request, dayUtc: string) => Promise<string | null>;
   /** False when the deployed Worker lacks a secret or binding. The instant helpline screen still runs. */
   chatConfigured?: boolean;
   logger?: LoggerSink;
@@ -104,6 +109,8 @@ function makeAbortWithTimeout(ms: number, parent?: AbortSignal): {
 } {
   const ctrl = new AbortController();
   const onParent = () => ctrl.abort();
+  // A signal that has already fired never fires again, so a child made too late has to look (TRD-04).
+  if (parent?.aborted) ctrl.abort();
   parent?.addEventListener("abort", onParent, { once: true });
   const timer = setTimeout(() => ctrl.abort(), Math.max(1, ms));
   return {
@@ -113,6 +120,16 @@ function makeAbortWithTimeout(ms: number, parent?: AbortSignal): {
       parent?.removeEventListener("abort", onParent);
     },
   };
+}
+
+const SHARE_USED_MESSAGE =
+  "Your network has had its share of today's AI answers. New ones start at 05:30 IST. You can still read and search every verse.";
+
+function pausedMessage(code: ErrorCode): string {
+  if (code === "BUSY") return "Many people are asking right now. You can try again in a few seconds.";
+  // A dispute over what a call cost stays open until a person settles it, so no time is promised (CST-02).
+  if (code === "UNAVAILABLE") return "AI answers are paused for now. You can still read and search every verse.";
+  return "AI guidance is paused until 05:30 IST.";
 }
 
 export async function handleChatRequest(
@@ -325,15 +342,19 @@ export async function handleChatRequest(
 
   const sessionHash = await hashSessionId(sessionId);
   const windowStart = currentHourWindowStart(nowSec);
+  const dayUtc = utcDayString(startedAt);
+  const dayStart = Date.parse(dayUtc) / 1000;
 
   // Record attempt (fail closed if OPS DB unavailable: EVAL-163)
   let attemptCheck: { allowed: boolean; attempts: number; turns: number };
+  let addressCode: string | null;
+  let addressUse = { messages: 0, answers: 0 };
   try {
-    attemptCheck = await deps.ops.recordSessionAttempt(
-      sessionHash,
-      windowStart,
-      SESSION_ATTEMPTS_PER_HOUR
-    );
+    addressCode = (await deps.dailyAddressCode?.(request, dayUtc)) ?? null;
+    [attemptCheck, addressUse] = await Promise.all([
+      deps.ops.recordSessionAttempt(sessionHash, windowStart, SESSION_ATTEMPTS_PER_HOUR),
+      addressCode ? deps.ops.countAddressMessage(addressCode, dayStart) : addressUse,
+    ]);
   } catch {
     return jsonErrorResponse({
       status: 503,
@@ -355,6 +376,23 @@ export async function handleChatRequest(
     });
   }
 
+  if (addressUse.messages > ADDRESS_MESSAGES_PER_DAY) {
+    return jsonErrorResponse({
+      status: 429,
+      code: "RATE_LIMITED",
+      message: "Too many messages from this network today. You can still read and search every verse.",
+      retry_after_s: Math.max(1, dayStart + 86_400 - nowSec),
+      requestId,
+      includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
+    });
+  }
+  // A new session starts with fresh hourly limits, so one visitor could use up the day for everyone. An address past
+  // its share goes on only while half of the day is left, which a school or a phone network can still use (ADR-029).
+  const pastShare =
+    addressUse.answers >= ADDRESS_ANSWERS_SHARE || addressUse.messages > ADDRESS_MESSAGES_SHARE;
+  const guidedCapHere = pastShare ? Math.floor(guidedCapMilli / 2) : guidedCapMilli;
+  const safetyCapHere = pastShare ? Math.floor(safetyCapMilli / 2) : safetyCapMilli;
+
   // Step 4: Model cost boundability (EVAL-182) & Stage 1 reservation (guided pool, fallback to safety pool)
   const boundable = isModelCostBoundable(deps.pricingConfig);
   if (!boundable.ok) {
@@ -371,16 +409,16 @@ export async function handleChatRequest(
   const isRefOnly = parsedRefPre.kind === "exact" && parsedRefPre.isReferenceOnly;
   const safetyPrompt = cleanMessage + "\n" + (chatReq.history ?? []).map((h) => h.text).join("\n");
   // With no turns left this hour, the message is still checked for danger and gets verse cards, but no other AI call.
-  const outOfTurns = attemptCheck.turns >= SESSION_TURNS_PER_HOUR;
+  let outOfTurns = attemptCheck.turns >= SESSION_TURNS_PER_HOUR;
   const stage1GuidedMilli = priceStage1Milli(safetyPrompt, isRefOnly || outOfTurns ? null : cleanMessage, deps.pricingConfig);
   const stage1SafetyOnlyMilli = priceStage1Milli(safetyPrompt, null, deps.pricingConfig);
 
-  const dayUtc = utcDayString(startedAt);
   const reservationId = "res_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
 
   let usedPool: BudgetPool = "guided";
   let guidedRefusalCode: ErrorCode | undefined;
   let guidedRefusalMeta: { retry_after_s?: number; resets_at?: string } = {};
+  let shareUsed = false;
 
   try {
     const guidedRes = await deps.ops.reserve({
@@ -388,7 +426,7 @@ export async function handleChatRequest(
       dayUtc,
       pool: "guided",
       amountMilli: stage1GuidedMilli,
-      capMilli: guidedCapMilli,
+      capMilli: guidedCapHere,
       nowSec,
     });
 
@@ -398,18 +436,27 @@ export async function handleChatRequest(
         retry_after_s: guidedRes.retry_after_s,
         resets_at: guidedRes.resets_at,
       };
+      if (pastShare && guidedRefusalCode === "BUDGET_EXHAUSTED") {
+        // Like a session with no turns left: checked for danger, then verse cards.
+        shareUsed = true;
+        outOfTurns = true;
+      }
       // Fallback to safety pool for contextual assessment alone!
       const safetyRes = await deps.ops.reserve({
         id: reservationId,
         dayUtc,
         pool: "safety",
         amountMilli: stage1SafetyOnlyMilli,
-        capMilli: safetyCapMilli,
+        capMilli: safetyCapHere,
         nowSec,
       });
 
       if (!safetyRes.granted) {
-        const finalCode = safetyRes.code ?? guidedRefusalCode ?? "BUDGET_EXHAUSTED";
+        const disputed = guidedRefusalCode === "UNAVAILABLE";
+        const finalCode = disputed ? "UNAVAILABLE" : safetyRes.code ?? guidedRefusalCode ?? "BUDGET_EXHAUSTED";
+        if (disputed) deps.tally?.note("BUDGET_DISCREPANCY");
+        // One network's own limit says nothing about whether answers work for everyone else.
+        else if (shareUsed) deps.tally?.note("TURN_LIMIT");
         logAllowListed(deps.logger, {
           route: "/api/chat",
           method: "POST",
@@ -422,12 +469,13 @@ export async function handleChatRequest(
         const resp = jsonErrorResponse({
           status: 503,
           code: finalCode,
-          message:
-            finalCode === "BUSY"
-              ? "Many people are asking right now. You can try again in a few seconds."
-              : "AI guidance is paused until 05:30 IST.",
-          retry_after_s: safetyRes.retry_after_s ?? guidedRefusalMeta.retry_after_s,
-          resets_at: safetyRes.resets_at ?? guidedRefusalMeta.resets_at,
+          message: pausedMessage(finalCode),
+          ...(disputed
+            ? {}
+            : {
+                retry_after_s: safetyRes.retry_after_s ?? guidedRefusalMeta.retry_after_s,
+                resets_at: safetyRes.resets_at ?? guidedRefusalMeta.resets_at,
+              }),
           requestId,
           includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
         });
@@ -450,6 +498,9 @@ export async function handleChatRequest(
   const encoder = new TextEncoder();
   const requestAbort = new AbortController();
   request.signal?.addEventListener("abort", () => requestAbort.abort(), { once: true });
+  if (request.signal?.aborted) requestAbort.abort();
+  /** The visitor closed the page. Nothing more is started or reserved, and only the work already done is charged. */
+  const left = () => requestAbort.signal.aborted;
 
   if (deps.tally) deps.tally.streaming = true;
   const stream = new ReadableStream<Uint8Array>({
@@ -540,6 +591,7 @@ export async function handleChatRequest(
       try {
         // Step 5: status, then contextual safety assessment
         emit("status", { stage: "searching" });
+        if (left()) return;
         const invOk = await deps.ops.invoke(reservationId);
         if (!invOk) {
           finalErrorCode = "UNAVAILABLE";
@@ -599,6 +651,7 @@ export async function handleChatRequest(
         }
 
         finalSafetyState = "ASSESSED";
+        if (left()) return;
         const effectiveLevel = moreCautiousLevel(
           det.level,
           ctxSafety.uncertain ? "ambiguous" : ctxSafety.level
@@ -627,17 +680,14 @@ export async function handleChatRequest(
         }
 
         // Step 6: If step 4 used the safety pool, stop here unless reference-only
-        if (usedPool === "safety" && !isRefOnly) {
+        if (usedPool === "safety" && !isRefOnly && !shareUsed) {
           const code = guidedRefusalCode ?? "BUDGET_EXHAUSTED";
           // The guided pool answers UNAVAILABLE only while a ledger discrepancy is open, and that needs a person.
           deps.tally?.note(code === "UNAVAILABLE" ? "BUDGET_DISCREPANCY" : code);
           finalErrorCode = code;
           emit("error", {
             code,
-            message:
-              code === "BUSY"
-                ? "Many people are asking right now. You can try again in a few seconds."
-                : "AI guidance is paused until 05:30 IST.",
+            message: pausedMessage(code),
             retryable: code === "BUSY",
             ...(guidedRefusalMeta.retry_after_s !== undefined
               ? { retry_after_s: guidedRefusalMeta.retry_after_s }
@@ -679,6 +729,7 @@ export async function handleChatRequest(
         } finally {
           stages.retrieval = Date.now() - retStart;
         }
+        if (left()) return;
 
         if (retrieval.verseNotFound) {
           finalErrorCode = "VERSE_NOT_FOUND";
@@ -747,6 +798,13 @@ export async function handleChatRequest(
           return;
         }
 
+        if (shareUsed) {
+          deps.tally?.note("TURN_LIMIT");
+          emit("warning", { code: "GUIDANCE_UNAVAILABLE", message: SHARE_USED_MESSAGE });
+          emit("done", { safety: "ASSESSED", outcome: citationsSent ? "cards_only" : "no_evidence" });
+          return;
+        }
+
         // Step 8: Build exact generation prompt, price Stage 2, extend reservation, count turn
         const evidenceText = retrieval.bundles
           .map((b) =>
@@ -776,14 +834,15 @@ export async function handleChatRequest(
         const extended = outOfTurns || await deps.ops.extend({
           id: reservationId,
           newTotalMilli,
-          capMilli: guidedCapMilli,
+          capMilli: guidedCapHere,
         });
+        if (left()) return;
 
         if (!extended) {
-          deps.tally?.note("BUDGET_EXHAUSTED");
+          deps.tally?.note(pastShare ? "TURN_LIMIT" : "BUDGET_EXHAUSTED");
           emit("warning", {
             code: "GUIDANCE_UNAVAILABLE",
-            message: "I could not write guidance this time due to budget limits.",
+            message: pastShare ? SHARE_USED_MESSAGE : "I could not write guidance this time due to budget limits.",
           });
           emit("done", {
             safety: "ASSESSED",
@@ -792,11 +851,10 @@ export async function handleChatRequest(
           return;
         }
 
-        const turnCheck = await deps.ops.recordSessionTurn(
-          sessionHash,
-          windowStart,
-          SESSION_TURNS_PER_HOUR
-        );
+        const [turnCheck] = await Promise.all([
+          deps.ops.recordSessionTurn(sessionHash, windowStart, SESSION_TURNS_PER_HOUR),
+          addressCode && !outOfTurns ? deps.ops.countAddressAnswer(addressCode, dayStart) : undefined,
+        ]);
         if (!turnCheck.allowed) {
           deps.tally?.note("TURN_LIMIT");
           emit("warning", {
@@ -815,6 +873,7 @@ export async function handleChatRequest(
           if (remainingMs() < MIN_REMAINING_FOR_GENERATION_MS) {
             return { ok: false as const, reason: "DEADLINE" as const };
           }
+          if (left()) return { ok: false as const, reason: "LEFT" as const };
           emit("status", { stage: "reflecting" });
           const genAbort = makeAbortWithTimeout(
             Math.min(STAGE_CEILINGS_MS.generation, remainingMs()),
@@ -845,6 +904,7 @@ export async function handleChatRequest(
             genAbort.cleanup();
           }
 
+          if (left()) return { ok: false as const, reason: "LEFT" as const };
           emit("status", { stage: "checking" });
           const valAbort = makeAbortWithTimeout(
             Math.min(STAGE_CEILINGS_MS.validation, remainingMs()),
@@ -879,6 +939,7 @@ export async function handleChatRequest(
         const genStart = Date.now();
         let attempt = await runGenAndValidate();
         stages.generation_and_validation = Date.now() - genStart;
+        if (left()) return;
 
         // Retry at most once on validation failure if >= 12s remain and Stage 3 extension succeeds (never retry 410!)
         if (
@@ -891,7 +952,7 @@ export async function handleChatRequest(
           const ext3 = await deps.ops.extend({
             id: reservationId,
             newTotalMilli: stage3Total,
-            capMilli: guidedCapMilli,
+            capMilli: guidedCapHere,
           });
           if (ext3) {
             attempt = await runGenAndValidate(attempt.reasons);

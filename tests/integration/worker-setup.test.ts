@@ -92,6 +92,10 @@ describe("Deployed Worker with something missing", () => {
     expect(res.status).toBe(200);
     expect((await readEvents(res)).at(-1)?.data.outcome).toBe("complete");
     expect(keys).toEqual(["203.0.113.9"]);
+    // Counted for the day under a code, never under the address itself (ADR-029).
+    const { results } = await env.OPS_DB.prepare("SELECT session_hash, attempts FROM session_counters").bind().all();
+    expect(results.filter((r) => /^day:[0-9a-f]{32}$/.test(String(r.session_hash)))).toEqual([expect.objectContaining({ attempts: 1 })]);
+    expect(JSON.stringify(results)).not.toContain("203.0.113");
   });
 });
 

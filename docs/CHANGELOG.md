@@ -29,6 +29,8 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - 2026-12-29, unreleased, go-live fixes. The helpline page and every other page now carry the security headers when Cloudflare serves them itself, and `/support` also works when the Worker serves it. A chapter opens with three database reads and not several for each verse. Opening a chapter clears old search results above it. 13 typing mistakes in the Sanskrit and 7 leftover verse numbers in the English are corrected, see [SANSKRIT_CHECK](SANSKRIT_CHECK.md). The live database still has the old text until the steps in [GO_LIVE](GO_LIVE.md) are carried out. Not deployed.
 
+- 2026-12-29, unreleased, from the backend review of December 2026: what the day's AI is spent on. When a visitor leaves, nothing more is started, reserved or counted, wherever the work had got to. One address can no longer use up the day by starting new sessions (ADR-029). A cost dispute still stops answers, but the page no longer promises 05:30, the owner gets an email, and an answer already under way cannot reserve more. Not deployed.
+
 ## Maintenance
 
 Record user-visible changes, fixes, security updates and migrations by release. Link evidence and ADRs; never list planned work as shipped.

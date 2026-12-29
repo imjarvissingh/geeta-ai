@@ -7,7 +7,16 @@ Version: 0.3 | Status: G1-C correction, no live service | Date: 2026-12-24
 Identify severity, affected version, scope and owner; collect redacted evidence. For safety or privacy exposure, disable affected feature or rollback promptly via authorized operator; preserve minimal necessary evidence securely. Do not copy raw chat into tickets.
 Planned switches, to be built and rehearsed before release: disable generation, disable chat, roll back the Worker, roll back the corpus binding. Browsing and the support page must survive each one.
 
-If guidance stopped because of a budget discrepancy: compare the ledger with the provider's usage, find why the reservation was too small, correct the cost profile or margin, record the reason, then mark the rows `RECONCILED`. Do not reconcile only to restore service.
+If guidance stopped because of a budget discrepancy: compare the ledger with the provider's usage, find why the reservation was too small, correct the cost profile or margin, record the reason, then mark the rows `RECONCILED`. Do not reconcile only to restore service. It stops answers for everyone, also on later days, until this is done.
+
+```sh
+# The open disputes (read-only)
+npx wrangler@4 d1 execute geeta-ai-ops --remote --command "SELECT id, day_utc, pool, reserved, used, reported, datetime(settled_at,'unixepoch') AS settled_utc FROM budget_reservations WHERE discrepancy = 1 AND state <> 'RECONCILED'"
+# Close one of them, after the comparison
+npx wrangler@4 d1 execute geeta-ai-ops --remote --command "UPDATE budget_reservations SET state = 'RECONCILED', settled_at = unixepoch() WHERE id = '<id>' AND discrepancy = 1"
+```
+
+Amounts are in thousandths of a Neuron.
 
 For a personal data breach, start legal review at once. Rule 7 of the DPDP Rules 2025, expected in force about May 2027, requires notice without delay and details to the Board within 72 hours.
 
@@ -21,6 +30,7 @@ The hourly job emails the owner from the Worker itself, through Cloudflare's `se
 | Most answers are failing | More than half of the last 10 to 20 were missed |
 | No answers yesterday | At least one question was missed and none was answered, on a day too quiet for the first two |
 | Nobody got past the human check | 3 or more refusals in a day and nobody got through. It can be a broken check, or only bots |
+| Answers are paused by a cost dispute | A call cost more than was reserved for it. Sent in the next hourly run, then once a day until it is closed as described under incident triage |
 | The counts cannot be read | The operations database did not answer. Repeats every hour |
 | Answers are back | The latest question got an answer after a warning |
 

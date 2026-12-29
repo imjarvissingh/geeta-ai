@@ -138,6 +138,7 @@ Vectorize formula: `(queries + stored vectors) × dimensions`. Inference is the 
 | Unallocated margin | 1,000 Neurons |
 | Ledger | One row per reservation; statements and states in [DATA_MODEL](DATA_MODEL.md#budget-ledger) |
 | Per session, per request | Limits in [TRD](TRD.md#request-limits) |
+| Per address, per day | After 20 answers or 60 messages, only the first half of each pool. No AI call after 300 messages (ADR-029) |
 | Refusal | `BUSY`, `BUDGET_EXHAUSTED` or `UNAVAILABLE`, as defined below |
 
 ### What the ledger does and does not promise

@@ -2,6 +2,7 @@
 // Nothing here falls back to a development value. The local server has its own setup in src/server/local-server.ts.
 import { livePricingConfig, type ModelPricingConfig, type ReasoningBillingMode } from "../ai/pricing.js";
 import type { TurnstileVerifier } from "./chat-orchestrator.js";
+import { hmacSign } from "./security.js";
 
 export interface LiveChatEnv {
   AI?: Ai;
@@ -67,6 +68,18 @@ export function addressKey(ip: string): string {
     .slice(0, 4)
     .map((h) => h.replace(/^0+(?=.)/, ""))
     .join(":");
+}
+
+/**
+ * A code that stands for this address on this day only (ADR-029). It is made with a key that never leaves the Worker, so
+ * the stored code cannot be turned back into an address without that key, and tomorrow's code for the same address is
+ * unrelated. The key comes from the session signing secret, under a purpose of its own.
+ */
+export async function dailyAddressCode(request: Request, secret: string, dayUtc: string): Promise<string | null> {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) return null;
+  const dayKey = await hmacSign(`daily-address-code:${dayUtc}`, secret);
+  return (await hmacSign(addressKey(ip), dayKey)).slice(0, 32);
 }
 
 /** True when this address may go on. If the limiter is missing or fails, the session limits still hold. */

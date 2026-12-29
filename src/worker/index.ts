@@ -8,7 +8,7 @@ import { CloudflareVectorizeAdapter, LocalMockVectorIndex } from "../retrieval/v
 import { CloudflareWorkersAIProvider, MockAIProvider } from "../ai/provider-port.js";
 import { MILLI_NEURONS_PER_NEURON } from "../shared/constants.js";
 import { withPricedUsage, type ReasoningBillingMode } from "../ai/pricing.js";
-import { CloudflareTurnstileVerifier, liveChatConfig, withinAddressLimit } from "./live-config.js";
+import { CloudflareTurnstileVerifier, dailyAddressCode, liveChatConfig, withinAddressLimit } from "./live-config.js";
 import { routeRequest } from "./router.js";
 import { runScheduledJobs } from "./scheduled.js";
 import type { AlertEmailBinding } from "./answer-alerts.js";
@@ -73,6 +73,7 @@ export default {
       turnstile,
       chatConfigured: live !== null,
       checkAddressLimit: (req, purpose) => withinAddressLimit(req, env.ADDRESS_LIMITER, purpose),
+      dailyAddressCode: live ? (req, dayUtc) => dailyAddressCode(req, live.sessionSecret, dayUtc) : undefined,
       sessionSecret: live?.sessionSecret ?? crypto.randomUUID(),
       pricingConfig: live?.pricing ?? { modelVersion: ai.modelVersion, reasoningBilling: "unknown" },
       guidedCapMilli,

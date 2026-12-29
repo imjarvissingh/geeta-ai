@@ -122,6 +122,15 @@ export class HealthRepository {
     );
   }
 
+  /** The latest hour since `sinceSec` in which this code was noted for the app itself, not for a visitor's request. */
+  async lastNoted(reason: string, sinceSec: number): Promise<number | null> {
+    const row = await this.db.first<{ at: number | null }>(
+      "SELECT MAX(hour_start) AS at FROM failure_counts WHERE hour_start >= ? AND route = 'other' AND reason = ?",
+      [sinceSec, reason]
+    );
+    return row?.at ?? null;
+  }
+
   /** Failure reasons go after 30 days, daily totals after a year. */
   async deleteOld(nowSec: number): Promise<void> {
     await this.db.run("DELETE FROM failure_counts WHERE hour_start < ?", [nowSec - 30 * DAY]);
