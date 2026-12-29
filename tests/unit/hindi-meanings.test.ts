@@ -9,21 +9,22 @@ const file = data("hindi-meanings.json") as HindiMeaningsFile;
 const corpus = data("chapters.json") as { corpus_version: string; verses: VerseBundle[] };
 
 describe("Hindi meanings file (SRC-16)", () => {
-  it("accounts for every verse in the app exactly once, matched or listed as unmatched", () => {
+  it("accounts for every verse in the app exactly once: shown, withheld or unmatched", () => {
     expect(file.corpus_version).toBe(corpus.corpus_version);
-    const listed = [...file.meanings, ...file.unmatched].map((m) => m.verse_id).sort();
+    const listed = [...file.meanings, ...file.withheld, ...file.unmatched].map((m) => m.verse_id).sort();
     expect(listed).toEqual(corpus.verses.map((v) => v.verse_id).sort());
     expect(file.unmatched.map((u) => u.verse_id)).toEqual(["BG-13-01"]);
   });
 
   it("pairs each verse with the same verse of the source set, chapter 13 included", () => {
     const refs = new Map(corpus.verses.map((v) => [v.verse_id, v]));
-    for (const m of file.meanings) {
+    const paired = [...file.meanings, ...file.withheld];
+    for (const m of paired) {
       const verse = refs.get(m.verse_id)!;
       expect(verse.scheme, m.verse_id).toBe("ch13-34");
       expect(m.source_ref, m.verse_id).toBe(verse.ref);
     }
-    expect(new Set(file.meanings.map((m) => m.source_ref)).size).toBe(700);
+    expect(new Set(paired.map((m) => m.source_ref)).size).toBe(700);
   });
 
   it("names the right speaker wherever the Hindi opens with one", () => {
@@ -69,6 +70,16 @@ describe("What a Hindi reader sees", () => {
     const unchecked = "अभी इसकी जाँच नहीं की";
     expect(hindiMeaningFor({ ...file, review_status: "pending" }, "BG-02-47")!.notes.join(" ")).toContain(unchecked);
     expect(hindiMeaningFor({ ...file, review_status: "reviewed" }, "BG-02-47")!.notes.join(" ")).not.toContain(unchecked);
+  });
+
+  it("does not ship or show the Hindi of a verse that looks wrong", () => {
+    expect(file.withheld.map((w) => w.verse_id)).toEqual(["BG-04-32", "BG-11-32", "BG-11-37"]);
+    for (const w of file.withheld) {
+      expect(file.meanings.some((m) => m.verse_id === w.verse_id)).toBe(false);
+      const view = hindiMeaningFor(file, w.verse_id)!;
+      expect(view.text).toContain("अभी जाँच में है");
+      expect(view.credit).toBeUndefined();
+    }
   });
 
   it("says so when a verse has no Hindi meaning, and stays silent for verses of another corpus", () => {

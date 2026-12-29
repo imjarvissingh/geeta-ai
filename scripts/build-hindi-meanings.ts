@@ -12,6 +12,13 @@ const SOURCE_COMMIT = "234a20162a7ec8f723f9a417a87e589153172a97";
 const SOURCE_SHA256 = "ef691fb3eaa4af76c3a28204110328e9b09d6e025c097a957c9fcaa3e52d8cba";
 const MIN_LIKENESS = 0.75;
 
+/** Source verses whose Hindi looks wrong. Take one out only when docs/HINDI_REVIEW.md records a reader's answer. */
+const WITHHELD: Record<string, string> = {
+  "4.32": "The Hindi for \"brahmano mukhe\" is unclear and may not be the sense.",
+  "11.32": "The Hindi says only Arjuna will survive; the Sanskrit is widely read as \"even without you\".",
+  "11.37": "The Hindi calls Brahma the first creator; the Sanskrit says it of Krishna.",
+};
+
 interface SourceVerse {
   id: string;
   sanskrit: string[];
@@ -72,6 +79,7 @@ const corpus = JSON.parse(readFileSync(resolve(dataDir, "chapters.json"), "utf8"
 
 const meanings: HindiMeaningEntry[] = [];
 const unmatched: HindiMeaningsFile["unmatched"] = [];
+const withheld: HindiMeaningsFile["withheld"] = [];
 const used = new Set<string>();
 let weakest = 1;
 let closestWrong = 0;
@@ -90,6 +98,11 @@ for (const verse of corpus.verses) {
   used.add(best.s.v.id);
   weakest = Math.min(weakest, best.score, english);
   closestWrong = Math.max(closestWrong, ranked[1]!.score);
+  const doubt = WITHHELD[best.s.v.id];
+  if (doubt) {
+    withheld.push({ verse_id: verse.verse_id, source_ref: best.s.v.id, reason: doubt });
+    continue;
+  }
   meanings.push({ verse_id: verse.verse_id, source_ref: best.s.v.id, text: best.s.v.meaning_hindi.normalize("NFC") });
 }
 const unused = source.filter((s) => !used.has(s.v.id)).map((s) => s.v.id);
@@ -107,7 +120,8 @@ const file: HindiMeaningsFile = {
   source_sha256: SOURCE_SHA256,
   review_status: "pending",
   unmatched,
+  withheld,
   meanings,
 };
 writeFileSync(resolve(dataDir, "hindi-meanings.json"), JSON.stringify(file, null, 1) + "\n", "utf8");
-console.log(JSON.stringify({ matched: meanings.length, unmatched, weakest, closestWrong }, null, 2));
+console.log(JSON.stringify({ shown: meanings.length, withheld, unmatched, weakest, closestWrong }, null, 2));

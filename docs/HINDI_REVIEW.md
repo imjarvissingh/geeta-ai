@@ -2,17 +2,26 @@
 
 Status: waiting for a reader | Date: 2026-12-29 | Source: SRC-16 in [CORPUS_SOURCE_REGISTRY](CORPUS_SOURCE_REGISTRY.md)
 
-The app has a Hindi meaning for 700 of its 701 verses. All 700 were read once by an AI assistant beside Besant's English, and the verses below were checked against the Sanskrit. That reading only finds places to look at. It approves nothing. The questions below are for a person who knows the Gita and reads Sanskrit and Hindi.
+The source has a Hindi meaning for 700 of the app's 701 verses. The app shows 697 and holds back three, listed first below. All 700 were read once by an AI assistant beside Besant's English, and the verses below were checked against the Sanskrit. That reading only finds places to look at. It approves nothing. The questions below are for a person who knows the Gita and reads Sanskrit and Hindi.
 
 Verse numbers are the usual 700-verse numbers, which the app shows first.
 
-## Check these first: the meaning may be off
+## Hidden until settled: the meaning looks wrong
+
+The app does not show the Hindi for these three. A Hindi reader sees a note that the verse is being checked, with the Sanskrit and Besant's English.
+
+| Verse | Hindi in the source | What to settle |
+|---|---|---|
+| 11.32 | श्रीभगवान ने कहा: मैं लोकों का नाश करने वाला, बढ़ा हुआ काल हूँ, और अभी लोगों को समेटने में लगा हूँ। विरोधी सेनाओं में खड़े योद्धाओं में से तुम्हें छोड़कर कोई नहीं बचेगा। | "ऋतेऽपि त्वाम्" is widely read as "even without you": the warriors will die even if Arjuna does not fight. The Hindi says that nobody but Arjuna will survive, which also clashes with the story, where others live. The source changed this verse to follow Besant. |
+| 11.37 | हे महात्मन्! वे आपको प्रणाम क्यों न करें, आप तो आदि-रचयिता ब्रह्मा से भी बड़े हैं। हे अनंत! हे देवेश! हे जगन्निवास! आप ही अक्षर हैं, सत् और असत् हैं, और उनसे परे जो परम है, वह भी आप ही हैं। | "आदिकर्त्रे" goes with "ते", so it is Krishna who is the first creator, greater even than Brahma. The Hindi gives that title to Brahma. |
+| 4.32 | इस तरह के बहुत से यज्ञ ब्रह्म, सनातन के सामने फैले हुए हैं। इन सबको कर्म से पैदा हुआ जानो। ऐसा जानकर तुम मुक्त हो जाओगे। | "ब्रह्मणो मुखे" is often read as "in the words of the Veda". The Hindi, "ब्रह्म, सनातन के सामने फैले हुए", is hard to follow. The source changed this verse to follow Besant. |
+
+Besant's English has the same trouble in two of them, and it stays on the card for every reader. At 11.32 it says "thou alone shalt survive", and at 4.32 "spread out before the Eternal". Her words are a historical text and are not changed. Decide whether the English card needs a note.
+
+## Check next: the meaning may be off
 
 | Verse | What to look at |
 |---|---|
-| 11.32 | The Hindi says no warrior will survive "तुम्हें छोड़कर" (except you). "ऋतेऽपि त्वाम्" is widely read as "even without you", meaning they will die even if Arjuna does not fight. The Hindi reading also clashes with the story, where others survive. The source changed this verse to follow Besant. |
-| 11.37 | The Hindi calls Brahma the "आदि-रचयिता". In the Sanskrit "आदिकर्त्रे" goes with "ते", so it describes Krishna. |
-| 4.32 | "ब्रह्म, सनातन के सामने फैले हुए" is hard to follow. "ब्रह्मणो मुखे" is often read as "in the words of the Veda". The source changed this verse to follow Besant. |
 | 2.5 | "अर्थकामान्" is left out. It is read either as "who wish us well" or as "who want wealth". |
 | 3.24 | "सङ्करस्य" became "समाज में अव्यवस्था". Besant has "confusion of castes", and 1.41 to 1.43 translate the same idea as mixing of varnas. |
 | 9.32 | "पापयोनयः" became "'पाप योनि' के माने गए", that is, *considered* to be of sinful birth. The Sanskrit has no "considered". Decide whether to keep the softer wording and say so. |
@@ -22,7 +31,7 @@ Verse numbers are the usual 700-verse numbers, which the app shows first.
 | 3.9 | "(परहित)" is added as the meaning of yajna. |
 | 12.16, 14.25 | "अपने स्वार्थ के लिए" / "अपने लिए" is added to "giving up all undertakings". |
 
-## Check next: schools read these differently
+## Then: schools read these differently
 
 | Verse | What is open |
 |---|---|
@@ -52,5 +61,6 @@ Verse numbers are the usual 700-verse numbers, which the app shows first.
 
 1. The reader goes through the lists above, then at least one verse in ten of the rest.
 2. A wrong verse is reported to the source as well. A changed text must be marked as changed, because the licence asks for that.
-3. Record the reader's name, date and findings here, with their agreement.
-4. Only then set `review_status` to `reviewed` in `scripts/build-hindi-meanings.ts` and build the file again. The "not checked" note then goes away.
+3. A hidden verse comes back only when its answer is recorded here. Then take it out of `WITHHELD` in `scripts/build-hindi-meanings.ts`.
+4. Record the reader's name, date and findings here, with their agreement.
+5. Only then set `review_status` to `reviewed` in `scripts/build-hindi-meanings.ts` and build the file again. The "not checked" note then goes away.
