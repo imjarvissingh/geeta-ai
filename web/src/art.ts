@@ -243,6 +243,8 @@ export function hang(name: PaintingName, near: boolean): void {
     source.type = "image/avif";
     const img = el("img");
     img.decoding = "async";
+    // On a slow line the painting comes up out of its own wall colour instead of snapping in.
+    img.addEventListener("load", () => !old && !calm() && img.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: "ease-out" }), { once: true });
     img.style.transformOrigin = `${PAINTINGS[name].whole.x * 100}% ${PAINTINGS[name].whole.y * 100}%`;
     add(picture, source, img);
     home.appendChild(picture);
