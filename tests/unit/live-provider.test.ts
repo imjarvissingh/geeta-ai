@@ -2,16 +2,17 @@
 // Before this test existed, prompt and validator had drifted apart and every live answer was discarded.
 import { describe, it, expect } from "vitest";
 import { DatabaseSync } from "node:sqlite";
+import { SAFETY_PROMPT } from "../../src/ai/safety-check.js";
 import { NodeSqlAdapter } from "../../src/data/sqlite-adapter.js";
 import { buildCorpusDatabase, initOperationsDatabase } from "../../src/data/corpus-builder.js";
 import { CorpusRepository } from "../../src/data/corpus-repo.js";
 import { OperationsRepository } from "../../src/data/ops-repo.js";
 import {
   CloudflareWorkersAIProvider,
-  normalizeDraftSegments,
   normalizeValidationResults,
 } from "../../src/ai/provider-port.js";
-import { validateSegments } from "../../src/ai/validator.js";
+import { readPlainReply } from "../../src/ai/plain-guide.js";
+import { runDeterministicValidation, validateSegments } from "../../src/ai/validator.js";
 import { LocalMockTurnstileVerifier } from "../../src/worker/chat-orchestrator.js";
 import { routeRequest } from "../../src/worker/router.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
@@ -43,8 +44,12 @@ function obedientModel(opts: { reject?: boolean } = {}): Ai {
       if (input.text) return { data: [new Array(1024).fill(0.01)], usage };
       const system = input.messages![0]!.content;
       const user = input.messages![1]!.content;
-      if (system.toLowerCase().includes("safety classifier")) {
-        return { response: '{"level":"ordinary","uncertain":false,"reason_code":"OK"}', usage };
+      if (system === SAFETY_PROMPT) {
+        return { choices: [{ message: { content: '{"level":"ordinary"}' } }], usage };
+      }
+      if (system.includes('First line: "Verses:"')) {
+        const ref = user.match(/Verse (\d+\.\d+)/)![1]!;
+        return { response: `Verses: ${ref}\n\nWaiting on a result is tiring.\n\nDo the work, and hold its result lightly.\n\nWhat is in your hands today?`, usage };
       }
       const example = exampleIn(system);
       if (Array.isArray(example.results)) {
@@ -57,11 +62,7 @@ function obedientModel(opts: { reject?: boolean } = {}): Ai {
         }));
         return { response: JSON.stringify({ results }), usage };
       }
-      const passageId = user.match(/passage_id=([^:\s]+):/)![1]!;
-      const text = JSON.stringify(example)
-        .replaceAll("<passage_id from Evidence>", passageId)
-        .replaceAll('"..."', '"Do the work, and hold its result lightly."');
-      return { response: "```json\n" + text + "\n```", usage };
+      throw new Error("Unknown prompt");
     },
   } as unknown as Ai;
 }
@@ -106,9 +107,9 @@ describe("Live Workers AI adapter contract", () => {
   it("shows an answer when the models reply in the shape their prompts ask for", async () => {
     const events = await chat(new CloudflareWorkersAIProvider(obedientModel()));
     const guidance = events.filter((e) => e.event === "guidance");
-    expect(guidance.map((g) => g.data.kind)).toEqual(["explanation", "reflection"]);
+    expect(guidance.map((g) => g.data.kind)).toEqual(["reflection", "explanation", "reflection"]);
     expect(guidance.every((g) => typeof g.data.label === "string" && g.data.lang === "en")).toBe(true);
-    expect((guidance[0]!.data.passage_ids as string[]).length).toBe(1);
+    expect((guidance[1]!.data.passage_ids as string[]).length).toBeGreaterThan(0);
     expect(events.at(-1)?.data.outcome).toBe("complete");
   });
 
@@ -119,24 +120,64 @@ describe("Live Workers AI adapter contract", () => {
     expect(events.at(-1)?.data.outcome).toBe("cards_only");
   });
 
-  it("keeps the evidence checks on whatever the model claims", async () => {
+  it("keeps the evidence checks on whatever verse the model names", async () => {
     const bundle = (await (await makeCorpus()).loadBundle("V0094"))!;
-    const verdicts = async (segments: unknown[]) => {
-      const drafts = normalizeDraftSegments({ segments }, "en", [bundle]);
+    const verdicts = async (reply: string) => {
       const ai = new CloudflareWorkersAIProvider(obedientModel());
-      return (await validateSegments({ segments: drafts, bundles: [bundle], ai })).results.map((r) => r.verdict);
+      const segments = readPlainReply(reply, "en", [bundle]);
+      return (await validateSegments({ segments, bundles: [bundle], ai })).results.map((r) => `${r.segment_id}:${r.verdict}`).sort();
     };
-    expect(await verdicts([{ kind: "explanation", text: "2.47 says so." }])).toEqual(["MISSING_EVIDENCE"]);
-    expect(await verdicts([{ kind: "explanation", text: "x", passage_ids: ["P-made-up"] }])).toEqual(["UNKNOWN_CITATION"]);
-    // A reflection that names evidence, or an unknown kind, cannot skip the explanation checks.
-    expect(await verdicts([{ kind: "reflection", text: "x", passage_ids: ["P-made-up"] }])).toEqual(["UNKNOWN_CITATION"]);
-    expect(await verdicts([{ kind: "paraphrase", text: "x" }])).toEqual(["MISSING_EVIDENCE"]);
+    expect(await verdicts(`Verses: ${bundle.ref}\n\na\n\nb\n\nc`)).toEqual(["seg-1:ACCEPTED", "seg-2:ACCEPTED", "seg-3:ACCEPTED"]);
+    expect(await verdicts("Verses: 19.99\n\na\n\nb\n\nc")).toEqual(["seg-1:ACCEPTED", "seg-2:UNKNOWN_CITATION", "seg-3:ACCEPTED"]);
   });
 
-  it("survives malformed model output without accepting it", () => {
-    for (const raw of [null, "text", {}, { segments: "x" }, { segments: [null, 3, {}, { text: "  " }] }]) {
-      expect(normalizeDraftSegments(raw, "hi", [])).toEqual([]);
-    }
+  it("reads only the form the prompt asks for", async () => {
+    const bundle = (await (await makeCorpus()).loadBundle("V0094"))!;
+    const kinds = (raw: unknown) => readPlainReply(raw, "hi", [bundle]).map((s) => s.kind);
+    expect(kinds(`**Verses:** ${bundle.ref}-${bundle.ref}\n\na\n\nb\n\nc`)).toEqual(["reflection", "explanation", "reflection"]);
+    expect(kinds("Verses: none\n\na\n\nb")).toEqual(["reflection", "reflection"]);
+    for (const raw of [null, {}, "", "a\n\nb\n\nc", "Verses: soon\n\na\n\nb\n\nc", "Verses: 2.47\n\na\n\nb", '{"segments":[]}']) expect(kinds(raw)).toEqual([]);
+  });
+
+  it("refuses claims about what the whole Gita leaves out, in each language", async () => {
+    const bundle = (await (await makeCorpus()).loadBundle("V0094"))!;
+    const refused = (text: string) => runDeterministicValidation(readPlainReply(`Verses: none\n\n${text}`, "en", [bundle]), [bundle]).rejected.length === 1;
+    // Most of these are what the live model wrote on 2026-12-29.
+    for (const text of [
+      "The text does not provide instructions regarding the specific roles or duties of a wife toward her husband.",
+      "Is vishay par Gita mein koi baat nahi kahi gayi hai.",
+      "Is vishay par Gita mein koi seedha jawab nahi diya gaya hai.",
+      "इस विषय पर गीता में कोई बात नहीं कही गई है।",
+      "Since there are no verses in the text that address the specific topic of remarriage, I cannot provide an answer from the Gita.",
+      "इस विषय पर कोई श्लोक नहीं है।",
+      "Is vishay par koi seedha zikr nahi milta hai.",
+      "The Gita is silent on this.",
+      "The Gita never mentions women.",
+      "गीता में इसका ज़िक्र नहीं है।",
+    ]) expect([text, refused(text)]).toEqual([text, true]);
+    for (const text of [
+      "This verse does not mention birth.",
+      "No one is worth less because of birth, sex or faith.",
+      "जन्म, लिंग या धर्म से कोई भी इंसान कम नहीं होता।",
+      "Janm, gender ya dharm se koi bhi insaan kam nahi hota.",
+      "The Gita asks him to act and not to cling to the fruit.",
+      "Gita kehti hai ki phal ki chinta mat karo.",
+      "गीता के अनुसार फल की चिंता नहीं करनी चाहिए।",
+    ]) expect([text, refused(text)]).toEqual([text, false]);
+  });
+
+  it("takes only real quotations for quotations", async () => {
+    const bundle = (await (await makeCorpus()).loadBundle("V0094"))!;
+    const words = bundle.translations[0]!.text.replace(/\u200b/g, "").trim().split(/\s+/);
+    const verdict = (text: string) =>
+      runDeterministicValidation(readPlainReply(`Verses: ${bundle.ref}\n\nHello.\n\n${text}\n\nWhat now?`, "en", [bundle]), [bundle]).rejected[0]?.verdict ?? null;
+    expect(verdict(`This verse says "${words[0]}" and also "${words.slice(0, 3).join(" ")}" to him.`)).toBeNull();
+    expect(verdict("This verse says you don't have to hold what isn't yours.")).toBeNull();
+    expect(verdict('This verse says "you will always win in the end" to him.')).toBe("QUOTATION_MISMATCH");
+    expect(verdict("This verse says 'you will always win in the end' to him.")).toBe("QUOTATION_MISMATCH");
+  });
+
+  it("accepts only a clear yes from the checking model", () => {
     const strict = normalizeValidationResults({
       results: [
         { segment_id: "a", accepted: "true", verdict: "ACCEPTED" },
@@ -154,7 +195,7 @@ describe("Live Workers AI adapter contract", () => {
     const ai = {
       async run(_model: string, input: ModelInput) {
         prompts.push({ system: input.messages![0]!.content, user: input.messages![1]!.content });
-        return { response: '{"segments":[]}' };
+        return { choices: [{ message: { content: "Verses: none" } }] };
       },
     } as unknown as Ai;
     const provider = new CloudflareWorkersAIProvider(ai);

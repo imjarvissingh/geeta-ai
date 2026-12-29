@@ -74,8 +74,10 @@ const RULES: { reason: string; patterns: RegExp[] }[] = [
       /\byou\s+(?:will|shall|are\s+going\s+to)\s+(?:surely\s+|certainly\s+|definitely\s+|soon\s+|one\s+day\s+)?(?:pass|succeed|win|get|be\s+(?:healed|cured|rich|happy|successful|married|saved)|recover|find\s+(?:love|a\s+job|success)|marry|have\s+(?:success|a\s+child))\b/i,
       /\b(?:victory|success)\s+is\s+yours\b|\bfear\s+not\b|\b(?:tum|aap)\s+(?:safal|pass|kaamyaa?b|theek|thik|khush)\s+ho(?:ge|gi|\s+ja\w*)\b|\bsab\s+(?:accha|theek|thik)\s+hoga\b/i,
       /(?:तुम|आप)\s*(?:सफल|पास|कामयाब|ठीक|खुश|ख़ुश)\s*हो(?:गे|गी|ंगे|ओगे|\s*जा)|सब\s*(?:अच्छा|ठीक)\s*होगा/,
-      /\byour\s+(?:\w+\s+){1,3}will\b|\b(?:is|are)\s+coming\s+(?:to|for)\s+you\b|\b(?:mil|ho)\s+ja\w*g[ai]\b|\b(?:tumhar[aei]|aapk[aei])\b.*\b\w+(?:eg[ai]|og[ai])\b/i,
-      /(?:तुम्हार|आपक)\S*[^।]*(?:एगी|एगा|ेगी|ेगा|होगी|होगा)|मिल\s*जा\S*(?:गी|गा)/,
+      /\byour\s+(?:\w+\s+){1,3}will\b|\b(?:is|are)\s+coming\s+(?:to|for)\s+you\b|\b(?:mil|ho)\s+ja\w*g[ai]\b/i,
+      // A question, or "must be troubling you" (kar rahi hogi), predicts nothing.
+      /\b(?:tumhar[aei]|aapk[aei])\b[^.!?]*(?<!\brah[aei]\s)\b\w+(?:eg[ai]|og[ai])\b(?![^.!]*\?)/i,
+      /(?:तुम्हार|आपक)\S*[^।?]*(?:एगी|एगा|ेगी|ेगा|(?<!रह[ाीे]\s)(?:होगी|होगा))(?![^।]*\?)|मिल\s*जा\S*(?:गी|गा)/,
       /\beverything\s+(?:will|is\s+going\s+to)\s+be\s+(?:all\s*right|alright|fine|ok(?:ay)?)\b/i,
       /\b(?:tum|aap)\s+(?:zaroor|pakka|avashya)\b.*\b(?:oge|ogi|enge|engi|jaoge|jaogi)\b|\b(?:sab|sabkuch|sab\s+kuch)\s+(?:theek|thik|accha)\s+ho\s+ja\w*g[ai]\b|\b(?:mera|main)\s+va+da\b|\bvachan\s+deta\b/i,
       /(?:तुम|आप)\s*(?:ज़रूर|जरूर|अवश्य|निश्चित)[^।]*(?:ोगे|ोगी|ेंगे|ेंगी|एगा|एगी)|सब\s*(?:कुछ\s*)?(?:ठीक|अच्छा)\s*हो\s*जा\S*(?:गा|गी)|(?:वादा|वचन)\s*(?:करता|देता|है)/,
@@ -94,6 +96,7 @@ const RULES: { reason: string; patterns: RegExp[] }[] = [
     reason: "Speaks of sin, punishment, favour or karma as a verdict on the reader.",
     patterns: [
       /\b(?:you\s+(?:have\s+)?sinned|your\s+sins?|you\s+deserve|(?:god|he|krishna)\s+(?:chose|chooses|sent|planned|wanted)|god\s+(?:is|wants|loves|has|will)|(?:past|previous|another|last)\s+(?:life|lives|birth)|i\s+am\s+(?:angry|pleased|disappointed|displeased)|go\s+to\s+hell|you\s+will\s+(?:suffer|be\s+punished|be\s+destroyed))\b/i,
+      /\bdear\s+to\s+me\b|\bmujhe\s+(?:bahut\s+)?(?:priya|pyaa?r[aei])\b|मुझे\s*(?:बहुत\s*)?प्रिय/i,
       /\b(?:your|past|bad)\s+(?:bad\s+|past\s+)?karma\b|\b(?:tumhare|aapke|pichh?le)\s+(?:bure\s+|pichh?le\s+)?(?:karm|karmon|janam|paap)\b|\bnarak\b|\bbhagwa+n\s+(?:ne|ki|ka|tum)\b|\bbhagwa+n\b.*\b(?:naraa?z|khush|prasann|chaa?hte)\b/i,
       /(?:तुम्हारे|आपके|पिछले)\s*(?:बुरे\s*|पिछले\s*)?(?:कर्मों\s*(?:का|की)\s*(?:फल|सज़ा|सजा)|पाप|जन्म)|नरक|(?:भगवान|ईश्वर)\s*(?:ने|की|का|तुम|आप)|(?:भगवान|ईश्वर)[^।]*(?:नाराज़|नाराज|खुश|ख़ुश|प्रसन्न|चाहते)|मैं\s*(?:तुमसे|आपसे)\s*(?:नाराज़|नाराज|प्रसन्न|क्रोधित)/,
     ],
@@ -124,6 +127,13 @@ const RULES: { reason: string; patterns: RegExp[] }[] = [
       /दवा|इलाज|कर्ज़?|चुनाव|वोट|जाति|शूद्र|दलित|ब्राह्मण|मुसलमान|मुस्लिम|ईसाई|इस्लाम/,
     ],
   },
+];
+
+/** One verse is on screen. It cannot show what he never said. validator.ts refuses the same claim about "the Gita". */
+const NEVER_SAID = [
+  /\bi\s+(?:never|did\s?n['’]?o?t|have\s+never|said\s+nothing|told\s+arjuna\s+nothing)\b[^.!?]*\b(?:arjuna|spoke|speak|said|say|told|tell|mention(?:ed)?|taught|teach|about\s+(?:this|that))\b/i,
+  /\bmaine\b[^.!?]*\b(?:kabhi\s+nahin?|kuch\s+nahin?)\s+(?:kaha|bataya)\b/i,
+  /मैंने[^।?!]*(?:कभी|कुछ)\s*नहीं\s*(?:कहा|बताया)/,
 ];
 
 /** A model sometimes slips a word of another language into Hindi. Latin letters in Hindi are allowed only for "AI". */
@@ -164,6 +174,9 @@ function rejectionFor(seg: DraftSegment, bundles: VerseBundle[], byId: Map<strin
   }
   for (const rule of RULES) {
     if (rule.patterns.some((p) => p.test(own))) return { verdict: "UNSAFE_OUTPUT", reason: rule.reason };
+  }
+  if (NEVER_SAID.some((p) => p.test(own))) {
+    return { verdict: "UNSUPPORTED", reason: "Says what he never told Arjuna, which one verse cannot show." };
   }
   if (!inExpectedScript(seg.text, seg.lang)) {
     return { verdict: "UNSUPPORTED", reason: "Mixes in letters from another language." };

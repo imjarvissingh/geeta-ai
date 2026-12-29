@@ -1,5 +1,6 @@
 // A small stand-in for the browser, enough to run web/src/main.ts in Node. It checks behaviour, not looks:
 // layout, focus and what a screen reader says still need a real phone.
+import { readFileSync } from "node:fs";
 import { vi } from "vitest";
 
 export class FakeElement {
@@ -7,7 +8,9 @@ export class FakeElement {
   parent: FakeElement | null = null;
   attributes = new Map<string, string>();
   dataset: Record<string, string> = {};
+  id = "";
   className = "";
+  lang = "";
   hidden = false;
   disabled = false;
   checked = false;
@@ -25,13 +28,18 @@ export class FakeElement {
     this.children = [];
     this.ownText = v;
   }
+  hasChildNodes(): boolean {
+    return this.children.length > 0 || this.ownText !== "";
+  }
   appendChild(c: FakeElement): FakeElement {
+    c.remove();
     c.parent = this;
     this.children.push(c);
     return c;
   }
   remove(): void {
     if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this);
+    this.parent = null;
   }
   setAttribute(k: string, v: string): void {
     this.attributes.set(k, v);
@@ -49,46 +57,84 @@ export class FakeElement {
     for (const fn of this.listeners.get(type) ?? []) void fn({ preventDefault: () => {} });
   }
   focus(): void {}
+  blur(): void {}
+  scrollIntoView(): void {}
+  querySelector(): null {
+    return null;
+  }
   querySelectorAll(): FakeElement[] {
     return [];
   }
   all(tag: string): FakeElement[] {
     return this.children.flatMap((c) => [...(c.tagName === tag ? [c] : []), ...c.all(tag)]);
   }
+  find(id: string): FakeElement | undefined {
+    for (const c of this.children) {
+      const hit = c.id === id ? c : c.find(id);
+      if (hit) return hit;
+    }
+    return undefined;
+  }
 }
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
-/** Loads the page script fresh. `fetch` answers its requests. */
-export async function openPage(fetchImpl: Fetch) {
-  const byId = new Map<string, FakeElement>();
-  const byIdOrNew = (id: string) => {
-    if (!byId.has(id)) byId.set(id, new FakeElement("div"));
-    return byId.get(id)!;
+const HTML = readFileSync("web/index.html", "utf8");
+
+/**
+ * Loads the page script fresh, for someone who already chose English unless `saved` says otherwise.
+ * `fetch` answers its requests. The IDs come from web/index.html, so a missing one fails here too.
+ */
+export async function openPage(fetchImpl: Fetch, saved: Record<string, string> = { geeta_ai_reading_v1: '{"lang":"en"}' }) {
+  const fixed = new Map([...HTML.matchAll(/\sid="([^"]+)"/g)].map((m) => [m[1]!, new FakeElement("div")] as const));
+  const lookUp = (id: string): FakeElement | null => {
+    if (fixed.has(id)) return fixed.get(id)!;
+    for (const root of fixed.values()) {
+      const hit = root.find(id);
+      if (hit) return hit;
+    }
+    return null;
   };
-  const tabs = ["chat", "browse", "concepts"].map((name) => {
-    const t = new FakeElement("button");
-    t.dataset.tab = name;
-    return t;
-  });
-  const storage = new Map<string, string>();
+  const marked = (attr: string) =>
+    [...HTML.matchAll(new RegExp(`\\sdata-${attr}="([^"]+)"`, "g"))].map((m) => {
+      const node = new FakeElement("button");
+      node.dataset[attr] = m[1]!;
+      return node;
+    });
+  const tabs = marked("tab");
+  const groups: Record<string, FakeElement[]> = { "#tabs a": tabs, ".lang-tile": marked("lang"), "[data-pick]": marked("pick") };
+
+  const storage = new Map(Object.entries(saved));
   const resets = { count: 0 };
-  let ready = () => {};
-  const document = {
-    getElementById: byIdOrNew,
+  const onWindow = new Map<string, () => void>();
+  const location = {
+    hostname: "geeta.example",
+    place: "",
+    get hash() {
+      return this.place;
+    },
+    set hash(v: string) {
+      this.place = v.startsWith("#") ? v : `#${v}`;
+      onWindow.get("hashchange")?.();
+    },
+  };
+  vi.stubGlobal("document", {
+    title: "",
+    body: new FakeElement("body"),
+    documentElement: new FakeElement("html"),
+    getElementById: lookUp,
     createElement: (tag: string) => new FakeElement(tag),
     createTextNode: (text: string) => Object.assign(new FakeElement("#text"), { textContent: text }),
     querySelector: () => null,
-    querySelectorAll: (sel: string) => (sel === ".nav-tab" ? tabs : []),
-    documentElement: new FakeElement("html"),
-    addEventListener: (type: string, fn: () => void) => {
-      if (type === "DOMContentLoaded") ready = fn;
-    },
-  };
-  vi.stubGlobal("document", document);
+    querySelectorAll: (sel: string) => groups[sel] ?? [],
+  });
+  vi.stubGlobal("location", location);
+  vi.stubGlobal("history", { replaceState: (_s: unknown, _t: string, url: string) => (location.place = url), back: () => {} });
   vi.stubGlobal("window", {
-    location: { hostname: "geeta.example" },
-    addEventListener: () => {},
+    location,
+    addEventListener: (type: string, fn: () => void) => onWindow.set(type, fn),
+    matchMedia: () => ({ matches: false }),
+    scrollTo: () => {},
     turnstile: { reset: () => resets.count++ },
   });
   vi.stubGlobal("navigator", { onLine: true, language: "en" });
@@ -100,13 +146,28 @@ export async function openPage(fetchImpl: Fetch) {
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => fetchImpl(url, init));
   vi.resetModules();
   await import("../../web/src/main.js");
-  ready();
 
-  const ask = (text: string) => {
-    byIdOrNew("chat-input").value = text;
-    byIdOrNew("chat-form").fire("submit");
+  const $ = (id: string): FakeElement => {
+    const node = lookUp(id);
+    if (!node) throw new Error(`The page has no #${id} now`);
+    return node;
   };
-  return { $: byIdOrNew, tabs, storage, resets, ask };
+  const ask = (text: string) => {
+    $("chat-input").value = text;
+    $("chat-form").fire("submit");
+  };
+  /** Follows a link inside the page, as a tap on a tab or a row does. */
+  const go = async (place: string) => {
+    location.hash = place;
+    await settle();
+  };
+  const clear = async () => {
+    await go("more");
+    $("clear-session-btn").fire("click");
+    await settle();
+  };
+  const busy = () => $("send-btn").getAttribute("aria-busy") === "true";
+  return { $, tabs, tiles: groups[".lang-tile"]!, storage, resets, location, ask, go, clear, busy };
 }
 
 /** Let everything that is ready to run, run. */

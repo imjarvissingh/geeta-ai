@@ -19,10 +19,9 @@ async function card(verseId: string, reply: () => Promise<Response>) {
     return reply();
   });
   vi.resetModules();
-  const { hindiSlot, setHindiReader } = await import("../../web/src/hindi.js");
-  setHindiReader(true);
-  const slot = hindiSlot(verseId) as unknown as FakeElement;
-  await settle();
+  const { fillHindi } = await import("../../web/src/hindi.js");
+  const slot = new FakeElement("div");
+  await fillHindi(slot as unknown as HTMLElement, verseId);
   const button = slot.all("button")[0];
   return { slot, sent, button, tap: async () => (button!.fire("click"), await settle()) };
 }

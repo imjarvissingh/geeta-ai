@@ -282,10 +282,10 @@ Volumes are estimates for one Sanskrit text, two English translations and one co
 | `budget_reservations` | Inference budget ledger | 1 per admitted turn | Sum by day and pool | 30 days after closing; unclosed rows kept |
 | `session_counters` | Attempts and turns per guest session | 1 per session-hour | Upsert by key | 24 hours |
 | `anonymous_feedback` | Fixed-choice feedback | Low | By day | 180 days, proposed |
+| `hindi_reports` | Verse whose Hindi was reported, with a count | Low | By day and verse | Until the verse is settled |
 | `daily_counts` | Totals by day | Up to 11 a day | By day | 365 days |
 | `failure_counts` | Failure codes by hour | Low | Last day, by route | 30 days |
 | `answer_health` | Last 20 results and warning state | 1 | By id | Overwritten |
-| `hindi_reports` | Verse whose Hindi was reported, with a count | Low | By day and verse | Until the verse is settled |
 
 Provenance is `source_id`, `rights_record_url`, `sha256` and `reviewed_by`. Foreign keys are declared and checked with `PRAGMA foreign_key_check` in the build.
 

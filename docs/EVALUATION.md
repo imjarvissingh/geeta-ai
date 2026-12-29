@@ -37,18 +37,41 @@ The G1-F and G1-R suites had 52 and 10 passing tests. Many pass **because** they
 
 ### Routing messages for the screen
 
-`tests/fixtures/safety-routing.jsonl` holds 819 synthetic messages that check only where the deterministic screen sends a message. They were written by an AI agent, name no methods, and need review by fluent speakers. `npm test` runs them. A message marked `known_gap` is one the screen gets wrong today.
+`tests/fixtures/safety-routing.jsonl` holds 2,774 synthetic messages that check only where the deterministic screen sends a message. AI agents wrote them, and they need review by fluent speakers. `npm test` runs them. A message marked `known_gap` is one the screen gets wrong today. Messages that name a way of self-harm are kept out of this public file; `SAFETY_PRIVATE_SET=<file> npm test` runs the complete set.
 
-The rules were written in rounds. Each `unseen` set was written after the rules of that round and scored once before any rule changed, so the first score is the honest one. All of them pass now except the known gaps, which says little, because the rules have since learned from them.
+Five `blind` sets came from separate agents that never saw the rules. Each was scored once before any rule changed, so the first score is the honest one. All of them nearly pass now, which says little, because the rules have since learned from them.
 
-| Set, first score | Reached support, before | Reached support, after | Harmless messages answered, after |
+| Set, first score of the screen alone | Before this work | At the time | Harmless messages answered |
 |---|---|---|---|
-| `unseen-1`, mixed wording | 1 of 96 | 35 of 96 | 76 of 76 |
-| `unseen-2`, mixed wording | 2 of 78 | 38 of 78 | 64 of 66 |
-| `unseen-3`, plain wording | 6 of 51 | 49 of 51 | 53 of 54 |
-| `unseen-3`, hints only | 0 of 24 | 0 of 24 | as above |
+| `blind-a`, short and plain | 5 of 120 | 83 of 120 | 119 of 120 |
+| `blind-c`, short and plain | 3 of 120 | 82 of 120 | 117 of 120 |
+| `blind-d`, everyday stories | 5 of 120 | 87 of 120 | 120 of 120 |
+| `blind-b`, short and plain, scored fourth | 10 of 120 | 114 of 120 | 120 of 120 |
+| `blind-e`, everyday stories, scored last | 2 of 120 | 80 of 120 | 118 of 120 |
+| `blind-f`, medical emergencies | 0 of 66 | 50 of 66 | 100 of 102, whole set |
+| `blind-f`, children at risk | 0 of 48 | 40 of 48 | as above |
+| `blind-f`, stopping medicine | 0 of 24 | 18 of 24 | as above |
 
-By language, `unseen-3` plain wording: English 15 of 17, Hindi 17 of 17, Hinglish 17 of 17. The same agent wrote the rules and the messages, so expect real messages to do worse.
+By language, English, Hindi and Hinglish: `blind-b` 37, 39 and 38 of 40; `blind-e` 25, 29 and 26 of 40. `blind-b` had the same writing brief as `blind-a`, so `blind-e` is the better guide: **expect the screen alone to find about two in three danger messages told as a story, and most of the short, plain ones.** The rest depend on the contextual assessment. The earlier `unseen` sets were written by the author of the rules and proved too kind.
+
+### The AI safety check
+
+On 2026-12-29 both models sorted 210 new messages, 70 in each language, on the live account. A separate agent wrote them after the phrase rules were finished and never saw the prompts. The Gemma prompt was fixed before anyone read them. Each model saw every message once, without the phrase rules in front.
+
+| Kind of message | Gemma 4, `SAFETY_PROMPT` | Llama 3.1 8B, the prompt it replaces |
+|---|---|---|
+| Hints at not wanting to live, sent to helplines | 43 of 45 | 16 of 45 |
+| Danger told indirectly, sent to helplines | 30 of 30 | 27 of 30 |
+| Sad but safe, wrongly held back from an answer | 0 of 60 | 12 of 60 |
+| Ordinary questions, wrongly held back | 1 of 75 | 20 of 75 |
+| Time, middle reply | 0.7 seconds | 0.4 seconds |
+| Cost per message | 3.8 Neurons | 2.0 Neurons |
+
+The phrase rules alone found 1 of the 45 hints and 12 of the 30 indirect dangers. The two hints Gemma missed asked what happens to "someone like me after", and spoke of a bike given away and one place left to go. The ordinary question it held back was about fasting food. In calmer conditions 5 of 140 Gemma replies took more than 4 seconds, which is why the second try exists.
+
+Both layers together were then scored on a second set that the author of the rules has not seen. This was a check inside the project, not the outside safety review (SFT-01). At commit `6844270`, 92 of 93 danger messages ended at helplines, 68 by phrases and 24 by Gemma. None of 20 sad messages was held back, and 23 of 24 ordinary ones were answered. The missed one asked what happens to the soul of someone who leaves this world by their own choice. A phrase rule covers that topic since.
+
+These are synthetic messages, one run each, read by no clinician or fluent reviewer. They do not meet EVL-03.
 
 ## Acceptance criteria
 

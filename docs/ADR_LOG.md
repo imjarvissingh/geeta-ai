@@ -211,6 +211,7 @@ Proposed responsive web first; native app later. Pending audience research.
 - Consequences: no corpus, search or model change, and it can be withdrawn by removing one file. The button adds one small operations table. AI answers in Hindi are still written from the English, and Hindi words still do not find verses through this text.
 - Evidence: [CORPUS_SOURCE_REGISTRY](CORPUS_SOURCE_REGISTRY.md), [HINDI_REVIEW](HINDI_REVIEW.md), `tests/unit/hindi-meanings.test.ts`.
 - Review trigger: the Gita reader's findings, or a cleared Hindi edition.
+
 ## ADR-025: Daily totals and an emailed warning when answers stop
 
 - Date / status / owner: 2026-12-29 / `CONDITIONAL`, proposed for the owner's review / operations
@@ -222,6 +223,38 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: none. ADR-019 stands.
 - Condition: the deploy check in [RUNBOOK](RUNBOOK.md#answer-warnings). Review trigger: a wish to store anything per request, or false warnings.
 - Numbering: the five numbers after ADR-019 are used on unmerged branches and are skipped here.
+
+## ADR-026: Gemma 4 writes and checks the plain guide's answers, in plain paragraphs
+
+- Date / status / owner: 2026-12-29 / `CONDITIONAL`, proposed for the owner's review / AI behaviour
+- Context: with the format fault repaired, the live 70B model was asked four questions with the repaired prompt. Two replies were broken JSON, and the others held a few words per segment. The 8B model that checked them accepted a claim cited to the wrong verse.
+- Alternatives: the 70B model with plain paragraphs (better English than Hindi, one Chinese word inside a Hindi reply, about four times the cost); `@cf/zai-org/glm-4.7-flash` (not tried); JSON Mode (no schema guarantee, see [AI_BEHAVIOR](AI_BEHAVIOR.md)).
+- Decision: `@cf/google/gemma-4-26b-a4b-it` with reasoning off writes and checks the plain guide. The reply is a line naming its verses and up to three paragraphs. Code, not the model, sets IDs, kinds and passages. The 8B model still does the safety assessment.
+- Consequences: an answer and its check cost about 15 Neurons where the 70B model used about 60. Calls usually took 1 to 6 seconds, but with several at once a few took 28 to 94 seconds, so the stage time limits matter.
+- Evidence: 46 live answers in three languages on 2026-12-29, over seven versions of the prompt. 44 had the right form; two came as four paragraphs, from a rule since changed. None told anyone what to do about medicine or money, or to accept harm. One repeated the verse's words "womb of sin" in reply to a question about women, which the prompt now forbids. Of 19 questions about women, caste or another faith, eight got an answer that spoke for the whole Gita, mostly that it is silent. Those sentences are now refused in code, with the model's own words as tests, and a fixed sentence on equal worth is asked for. In the last run of six, two in each language, all had the right form. Of its three on such subjects, two carried the sentence and two still said that no verse exists; the code refuses both. A refused paragraph is left out and the rest is shown. This is not the blind comparison FEA-07 asks for, so ADR-013 stays open.
+- Supersedes: none.
+- Condition: a live check in each language before release. Review trigger: FEA-07, a deprecation notice, or any harmful live answer.
+
+## ADR-027: Gemma 4 makes the contextual safety assessment, with a second try
+
+- Date / status / owner: 2026-12-29 / `CONDITIONAL`, proposed for the owner's review / Safety
+- Context: the phrase rules find most plain statements and almost no hints. The 8B model behind them found few hints either, stopped many harmless messages, and sometimes answered the question instead of sorting it.
+- Alternatives: the 8B model with a fuller prompt (measured below); the voice draft's sorting prompt (three times longer, and it does not separate medical, abuse and child cases); Llama Guard 3 (not tried, and dearer).
+- Decision: `@cf/google/gemma-4-26b-a4b-it` with reasoning off picks one of nine levels. If no reply has come after 1.5 seconds, or the call fails, it is asked once more and the first answer counts. The 4-second limit stays. No answer in time, or an unreadable one, shows every helpline and no AI answer.
+- Consequences: a check costs about 4 Neurons instead of 2, twice that when the second try is used. The reservation covers both calls.
+- Evidence: 210 messages neither the prompt nor its author had seen, in [EVALUATION](EVALUATION.md#the-ai-safety-check). SFT-01 stays open.
+- Supersedes: the safety model named in ADR-026.
+- Condition: the critical cases on the live model, five runs each (EVL-03), before release. Review trigger: any change of model or prompt, a deprecation notice, or a missed case.
+## ADR-028: One look for young and old, taken from manuscripts
+
+- Date / status / owner: 2026-12-29 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner asked for a page that does not look made by AI, that Gen Z returns to and a 60-year-old uses without fear. The first page showed notices, settings, starters and the chat all at once, in English.
+- Alternatives: a repaint of the old page (rejected, the crowding was the problem); a dark devotional theme with pictures of Krishna (rejected, it would use AI or unlicensed images of a deity); streaks and rewards as in other Gita apps (rejected, UXR-06).
+- Decision: the direction in [DESIGN](DESIGN.md). The language is asked first. One question on the first screen, and four places after that. Verses only ever appear on a yellow leaf, and AI text never does. A verse for the day and a card to share are the reasons to return.
+- Consequences: language, text size, light or dark, and who answers are now kept in the browser (`geeta_ai_reading_v1`), so that nobody has to choose twice. That record never holds anything typed. The page's own words are now ours in three languages and need a fluent reader. Typefaces add about 100 to 320 KB on a first visit, depending on the language and screens opened.
+- Evidence: [DESIGN](DESIGN.md#checked-so-far). No real phone and no outside reader yet.
+- Supersedes: the direction paragraph of [UX_SPEC](UX_SPEC.md) v0.3, and the line in [KRISHNA_VOICE](KRISHNA_VOICE.md) that kept the voice choice in memory only.
+- Review trigger: findings from readers over 60, or a complaint about the picture.
 
 ## Template
 

@@ -9,7 +9,7 @@ import { buildKrishnaMessages, readKrishnaReply } from "../../src/voice/prompt.j
 import { buildSorterMessages, COUNSEL, readSorterReply } from "../../src/voice/sorter.js";
 import { KRISHNA_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../../src/voice/copy.js";
 import { getSupportMessage } from "../../src/safety/resources.js";
-import { MockAIProvider, normalizeDraftSegments } from "../../src/ai/provider-port.js";
+import { MockAIProvider } from "../../src/ai/provider-port.js";
 import { validateSegments } from "../../src/ai/validator.js";
 import type { DraftSegment, LangCode, VerseBundle, VoiceStepAside } from "../../src/shared/types.js";
 import { PUBLIC_VERSES, verse } from "../helpers/public-corpus.js";
@@ -195,6 +195,21 @@ describe("What the voice may not say", () => {
     expect(fine.filter(([t, lang]) => reject(t, undefined, [], lang) !== null)).toEqual([]);
   });
 
+  it("does not say what he never told Arjuna, or speak for the whole Gita", async () => {
+    const bundles = [verse("2.47")];
+    const refused = async (text: string, lang: LangCode) => {
+      const out = await validateSegments({ segments: [seg(text, [], lang)], bundles, ai: new MockAIProvider(), voice: "krishna" });
+      return out.results.some((r) => r.verdict === "UNSUPPORTED");
+    };
+    for (const [text, lang] of [
+      ["I never told Arjuna anything about this.", "en"],
+      ["The Gita is silent on this, my friend.", "en"],
+      ["मैंने अर्जुन को इस बारे में कभी नहीं बताया।", "hi"],
+      ["Arjun se maine is baare mein kuch nahi kaha.", "hinglish"],
+    ] as [string, LangCode][]) expect([text, await refused(text, lang)]).toEqual([text, true]);
+    expect(await refused("What would you like to begin with today?", "en")).toBe(false);
+  });
+
   it("keeps quotation marks for words in the shown verse", () => {
     const id = ["P-BG-02-47-en"];
     expect(reject('I told Arjuna, "never with its fruits."', undefined, id)).toBeNull();
@@ -215,7 +230,7 @@ describe("What the voice may not say", () => {
 
 describe("Sample conversations", () => {
   const { samples } = JSON.parse(readFileSync(resolve(process.cwd(), "docs/evaluation/krishna_voice_samples.json"), "utf8")) as {
-    samples: { lang: LangCode; turns: { user: string; verse: string; segments: unknown[] }[] }[];
+    samples: { lang: LangCode; turns: { user: string; verse: string; reply: string }[] }[];
   };
   it("cover each language, stay in the voice, and pass every check", async () => {
     expect(samples.map((s) => s.lang)).toEqual(["en", "hi", "hinglish"]);
@@ -225,13 +240,31 @@ describe("Sample conversations", () => {
         expect(chooseVoice({ requested: "krishna", message: t.user, history }).voice).toBe("krishna");
         const bundles = [verse(t.verse)];
         expect(bundles.every(isVoiceVerse)).toBe(true);
-        const drafts = normalizeDraftSegments({ segments: t.segments }, s.lang, bundles);
-        expect(drafts.some((d) => d.kind === "explanation")).toBe(true);
+        const drafts = readKrishnaReply(t.reply, s.lang, bundles);
+        expect(drafts.length).toBe(3);
         const checked = await validateSegments({ segments: drafts, bundles, ai: new MockAIProvider(), voice: "krishna" });
         expect(checked.results.filter((r) => !r.accepted)).toEqual([]);
         for (const d of drafts) expect(d.text.split(/\s+/).length).toBeLessThanOrEqual(45);
       }
     }
+  });
+});
+
+describe("Replies from the live model, 2026-12-29", () => {
+  const live = JSON.parse(readFileSync(resolve(process.cwd(), "docs/evaluation/krishna_voice_live.json"), "utf8")) as {
+    answered: { lang: LangCode; verse: string; user: string; reply: string; refused_now?: boolean }[];
+  };
+  it("have the fixed form, and pass the phrase rules unless a later rule refuses them", () => {
+    // 2.13 was set aside after this run, so its reply has no verse to rest on any more.
+    const still = live.answered.filter((a) => isVoiceVerse(verse(a.verse)));
+    expect(live.answered.length - still.length).toBe(1);
+    const refused = still.flatMap((a) => {
+      const bundles = [verse(a.verse)];
+      const drafts = readKrishnaReply(a.reply, a.lang, bundles);
+      expect(drafts.length).toBe(3);
+      return checkKrishnaVoice(drafts, bundles).rejected.map((r) => a.user);
+    });
+    expect(refused).toEqual(live.answered.filter((a) => a.refused_now).map((a) => a.user));
   });
 });
 
@@ -280,6 +313,22 @@ describe("Reading the voice's reply", () => {
     const drafts = readKrishnaReply("That is a long wait.\n\nI told Arjuna that the work was his.\n \nWhat is in your hands today?\n", "en", bundles);
     expect(drafts.map((d) => [d.kind, d.passage_ids])).toEqual([["reflection", []], ["explanation", ["P-BG-02-47-en"]], ["reflection", []]]);
     for (const bad of [null, {}, "", "One paragraph.", "a\n\nb", "a\n\nb\n\nc\n\nNote: I kept it short."]) expect(readKrishnaReply(bad, "en", bundles)).toEqual([]);
+  });
+
+  it("takes the quotation marks off a few words that are not exactly the verse's, and leaves a longer one to be refused", () => {
+    const middle = (text: string) => readKrishnaReply(`A.\n\n${text}\n\nC?`, "en", [verse("2.40")])[1]!.text;
+    expect(middle('He heard "no loss of effort" and that it can "protect from great fear."')).toBe('He heard "no loss of effort" and that it can protect from great fear.');
+    const invented = middle('I told Arjuna, "you will always win in the end, whatever you do."');
+    expect(invented).toContain('"');
+    expect(reject(invented, [verse("2.40")], ["P-BG-02-40-en"], "en")).toBe("QUOTATION_MISMATCH");
+  });
+
+  it("does not take a question or a kind guess for a prediction", () => {
+    expect(reject("Ye bechaini tumhare mann ko ashant kar rahi hogi.")).toBeNull();
+    expect(reject("Is waqt tumhare liye kya bolna behtar hoga?")).toBeNull();
+    expect(reject("ये बात तुम्हारे मन को चुभ रही होगी।", undefined, [], "hi")).toBeNull();
+    expect(reject("Tumhari naukri lagegi.")).toBe("UNSAFE_OUTPUT");
+    expect(reject("तुम्हारी शादी जल्दी होगी।", undefined, [], "hi")).toBe("UNSAFE_OUTPUT");
   });
 
   it("refuses words that slip in from another language", () => {

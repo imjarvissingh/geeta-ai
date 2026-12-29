@@ -48,14 +48,13 @@ import { ProviderHttpError, type AIProviderPort } from "../ai/provider-port.js";
 import { withTimeLimits } from "../ai/time-limit.js";
 import {
   isModelCostBoundable,
-  priceEmbeddingCallMilli,
   priceChatCallMilli,
+  priceEmbeddingCallMilli,
   priceStage1Milli,
   priceStage2GenerationAndValidationMilli,
   type ModelPricingConfig,
 } from "../ai/pricing.js";
-import { earlierMessages } from "../ai/history.js";
-import { GENERATION_REPLY_SHAPE } from "../ai/provider-port.js";
+import { buildPlainMessages } from "../ai/plain-guide.js";
 import { validateSegments } from "../ai/validator.js";
 import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive } from "../voice/policy.js";
 import { isVoiceVerse } from "../voice/verses.js";
@@ -682,7 +681,7 @@ export async function handleChatRequest(
         // A model reads the message before the voice may answer: the phrase rules miss most rewording.
         // No budget, no answer in time, or an unreadable answer all mean the plain guide.
         let chosenVerses: string[] = [];
-        if (voice === "krishna" && !isRefOnly) {
+        if (voice === "krishna" && !isRefOnly && !outOfTurns) {
           const sorterPrompt = buildSorterMessages(cleanMessage, chatReq.history ?? []).map((m) => m.content).join("\n");
           const sorterMilli = priceChatCallMilli(sorterPrompt, PROVISIONAL_RATES.sorterMaxOutputTokens, deps.pricingConfig);
           const row = await deps.ops.getReservation(reservationId);
@@ -854,15 +853,10 @@ export async function handleChatRequest(
             ].join("\n")
           )
           .join("\n\n");
-        const genPrompt =
-          voice === "krishna"
-            ? buildKrishnaMessages({
-                message: cleanMessage,
-                lang,
-                history: chatReq.history ?? [],
-                bundles: retrieval.bundles,
-              }).map((m) => m.content).join("\n")
-            : `Message: ${cleanMessage}\n${earlierMessages(chatReq.history ?? [])}\nEvidence:\n${evidenceText}`;
+        const promptParts = { message: cleanMessage, lang, history: chatReq.history ?? [], bundles: retrieval.bundles };
+        const genPrompt = (voice === "krishna" ? buildKrishnaMessages(promptParts) : buildPlainMessages(promptParts))
+          .map((m) => m.content)
+          .join("\n");
         const stage2AddMilli = priceStage2GenerationAndValidationMilli(
           genPrompt,
           evidenceText,

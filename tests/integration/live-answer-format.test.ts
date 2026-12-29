@@ -65,7 +65,7 @@ describe("Live answers: a model that follows our prompts exactly", () => {
     it(`reaches the visitor in ${language}`, async () => {
       const r = await askLiveProvider(message);
       // The real writing prompt was used, so the result below is about their format and nothing earlier in the chat.
-      expect(r.prompts.some((p) => p.includes('"segments"'))).toBe(true);
+      expect(r.prompts.some((p) => p.includes('First line: "Verses:"'))).toBe(true);
 
       if (LIVE_ANSWERS_ARE_BROKEN) {
         expect({ answers: r.answers.length, outcome: r.outcome }).toEqual({ answers: 0, outcome: "cards_only" });
@@ -88,10 +88,10 @@ describe("Live answers: a model that follows our prompts exactly", () => {
     expect(r.outcome).toBe("cards_only");
   });
 
-  it("still withholds an answer that cites a passage outside the evidence", async () => {
-    const r = await askLiveProvider("How do I work hard without being consumed by the outcome?", { citePassageId: "P9999-made-up" });
+  it("still withholds an answer that names a verse outside the evidence", async () => {
+    const r = await askLiveProvider("How do I work hard without being consumed by the outcome?", { citeRef: "19.99" });
     // A reflection cites nothing, so it may still be shown. Nothing that explains a verse may be.
     expect(r.answers.filter((a) => a.data.kind !== "reflection")).toEqual([]);
-    expect(JSON.stringify(r.answers)).not.toContain("P9999-made-up");
+    expect(JSON.stringify(r.answers)).not.toContain("19.99");
   });
 });

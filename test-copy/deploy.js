@@ -27,12 +27,17 @@ async () => {
   for (const f of JSON.parse(new TextDecoder().decode(listBytes))) {
     const bytes = await read(f.path);
     if ((await sha(bytes)) !== f.sha256) throw new Error(`${f.path} does not match`);
-    files.push({ path: f.path, bytes, hash: f.sha256.slice(0, 32) });
+    const packed = f.path.endsWith(".b64");
+    files.push({
+      path: packed ? f.path.slice(0, -4) : f.path, hash: f.sha256.slice(0, 32),
+      bytes: packed ? Uint8Array.from(atob(new TextDecoder().decode(bytes)), (c) => c.charCodeAt(0)) : bytes,
+    });
   }
   // Every file only creates what is missing, so running them all again is safe.
   for (const f of files.filter((f) => f.path.startsWith("migrations/"))) await sql(new TextDecoder().decode(f.bytes));
-  const web = files.filter((f) => f.path.startsWith("web/"));
-  const type = (p) => ({ js: "text/javascript", css: "text/css", html: "text/html", webmanifest: "application/manifest+json" })[p.split(".").pop()] ?? "application/json";
+  const web = files.filter((f) => f.path.startsWith("web/") && f.path !== "web/_headers");
+  const pageHeaders = new TextDecoder().decode(files.find((f) => f.path === "web/_headers").bytes);
+  const type = (p) => ({ js: "text/javascript", css: "text/css", html: "text/html", webmanifest: "application/manifest+json", woff2: "font/woff2", svg: "image/svg+xml", txt: "text/plain" })[p.split(".").pop()] ?? "application/json";
   const b64 = (b) => { let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
   const session = await api("POST", `${S}/assets-upload-session`, { body: { manifest: Object.fromEntries(web.map((f) => [f.path.slice(3), { hash: f.hash, size: f.bytes.length }])) } });
   let jwt = session.jwt;
@@ -45,7 +50,7 @@ async () => {
   const form = new FormData();
   form.append("metadata", new Blob([JSON.stringify({
     main_module: "worker.js", compatibility_date: "2026-12-24", bindings: keep,
-    assets: { jwt, config: { not_found_handling: "none", run_worker_first: true } },
+    assets: { jwt, config: { not_found_handling: "none", _headers: pageHeaders } },
     observability: { enabled: true, logs: { enabled: true, invocation_logs: false }, traces: { enabled: false } },
   })], { type: "application/json" }));
   form.append("worker.js", new Blob([files.find((f) => f.path === "worker.js").bytes], { type: "application/javascript+module" }), "worker.js");

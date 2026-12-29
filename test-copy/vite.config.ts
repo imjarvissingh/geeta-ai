@@ -1,4 +1,4 @@
-// Builds the page for the shared test copy: same app, plus a banner. TEST_CHAT=on brings the chat box back.
+// Builds the page for the shared test copy: same app, plus a banner. TEST_CHAT=on brings the question box back.
 import { resolve } from "node:path";
 import { mergeConfig, type Plugin } from "vite";
 import base from "../vite.config.js";
@@ -8,10 +8,10 @@ const siteKey = process.env.TEST_TURNSTILE_SITE_KEY ?? "";
 if (chatOn && !siteKey) throw new Error("TEST_CHAT=on needs TEST_TURNSTILE_SITE_KEY (the live key refuses other addresses)");
 
 const banner = `<div role="note" class="test-banner"><strong>Test version.</strong> Not the real Geeta AI. <span lang="hi">यह सिर्फ़ जाँच के लिए है।</span></div>`;
-const chatNote = `<div class="warning-box" role="note"><strong>AI chat is switched off here for now.</strong> It comes on once the new safety check passes its tests. Verse Browser and Topics work.</div>`;
+const chatNote = `<div class="warning-box" role="note"><strong>AI chat is switched off here for now.</strong> Reading and search work.</div>`;
 const css = `<style>
 .test-banner{background:#8a1c1c;color:#fff;text-align:center;padding:.5rem .75rem;font-size:.9rem}
-${chatOn ? "" : ".starter-prompts,#chat-form{display:none!important}"}
+${chatOn ? "" : ".picks,#chat-form{display:none!important}"}
 </style>`;
 
 function swap(html: string, from: string | RegExp, to: string): string {

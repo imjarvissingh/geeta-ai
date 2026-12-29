@@ -8,6 +8,8 @@ send_metrics = false
 directory = "./dist/web"
 binding = "ASSETS"
 not_found_handling = "none"
+# Pages come straight from Cloudflare and not through the Worker, so the helpline page still opens if the Worker fails or
+# reaches its daily limit. Their security headers are in web/public/_headers.
 
 # Privacy-hardened observability settings (DEVOPS_AND_RELEASE.md, PRIVACY_AND_SECURITY.md, ADR-019)
 [observability]
@@ -29,7 +31,7 @@ PRODUCTION_ACTIVATION_ENABLED = "true"
 PROVIDER_MODE = "cloudflare"
 CORPUS_VERSION = "pd-besant-1922-v1"
 EMBEDDING_VERSION = "cf-bge-m3-1024-v1"
-MODEL_VERSION = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+MODEL_VERSION = "@cf/google/gemma-4-26b-a4b-it"
 MODEL_REASONING_BILLING = "none"
 TURNSTILE_SITE_KEY = "0x4AAAAAAHEMfN7IaocXER2W"
 GUIDED_POOL_DAILY_NEURONS = "8000"

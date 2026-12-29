@@ -26,15 +26,6 @@ async function collect(env: TestEnv, commit: string): Promise<Response> {
   return new Response(`Collected ${list.length} files.`, { headers: { "Cache-Control": "no-store" } });
 }
 
-/**
- * The app asks for /support.html, which Cloudflare's asset server redirects to /support, and the app then
- * answers "Not found" on the helpline page. Asking for /support works. The app itself needs the same repair.
- */
-function cleanAddress(req: Request): Request {
-  const url = new URL(req.url);
-  return url.pathname === "/support.html" ? new Request(new URL("/support", url), req) : req;
-}
-
 export default {
   async fetch(request: Request, env: TestEnv, ctx: ExecutionContext): Promise<Response> {
     const path = new URL(request.url).pathname;
@@ -49,7 +40,7 @@ export default {
             requestId: generateRequestId(),
             includeChatSafety: { safety: "SAFETY_UNAVAILABLE" },
           })
-        : await app.fetch(request, { ...env, ASSETS: env.ASSETS && { fetch: (req) => env.ASSETS!.fetch(cleanAddress(req)) } }, ctx);
+        : await app.fetch(request, env, ctx);
     const headers = new Headers(res.headers);
     headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
     return new Response(res.body, { status: res.status, headers });

@@ -51,6 +51,11 @@ export const STEP_ASIDE_MESSAGE: Record<VoiceStepAside, Copy> = {
   decision: DECISION,
   health: DECISION,
   money: DECISION,
+  bereavement: {
+    en: "I'm sorry for your loss. The plain guide is answering, because grief deserves more care than an AI speaking as Krishna can give.",
+    hi: "आपके इस दुख के लिए हमें अफ़सोस है। उत्तर सीधा AI गाइड दे रहा है, क्योंकि शोक में जितनी सावधानी चाहिए, वह कृष्ण की आवाज़ में बोलता AI नहीं दे सकता।",
+    hinglish: "Aapke is dukh ke liye humein afsos hai. Jawab seedha AI guide de raha hai, kyunki shok mein jitni saavdhani chahiye, wo Krishna ki awaaz mein bolta AI nahi de sakta.",
+  },
   violence: {
     en: "The plain guide is answering this one. Questions about harm or war need their setting, and no AI should make them sound like Krishna's order.",
     hi: "इसका उत्तर सीधा AI गाइड दे रहा है। हिंसा या युद्ध के सवालों में संदर्भ ज़रूरी है, और किसी AI को इन्हें कृष्ण की आज्ञा जैसा नहीं बनाना चाहिए।",

@@ -11,6 +11,10 @@ npx vite build -c test-copy/vite.config.ts
 npx esbuild test-copy/worker.ts --bundle --format=esm --target=es2022 --minify-syntax --minify-whitespace --outfile=test-copy/built/worker.js
 mkdir test-copy/built/migrations && cp migrations/ops/*.sql test-copy/built/migrations/
 sed -i 's/"name": "Geeta AI[^"]*"/"name": "Geeta AI (test version)"/; s/"short_name": "Geeta AI"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest
+printf '  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet\n' >> test-copy/built/web/_headers
+rm -f test-copy/built/web/fonts/README.md
+# The collector copies text, so typefaces travel as base64 and deploy.js turns them back.
+for f in test-copy/built/web/fonts/*.woff2; do base64 -w0 "$f" > "$f.b64" && rm "$f"; done
 node - <<'JS'
 const fs = require("fs"), path = require("path"), { createHash } = require("crypto");
 const root = "test-copy/built", files = [];
