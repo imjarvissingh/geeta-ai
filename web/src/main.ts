@@ -519,7 +519,7 @@ function initApp(): void {
       history.replaceState(null, "", `#${pendingPlace || "ask"}`);
       pendingPlace = "";
       route();
-      byId("main-content").focus();
+      byId("main-content").focus({ preventScroll: true });
     });
   });
 

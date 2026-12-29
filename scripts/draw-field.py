@@ -79,7 +79,7 @@ def chariot():
 
 
 svg = (
-    f'<svg class="field" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">'
+    f'<svg class="field" viewBox="0 30 {W} {H - 30}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">'
     f'<path fill="{HARA}" d="M-900 {GROUND-1}H1320V{H}H-900z"/>'
     + army("l", [LAAL, INK, WHITE, NEEL]) + army("r", [NEEL, LAAL, WHITE, HARA]) + chariot() + "</svg>"
 )
