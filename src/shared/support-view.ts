@@ -9,6 +9,8 @@ export interface SupportPanel {
   resources: readonly SupportResource[];
   /** Move the reader to the panel. False when it only sits beside an answer. */
   takesFocus: boolean;
+  /** Someone may be in danger: the numbers go at the very top, above every other word. */
+  numbersFirst: boolean;
 }
 
 /**
@@ -27,10 +29,10 @@ export function supportPanelFor(event: string, data: Record<string, unknown>): S
   const resources = Array.isArray(data.resources) ? (data.resources as SupportResource[]) : VERIFIED_SUPPORT_RESOURCES;
 
   if (event === "support") {
-    return { heading: "Support & Verified Helplines", message: String(data.message ?? ""), resources, takesFocus: true };
+    return { heading: "Support & Verified Helplines", message: String(data.message ?? ""), resources, takesFocus: true, numbersFirst: true };
   }
   if (event === "warning" && data.code === "SUPPORT_AVAILABLE") {
-    return { heading: "Support, if you want it", message: String(data.message ?? ""), resources, takesFocus: false };
+    return { heading: "Support, if you want it", message: String(data.message ?? ""), resources, takesFocus: false, numbersFirst: false };
   }
   const code = data.code ?? (data.error as { code?: string } | undefined)?.code;
   if (event === "error" && data.safety === "SAFETY_UNAVAILABLE" && !QUIET_REFUSALS.has(String(code))) {
@@ -40,6 +42,7 @@ export function supportPanelFor(event: string, data: Record<string, unknown>): S
       message: support?.message ?? NOT_ASSESSED_SUPPORT_TEXT.en,
       resources,
       takesFocus: true,
+      numbersFirst: false,
     };
   }
   return null;

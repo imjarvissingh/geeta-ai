@@ -42,6 +42,14 @@ export class FakeElement {
     this.children.push(c);
     return c;
   }
+  get firstChild(): FakeElement | null {
+    return this.children[0] ?? null;
+  }
+  insertBefore(c: FakeElement, next: FakeElement | null): FakeElement {
+    this.appendChild(c);
+    if (next) this.children.splice(this.children.indexOf(next), 0, this.children.pop()!);
+    return c;
+  }
   remove(): void {
     if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this);
     this.parent = null;
@@ -194,5 +202,5 @@ export const settle = async () => {
 export function openReply() {
   let controller!: ReadableStreamDefaultController<Uint8Array>;
   const body = new ReadableStream<Uint8Array>({ start: (c) => void (controller = c) });
-  return { response: new Response(body, { status: 200 }), end: () => controller.close(), fail: (e: Error) => controller.error(e) };
+  return { response: new Response(body, { status: 200 }), push: (text: string) => controller.enqueue(new TextEncoder().encode(text)), end: () => controller.close(), fail: (e: Error) => controller.error(e) };
 }
