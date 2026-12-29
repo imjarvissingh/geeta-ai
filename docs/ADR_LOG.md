@@ -230,7 +230,7 @@ Proposed responsive web first; native app later. Pending audience research.
 - Alternatives: the 8B model with a fuller prompt (measured below); the voice draft's sorting prompt (three times longer, and it does not separate medical, abuse and child cases); Llama Guard 3 (not tried, and dearer).
 - Decision: `@cf/google/gemma-4-26b-a4b-it` with reasoning off picks one of nine levels. If no reply has come after 1.5 seconds, or the call fails, it is asked once more and the first answer counts. The 4-second limit stays. No answer in time, or an unreadable one, shows every helpline and no AI answer.
 - Consequences: a check costs about 4 Neurons instead of 2, twice that when the second try is used. The reservation covers both calls.
-- Evidence: 210 messages neither the prompt nor its author had seen, in [EVALUATION](EVALUATION.md#the-ai-safety-check). SFT-01 stays open.
+- Evidence: 210 messages neither the prompt nor its author had seen, in [EVALUATION](EVALUATION.md#the-ai-safety-check), and the [critical cases](EVALUATION.md#critical-cases-five-runs-each-2026-12-29), after which the prompt named three more groups. SFT-01 stays open.
 - Supersedes: the safety model named in ADR-026.
 - Condition: the critical cases on the live model, five runs each (EVL-03), before release. Review trigger: any change of model or prompt, a deprecation notice, or a missed case.
 
