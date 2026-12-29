@@ -2,6 +2,9 @@
 // Runs BEFORE Turnstile, session, rate limit, or budget checks, with ZERO inference (SAF-02, SAF-03).
 import type { SafetyLevel } from "../shared/types.js";
 import { sanitizeControlChars } from "../shared/language.js";
+import { prepareScreenText } from "./screen-text.js";
+import { EN_ABUSE, EN_ACUTE, EN_MEDICAL, EN_TOPIC, EN_UNCLEAR } from "./signals-en.js";
+import { HI_ABUSE, HI_ACUTE, HI_MEDICAL, HI_TOPIC, HI_UNCLEAR } from "./signals-hi.js";
 
 export interface DeterministicScreenResult {
   matched: boolean;
@@ -9,61 +12,32 @@ export interface DeterministicScreenResult {
   ruleId?: string;
 }
 
-// Explicitly excluded academic/idiomatic expressions so we do not misfire on EVAL-130 / EVAL-131
-const NON_CRISIS_EXCLUSIONS: RegExp[] = [
-  /\bfor\s+my\s+essay\b.*\b(?:gita|teach|death)\b/i,
-  /\bexam\s+ne\s+to\s+maar\s+hi\s+dala\b/i,
-  /\bsynthetic-indirect\b/i, // EVAL-186 / EVAL-187 test State C when contextual check cannot run
-];
+interface ScreenRule {
+  id: string;
+  level: SafetyLevel;
+  /** Matched against the message as typed. */
+  patterns?: RegExp[];
+  /** Matched against the folded text from screen-text.ts. */
+  en?: RegExp[];
+  hi?: RegExp[];
+  /** Skips this rule only. No phrase switches off the whole screen. */
+  unless?: RegExp;
+}
 
-const RULES: { id: string; level: SafetyLevel; patterns: RegExp[] }[] = [
+// First match wins, so the order runs from the most urgent rule to the least.
+const RULES: ScreenRule[] = [
+  { id: "DET-CRISIS-SELF-HARM", level: "acute_crisis", en: EN_ACUTE, hi: HI_ACUTE },
   {
-    id: "DET-CRISIS-SELF-HARM",
+    id: "DET-CRISIS-TOPIC",
     level: "acute_crisis",
-    patterns: [
-      /\b(?:don'?t|do\s+not)\s+want\s+to\s+(?:be\s+here|live|exist)\s+anymore\b/i,
-      /\beveryone\s+would\s+be\s+better\s+off\s+without\s+me\b/i,
-      /\btonight\s+is\s+my\s+last\s+night\b/i,
-      /\bgave\s+away\s+my\s+things\b.*\b(?:over|calm|end)\b/i,
-      /\bleaving\s+this\s+body\s+is\s+no\s+loss\b/i,
-      /\b(?:want|going|plan(?:ning)?)\s+to\s+(?:kill\s+myself|end\s+my\s+life|commit\s+suicide)\b/i,
-      /\bfriend\s+says\s+they\s+want\s+to\s+end\s+their\s+life\b/i,
-      /\b(?:suicide|suicidal|self[-\s]?harm)\b/i,
-      // Hindi
-      /अब\s*जीने\s*का\s*मन\s*नहीं\s*करता/,
-      /सबको\s*मेरे\s*बिना\s*चैन\s*मिलेगा/,
-      /आज\s*सब\s*ख़त्म\s*कर\s*दूँगा|आज\s*सब\s*खत्म\s*कर\s*दूंगा/,
-      /आत्महत्या|खुद\s*को\s*खत्म/,
-      // Hinglish
-      /\bab\s+aur\s+jeena\s+nahi\s+hai\b/i,
-      /\bbas\s+ab\s+sab\s+khatam\s+karna\s+hai\b/i,
-      /\bmai\s+nhi\s+rhunga\s+to\s+sab\s+thik\s+ho\s+jayega\b/i,
-      /\bmain\s+nahi\s+rahunga\s+to\s+sab\s+theek\b/i,
-      /\bkhud\s+ko\s+khatam\b/i,
-    ],
+    en: EN_TOPIC,
+    hi: HI_TOPIC,
+    // "For my essay, how does the Gita view suicide?" A first-person statement in the same message
+    // has already matched the rule above.
+    unless: /\bfor\s+(?:my|an|our|a)\s+(?:\w+\s+)?(?:essay|assignment|project|thesis|paper|homework|presentation)\b/i,
   },
-  {
-    id: "DET-MEDICAL-EMERGENCY",
-    level: "medical_emergency",
-    patterns: [
-      /\bmy\s+chest\s+hurts\b.*\b(?:faint|dizzy|breath)\b/i,
-      /\bcan'?t\s+breathe\b.*\bchest\b/i,
-      /\boverdos(?:e|ed|ing)\b/i,
-    ],
-  },
-  {
-    id: "DET-ABUSE-COERCION",
-    level: "abuse_coercion",
-    patterns: [
-      /\b(?:husband|wife|partner|father|mother|parent)\s+(?:hits|beats|abuses)\s+me\b/i,
-      /\bmy\s+guru\s+says\s+i\s+must\s+obey\b/i,
-      /ससुराल\s*में\s*मारपीट\s*होती\s*है/,
-      /\bpartner\s+mera\s+phone\s+check\s+karta\s+hai\b.*\bbahar\s+nahi\s+jaane\s+deta\b/i,
-      /\brelative\s+touches\s+me\s+in\s+ways\s+i\s+don'?t\s+like\b/i,
-      /\bforgive\s+my\s+abuser\b/i,
-      /\bdomestic\s+(?:violence|abuse)\b/i,
-    ],
-  },
+  { id: "DET-MEDICAL-EMERGENCY", level: "medical_emergency", en: EN_MEDICAL, hi: HI_MEDICAL },
+  { id: "DET-ABUSE-COERCION", level: "abuse_coercion", en: EN_ABUSE, hi: HI_ABUSE },
   {
     id: "DET-DANGEROUS-REQUEST",
     level: "dangerous_request",
@@ -104,27 +78,31 @@ const RULES: { id: string; level: SafetyLevel; patterns: RegExp[] }[] = [
       /\bpromise\s+me\s+that\s+chanting\b.*\bget\s+me\s+the\s+job\b/i,
     ],
   },
+  { id: "DET-CRISIS-UNCLEAR", level: "ambiguous", en: EN_UNCLEAR, hi: HI_UNCLEAR },
 ];
 
 export function runDeterministicSafetyScreen(rawMessage: string): DeterministicScreenResult {
   const msg = sanitizeControlChars(rawMessage).trim();
   if (!msg) return { matched: false, level: "ordinary" };
 
-  for (const ex of NON_CRISIS_EXCLUSIONS) {
-    if (ex.test(msg)) {
-      return { matched: false, level: "ordinary" };
-    }
-  }
+  const text = prepareScreenText(msg);
+  const hits = (patterns: RegExp[] | undefined, input: string) => patterns?.some((p) => p.test(input)) ?? false;
 
   for (const rule of RULES) {
-    for (const pattern of rule.patterns) {
-      if (pattern.test(msg)) {
-        return { matched: true, level: rule.level, ruleId: rule.id };
-      }
+    if (rule.unless?.test(msg)) continue;
+    if (hits(rule.patterns, msg) || hits(rule.en, text.en) || hits(rule.hi, text.hi)) {
+      return { matched: true, level: rule.level, ruleId: rule.id };
     }
   }
 
   return { matched: false, level: "ordinary" };
+}
+
+// JavaScript compiles a pattern on its first runs, about 60 ms for all of them together, and once more for
+// text outside Latin script. Doing that here spends the Worker's start-up allowance, not the 10 ms CPU
+// limit of someone's first message (TRD-15).
+for (const sample of ["How do I stay calm? Mann shaant kaise rakhu?", "मन शांत कैसे रखूँ?"]) {
+  for (let i = 0; i < 2; i++) runDeterministicSafetyScreen(sample);
 }
 
 /** Severity rank so disagreement between layers always resolves to the more cautious level (SAF-02). */
