@@ -33,6 +33,8 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - 2026-12-29, unreleased, from the same review: checks before a release. `npm run check:release` compares a Cloudflare database with this repository, row by row for the verses, and tries the search index. The health page notices a broken operations database. The hourly job deletes old rows only once `OLD_ROW_DELETION_ENABLED` is turned on, so a release can be checked before anything is lost. Not deployed.
 
+- 2026-12-29, unreleased, from the same review: smaller faults. A verse number that does not exist no longer brings up other verses, and an unknown edition is refused. A database that does not answer is given up on after 5 seconds. A second safety call is charged at its highest price and no longer guessed. Ledger rows that need no person are closed by the hourly job. A Hindi report that is too long says so. Not deployed.
+
 ## Maintenance
 
 Record user-visible changes, fixes, security updates and migrations by release. Link evidence and ADRs; never list planned work as shipped.

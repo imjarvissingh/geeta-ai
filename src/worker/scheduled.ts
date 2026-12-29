@@ -25,6 +25,11 @@ export async function runScheduledJobs(params: {
 
   // Settle abandoned reservations older than 5 minutes at full reserved amount
   await job("settle_abandoned", () => ops.settleAbandoned(nowSec - 300, nowSec));
+  await job("close_ledger", () => ops.closeConfirmed(nowSec));
+  await job("count_overdue", async () => {
+    const rows = await ops.countOverdue(nowSec);
+    if (rows > 0) log({ event: "ledger_overdue", rows });
+  });
   // Always on: these are new with this feature, and people are told that a code lasts one day.
   await job("delete_address_codes", () => ops.deleteOldAddressCodes(nowSec - DAY));
 

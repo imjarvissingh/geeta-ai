@@ -164,6 +164,8 @@ Example, reproduced in the audit and again in G1-C: with 7,800 used and 200 rese
 | A higher reliable report later | Raised to it |
 | Process dies | The reservation stays held, and is later settled at its full amount |
 
+The safety assessment may start a second call when the first is slow. The one that loses never reports, so the turn is charged the most that call can have cost, and the rest as reported. A chat reply that reports its input and not its output counts as no usable report.
+
 A usage report is always the **cumulative total for the turn**, never an increment. The Worker adds up its calls. If one call has no report but the known part already exceeds the reservation, the known part is reported so the overage is seen.
 
 ### Refusals

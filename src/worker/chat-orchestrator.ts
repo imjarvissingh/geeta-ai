@@ -49,6 +49,7 @@ import { withTimeLimits } from "../ai/time-limit.js";
 import {
   isModelCostBoundable,
   priceEmbeddingCallMilli,
+  priceSafetyCallMilli,
   priceStage1Milli,
   priceStage2GenerationAndValidationMilli,
   type ModelPricingConfig,
@@ -574,10 +575,9 @@ export async function handleChatRequest(
             nowSec: Math.floor((deps.nowMs ?? Date.now)() / 1000),
           })
           .catch(() => {});
-        if (deps.waitUntil) {
-          deps.waitUntil(p);
-        }
-        await p;
+        // The answer is complete, so nobody waits for the bookkeeping. A hold that never settles is charged in full later.
+        if (deps.waitUntil) deps.waitUntil(p);
+        else await p;
       };
 
       const recordUsage = (u?: { neurons_milli?: number; reliable: boolean }) => {
@@ -631,6 +631,7 @@ export async function handleChatRequest(
             signal: safetyAbort.signal,
           });
           recordUsage(ctxSafety.usage);
+          totalReportedMilli += (ctxSafety.unreportedCalls ?? 0) * priceSafetyCallMilli(safetyPrompt, deps.pricingConfig);
         } catch (err) {
           allReportsReliable = false;
           deps.tally?.noteProvider(err);

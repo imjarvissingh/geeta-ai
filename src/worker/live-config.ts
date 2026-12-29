@@ -35,6 +35,8 @@ export function liveChatConfig(env: LiveChatEnv): LiveChatConfig | null {
 }
 
 const SITEVERIFY_TIMEOUT_MS = 5_000;
+/** Cloudflare's own limit for a token. A longer one is not a token, so it is not worth a call. */
+const TOKEN_MAX_CHARS = 2_048;
 
 /** Throws when Cloudflare cannot be reached, so an outage is not reported as a failed check. */
 export class CloudflareTurnstileVerifier implements TurnstileVerifier {
@@ -45,6 +47,7 @@ export class CloudflareTurnstileVerifier implements TurnstileVerifier {
   ) {}
 
   async verify(token: string): Promise<boolean> {
+    if (token.length > TOKEN_MAX_CHARS) return false;
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },

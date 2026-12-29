@@ -72,8 +72,8 @@ export function checkSameOrigin(request: Request): boolean {
 }
 
 export function checkJsonContentType(request: Request): boolean {
-  const ct = request.headers.get("Content-Type") ?? "";
-  return ct.toLowerCase().includes("application/json");
+  const [type = ""] = (request.headers.get("Content-Type") ?? "").split(";");
+  return type.trim().toLowerCase() === "application/json";
 }
 
 /** Read raw request body enforcing MAX_RAW_BODY_BYTES BEFORE JSON parsing (API_CONTRACT.md). */

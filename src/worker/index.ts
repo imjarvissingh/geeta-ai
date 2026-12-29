@@ -101,7 +101,8 @@ export default {
   },
 
   async scheduled(_controller: ScheduledController, env: WorkerEnv): Promise<void> {
-    const db = new D1SqlAdapter(env.OPS_DB);
+    // Nobody waits for this one, and clearing old rows may take a while.
+    const db = new D1SqlAdapter(env.OPS_DB, 30_000);
     await runScheduledJobs({
       ops: new OperationsRepository(db),
       health: new HealthRepository(db),

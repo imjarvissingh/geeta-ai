@@ -97,6 +97,8 @@ A refusal for verification, capacity, budget or an unavailable assessment never 
 
 Each stage receives the smaller of its ceiling and the time left, minus 1 s kept for the final event and settlement. Ceilings: safety 4 s, embedding 2 s, vector 1 s, generation 20 s, validation 8 s. They are not additive: the 40 s limit always wins.
 
+- A database statement is given up on after 5 s, on every route. A write that was given up on may still have happened, so it is never repeated.
+- The stream ends with its last event. The cost is written down afterwards.
 - Generation or regeneration starts only with at least 12 s left, provisionally.
 - Regeneration also needs a granted reservation extension, and happens at most once.
 - If the deadline passes before the assessment finishes, state C applies. After it, but before `citations`, the stream ends with `error` and `UNAVAILABLE`.
@@ -156,7 +158,7 @@ data: {"v":1,"request_id":"r_7f3a","seq":2,"corpus_version":"c1","bundles":[{"ve
 | Aspect | Rule |
 |---|---|
 | Purpose | Resolve a printed reference to verified records |
-| Request | Integers; optional `edition` |
+| Request | Integers; optional `edition`, which must exist |
 | Response | `{ v, corpus_version, primary, alternatives[] }` following [verse identity](DATA_MODEL.md#verse-identity) |
 | Errors | `INVALID_INPUT`, `VERSE_NOT_FOUND`, `UNAVAILABLE` |
 | Guest, limits | No session; address limit only |
@@ -169,7 +171,7 @@ Offline browsing uses static chapter files, not this route.
 
 | Aspect | Rule |
 |---|---|
-| Purpose | Keyword and reference search without inference. A verse number gives that verse. If no word matches, topic names in English, Hindi and Hinglish are tried |
+| Purpose | Keyword and reference search without inference. A verse number gives that verse, and one that does not exist gives nothing. Each verse is listed once. If no word matches, topic names in English, Hindi and Hinglish are tried |
 | Request | JSON body `{ v: 1, q, limit? }`; `q` up to 200 characters, `limit` up to 20 |
 | Response | `{ v, corpus_version, results: [{ verse_id, ref, scheme, speaker, snippet, attribution }] }` |
 | Errors | `INVALID_INPUT`, `RATE_LIMITED`, `UNAVAILABLE` |
@@ -187,7 +189,7 @@ Offline browsing uses static chapter files, not this route.
 | Response | `204` |
 | Validation | The verse must exist. No free text, and unknown fields are refused |
 | Guest, limits | No session. The address limit, counted apart from chat. A verse counts at most 20 reports a day; more still get `204` |
-| Errors | `INVALID_INPUT`, `RATE_LIMITED`, `UNAVAILABLE` when the report could not be saved |
+| Errors | `INVALID_INPUT`, `PAYLOAD_TOO_LARGE`, `RATE_LIMITED`, `UNAVAILABLE` when the report could not be saved |
 | Caching, idempotency, timeout | `no-store`; duplicates accepted; 2 s |
 
 ## POST /api/feedback

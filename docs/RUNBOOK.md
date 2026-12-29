@@ -75,4 +75,13 @@ Verify known-good deployment and corpus (`npm run check:release`, [GO_LIVE](GO_L
 
 ## Maintenance
 
+**Old ledger rows.** `ledger_overdue` in the hourly log counts rows that are still open 30 days after they were settled. They are calls without a cost report, already charged in full, for example because the visitor left. Compare the days with Cloudflare's usage page, then close them together:
+
+```sh
+npx wrangler@4 d1 execute geeta-ai-ops --remote --command "SELECT day_utc, pool, COUNT(*) AS n, SUM(used) AS charged FROM budget_reservations WHERE state = 'SETTLED_UNCONFIRMED' GROUP BY day_utc, pool ORDER BY day_utc"
+npx wrangler@4 d1 execute geeta-ai-ops --remote --command "UPDATE budget_reservations SET state = 'RECONCILED', settled_at = unixepoch() WHERE state = 'SETTLED_UNCONFIRMED' AND discrepancy = 0 AND day_utc <= '<last day compared>'"
+```
+
+**Hindi reports.** Reports for a verse stay until somebody has looked at it. Once its Hindi is corrected or confirmed and that is live, remove them: `DELETE FROM hindi_reports WHERE verse_id = '<id>'`.
+
 Record alert destinations, escalation contacts, rollback commands, backup restore procedure and drills after infrastructure is selected. No live operational contacts or commands verified yet.

@@ -230,6 +230,9 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
       });
     }
     const raw = await readBoundedRawBody(request);
+    if (!raw.ok && raw.code === "PAYLOAD_TOO_LARGE") {
+      return jsonErrorResponse({ status: 413, code: raw.code, message: "Invalid report.", requestId });
+    }
     let body: unknown;
     try {
       body = raw.ok ? JSON.parse(raw.text) : undefined;
@@ -272,6 +275,10 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
     try {
       const meta = await deps.corpus.getMeta();
       if (!meta) throw new Error("NO_CORPUS");
+      // The edition goes into the cache tag, so only a real one may get that far.
+      if (edition !== undefined && !(await deps.corpus.hasEdition(edition))) {
+        return jsonErrorResponse({ status: 400, code: "INVALID_INPUT", message: "No such edition.", requestId });
+      }
       const resolved = await deps.corpus.resolveVerse(ch, vs, edition);
       if (!resolved) {
         return jsonErrorResponse({

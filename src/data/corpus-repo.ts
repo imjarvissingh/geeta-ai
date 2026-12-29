@@ -164,6 +164,10 @@ export class CorpusRepository {
     return { ok: true };
   }
 
+  async hasEdition(id: string): Promise<boolean> {
+    return (await this.db.first("SELECT 1 AS found FROM editions WHERE id = ?", [id])) !== null;
+  }
+
   async resolveVerse(
     chapter: number,
     verseNo: number,

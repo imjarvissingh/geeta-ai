@@ -233,8 +233,8 @@ WHERE id = :id AND (state IN ('RESERVED','INVOKED') OR :reported > COALESCE(repo
 - **Kept lower reports.** When a turn was charged its reservation and a reliable report then comes in lower, `used` keeps the larger charge and `reported` records the real figure.
 - **Cap.** The cap is configuration, passed as a parameter. No constraint ties `used` to it, so an overage is always recordable.
 - **Abandoned rows.** An hourly job settles rows still open after 5 minutes as `SETTLED_UNCONFIRMED` with `used = reserved`. It never releases them, and neither does a restart.
-- **Closing.** A daily job marks `SETTLED_CONFIRMED` rows without a discrepancy `RECONCILED` once their day has been over for 24 hours. Discrepancies and unconfirmed rows are closed only by a maintainer, who compares them with the provider's total and records the reason in the runbook log.
-- **Retention.** Only `RECONCILED` rows older than 30 days are deleted. Open, unconfirmed and disputed rows are kept however old they are. Growth stays bounded: the cap limits rows per day, a discrepancy stops guidance, and any unclosed row older than 30 days raises an alert. If LR-01 requires a longer period, only this window changes.
+- **Closing.** The hourly job marks `SETTLED_CONFIRMED` rows without a discrepancy `RECONCILED` once their day has been over for 24 hours. Discrepancies and unconfirmed rows are closed only by a maintainer, who compares them with the provider's total and records the reason in the runbook log. Closing sets `settled_at` to that moment, so the 30 days below count from the closing.
+- **Retention.** Only `RECONCILED` rows older than 30 days are deleted. Open, unconfirmed and disputed rows are kept however old they are. Growth stays bounded: the cap limits rows per day, a discrepancy stops guidance, and the hourly log counts unclosed rows older than 30 days as `ledger_overdue`. If LR-01 requires a longer period, only this window changes.
 - **Privacy.** Rows hold amounts, times and a random ID. No text, session, address or request ID.
 
 ### Session counters
