@@ -1,5 +1,5 @@
 // Runs in Cloudflare's own API console tool, not in Node. Finds everything by its test name and touches nothing else.
-// Step 1: STEP = "open", COMMIT = the pushed commit. Then open the copy's /load address in a browser, and each address it names, until it says "Collected".
+// Step 1: STEP = "open", COMMIT = the pushed commit. Then open the copy's /api/load address in a browser, and each address it names, until it says "Collected".
 // Step 2: STEP = "publish", FILES_SHA256 = sha256 of test-copy/built/files.json on your own computer.
 async () => {
   const STEP = "open", COMMIT = "", FILES_SHA256 = "";
@@ -16,7 +16,7 @@ async () => {
     form.append("settings", new Blob([JSON.stringify({ bindings })], { type: "application/json" }));
     await api("PATCH", `${S}/settings`, { body: form });
   };
-  if (STEP === "open") { await setCommit(COMMIT); return "Now open /load once."; }
+  if (STEP === "open") { await setCommit(COMMIT); return "Now open /api/load."; }
 
   const sql = async (q) => (await api("POST", `/d1/database/${ops}/query`, { body: { sql: q } }))[0].results;
   const read = async (p) => new TextEncoder().encode((await sql(`SELECT body FROM _files WHERE path = '${p}'`))[0]?.body ?? "");

@@ -5,7 +5,7 @@ import { generateRequestId, jsonErrorResponse } from "../src/worker/security.js"
 
 interface TestEnv extends WorkerEnv {
   TEST_CHAT?: string;
-  /** Set only while an update runs: the pushed commit whose built files /load may collect (deploy.js). */
+  /** Set only while an update runs: the pushed commit whose built files /api/load may collect (deploy.js). */
   LOAD_COMMIT?: string;
 }
 
@@ -22,18 +22,19 @@ async function collect(env: TestEnv, commit: string, from: number): Promise<Resp
   };
   await env.OPS_DB.prepare("CREATE TABLE IF NOT EXISTS _files (path TEXT PRIMARY KEY, body TEXT NOT NULL)").run();
   const list = JSON.parse(await get("files.json")) as { path: string }[];
-  // The free plan allows 50 fetches in one go, so a long list takes several visits: /load, /load?from=20, and so on.
+  // The free plan allows 50 fetches in one go, so a long list takes several visits: /api/load, /api/load?from=20, and so on.
+  // It sits under /api/ because the page's service worker leaves only that alone.
   const some = list.slice(from, from + 20);
   for (const { path } of some) await get(path);
   const next = from + some.length;
-  return new Response(next < list.length ? `Next: /load?from=${next}` : `Collected ${list.length} files.`, { headers: { "Cache-Control": "no-store" } });
+  return new Response(next < list.length ? `Next: /api/load?from=${next}` : `Collected ${list.length} files.`, { headers: { "Cache-Control": "no-store" } });
 }
 
 export default {
   async fetch(request: Request, env: TestEnv, ctx: ExecutionContext): Promise<Response> {
     const path = new URL(request.url).pathname;
     const res =
-      path === "/load" && env.LOAD_COMMIT
+      path === "/api/load" && env.LOAD_COMMIT
         ? await collect(env, env.LOAD_COMMIT, Number(new URL(request.url).searchParams.get("from") ?? "0"))
         : path === "/api/chat" && env.TEST_CHAT !== "on"
         ? jsonErrorResponse({
