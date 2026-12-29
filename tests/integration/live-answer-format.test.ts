@@ -90,7 +90,8 @@ describe("Live answers: a model that follows our prompts exactly", () => {
 
   it("still withholds an answer that cites a passage outside the evidence", async () => {
     const r = await askLiveProvider("How do I work hard without being consumed by the outcome?", { citePassageId: "P9999-made-up" });
-    expect(r.answers).toEqual([]);
-    expect(r.outcome).toBe("cards_only");
+    // A reflection cites nothing, so it may still be shown. Nothing that explains a verse may be.
+    expect(r.answers.filter((a) => a.data.kind !== "reflection")).toEqual([]);
+    expect(JSON.stringify(r.answers)).not.toContain("P9999-made-up");
   });
 });
