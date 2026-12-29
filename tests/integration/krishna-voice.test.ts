@@ -81,7 +81,12 @@ function scripted(script: Script): AIProviderPort {
         return { response: { results: sent.map((x) => ({ segment_id: x.segment_id, accepted: true, verdict: "ACCEPTED", ...verdict })) }, usage };
       }
       // The voice model replies in the chat-completions shape.
-      if (system.includes("in the voice of Krishna")) return { choices: [{ message: { content: (script.voice ?? (() => GOOD))(attempt++) } }], usage };
+      if (system.includes("in the voice of Krishna")) {
+        const reply = (script.voice ?? (() => GOOD))(attempt++);
+        // Scripts are written in three paragraphs. Some shapes ask for two.
+        const content = system.includes("Two short paragraphs") ? reply.split("\n\n").slice(0, 2).join("\n\n") : reply;
+        return { choices: [{ message: { content } }], usage };
+      }
       const ref = user.match(/Verse (\d+\.\d+)/)![1]!;
       return { response: `Verses: ${ref}\n\nThat is a fair question.\n\nThe verse is about steady work.\n\nWhat is one step for today?`, usage };
     },
