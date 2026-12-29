@@ -205,7 +205,7 @@ function hindiToken(word: string): string {
   const dev = DEVANAGARI_TO_TOKEN.get(word) ?? DEVANAGARI_TO_TOKEN.get(word.replace(/जी$/, ""));
   if (dev) return dev;
   if (!/^[a-z]+$/.test(word)) return word;
-  if (/^[a-z]{3,}ji$/.test(word)) word = word.slice(0, -2);
+  if (/^(?!marji$)[a-z]{3,}ji$/.test(word)) word = word.slice(0, -2);
   for (const [token, latin] of HINDI_WORDS) if (latin?.test(word)) return token;
   return word;
 }

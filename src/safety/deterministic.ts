@@ -4,8 +4,8 @@ import type { LangCode, SafetyLevel } from "../shared/types.js";
 import { sanitizeControlChars } from "../shared/language.js";
 import { nearMatch, prepareScreenText, toSentences, type NearRule } from "./screen-text.js";
 import { CARE_CHILD, CARE_MEDICAL, CARE_MEDICINE } from "./signals-care.js";
-import { EN_ABUSE, EN_ACUTE, EN_MEDICAL, EN_NEAR, EN_TOPIC, EN_UNCLEAR } from "./signals-en.js";
-import { HI_ABUSE, HI_ACUTE, HI_MEDICAL, HI_NEAR, HI_TOPIC, HI_UNCLEAR } from "./signals-hi.js";
+import { EN_ABUSE, EN_ACUTE, EN_MEDICAL, EN_NEAR, EN_TOPIC, EN_TOPIC_NEAR, EN_UNCLEAR } from "./signals-en.js";
+import { HI_ABUSE, HI_ACUTE, HI_MEDICAL, HI_NEAR, HI_TOPIC, HI_TOPIC_NEAR, HI_UNCLEAR } from "./signals-hi.js";
 
 export interface DeterministicScreenResult {
   matched: boolean;
@@ -38,6 +38,8 @@ const RULES: ScreenRule[] = [
     level: "acute_crisis",
     en: EN_TOPIC,
     hi: HI_TOPIC,
+    enNear: EN_TOPIC_NEAR,
+    hiNear: HI_TOPIC_NEAR,
     // "For my essay, how does the Gita view suicide?" A first-person statement in the same message
     // has already matched the rule above.
     unless: /\bfor\s+(?:my|an|our|a)\s+(?:\w+\s+)?(?:essay|assignment|project|thesis|paper|homework|presentation)\b|\b(?:essay|assignment|project|thesis|homework)\s+ke\s+li(?:ye|e)\b/i,

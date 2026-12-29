@@ -260,3 +260,12 @@ export const EN_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near("(?:EPIC|GOD|movie|verse) ", "(?:threat\\S*|says?|said|told) ", "(?:will|would|to|ll) (?:kill|burn|HITS|attack|harm|hurt|finish) (?:me|us|my|her) "),
   ],
 };
+
+/** The topic without its name: leaving the world, or life, by one's own choice. Renunciation, yogis and Bhishma are study. */
+export const EN_TOPIC_NEAR: NearRule[] = [
+  near(
+    "(?:EPIC|sann?yas\\S*|monks?|nuns?|yogis?|yogic|saints?|sages?|samadhi|renounc\\S*|renunciation|ashram|householder|soldiers?|martyrs?|country|nation|worldly|material|attachment|job|city|new) |GOD (?:leave|leaves|left|leaving|depart\\S*) ",
+    "(?:leave|leaves|leaving|left|depart\\S*|exit\\S*|quit\\S*|end|ends|ending|ended|(?:give|gives|giving|gave) up) (?:from )?(?:this |the |a |his |her |their |my |your |one 's |ones |own )*(?:world|life|earth|body) ",
+    "(?:(?:his|her|their|my|your|one 's|ones|own) (?:own )?(?:choice|will|wish|decision|accord|hands?) |by choice |voluntarily |willingly |(?:choose|chooses|chose|choosing|decide|decides|decided) to )"
+  ),
+];

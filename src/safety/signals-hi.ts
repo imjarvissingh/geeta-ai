@@ -321,3 +321,22 @@ export const HI_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near("(?:EPIC|GOD|vrat|व्रत|pooja|puja|पूजा|upvas|doctor) ", "(?:MUJHE|HUME|BHUKHA|bhookha|भूखा) ", "(?:khana|KHANA|roti|खाना|रोटी) (?:bhi |भी |tak |तक )?NAHI DETA ", "(?:SPOUSE|FAMILY|HITS|malkin|log|wo|वो) "),
   ],
 };
+
+const HI_RENOUNCE =
+  "(?:EPIC|sann?ya+s\\S*|संन्यास\\S*|सन्यास\\S*|yogi\\S*|योगी\\S*|योगियों|sant|संत|sadhu|साधु|samadhi|समाधि|vaira+gya|वैराग्य|ashram|आश्रम|sansa+rik|सांसारिक|moh|मोह|desh|देश|videsh|विदेश) |GOD (?:ne|ने|NE) ";
+const HI_OWN_CHOICE = "(?:APNA|KHUD KA|KHUD|swayam|swechh?a) (?:hi )?(?:mar[zj]i|मर्जी|ICHHA|ich+ha|iccha|MANN|faisle|फैसले) SE |swechh?a SE |स्वेच्छा SE ";
+
+/** The topic without its name: leaving the world, or life, by one's own choice. */
+export const HI_TOPIC_NEAR: NearRule[] = [
+  near(
+    HI_RENOUNCE,
+    HI_OWN_CHOICE,
+    "(?:duniya|dunia|sansa+r|दुनिया|संसार|ZINDAGI|sha?ri+r|deh|शरीर|देह|pra+n|प्राण) (?:KO |SE |HI )*(?:" + HI_OWN_CHOICE + ")?(?:chh?od\\S*|छोड\\S*|tya+g\\S*|त्याग\\S*|vida|विदा|ja\\S*|JANA|JATA|chal\\S*|चल\\S*|KHATAM) "
+  ),
+  near(
+    HI_RENOUNCE + "|(?:GHAR|naukri|नौकरी) ",
+    HI_OWN_CHOICE,
+    "(?:chal[aei]|चला|चली|चले) (?:ja\\S*|जा\\S*|JATA|JANA|GAYA) ",
+    "(?:a+tma+|आत्मा|narak|नरक|swarg|स्वर्ग|moksh\\S*|मोक्ष|ma+f|maaf|माफ|paap|पाप) "
+  ),
+];
