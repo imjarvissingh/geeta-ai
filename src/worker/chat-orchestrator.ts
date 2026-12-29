@@ -49,7 +49,6 @@ import {
   type ModelPricingConfig,
 } from "../ai/pricing.js";
 import { validateSegments } from "../ai/validator.js";
-import type { ChatTally } from "./chat-tally.js";
 import {
   applySecurityHeaders,
   createSignedSession,
@@ -61,6 +60,7 @@ import {
   verifySessionCookie,
   type LoggerSink,
 } from "./security.js";
+import type { ChatTally } from "./chat-tally.js";
 
 export interface TurnstileVerifier {
   verify(token: string): Promise<boolean>;
@@ -193,7 +193,6 @@ export async function handleChatRequest(
   stages.deterministic_safety = Date.now() - detStart;
 
   if (det.matched) {
-    deps.tally?.saw("support", { level: det.level });
     const supportCopy = getSupportMessage(det.level, lang);
     const enc = new TextEncoder();
     const body =
@@ -226,6 +225,7 @@ export async function handleChatRequest(
       request_bytes: rawRes.bytes,
       response_bytes: enc.encode(body).byteLength,
     });
+    deps.tally?.saw("support", { level: det.level });
     return new Response(body, { status: 200, headers });
   }
 
