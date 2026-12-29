@@ -172,51 +172,31 @@ export class OperationsRepository {
       return this.getReservation(row.id);
     }
 
-    if (row.state === "INVOKED") {
-      if (reliable && reportedMilli !== null && reportedMilli > 0) {
-        const discrepancy = reportedMilli > row.reserved ? 1 : 0;
-        await this.db.run(
-          `UPDATE budget_reservations
-           SET used = ?, reported = ?, state = 'SETTLED_CONFIRMED', discrepancy = ?, settled_at = ?
-           WHERE id = ? AND state = 'INVOKED'`,
-          [reportedMilli, reportedMilli, discrepancy, nowSec, row.id]
-        );
-      } else {
-        // Unconfirmed / cancelled / missing / zero report -> charge full reserved amount
-        await this.db.run(
-          `UPDATE budget_reservations
-           SET used = reserved, state = 'SETTLED_UNCONFIRMED', settled_at = ?
-           WHERE id = ? AND state = 'INVOKED'`,
-          [nowSec, row.id]
-        );
-      }
-      return this.getReservation(row.id);
-    }
-
-    // Already settled (SETTLED_UNCONFIRMED, SETTLED_CONFIRMED, RECONCILED):
-    // Apply only a reliable report; NEVER lower used or reported!
-    if (reliable && reportedMilli !== null && reportedMilli >= 0) {
-      const prevReported = row.reported ?? -1;
-      const nextReported = Math.max(prevReported, reportedMilli);
-      const nextUsed = Math.max(row.used, reportedMilli);
-      const nextDiscrepancy = row.discrepancy === 1 || reportedMilli > row.reserved ? 1 : 0;
-      const shouldConfirm = row.state === "SETTLED_UNCONFIRMED" || nextUsed > row.used;
-
-      if (shouldConfirm || nextReported > prevReported || nextDiscrepancy !== row.discrepancy) {
-        await this.db.run(
-          `UPDATE budget_reservations
-           SET used = ?,
-               reported = ?,
-               discrepancy = ?,
-               state = CASE
-                 WHEN state = 'SETTLED_UNCONFIRMED' THEN 'SETTLED_CONFIRMED'
-                 WHEN state = 'RECONCILED' AND ? > used THEN 'SETTLED_CONFIRMED'
-                 ELSE state
-               END
-           WHERE id = ?`,
-          [nextUsed, nextReported, nextDiscrepancy, nextUsed, row.id]
-        );
-      }
+    // Everything below is worked out from the row as it stands inside one statement, never from the read above,
+    // so two reports arriving together cannot undo each other. `used`, `reported` and `discrepancy` only go up.
+    if (reliable && reportedMilli !== null && reportedMilli > 0) {
+      await this.db.run(
+        `UPDATE budget_reservations
+         SET used = MAX(used, ?),
+             reported = MAX(COALESCE(reported, 0), ?),
+             discrepancy = CASE WHEN discrepancy = 1 OR ? > reserved THEN 1 ELSE 0 END,
+             state = CASE
+               WHEN state IN ('INVOKED','SETTLED_UNCONFIRMED') THEN 'SETTLED_CONFIRMED'
+               WHEN state = 'RECONCILED' AND ? > used THEN 'SETTLED_CONFIRMED'
+               ELSE state
+             END,
+             settled_at = COALESCE(settled_at, ?)
+         WHERE id = ? AND state <> 'RESERVED'`,
+        [reportedMilli, reportedMilli, reportedMilli, reportedMilli, nowSec, row.id]
+      );
+    } else {
+      // Unconfirmed / cancelled / missing / zero report -> charge full reserved amount
+      await this.db.run(
+        `UPDATE budget_reservations
+         SET used = reserved, state = 'SETTLED_UNCONFIRMED', settled_at = ?
+         WHERE id = ? AND state = 'INVOKED'`,
+        [nowSec, row.id]
+      );
     }
 
     return this.getReservation(row.id);

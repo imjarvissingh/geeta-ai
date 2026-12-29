@@ -8,7 +8,8 @@ import { ProviderHttpError } from "../ai/provider-port.js";
 export function providerCode(err: unknown): string {
   if (err instanceof ProviderHttpError) return err.code;
   const e = err as { name?: unknown; message?: unknown } | null;
-  if (e?.name === "AbortError" || e?.name === "TimeoutError") return "TIMEOUT";
+  // "ABORTED" is our own time limit (time-limit.ts). A visitor who left is counted as such before this is used.
+  if (e?.name === "AbortError" || e?.name === "TimeoutError" || e?.message === "ABORTED") return "TIMEOUT";
   // Workers AI starts its messages with a number, such as "3040: Capacity temporarily exceeded".
   const num = typeof e?.message === "string" ? e.message.match(/^(?:[A-Za-z]+: )?(\d{4,5}):/) : null;
   return num ? `CF_${num[1]}` : "OTHER";

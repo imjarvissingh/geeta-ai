@@ -251,7 +251,7 @@ Added by ADR-025. Each chat request adds one to `questions` and to the way it en
 - **Failure reasons.** `failure_counts` adds up fixed codes by hour and route. Error text and model text are dropped. A provider error keeps only its number, as `CF_3040`.
 - **Answer health.** One row holds the last 20 results in order, `A` for answered and `N` for missed, and when the owner was last told.
 - **No free text.** `CHECK` constraints accept only listed names and code characters.
-- **Daily cap.** A total stops at 5,000 a day. Some requests are counted before the human check, so without a cap bots could use up the free database writes that the budget ledger needs.
+- **Daily cap.** A total stops at 5,000 a day, one failure code at 1,000 an hour, and missed answers at 1,000 between emails. Some requests are counted before the human check, so without a cap bots could use up the free database writes that the budget ledger needs.
 - **Counting never blocks a reply.** If a write fails, the visitor still gets the answer.
 
 ## Table notes
