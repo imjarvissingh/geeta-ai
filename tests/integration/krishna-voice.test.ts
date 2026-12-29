@@ -218,6 +218,7 @@ describe("Krishna voice, end to end", () => {
     const asked = seen.filter((s) => s.system.includes("in the voice of Krishna"));
     expect(asked[0]!.user).toContain("Reader: My exam is on Monday.");
     expect(asked[1]!.user).toContain("Promises or predicts an outcome.");
-    expect(of(e, "guidance").length).toBe(3);
+    // An earlier turn moves the reply on to the next shape, which has two paragraphs.
+    expect(of(e, "guidance").length).toBe(2);
   });
 });

@@ -31,7 +31,7 @@ const SET_ASIDE: Record<Exclude<VerseSetAside, "quoting_others">, string[]> = {
   // Leaving the body. Not something to hear from this voice unprompted.
   death: [...verses(2, 13, 20, 22), ...verses(8, 5, 6, 10, 12, 13)],
   // "Come to Me alone." A program must not say this about itself.
-  surrender: [...verses(9, 34), ...verses(12, 8), ...verses(18, 65, 66)],
+  surrender: [...verses(9, 26, 27, 34), ...verses(12, 8), ...verses(18, 65, 66)],
 };
 
 const SET_ASIDE_BY_REF = new Map<string, VerseSetAside>(

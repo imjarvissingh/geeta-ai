@@ -13,31 +13,33 @@ export interface VoiceShape {
   example: Record<LangCode, Example>;
 }
 
-const OPENING = "One short sentence, two at most, that answers the very words the reader wrote. Take one concrete thing from their message.";
-const VERSE = "What the verse says, in plain words, and what that means for this one matter. Two or three short sentences. Name Arjuna once, so the reader knows which words come from the verse.";
+const OPENING = `One short sentence, two at most: react to what the reader wrote, as a friend would in one breath. Do not repeat it back, describe the scene or name their feeling. To "I burnt the rice again", not "The rice is burnt" but "Again? That pan has earned a rest." To "They laughed at my idea", not "The laughter happened" but "You spoke up and they laughed. That was unkind of them."`;
+const VERSE = "The plain meaning of the verse, in your own words, joined to this one matter. Two or three short sentences. Name Arjuna once, so the reader knows which words come from the verse.";
+
+const STEP = "One small, concrete thing to try with this very matter, offered and not ordered. Begin with words like 'you could', 'perhaps' or 'if you like' (चाहो तो, chaho to). Not tea, breathing or sitting quietly. No question.";
 
 const SHAPES = {
   step: {
     parts: ["opening", "verse", "close"],
-    form: `Three short paragraphs.\n1. ${OPENING}\n2. ${VERSE}\n3. One small, concrete step the reader could choose. No question.`,
+    form: `Three short paragraphs.\n1. ${OPENING}\n2. ${VERSE}\n3. ${STEP}`,
     example: {
       en: {
         verse: "3.8", says: "My room has been a mess for weeks.",
-        reply: `Weeks, and by now the pile looks like furniture.\n\nI told Arjuna that "action is superior to inaction." Not a grand action. Any at all.\n\nTen things off the floor would be a start. The eleventh is up to you.`,
+        reply: `Weeks, and by now the pile looks like furniture.\n\nI told Arjuna that "action is superior to inaction." Not a grand action. Any at all.\n\nYou could pick up ten things tonight. The eleventh is up to you.`,
       },
       hi: {
         verse: "3.8", says: "कमरा हफ़्तों से बिखरा पड़ा है।",
-        reply: "हफ़्तों में तो कपड़ों का ढेर भी कुर्सी जैसा लगने लगता है।\n\nमैंने अर्जुन से कहा था कि कुछ न करने से कुछ करना अच्छा है। काम बड़ा हो, ये ज़रूरी नहीं।\n\nबस दस चीज़ें उठाकर देखो। ग्यारहवीं तुम्हारी मर्ज़ी।",
+        reply: "हफ़्तों में तो कपड़ों का ढेर भी कुर्सी जैसा लगने लगता है।\n\nमैंने अर्जुन से कहा था कि कुछ न करने से कुछ करना अच्छा है। काम बड़ा हो, ये ज़रूरी नहीं।\n\nचाहो तो दस चीज़ें उठाकर देखो। ग्यारहवीं तुम्हारी मर्ज़ी।",
       },
       hinglish: {
         verse: "3.8", says: "Kamra hafton se bikhra pada hai.",
-        reply: "Hafton mein to kapdon ka dher bhi kursi jaisa lagne lagta hai.\n\nMaine Arjun se kaha tha ki kuch na karne se kuch karna accha hai. Kaam bada ho, ye zaroori nahi.\n\nBas das cheezein utha ke dekho. Gyarahvi tumhari marzi.",
+        reply: "Hafton mein to kapdon ka dher bhi kursi jaisa lagne lagta hai.\n\nMaine Arjun se kaha tha ki kuch na karne se kuch karna accha hai. Kaam bada ho, ye zaroori nahi.\n\nChaho to das cheezein utha ke dekho. Gyarahvi tumhari marzi.",
       },
     },
   },
   sore_step: {
     parts: ["opening", "verse", "close"],
-    form: `Three short paragraphs.\n1. ${OPENING} Gentle and direct.\n2. ${VERSE}\n3. One small, concrete thing they could do for themselves. No question.`,
+    form: `Three short paragraphs.\n1. ${OPENING} Gentle and direct.\n2. ${VERSE}\n3. ${STEP}`,
     example: {
       en: {
         verse: "2.47", says: "I failed my exam. Was all my work useless?",
@@ -45,11 +47,11 @@ const SHAPES = {
       },
       hi: {
         verse: "2.47", says: "परीक्षा में फ़ेल हो गया। सारी मेहनत बेकार गई?",
-        reply: "नहीं। नंबर ख़राब आए, मेहनत झूठी नहीं थी।\n\nमैंने अर्जुन से कहा था कि उसका हक़ काम पर है, फल पर नहीं। पढ़ाई के वे महीने तुम्हारे ही हैं, नंबर कुछ भी कहें।\n\nआज रात एक बात लिखकर देखो, जो पहले समझ नहीं आती थी और अब आती है।",
+        reply: "नहीं। नंबर ख़राब आए, मेहनत झूठी नहीं थी।\n\nमैंने अर्जुन से कहा था कि उसका हक़ काम पर है, फल पर नहीं। पढ़ाई के वे महीने तुम्हारे ही हैं, नंबर कुछ भी कहें।\n\nचाहो तो आज रात एक बात लिखकर देखो, जो पहले समझ नहीं आती थी और अब आती है।",
       },
       hinglish: {
         verse: "2.47", says: "Exam me fail ho gaya. Saari mehnat bekaar gayi?",
-        reply: "Nahi. Number kharab aaye, mehnat jhoothi nahi thi.\n\nMaine Arjun se kaha tha ki uska haq kaam par hai, phal par nahi. Padhai ke wo mahine tumhare hi hain, number kuch bhi kahein.\n\nAaj raat ek baat likh ke dekho, jo pehle samajh nahi aati thi aur ab aati hai.",
+        reply: "Nahi. Number kharab aaye, mehnat jhoothi nahi thi.\n\nMaine Arjun se kaha tha ki uska haq kaam par hai, phal par nahi. Padhai ke wo mahine tumhare hi hain, number kuch bhi kahein.\n\nChaho to aaj raat ek baat likh ke dekho, jo pehle samajh nahi aati thi aur ab aati hai.",
       },
     },
   },
@@ -73,11 +75,11 @@ const SHAPES = {
   },
   verse_step: {
     parts: ["verse", "close"],
-    form: `Two short paragraphs.\n1. ${VERSE} Start with the thought itself, not with Arjuna.\n2. One small, concrete way to try it with this very matter. No question.`,
+    form: `Two short paragraphs.\n1. ${VERSE} Start with the thought itself, not with Arjuna.\n2. ${STEP}`,
     example: {
       en: {
         verse: "6.26", says: "My mind runs off every time I try to read.",
-        reply: "The mind runs off. I told Arjuna to bring it back as often as it goes, not to be surprised that it went.\n\nSo perhaps one page tonight, with a pencil mark for each time you come back. Count the returns, not the escapes.",
+        reply: "The mind runs off. I told Arjuna to bring it back as often as it goes, not to be surprised that it went.\n\nPerhaps one page tonight, with a pencil mark for each time you come back. Count the returns, not the escapes.",
       },
       hi: {
         verse: "6.26", says: "पढ़ने बैठूँ तो मन भाग जाता है।",

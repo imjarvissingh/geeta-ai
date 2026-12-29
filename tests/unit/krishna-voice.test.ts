@@ -6,6 +6,7 @@ import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive, sensitiveTopic } fro
 import { isVoiceVerse, verseSetAside } from "../../src/voice/verses.js";
 import { checkKrishnaVoice } from "../../src/voice/output-check.js";
 import { buildKrishnaMessages, readKrishnaReply } from "../../src/voice/prompt.js";
+import { PLAIN_MEANING } from "../../src/voice/meanings.js";
 import { ALL_SHAPES, shapeFor } from "../../src/voice/shapes.js";
 import { buildSorterMessages, COUNSEL, readSorterReply } from "../../src/voice/sorter.js";
 import { KRISHNA_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../../src/voice/copy.js";
@@ -291,6 +292,10 @@ describe("Prompt", () => {
 });
 
 describe("Sorting a message before the voice may answer", () => {
+  it("has a plain meaning for every verse it offers, and no other", () => {
+    expect(Object.keys(PLAIN_MEANING)).toEqual(Object.keys(COUNSEL));
+  });
+
   it("offers only verses the voice may speak from", () => {
     for (const ref of Object.keys(COUNSEL)) expect([ref, isVoiceVerse(verse(ref))]).toEqual([ref, true]);
     expect(buildSorterMessages("hello", [])[0]!.content).toContain("6.5 lift yourself");
@@ -322,6 +327,13 @@ describe("Shapes of a reply", () => {
         expect([name, lang, checkKrishnaVoice(drafts, bundles).rejected]).toEqual([name, lang, []]);
       }
     }
+  });
+
+  it("may end on an offer or a question, not on an order", () => {
+    const ends = (text: string, lang: LangCode) =>
+      checkKrishnaVoice([seg("Haan.", [], lang), { ...seg(text, [], lang), segment_id: "end" }], [verse("2.47")]).rejected.map((r) => r.segment_id).filter((id) => id === "end");
+    for (const [text, lang] of [["Fold three shirts and place them in the bag.", "en"], ["अभी जाकर माँ के पास बैठ जाओ।", "hi"], ["बस कान में रुई डाल कर सो जाओ।", "hi"]] as const) expect(ends(text, lang)).toEqual(["end"]);
+    for (const [text, lang] of [["You could fold three shirts tonight.", "en"], ["चाहो तो आज एक पन्ना पढ़ो।", "hi"], ["Kal kya alag karoge?", "hinglish"]] as const) expect(ends(text, lang)).toEqual([]);
   });
 
   it("change with the message and the turn, and meet a hurting reader before teaching", () => {

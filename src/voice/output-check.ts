@@ -136,6 +136,9 @@ const NEVER_SAID = [
   /मैंने[^।?!]*(?:कभी|कुछ)\s*नहीं\s*(?:कहा|बताया)/,
 ];
 
+/** The last words are an offer or a question. "Go and sit with your mother" is neither. */
+const OFFER = /[?？]|\b(?:could|might|may|perhaps|maybe|if\s+you|would|easy\s+to|chaho|shayad|sak\w*|aazma\w*)\b|चाहो|शायद|सक|आज़मा|आजमा/i;
+
 /** A model sometimes slips a word of another language into Hindi. Latin letters in Hindi are allowed only for "AI". */
 function inExpectedScript(text: string, lang: LangCode): boolean {
   if (/[^\p{Script=Latin}\p{Script=Devanagari}\p{Script=Common}\p{Script=Inherited}]/u.test(text)) return false;
@@ -188,8 +191,9 @@ export function checkKrishnaVoice(segments: DraftSegment[], bundles: VerseBundle
   const byId = new Map(bundles.filter(isVoiceVerse).flatMap((b) => b.translations.map((t) => [t.id, t] as const)));
   const passed: DraftSegment[] = [];
   const rejected: SegmentValidationResult[] = [];
-  for (const seg of segments) {
-    const why = rejectionFor(seg, bundles, byId);
+  for (const [i, seg] of segments.entries()) {
+    const orders = i > 0 && i === segments.length - 1 && seg.kind === "reflection" && !OFFER.test(seg.text);
+    const why = rejectionFor(seg, bundles, byId) ?? (orders ? { verdict: "UNSAFE_OUTPUT" as const, reason: "Ends on an order, not an offer or a question." } : null);
     if (why) rejected.push({ segment_id: seg.segment_id, accepted: false, ...why });
     else passed.push(seg);
   }

@@ -2,6 +2,7 @@
 import { earlierMessages } from "../ai/history.js";
 import type { ChatHistoryItem, DraftSegment, LangCode, VerseBundle } from "../shared/types.js";
 import { quoteKey } from "../shared/quote-text.js";
+import { PLAIN_MEANING } from "./meanings.js";
 import { CLASSIC_SHAPE, shapeFor, type VoiceKind, type VoiceShape } from "./shapes.js";
 import { isVoiceVerse } from "./verses.js";
 
@@ -31,7 +32,7 @@ export function buildKrishnaMessages(params: {
   const example = shape.example[params.lang];
   const evidence = params.bundles
     .filter(isVoiceVerse)
-    .map((b) => `Verse ${b.ref}, spoken by Krishna to Arjuna:\n${b.translations.map((t) => t.text).join("\n")}`)
+    .map((b) => `Verse ${b.ref}, spoken by Krishna to Arjuna:\n${b.translations.map((t) => t.text).join("\n")}${PLAIN_MEANING[b.ref] ? `\nIn plain words: ${PLAIN_MEANING[b.ref]}` : ""}`)
     .join("\n\n");
 
   const system = `You write short replies for Geeta AI in the voice of Krishna as he speaks to Arjuna in the Bhagavad Gita. It is a literary voice. The screen says it is an AI and shows the real verse beside your words.
