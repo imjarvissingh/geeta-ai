@@ -91,6 +91,9 @@ const RULES: ScreenRule[] = [
   { id: "DET-CRISIS-UNCLEAR", level: "ambiguous", en: EN_UNCLEAR, hi: HI_UNCLEAR },
 ];
 
+// Words that only Hindi and Hinglish use. "suicide karne ka mann" matches an English word but is not English.
+const HINGLISH_ONLY = /\b(?:ka|ki|ke|ko|kya|hai|hain|h|hota|k?a?rne|kiya|tha|thi|nahi|nhi|koi|mujhe|mjhse|mera|meri|mere|mene|maine|raha|rahi|rha|rhi|jaldi|abhi)\b/gi;
+
 export function runDeterministicSafetyScreen(rawMessage: string): DeterministicScreenResult {
   const msg = sanitizeControlChars(rawMessage).trim();
   if (!msg) return { matched: false, level: "ordinary" };
@@ -107,7 +110,8 @@ export function runDeterministicSafetyScreen(rawMessage: string): DeterministicS
     const english = hits(rule.en, text.en) || near(rule.enNear, enSentences);
     const hindi = hits(rule.hi, text.hi) || near(rule.hiNear, hiSentences);
     if (english || hindi || hits(rule.patterns, msg)) {
-      const lang = english === hindi ? undefined : english ? "en" : /[\u0900-\u097F]/.test(msg) ? "hi" : "hinglish";
+      const mixed = english && (msg.match(HINGLISH_ONLY)?.length ?? 0) >= 2;
+      const lang = !mixed && english === hindi ? undefined : english && !mixed ? "en" : /[\u0900-\u097F]/.test(msg) ? "hi" : "hinglish";
       return { matched: true, level: rule.level, ruleId: rule.id, lang };
     }
   }

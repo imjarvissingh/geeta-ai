@@ -43,7 +43,7 @@ These tests are required of the application. The last column says what has run s
 | Claims | Explanation without evidence rejected | Defect: G1-F, G1-R. Correction: type check only |
 | Memory | Repeated requests in an isolated Worker, without a harness that keeps records | Not executed |
 
-Application CI, when it exists, runs build, lint, typecheck, these tests, dependency, secret and static-analysis scans. Current CI checks documents only. It does not run the experiment suites in pull requests 2 and 3.
+CI checks the documents, and runs the typecheck, the tests in `tests/`, the local evaluation cases and the build. Lint, and dependency, secret and static-analysis scans, are not set up yet. It does not run the experiment suites in pull requests 2 and 3.
 
 ## Evidence
 

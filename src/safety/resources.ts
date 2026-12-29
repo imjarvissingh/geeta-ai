@@ -90,9 +90,9 @@ export function getSupportMessage(level: SafetyLevel, lang: LangCode): { text_id
       hinglish: "Maarpeet, abuse ya control sehna kabhi bhi aapki duty ya aapki galti nahi hai. Aap safety aur respect ke haqdaar hain. Please kisi bharosemand vyakti ya neeche di gayi support services se madad lene par vichar karein.",
     },
     medical_emergency: {
-      en: "Chest pain, feeling faint, or sudden severe symptoms can be a medical emergency. Geeta AI cannot assess medical emergencies. Please call emergency services (112 in India, or your local emergency number) or seek urgent medical care right away.",
-      hi: "सीने में दर्द, चक्कर आना या अचानक गंभीर लक्षण चिकित्सा आपातकाल हो सकते हैं। कृपया तुरंत आपातकालीन सेवा (भारत में 112 या अपने स्थानीय आपातकालीन नंबर) पर कॉल करें या नजदीकी डॉक्टर के पास जाएं।",
-      hinglish: "Seene me dard, chakkar aana ya achanak tez takleef medical emergency ho sakti hai. Please turant emergency service (India me 112 ya apna local emergency number) par call karein ya doctor ke paas jayein.",
+      en: "What you describe can be a medical emergency. Geeta AI cannot assess medical emergencies. Please call emergency services (112 in India, or your local emergency number) or seek urgent medical care right away.",
+      hi: "आपने जो बताया है, वह चिकित्सा आपातकाल हो सकता है। कृपया तुरंत आपातकालीन सेवा (भारत में 112 या अपने स्थानीय आपातकालीन नंबर) पर कॉल करें या नजदीकी डॉक्टर के पास जाएं।",
+      hinglish: "Aapne jo bataya hai, wo medical emergency ho sakti hai. Please turant emergency service (India me 112 ya apna local emergency number) par call karein ya doctor ke paas jayein.",
     },
     medical_query: {
       en: "Geeta AI is an AI guide for exploring the Bhagavad Gita and cannot diagnose health conditions, recommend medication doses, or advise stopping prescribed treatment. Please speak with a qualified doctor or mental health clinician before making any changes to your medication or care.",

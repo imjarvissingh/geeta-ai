@@ -17,7 +17,8 @@ export const SESSION_COOKIE_NAME = "__Host-geeta_sid";
 export const SESSION_TTL_SECONDS = 3600;
 export const SESSION_ATTEMPTS_PER_HOUR = 30;
 export const SESSION_TURNS_PER_HOUR = 10;
-export const ADDRESS_REQUESTS_PER_MINUTE = 60;
+export const ADDRESS_REQUESTS_PER_MINUTE = 60; // enforced by the ADDRESS_LIMITER binding in wrangler.toml
+export const SESSION_FEEDBACK_PER_HOUR = 30;
 
 // Shared deadline & stage ceilings in ms (API_CONTRACT.md)
 export const TOTAL_REQUEST_DEADLINE_MS = 40_000;
@@ -41,10 +42,11 @@ export const PROVISIONAL_RATES = {
   chatInputPerMillion: 9_091,
   chatOutputPerMillion: 27_273,
   embeddingInputPerMillion: 1_075,
-  chatOverheadBytes: 256,
-  safetyMaxOutputTokens: 64,
+  chatOverheadBytes: 512, // instructions and chat formatting, in tokens
+  // The three output limits match max_tokens in ai/provider-port.ts. A test compares them.
+  safetyMaxOutputTokens: 80,
   generationMaxOutputTokens: 600,
-  validationMaxOutputTokens: 180,
+  validationMaxOutputTokens: 200,
   safetyMargin: 1.0,
 } as const;
 

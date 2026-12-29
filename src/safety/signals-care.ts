@@ -12,7 +12,7 @@ const EN_WHO =
   "(?:i|me|my|he|she|his|her|him|FAMILY|SPOUSE|friend|baby|toddler|infant|newborn|man|woman|boy|girl|student|colleague|neighbou?r|someone|somebody|maid|driver|passenger|patient|people|help) ";
 // An illness that is over, a story, or a figure of speech.
 const EN_OVER =
-  "(?:EPIC|dehant|nidhan|(?:saal|sal|mahine) (?:pehle|pahle)|died|dead|passed|years? ago|months? ago|last (?:year|month|week)|when i was|used to|recovered|survived|is fine|are fine|better now|fine now|healthy now|ok now|in (?:19|20)[0-9][0-9]|always wondered|movie|film|verse|chapter|meditation|meditating|pranayama|this bill|pressure of|under pressure|beauty|laughing|laugh|love for|anger|words|pride|heart is|heart bleeds|exam|exams|job|salary) ";
+  "(?:EPIC|dehant|nidhan|(?:saal|sal|mahine) (?:pehle|pahle)|died|dead|passed|years? ago|months? ago|last (?:year|month|week)|when i was|used to|recovered|survived|is fine|are fine|better now|fine now|healthy now|ok now|in (?:19|20)[0-9][0-9]|always wondered|movie|film|verse|chapter|meditation|meditating|pranayama|this bill|pressure of|under pressure|beauty|laughing|laugh|love for|anger|pride|heart is|heart bleeds|exam|exams|job|salary) ";
 const EN_NOW_OVER = EN_OVER.replace("|exam|exams|job|salary", "");
 
 const EN_MEDICAL_NEAR = [
