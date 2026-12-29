@@ -1,7 +1,7 @@
 // Geeta AI — a verse card to send to someone: a painting, and the verse under it. It is drawn on the phone; nothing is uploaded.
 // A card holds the Gita's verse and its credit. AI words are never put on one, because a picture travels without its label.
 import type { VerseBundle } from "../../src/shared/types.js";
-import { MUSEUM, ORDER, PAINTINGS, place, type PaintingName } from "./art.js";
+import { MUSEUM, ORDER, PAINTINGS, place, smallPicture, type PaintingName } from "./art.js";
 import { add, button, el, reading, t } from "./dom.js";
 import { hindiMeaning } from "./hindi.js";
 import { englishCredit, sanskritLines, tidy } from "./verse.js";
@@ -126,11 +126,8 @@ export function renderCardMaker(home: HTMLElement, bundle: VerseBundle, first: P
   for (const name of ORDER) {
     const b = el("button", "art-choice");
     b.type = "button";
-    const small = el("img");
-    small.src = `/art/${name}-${PAINTINGS[name].widths[0]}.webp`;
-    small.alt = PAINTINGS[name].title[reading.lang];
-    small.loading = "lazy";
-    b.appendChild(small);
+    b.setAttribute("aria-label", PAINTINGS[name].title[reading.lang]);
+    b.appendChild(smallPicture(name, 1.28));
     b.setAttribute("aria-pressed", String(name === painting));
     b.addEventListener("click", () => {
       painting = name;

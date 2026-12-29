@@ -1,6 +1,6 @@
 // Geeta AI — settings and facts: language, text size, what is kept, and who to thank.
 import type { LangCode } from "../../src/shared/types.js";
-import { credit, ORDER, PAINTINGS, type PaintingName } from "./art.js";
+import { credit, ORDER, PAINTINGS, smallPicture, type PaintingName } from "./art.js";
 import type { CopyKey } from "./copy.js";
 import { add, button, el, reading, t } from "./dom.js";
 
@@ -78,12 +78,7 @@ export function showMore(home: HTMLElement, act: MoreActions): void {
   // On a phone this screen has no painting, so each choice shows its own.
   pickArt.querySelectorAll("label").forEach((label, i) => {
     const name = ORDER[i - 1];
-    if (!name) return;
-    const small = el("img", "art-small");
-    small.src = `/art/${name}-${PAINTINGS[name].widths[0]}.webp`;
-    small.alt = "";
-    small.loading = "lazy";
-    label.insertBefore(small, label.lastChild);
+    if (name) label.insertBefore(smallPicture(name, 1), label.lastChild);
   });
   for (const name of ORDER) {
     const one = el("div", "one-art");
