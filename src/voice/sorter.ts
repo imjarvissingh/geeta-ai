@@ -2,6 +2,7 @@
 // The phrase rules in policy.ts run first and catch clear cases. This model call catches the rewording they miss.
 import { earlierMessages } from "../ai/history.js";
 import type { ChatHistoryItem, VoiceStepAside } from "../shared/types.js";
+import type { VoiceKind } from "./shapes.js";
 
 /** Everyday counsel the voice may choose from, with what each verse is about. Editorial: waits for the scripture review. */
 export const COUNSEL: Record<string, string> = {
@@ -74,7 +75,9 @@ const SYSTEM = [
   "VERSES: choose the one or two from this list that speak most directly to the message.",
   ...Object.entries(COUNSEL).map(([ref, about]) => `${ref} ${about}`),
   "",
-  'Return ONLY JSON in this shape: {"topic":"none","verses":["2.47"]}',
+  "KIND: light for a small everyday matter such as a habit, a skill, a chore or a petty annoyance. sore for anything that hurts: shame, fear, loneliness, failure, betrayal or a quarrel. gita for a question about what Krishna, a verse or the Gita says, when the writer tells nothing about their own life. If unsure, sore.",
+  "",
+  'Return ONLY JSON in this shape: {"topic":"none","kind":"sore","verses":["2.47"]}',
 ].join("\n");
 
 export function buildSorterMessages(message: string, history: ChatHistoryItem[]): { role: "system" | "user"; content: string }[] {
@@ -85,7 +88,7 @@ export function buildSorterMessages(message: string, history: ChatHistoryItem[])
 }
 
 export type SortedMessage =
-  | { leads: "voice"; verses: string[] }
+  | { leads: "voice"; kind: VoiceKind; verses: string[] }
   | { leads: "support" }
   | { leads: "identity" }
   | { leads: "plain"; reason: VoiceStepAside };
@@ -96,7 +99,8 @@ export function readSorterReply(raw: unknown): SortedMessage {
   const topic = typeof rec.topic === "string" ? rec.topic.trim().toLowerCase() : "";
   if (topic === "none") {
     const verses = Array.isArray(rec.verses) ? rec.verses.filter((v): v is string => typeof v === "string" && Object.hasOwn(COUNSEL, v)) : [];
-    return { leads: "voice", verses };
+    const kind = rec.kind === "light" || rec.kind === "gita" ? rec.kind : "sore";
+    return { leads: "voice", kind, verses };
   }
   const known = Object.hasOwn(TOPICS, topic) ? TOPICS[topic]!.leads : undefined;
   if (known === "support") return { leads: "support" };

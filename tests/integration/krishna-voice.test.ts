@@ -149,7 +149,8 @@ describe("Krishna voice, end to end", () => {
     expect((await send("hello", { voice: "shiva" })).status).toBe(400);
   });
 
-  const QUESTION = "How do I work hard without worrying about the result?";
+  // The shape of a reply depends on the message. This one gets three paragraphs, like GOOD.
+  const QUESTION = "How can I work hard without worrying about the result?";
 
   it("shows one chosen verse and three short paragraphs from the live voice model", async () => {
     const seen: Script["seen"] = [];

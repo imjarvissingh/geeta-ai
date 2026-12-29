@@ -6,6 +6,7 @@ import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive, sensitiveTopic } fro
 import { isVoiceVerse, verseSetAside } from "../../src/voice/verses.js";
 import { checkKrishnaVoice } from "../../src/voice/output-check.js";
 import { buildKrishnaMessages, readKrishnaReply } from "../../src/voice/prompt.js";
+import { ALL_SHAPES, shapeFor } from "../../src/voice/shapes.js";
 import { buildSorterMessages, COUNSEL, readSorterReply } from "../../src/voice/sorter.js";
 import { KRISHNA_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../../src/voice/copy.js";
 import { getSupportMessage } from "../../src/safety/resources.js";
@@ -296,13 +297,40 @@ describe("Sorting a message before the voice may answer", () => {
   });
 
   it("lets the voice answer only on a clear 'none', and drops verses that are not on the list", () => {
-    expect(readSorterReply({ topic: "none", verses: ["6.5", "18.66", "16.14", 7] })).toEqual({ leads: "voice", verses: ["6.5"] });
+    expect(readSorterReply({ topic: "none", kind: "light", verses: ["6.5", "18.66", "16.14", 7] })).toEqual({ leads: "voice", kind: "light", verses: ["6.5"] });
+    expect(readSorterReply({ topic: "none", kind: "cheerful", verses: [] })).toEqual({ leads: "voice", kind: "sore", verses: [] });
     expect(readSorterReply({ topic: "not_wanting_to_live", verses: ["2.14"] })).toEqual({ leads: "support" });
     expect(readSorterReply({ topic: "in_danger" })).toEqual({ leads: "support" });
     expect(readSorterReply({ topic: "who_is_this" })).toEqual({ leads: "identity" });
     expect(readSorterReply({ topic: "decide", verses: ["2.47"] })).toEqual({ leads: "plain", reason: "decision" });
     for (const odd of [null, "none", {}, { topic: "constructor" }, { topic: "NONE OF THESE" }, { verses: ["6.5"] }]) {
       expect(readSorterReply(odd)).toEqual({ leads: "plain", reason: "voice_unsafe" });
+    }
+  });
+});
+
+describe("Shapes of a reply", () => {
+  it("have examples that follow their own form and pass every phrase rule", () => {
+    for (const [name, shape] of Object.entries(ALL_SHAPES)) {
+      expect(shape.parts.filter((p) => p === "verse").length).toBe(1);
+      for (const lang of ["en", "hi", "hinglish"] as const) {
+        const ex = shape.example[lang];
+        const bundles = [verse(ex.verse)];
+        expect(isVoiceVerse(bundles[0]!)).toBe(true);
+        const drafts = readKrishnaReply(ex.reply, lang, bundles, shape);
+        expect([name, lang, drafts.length]).toEqual([name, lang, shape.parts.length]);
+        expect([name, lang, checkKrishnaVoice(drafts, bundles).rejected]).toEqual([name, lang, []]);
+      }
+    }
+  });
+
+  it("change with the message and the turn, and meet a hurting reader before teaching", () => {
+    const messages = Array.from({ length: 40 }, (_, i) => `message number ${i}`);
+    expect(new Set(messages.map((m) => shapeFor(m, "light"))).size).toBe(4);
+    for (const m of messages) {
+      expect(shapeFor(m, "light", 1)).not.toBe(shapeFor(m, "light", 2));
+      expect(shapeFor(m, "sore").parts[0]).toBe("opening");
+      expect(shapeFor(m, "gita").parts[0]).toBe("verse");
     }
   });
 });

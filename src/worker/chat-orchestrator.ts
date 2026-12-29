@@ -60,6 +60,7 @@ import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive } from "../voice/poli
 import { isVoiceVerse } from "../voice/verses.js";
 import { KRISHNA_VOICE_LABEL, PLAIN_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../voice/copy.js";
 import { buildKrishnaMessages } from "../voice/prompt.js";
+import type { VoiceKind } from "../voice/shapes.js";
 import { buildSorterMessages } from "../voice/sorter.js";
 import {
   applySecurityHeaders,
@@ -672,6 +673,7 @@ export async function handleChatRequest(
         // A model reads the message before the voice may answer: the phrase rules miss most rewording.
         // No budget, no answer in time, or an unreadable answer all mean the plain guide.
         let chosenVerses: string[] = [];
+        let voiceKind: VoiceKind | undefined;
         if (voice === "krishna" && !isRefOnly && !outOfTurns) {
           const sorterPrompt = buildSorterMessages(cleanMessage, chatReq.history ?? []).map((m) => m.content).join("\n");
           const sorterMilli = priceChatCallMilli(sorterPrompt, PROVISIONAL_RATES.sorterMaxOutputTokens, deps.pricingConfig);
@@ -709,6 +711,7 @@ export async function handleChatRequest(
               stepAside = sorted.reason;
             } else {
               chosenVerses = sorted.verses;
+              voiceKind = sorted.kind;
             }
           } catch {
             if (paid) allReportsReliable = false;
@@ -845,7 +848,7 @@ export async function handleChatRequest(
           )
           .join("\n\n");
         const promptParts = { message: cleanMessage, lang, history: chatReq.history ?? [], bundles: retrieval.bundles };
-        const genPrompt = (voice === "krishna" ? buildKrishnaMessages(promptParts) : buildPlainMessages(promptParts))
+        const genPrompt = (voice === "krishna" ? buildKrishnaMessages({ ...promptParts, voiceKind }) : buildPlainMessages(promptParts))
           .map((m) => m.content)
           .join("\n");
         const stage2AddMilli = priceStage2GenerationAndValidationMilli(
@@ -915,6 +918,7 @@ export async function handleChatRequest(
               bundles: retrieval.bundles,
               retryReasons,
               voice,
+              voiceKind,
               signal: genAbort.signal,
             });
             recordUsage(genOut.usage);

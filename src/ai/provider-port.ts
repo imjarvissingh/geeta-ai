@@ -16,7 +16,8 @@ import type {
   VerseBundle,
   VoiceId,
 } from "../shared/types.js";
-import { buildCheckerMessages, buildKrishnaMessages, readKrishnaReply } from "../voice/prompt.js";
+import { buildCheckerMessages, buildKrishnaMessages, krishnaShape, readKrishnaReply } from "../voice/prompt.js";
+import type { VoiceKind } from "../voice/shapes.js";
 import { buildSorterMessages, readSorterReply, type SortedMessage } from "../voice/sorter.js";
 import { mockKrishnaSegments } from "../voice/mock.js";
 import { computeDeterministicEmbedding } from "../retrieval/vector-port.js";
@@ -45,6 +46,7 @@ export interface AIProviderPort {
     bundles: VerseBundle[];
     retryReasons?: string[];
     voice?: VoiceId;
+    voiceKind?: VoiceKind;
     signal?: AbortSignal;
   }): Promise<GenerationOutput>;
 
@@ -162,7 +164,7 @@ export class MockAIProvider implements AIProviderPort {
   async sortForVoice(params: { message: string; signal?: AbortSignal }): Promise<{ sorted: SortedMessage; usage: ProviderUsage }> {
     if (params.signal?.aborted) throw new Error("ABORTED");
     // No verse named: the ordinary search chooses. Real sorting needs the live model.
-    return { sorted: { leads: "voice", verses: [] }, usage: this.makeUsage(900, 15, 9_000) };
+    return { sorted: { leads: "voice", kind: "light", verses: [] }, usage: this.makeUsage(900, 15, 9_000) };
   }
 
   async generateGuidance(params: {
@@ -172,6 +174,7 @@ export class MockAIProvider implements AIProviderPort {
     bundles: VerseBundle[];
     retryReasons?: string[];
     voice?: VoiceId;
+    voiceKind?: VoiceKind;
     signal?: AbortSignal;
   }): Promise<GenerationOutput> {
     if (params.signal?.aborted) throw new Error("ABORTED");
@@ -625,11 +628,12 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
     bundles: VerseBundle[];
     retryReasons?: string[];
     voice?: VoiceId;
+    voiceKind?: VoiceKind;
     signal?: AbortSignal;
   }): Promise<GenerationOutput> {
     if (params.voice === "krishna") {
-      const res = await this.runChat(this.modelVersion, { messages: buildKrishnaMessages(params), max_tokens: 500, temperature: 0.6 });
-      return { segments: readKrishnaReply(res.text, params.lang, params.bundles), usage: res.usage };
+      const res = await this.runChat(this.modelVersion, { messages: buildKrishnaMessages(params), max_tokens: 400, temperature: 0.8 });
+      return { segments: readKrishnaReply(res.text, params.lang, params.bundles, krishnaShape(params)), usage: res.usage };
     }
 
     const res = await this.runChat(this.modelVersion, {
