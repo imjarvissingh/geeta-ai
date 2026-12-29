@@ -22,6 +22,8 @@ export interface HybridRetrievalResult {
   incompleteRef?: number;
   outOfScope?: boolean;
   embeddingUsage?: ProviderUsage;
+  /** An embedding call was started, whether or not it answered. */
+  embeddingTried?: boolean;
   corpusVersion: string;
 }
 
@@ -161,8 +163,10 @@ export async function runHybridRetrieval(params: {
 
   // Semantic Vectorize (optional, 1s timeout, fallback to LEXICAL_ONLY on failure)
   let embeddingUsage: ProviderUsage | undefined;
+  let embeddingTried = false;
   if (!skipSemantic && vectorIndex && ai) {
     try {
+      embeddingTried = true;
       const emb = await withTimeout(
         ai.embed(message, signal),
         STAGE_CEILINGS_MS.embedding,
@@ -219,6 +223,7 @@ export async function runHybridRetrieval(params: {
     warnings,
     verseNotFound: false,
     embeddingUsage,
+    embeddingTried,
     corpusVersion: meta.corpus_version,
   };
 }
