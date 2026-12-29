@@ -1,6 +1,6 @@
 // Geeta AI — Offline Corpus Database Builder (used by ingest-synthetic.ts & tests)
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { SqlDatabase } from "./sqlite-adapter.js";
 import { SYNTHETIC_CORPUS, type SyntheticCorpusDataset } from "./synthetic-corpus.js";
@@ -171,6 +171,8 @@ export async function initOperationsDatabase(
   db: SqlDatabase,
   migrationsRoot = process.cwd()
 ): Promise<void> {
-  const opsSql = readFileSync(resolve(migrationsRoot, "migrations/ops/0001_ops_schema.sql"), "utf8");
-  await db.exec(opsSql);
+  const dir = resolve(migrationsRoot, "migrations/ops");
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
+    await db.exec(readFileSync(resolve(dir, file), "utf8"));
+  }
 }

@@ -85,7 +85,8 @@ export interface ChatRuntimeDeps {
   safetyCapMilli?: number;
   deadlineMs?: number;
   heartbeatMs?: number;
-  checkAddressLimit?: (request: Request) => boolean | Promise<boolean>;
+  /** A purpose has a count of its own, so using one thing never uses up another. Chat has none. */
+  checkAddressLimit?: (request: Request, purpose?: string) => boolean | Promise<boolean>;
   /** False when the deployed Worker lacks a secret or binding. The instant helpline screen still runs. */
   chatConfigured?: boolean;
   logger?: LoggerSink;

@@ -8,6 +8,8 @@ import type {
   ReserveResult,
 } from "../shared/types.js";
 
+const HINDI_REPORTS_PER_VERSE_DAY = 20;
+
 export function utcDayString(nowMs = Date.now()): string {
   return new Date(nowMs).toISOString().slice(0, 10);
 }
@@ -337,6 +339,15 @@ export class OperationsRepository {
       `INSERT INTO anonymous_feedback (day_utc, rating, reason, lang, corpus_version, model_version)
        VALUES (?, ?, ?, ?, ?, ?)`,
       [dayUtc, fb.rating, fb.reason ?? null, fb.lang, fb.corpus_version, fb.model_version]
+    );
+  }
+  /** Counts one "this Hindi looks wrong". Past the cap a day's count stops rising and costs no more writes. */
+  async recordHindiReport(dayUtc: string, verseId: string): Promise<void> {
+    await this.db.run(
+      `INSERT INTO hindi_reports (day_utc, verse_id, lang) VALUES (?, ?, 'hi')
+       ON CONFLICT (day_utc, verse_id, lang) DO UPDATE SET n = hindi_reports.n + 1
+       WHERE hindi_reports.n < ${HINDI_REPORTS_PER_VERSE_DAY}`,
+      [dayUtc, verseId]
     );
   }
 }

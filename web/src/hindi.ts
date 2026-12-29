@@ -9,6 +9,10 @@ import {
 import { quoteNoteFor } from "../../src/shared/quoted-speech.js";
 
 const LOAD_FAILED = "हिन्दी अर्थ अभी लोड नहीं हो सका।";
+const REPORT_BUTTON = "यह हिन्दी गलत लगती है";
+const REPORT_SENDING = "भेज रहे हैं…";
+const REPORT_THANKS = "धन्यवाद। आपने बताया कि यह हिन्दी गलत लगती है, और हमने इसे दर्ज कर लिया है।";
+const REPORT_FAILED = "माफ़ कीजिए, आपकी बात दर्ज नहीं हो सकी। कृपया थोड़ी देर बाद फिर कोशिश करें।";
 
 let on = false;
 let file: Promise<HindiMeaningsFile> | null = null;
@@ -39,6 +43,38 @@ function link(href: string, text: string): HTMLAnchorElement {
   return a;
 }
 
+/** One tap says the Hindi looks wrong. Only the verse and the language are sent. */
+function reportRow(verseId: string): HTMLElement {
+  const row = document.createElement("div");
+  row.className = "feedback-row";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn-ghost";
+  button.textContent = REPORT_BUTTON;
+  const status = line("span", "status-note", "");
+  status.setAttribute("role", "status");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    status.textContent = REPORT_SENDING;
+    try {
+      const res = await fetch("/api/verses/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ v: 1, verse_id: verseId, lang: "hi" }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      button.hidden = true;
+      status.textContent = REPORT_THANKS;
+    } catch {
+      button.disabled = false;
+      status.textContent = REPORT_FAILED;
+    }
+  });
+  row.appendChild(button);
+  row.appendChild(status);
+  return row;
+}
+
 async function show(slot: HTMLElement): Promise<void> {
   slot.hidden = !on;
   if (!on || slot.dataset.filled) return;
@@ -60,12 +96,7 @@ async function show(slot: HTMLElement): Promise<void> {
       credit.appendChild(link(view.credit.licenceUrl, view.credit.licence));
       slot.appendChild(credit);
     }
-    if (view.reportUrl) {
-      const report = line("p", "verse-meta", "गलती दिखी? ");
-      report.appendChild(link(view.reportUrl, "हमें बताएँ"));
-      report.appendChild(document.createTextNode(" (GitHub खाता चाहिए)"));
-      slot.appendChild(report);
-    }
+    if (view.credit) slot.appendChild(reportRow(slot.dataset.verseId ?? ""));
   } catch {
     if (!slot.dataset.filled) slot.textContent = LOAD_FAILED;
   }

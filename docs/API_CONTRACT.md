@@ -175,6 +175,18 @@ Offline browsing uses static chapter files, not this route.
 | Old route | `GET /api/verses/search` does not exist and returns 404. It is never redirected, because a redirect would keep the text in a URL. The page has no GET search form |
 | Idempotency, timeout | Reads only, safe to repeat; 2 s |
 
+## POST /api/verses/report
+
+| Aspect | Rule |
+|---|---|
+| Purpose | One tap to say that a verse's Hindi looks wrong (ADR-020) |
+| Request | `{ v: 1, verse_id, lang: "hi" }` |
+| Response | `204` |
+| Validation | The verse must exist. No free text, and unknown fields are refused |
+| Guest, limits | No session. The address limit, counted apart from chat. A verse counts at most 20 reports a day; more still get `204` |
+| Errors | `INVALID_INPUT`, `RATE_LIMITED`, `UNAVAILABLE` when the report could not be saved |
+| Caching, idempotency, timeout | `no-store`; duplicates accepted; 2 s |
+
 ## POST /api/feedback
 
 | Aspect | Rule |

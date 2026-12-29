@@ -261,6 +261,8 @@ button, .btn-support-link, .btn-secondary {
 .verse-translit { font-style: italic; color: var(--muted); margin: 0.3rem 0; }
 .verse-translation { margin: 0.5rem 0; }
 .quote-note { margin: 0.4rem 0; padding-left: 0.6rem; border-left: 3px solid var(--accent); font-weight: 600; }
+/* Buttons set their own display, which would beat the hidden attribute. */
+.verse-hindi [hidden] { display: none; }
 .verse-hindi a { color: var(--accent); }
 /* Letter spacing breaks the joined top line of Devanagari. */
 .verse-hindi .badge-label { letter-spacing: 0; }
