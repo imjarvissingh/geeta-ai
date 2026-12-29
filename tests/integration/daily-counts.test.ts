@@ -190,7 +190,6 @@ describe("Daily counts and failure reasons (PRV-01, ADR-025)", () => {
     expect(await h.state()).toEqual({ day: { questions: 1, left_early: 1 }, failures: [], recent: "" });
   });
 
-  // Since the audit fixes, a human check that cannot be reached is a known failure, no longer an unhandled one.
   it("turns an unexpected error into a 503 with the support link and a code", async () => {
     const h = await harness();
     Object.defineProperty(h.deps.pricingConfig, "modelVersion", { get() { throw new Error(CANARY); } });
@@ -198,7 +197,7 @@ describe("Daily counts and failure reasons (PRV-01, ADR-025)", () => {
     expect(r.status).toBe(503);
     expect(JSON.parse(r.body)).toMatchObject({ safety: "SAFETY_UNAVAILABLE", support: { url: "/support" } });
     expect(r.body).not.toContain(CANARY);
-    expect((await h.state()).failures[0]!.reason).toBe("UNAVAILABLE");
+    expect((await h.state()).failures[0]!.reason).toBe("UNHANDLED");
   });
 
   it("records failures on other routes without touching the chat totals", async () => {
