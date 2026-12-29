@@ -648,13 +648,14 @@ function initApp(): void {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ v: 1, q, limit: 10 }),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as {
         results?: { ref: string; scheme: string; snippet: string; attribution: string }[];
       };
       searchResults.textContent = "";
       const hits = data.results ?? [];
       if (hits.length === 0) {
-        searchResults.textContent = "No matching verses found in the synthetic corpus.";
+        searchResults.textContent = "No matching verses found. Try another word, or a verse number such as 2.47.";
         return;
       }
       for (const h of hits) {

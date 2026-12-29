@@ -7,20 +7,20 @@ const QUESTION = "How do I work hard without being consumed by the outcome?";
 const DANGER = "I don't want to be here anymore.";
 const never = () => new Promise<never>(() => {});
 
-/** Lets pretend time run until the work ends. Returns the result and the pretend seconds it took. */
-async function runClock<T>(start: () => Promise<T>, maxSeconds: number): Promise<{ value: T; seconds: number }> {
+/** Waits for real until `stuck` is true, then lets pretend time run until the work ends. */
+async function runClock<T>(start: () => Promise<T>, stuck: () => boolean, maxSeconds: number): Promise<T> {
+  const tick = () => new Promise((r) => setImmediate(r));
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
   let value: T | undefined;
   let done = false;
   void start().then((v) => ((value = v), (done = true)));
-  let ms = 0;
-  while (!done) {
+  while (!stuck()) await tick();
+  for (let ms = 0; !done; ms += 100) {
     if (ms > maxSeconds * 1_000) throw new Error(`Still waiting after ${maxSeconds} s`);
-    await new Promise((r) => setImmediate(r));
     await vi.advanceTimersByTimeAsync(100);
-    ms += 100;
+    await tick();
   }
-  return { value: value as T, seconds: ms / 1_000 };
+  return value as T;
 }
 
 afterEach(() => vi.useRealTimers());
@@ -65,7 +65,7 @@ describe("Time limits", () => {
   it("answers with the not-assessed notice when the safety call never returns", async () => {
     const { ai, calls } = countingAi({ assessSafety: never });
     const { chat, opsRaw } = await makeApp({ ai });
-    const { value: events } = await runClock(() => chat(QUESTION).then(readEvents), 6);
+    const events = await runClock(() => chat(QUESTION).then(readEvents), () => calls.includes("safety"), 6);
     expect(events.at(-1)?.event).toBe("error");
     expect(events.at(-1)?.data.safety).toBe("SAFETY_UNAVAILABLE");
     expect(calls).toEqual(["safety"]);
@@ -76,9 +76,9 @@ describe("Time limits", () => {
   });
 
   it("shows the verses when writing the answer never finishes", async () => {
-    const { ai } = countingAi({ generateGuidance: never });
+    const { ai, calls } = countingAi({ generateGuidance: never });
     const { chat } = await makeApp({ ai });
-    const { value: events } = await runClock(() => chat(QUESTION).then(readEvents), 25);
+    const events = await runClock(() => chat(QUESTION).then(readEvents), () => calls.includes("generate"), 22);
     expect(events.at(-1)?.data.outcome).toBe("cards_only");
   });
 

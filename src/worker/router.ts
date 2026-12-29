@@ -2,6 +2,7 @@
 import { CONTRACT_VERSION, SESSION_FEEDBACK_PER_HOUR } from "../shared/constants.js";
 import { currentHourWindowStart, utcDayString } from "../data/ops-repo.js";
 import { isModelCostBoundable } from "../ai/pricing.js";
+import { searchVerses } from "../retrieval/verse-search.js";
 import {
   applySecurityHeaders,
   checkJsonContentType,
@@ -140,7 +141,7 @@ export async function routeRequest(request: Request, deps: RouterDeps): Promise<
     try {
       const meta = await deps.corpus.getMeta();
       if (!meta) throw new Error("NO_CORPUS");
-      const hits = await deps.corpus.searchFts(val.value.q, val.value.limit ?? 10, "or");
+      const hits = await searchVerses(deps.corpus, val.value.q, val.value.limit ?? 10);
       const headers = new Headers({ "Content-Type": "application/json; charset=utf-8" });
       applySecurityHeaders(headers, requestId, "no-store");
       logAllowListed(deps.logger, {
