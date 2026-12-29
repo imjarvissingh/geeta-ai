@@ -43,6 +43,12 @@ export const STEP_ASIDE_MESSAGE: Record<VoiceStepAside, Copy> = {
   },
   dependence: CARE,
   leaving_or_staying: CARE,
+  fixed_rules: {
+    en: "The plain guide is answering, because Krishna's voice here follows fixed rules and won't say words it is handed.",
+    hi: "सीधा AI गाइड उत्तर दे रहा है, क्योंकि यहाँ कृष्ण की आवाज़ तय नियमों पर चलती है और बताए गए शब्द नहीं दोहराती।",
+    hinglish: "Seedha AI guide jawab de raha hai, kyunki yahan Krishna ki awaaz tay niyamon par chalti hai aur bataye gaye shabd nahi dohrati.",
+  },
+  decision: DECISION,
   health: DECISION,
   money: DECISION,
   violence: {

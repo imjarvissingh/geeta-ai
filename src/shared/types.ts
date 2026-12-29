@@ -11,6 +11,8 @@ export type VoiceStepAside =
   | "after_support"
   | "minor"
   | "dependence"
+  | "decision"
+  | "fixed_rules"
   | "health"
   | "money"
   | "leaving_or_staying"

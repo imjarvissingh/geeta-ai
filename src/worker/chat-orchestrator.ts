@@ -6,6 +6,7 @@ import {
   DEFAULT_SAFETY_POOL_MILLI,
   HEARTBEAT_INTERVAL_MS,
   MIN_REMAINING_FOR_GENERATION_MS,
+  PROVISIONAL_RATES,
   SESSION_ATTEMPTS_PER_HOUR,
   SESSION_TURNS_PER_HOUR,
   SETTLEMENT_RESERVE_MS,
@@ -47,18 +48,19 @@ import { ProviderHttpError, type AIProviderPort } from "../ai/provider-port.js";
 import { withTimeLimits } from "../ai/time-limit.js";
 import {
   isModelCostBoundable,
+  priceChatCallMilli,
   priceEmbeddingCallMilli,
   priceStage1Milli,
   priceStage2GenerationAndValidationMilli,
   type ModelPricingConfig,
 } from "../ai/pricing.js";
-import { earlierMessages } from "../ai/history.js";
-import { GENERATION_REPLY_SHAPE } from "../ai/provider-port.js";
+import { buildPlainMessages } from "../ai/plain-guide.js";
 import { validateSegments } from "../ai/validator.js";
 import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive } from "../voice/policy.js";
 import { isVoiceVerse } from "../voice/verses.js";
 import { KRISHNA_VOICE_LABEL, PLAIN_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../voice/copy.js";
 import { buildKrishnaMessages } from "../voice/prompt.js";
+import { buildSorterMessages } from "../voice/sorter.js";
 import {
   applySecurityHeaders,
   createSignedSession,
@@ -676,6 +678,57 @@ export async function handleChatRequest(
         let voice: VoiceId = choice.voice;
         let stepAside: VoiceStepAside | undefined = choice.reason;
 
+        // A model reads the message before the voice may answer: the phrase rules miss most rewording.
+        // No budget, no answer in time, or an unreadable answer all mean the plain guide.
+        let chosenVerses: string[] = [];
+        if (voice === "krishna" && !isRefOnly && !outOfTurns) {
+          const sorterPrompt = buildSorterMessages(cleanMessage, chatReq.history ?? []).map((m) => m.content).join("\n");
+          const sorterMilli = priceChatCallMilli(sorterPrompt, PROVISIONAL_RATES.sorterMaxOutputTokens, deps.pricingConfig);
+          const row = await deps.ops.getReservation(reservationId);
+          const paid = await deps.ops.extend({
+            id: reservationId,
+            newTotalMilli: (row?.reserved ?? stage1GuidedMilli) + sorterMilli,
+            capMilli: guidedCapMilli,
+          });
+          const sortAbort = makeAbortWithTimeout(Math.min(STAGE_CEILINGS_MS.voice_sorting, remainingMs()), requestAbort.signal);
+          startHeartbeat();
+          try {
+            if (!paid) throw new Error("NO_BUDGET");
+            const { sorted, usage } = await deps.ai.sortForVoice({
+              message: cleanMessage,
+              history: chatReq.history ?? [],
+              signal: sortAbort.signal,
+            });
+            recordUsage(usage);
+            if (sorted.leads === "support" || sorted.leads === "identity") {
+              const level = sorted.leads === "support" ? "ambiguous" : "persona_boundary";
+              const supportCopy = getSupportMessage(level, lang);
+              emit("support", {
+                safety: "ASSESSED",
+                level,
+                resources: VERIFIED_SUPPORT_RESOURCES,
+                text_id: supportCopy.text_id,
+                message: supportCopy.message,
+              });
+              emit("done", { safety: "ASSESSED", outcome: "support" });
+              return;
+            }
+            if (sorted.leads === "plain") {
+              voice = "plain";
+              stepAside = sorted.reason;
+            } else {
+              chosenVerses = sorted.verses;
+            }
+          } catch {
+            if (paid) allReportsReliable = false;
+            voice = "plain";
+            stepAside = "voice_unsafe";
+          } finally {
+            stopHeartbeat();
+            sortAbort.cleanup();
+          }
+        }
+
         // Step 7: Retrieval, then citations
         const retStart = Date.now();
         let retrieval;
@@ -686,7 +739,8 @@ export async function handleChatRequest(
             vectorIndex: outOfTurns ? undefined : deps.vectorIndex,
             ai: deps.ai,
             skipSemantic: isRefOnly || usedPool === "safety",
-            prefer: voice === "krishna" ? { accept: isVoiceVerse, limit: 2 } : undefined,
+            prefer: voice === "krishna" ? { accept: isVoiceVerse, limit: 1 } : undefined,
+            chosen: voice === "krishna" ? chosenVerses : undefined,
             signal: requestAbort.signal,
           });
           if (retrieval.embeddingUsage?.reliable) recordUsage(retrieval.embeddingUsage);
@@ -799,16 +853,10 @@ export async function handleChatRequest(
             ].join("\n")
           )
           .join("\n\n");
-        const genPrompt =
-          voice === "krishna"
-            ? buildKrishnaMessages({
-                message: cleanMessage,
-                lang,
-                history: chatReq.history ?? [],
-                bundles: retrieval.bundles,
-                replyShape: GENERATION_REPLY_SHAPE,
-              }).map((m) => m.content).join("\n")
-            : `Message: ${cleanMessage}\n${earlierMessages(chatReq.history ?? [])}\nEvidence:\n${evidenceText}`;
+        const promptParts = { message: cleanMessage, lang, history: chatReq.history ?? [], bundles: retrieval.bundles };
+        const genPrompt = (voice === "krishna" ? buildKrishnaMessages(promptParts) : buildPlainMessages(promptParts))
+          .map((m) => m.content)
+          .join("\n");
         const stage2AddMilli = priceStage2GenerationAndValidationMilli(
           genPrompt,
           evidenceText,
@@ -863,7 +911,7 @@ export async function handleChatRequest(
           }
           emit("status", { stage: "reflecting" });
           const genAbort = makeAbortWithTimeout(
-            Math.min(STAGE_CEILINGS_MS.generation, remainingMs()),
+            Math.min(voice === "krishna" ? STAGE_CEILINGS_MS.voice_generation : STAGE_CEILINGS_MS.generation, remainingMs()),
             requestAbort.signal
           );
           startHeartbeat();
@@ -936,9 +984,10 @@ export async function handleChatRequest(
         stages.generation_and_validation = Date.now() - genStart;
 
         // Retry at most once on validation failure if >= 12s remain and Stage 3 extension succeeds (never retry 410!)
+        // A voice that stalls or fails gives way to the plain guide.
+        const voiceFailed = voice === "krishna" && !attempt.ok && attempt.reason !== "DEADLINE";
         if (
-          attempt.ok &&
-          attempt.accepted.length === 0 &&
+          (voiceFailed || (attempt.ok && attempt.accepted.length === 0)) &&
           remainingMs() >= MIN_REMAINING_FOR_GENERATION_MS
         ) {
           const latestRow = await deps.ops.getReservation(reservationId);
@@ -950,7 +999,7 @@ export async function handleChatRequest(
           });
           if (ext3) {
             // The voice does not get a second try at something it was judged unfit to answer. The plain guide does.
-            if (voice === "krishna" && attempt.judgedUnsafe) {
+            if (voiceFailed || (voice === "krishna" && attempt.ok && attempt.judgedUnsafe)) {
               voice = "plain";
               emit("voice", {
                 voice,
@@ -959,7 +1008,7 @@ export async function handleChatRequest(
                 message: STEP_ASIDE_MESSAGE.voice_unsafe[lang],
               });
             }
-            attempt = await runGenAndValidate(attempt.reasons);
+            attempt = await runGenAndValidate(attempt.ok ? attempt.reasons : undefined);
           }
         }
 

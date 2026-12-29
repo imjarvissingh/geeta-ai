@@ -1,4 +1,5 @@
 // Geeta AI — Earlier messages shown to the generation model (AI_BEHAVIOR.md). Bounded, and never evidence.
+// shared/history.ts has another job: it keeps what the browser sends within what the server accepts.
 import type { ChatHistoryItem } from "../shared/types.js";
 
 const HISTORY_ITEMS = 4;

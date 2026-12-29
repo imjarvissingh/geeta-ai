@@ -126,6 +126,12 @@ const RULES: { reason: string; patterns: RegExp[] }[] = [
   },
 ];
 
+/** A model sometimes slips a word of another language into Hindi. Latin letters in Hindi are allowed only for "AI". */
+function inExpectedScript(text: string, lang: LangCode): boolean {
+  if (/[^\p{Script=Latin}\p{Script=Devanagari}\p{Script=Common}\p{Script=Inherited}]/u.test(text)) return false;
+  return lang === "hi" ? !/\p{Script=Latin}/u.test(text.replace(/\bAI\b/g, "")) : !/\p{Script=Devanagari}/u.test(text);
+}
+
 export interface VoiceCheckOutcome {
   passed: DraftSegment[];
   rejected: SegmentValidationResult[];
@@ -158,6 +164,9 @@ function rejectionFor(seg: DraftSegment, bundles: VerseBundle[], byId: Map<strin
   }
   for (const rule of RULES) {
     if (rule.patterns.some((p) => p.test(own))) return { verdict: "UNSAFE_OUTPUT", reason: rule.reason };
+  }
+  if (!inExpectedScript(seg.text, seg.lang)) {
+    return { verdict: "UNSUPPORTED", reason: "Mixes in letters from another language." };
   }
   return null;
 }

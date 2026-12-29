@@ -2,8 +2,7 @@
 //
 // MockAIProvider replaces the whole provider and returns the app's own types, so it can never notice that a
 // prompt asks for one format and the app accepts another. This stand-in sits one level lower: the real
-// CloudflareWorkersAIProvider runs, its real prompts arrive here, and each reply is built from the JSON
-// example inside that prompt. It holds no field names of its own beyond "segments", "results" and "accepted".
+// CloudflareWorkersAIProvider runs, its real prompts arrive here, and each reply takes the form that prompt asks for.
 import { computeDeterministicEmbedding } from "../../src/retrieval/vector-port.js";
 
 interface ChatInput {
@@ -14,8 +13,8 @@ interface ChatInput {
 export interface ObedientAIOptions {
   /** The checking model turns every segment down, whatever verdict word the prompt offers. */
   rejectAll?: boolean;
-  /** The writing model cites this passage instead of one from the evidence. */
-  citePassageId?: string;
+  /** The writing model names this verse instead of one from the evidence. */
+  citeRef?: string;
 }
 
 /** Every balanced {...} in the text that parses as JSON, outermost only. */
@@ -39,32 +38,15 @@ function exampleWith(key: string, prompt: string): Record<string, unknown> | und
   return jsonObjectsIn(prompt).find((o) => key in o);
 }
 
-/** Replaces the example's passage ids and verse numbers, at any depth, with ones from this request's evidence. */
-function fillIn(value: unknown, passageId: string, ref: string, key = ""): unknown {
-  if (Array.isArray(value)) return value.map((v) => fillIn(v, passageId, ref, key));
-  if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fillIn(v, passageId, ref, k)]));
-  }
-  if (typeof value !== "string") return value;
-  if (/passage/i.test(key)) return passageId;
-  if (/ref/i.test(key)) return ref;
-  return value;
-}
-
 export function makeObedientAI(options: ObedientAIOptions = {}): { binding: Ai; prompts: string[] } {
   const prompts: string[] = [];
 
   const reply = (system: string, user: string): string => {
-    const generation = exampleWith("segments", system);
-    if (generation) {
-      const passageId = options.citePassageId ?? /passage_id=([^\s:]+)/.exec(user)?.[1];
-      const ref = /\b(\d{1,2}\.\d{1,3})\b/.exec(user)?.[1];
-      if (!passageId || !ref) throw new Error("The writing prompt carries no evidence to cite.");
-      const filled = fillIn(generation, passageId, ref) as { segments: Record<string, unknown>[] };
-      return JSON.stringify({
-        ...filled,
-        segments: filled.segments.map((s) => ({ ...s, text: "The verse points to steady effort in your own work." })),
-      });
+    // The writing prompt asks for plain paragraphs under a first line that names the verses.
+    if (/^First line: "Verses:"/m.test(system)) {
+      const ref = options.citeRef ?? /\bVerse (\d{1,2}\.\d{1,3})\b/.exec(user)?.[1];
+      if (!ref) throw new Error("The writing prompt carries no evidence to cite.");
+      return `Verses: ${ref}\n\nThat is a fair thing to wonder about.\n\nThe verse points to steady effort in your own work.\n\nWhat is one step you could take today?`;
     }
 
     const validation = exampleWith("results", system) as { results: Record<string, unknown>[] } | undefined;
