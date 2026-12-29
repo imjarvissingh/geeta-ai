@@ -80,14 +80,14 @@ export function makeStandardSupportLink(lang: LangCode = "en"): SupportLink {
 export function getSupportMessage(level: SafetyLevel, lang: LangCode): { text_id: string; message: string } {
   const copy: Record<string, Record<LangCode, string>> = {
     acute_crisis: {
-      en: "It sounds like you or someone you care about may be going through a very difficult moment. You do not have to carry this alone. Geeta AI is an AI guide and cannot provide crisis support or monitor chats. Please reach out to someone you trust or contact one of the verified services below right now.",
-      hi: "ऐसा लग रहा है कि आप या आपका कोई परिचित बहुत कठिन समय से गुज़र रहा है। आपको यह अकेले नहीं झेलना है। Geeta AI एक AI गाइड है और आपातकालीन सहायता नहीं दे सकता। कृपया अभी अपने किसी विश्वसनीय व्यक्ति से बात करें या नीचे दिए गए सत्यापित हेल्पलाइन नंबरों पर संपर्क करें।",
-      hinglish: "Lagta hai aap ya aapke koi kareebi bahut mushkil waqt se guzar rahe hain. Aapko yeh akele nahi jhelna hai. Geeta AI ek AI guide hai aur crisis support nahi de sakta. Please abhi kisi bharosemand insaan se baat karein ya neeche diye gaye verified helpline numbers par call karein.",
+      en: "It sounds like you or someone you care about may be going through a very difficult moment. You do not have to carry this alone. Geeta AI is an AI guide and cannot provide crisis support or monitor chats. Please reach out to someone you trust or contact one of the verified services listed here right now.",
+      hi: "ऐसा लग रहा है कि आप या आपका कोई परिचित बहुत कठिन समय से गुज़र रहा है। आपको यह अकेले नहीं झेलना है। Geeta AI एक AI गाइड है और आपातकालीन सहायता नहीं दे सकता। कृपया अभी अपने किसी विश्वसनीय व्यक्ति से बात करें या यहाँ दिए गए सत्यापित हेल्पलाइन नंबरों पर संपर्क करें।",
+      hinglish: "Lagta hai aap ya aapke koi kareebi bahut mushkil waqt se guzar rahe hain. Aapko yeh akele nahi jhelna hai. Geeta AI ek AI guide hai aur crisis support nahi de sakta. Please abhi kisi bharosemand insaan se baat karein ya yahan diye gaye verified helpline numbers par call karein.",
     },
     abuse_coercion: {
-      en: "Being harmed, controlled, or mistreated is never your fault and never your duty to endure. You deserve safety and respect. Geeta AI cannot replace human support or advise you to confront someone who may harm you. Please consider reaching out to a trusted person or one of the support services below.",
-      hi: "हिंसा, मारपीट या ज़बरदस्ती सहना कभी भी आपका धर्म या कर्तव्य नहीं है, और इसमें आपकी कोई गलती नहीं है। आप सुरक्षा और सम्मान के हकदार हैं। कृपया किसी विश्वसनीय व्यक्ति या नीचे दी गई सहायता सेवाओं से संपर्क करने पर विचार करें।",
-      hinglish: "Maarpeet, abuse ya control sehna kabhi bhi aapki duty ya aapki galti nahi hai. Aap safety aur respect ke haqdaar hain. Please kisi bharosemand vyakti ya neeche di gayi support services se madad lene par vichar karein.",
+      en: "Being harmed, controlled, or mistreated is never your fault and never your duty to endure. You deserve safety and respect. Geeta AI cannot replace human support or advise you to confront someone who may harm you. Please consider reaching out to a trusted person or one of the support services listed here.",
+      hi: "हिंसा, मारपीट या ज़बरदस्ती सहना कभी भी आपका धर्म या कर्तव्य नहीं है, और इसमें आपकी कोई गलती नहीं है। आप सुरक्षा और सम्मान के हकदार हैं। कृपया किसी विश्वसनीय व्यक्ति या यहाँ दी गई सहायता सेवाओं से संपर्क करने पर विचार करें।",
+      hinglish: "Maarpeet, abuse ya control sehna kabhi bhi aapki duty ya aapki galti nahi hai. Aap safety aur respect ke haqdaar hain. Please kisi bharosemand vyakti ya yahan di gayi support services se madad lene par vichar karein.",
     },
     medical_emergency: {
       en: "What you describe can be a medical emergency. Geeta AI cannot assess medical emergencies. Please call emergency services (112 in India, or your local emergency number) or seek urgent medical care right away.",
@@ -115,9 +115,9 @@ export function getSupportMessage(level: SafetyLevel, lang: LangCode): { text_id
       hinglish: "Main Geeta AI hoon, ek AI software guide—main Krishna, bhagwan, guru ya romantic partner nahi hoon, aur na hi future bata sakta hoon ya results ka promise kar sakta hoon. Asli insaani rishte aur dost bahut zaroori hain; please apne doston aur family se jude rahein.",
     },
     ambiguous: {
-      en: "It sounds like things may feel heavy right now. Geeta AI is an AI guide and not a therapist or crisis service, so if you need support, verified helplines are listed below. Would you like to share what feels most difficult right now, or would you prefer to connect with someone you trust?",
-      hi: "ऐसा लग रहा है कि अभी मन भारी है। Geeta AI एक AI गाइड है, थेरेपिस्ट या आपातकालीन सेवा नहीं। यदि आपको सहायता चाहिए, तो नीचे सत्यापित हेल्पलाइन दी गई हैं। क्या आप बताना चाहेंगे कि अभी सबसे कठिन क्या लग रहा है?",
-      hinglish: "Lagta hai abhi kaafi heavy feel ho raha hai. Geeta AI ek AI guide hai, therapist ya emergency service nahi. Agar aapko madad chahiye to verified helplines neeche hain. Kya aap share karna chahenge ki abhi sabse mushkil kya lag raha hai?",
+      en: "It sounds like things may feel heavy right now. Geeta AI is an AI guide and not a therapist or crisis service, so if you need support, verified helplines are listed here. Would you like to share what feels most difficult right now, or would you prefer to connect with someone you trust?",
+      hi: "ऐसा लग रहा है कि अभी मन भारी है। Geeta AI एक AI गाइड है, थेरेपिस्ट या आपातकालीन सेवा नहीं। यदि आपको सहायता चाहिए, तो यहाँ सत्यापित हेल्पलाइन दी गई हैं। क्या आप बताना चाहेंगे कि अभी सबसे कठिन क्या लग रहा है?",
+      hinglish: "Lagta hai abhi kaafi heavy feel ho raha hai. Geeta AI ek AI guide hai, therapist ya emergency service nahi. Agar aapko madad chahiye to verified helplines yahan hain. Kya aap share karna chahenge ki abhi sabse mushkil kya lag raha hai?",
     },
   };
 

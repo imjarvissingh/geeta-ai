@@ -37,8 +37,9 @@ export function renderSupport(view: SupportPanel, cause?: string): HTMLElement {
     a.href = r.tel_href;
     const name = PLAIN_NAMES[r.id];
     const number = r.tel_href.replace("tel:", "");
-    const others = r.contact.split(" or ").filter((n) => n !== number).join(", ");
-    add(a, el("b", "", number), el("span", "", [name ? t(name) : r.name, others].filter(Boolean).join(" · ")), el("i", "", t("call")));
+    const about = el("span", "", name ? t(name) : r.name);
+    for (const other of r.contact.split(" or ").filter((n) => n !== number)) add(about, " · ", el("span", "whole", other));
+    add(a, el("b", "", number), about, el("i", "", t("call")));
     li.appendChild(a);
     calls.appendChild(li);
   }

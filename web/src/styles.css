@@ -177,11 +177,13 @@ details > * + * + * { margin-top: .6rem; }
 .support { margin-top: .4rem; scroll-margin-top: 4.5rem; }
 .support h2 { font-size: 1.25rem; }
 .support > p { margin-top: .6rem; }
+.support + .you { margin-top: 1.8rem; }
 .calls { list-style: none; margin-top: .3rem; }
 .call { display: grid; grid-template-columns: auto 1fr; column-gap: .8rem; align-items: baseline; padding: .55rem 0; color: var(--ink); text-decoration: none; }
 .call b { font-size: 2.3rem; line-height: 1.1; font-weight: 600; color: var(--tap); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
 .call i { grid-area: 1 / 2; font-style: normal; font-weight: 600; color: var(--tap); }
 .call > span { grid-area: 2 / 1 / auto / -1; margin-top: .3rem; line-height: 1.4; }
+.call .whole { white-space: nowrap; }
 
 /* Today */
 .quiet-title { font-size: 1.15rem; color: var(--soft); }
@@ -264,7 +266,10 @@ details > * + * + * { margin-top: .6rem; }
 /* Helplines page (support.html): works with no script and no connection */
 .support-page { max-width: 38rem; margin: 0 auto; padding: .8rem var(--gutter) 2.5rem; }
 .support-page h1 span { display: block; }
-.support-page h1 { font-size: 1.25rem; }
+/* On the narrowest phones the largest text grows a little less here, so 14416 and 112 both show without scrolling. */
+.support-page h1 { font-size: min(1.25rem, max(20px, 7.6vw)); }
+.support-page .call > span, .support-page .call i { font-size: min(1rem, max(18px, 6vw)); }
+.support-page .call i { white-space: nowrap; }
 .support-page > p { margin-top: .8rem; }
 .support-page .calls { margin-bottom: 1.2rem; }
 .support-page .source { font-size: .84rem; color: var(--soft); padding-bottom: .5rem; }
