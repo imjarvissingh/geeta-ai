@@ -1,0 +1,47 @@
+[
+ {
+  "path": "web/assets/main-EGrtpnv2.js",
+  "size": 23289,
+  "sha256": "a55465526a99d923c2be5ed4c041238a0f5ba655b6262d98770876f970d9c3cb"
+ },
+ {
+  "path": "web/assets/styles-B634X7zP.css",
+  "size": 8079,
+  "sha256": "670e884e18ea5d20c3ae991288e484a6a2e8e03b38fc837b801d5c8643a8e418"
+ },
+ {
+  "path": "web/data/chapters.json",
+  "size": 1138570,
+  "sha256": "4221287d6a97b04b76f5ff5d14b13ad6b00695d46b57a77b931d9c44e5f636ea"
+ },
+ {
+  "path": "web/data/hindi-meanings.json",
+  "size": 262906,
+  "sha256": "4b57bb8ecc0368c91c88829f08ba8aa39266f86d5fa7c2d3574bd1d4ddb23de3"
+ },
+ {
+  "path": "web/index.html",
+  "size": 9613,
+  "sha256": "12b9b4705efd4112186dd6b25dfc43833a3c590551c40abb0a85caa081b91787"
+ },
+ {
+  "path": "web/manifest.webmanifest",
+  "size": 278,
+  "sha256": "1adba6a88567a864824cadd5f947d55fb309b9a96531c31f31c31676a3fef6bb"
+ },
+ {
+  "path": "web/support.html",
+  "size": 4000,
+  "sha256": "4f3eccfb6c79ba1049ebcb0a71e39935d67dbc8e2530771de0b12d96f47075dd"
+ },
+ {
+  "path": "web/sw.js",
+  "size": 2657,
+  "sha256": "ffdafeae59c7b805499cf40488a144b846d39a3d560590a8b48f86f8d33c5b5b"
+ },
+ {
+  "path": "worker.js",
+  "size": 223168,
+  "sha256": "8b9bdcb815154a01341599885505c6d182d851a55eff67a7d01f368da42efc03"
+ }
+]

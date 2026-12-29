@@ -1,0 +1,9 @@
+{
+  "name": "Geeta AI (test version)",
+  "short_name": "Geeta TEST",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#7c4a24",
+  "description": "Explore the Bhagavad Gita and traditional commentaries with verified citations."
+}
