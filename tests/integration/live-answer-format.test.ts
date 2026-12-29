@@ -15,7 +15,7 @@ import { makeObedientAI, type ObedientAIOptions } from "../support/obedient-ai.j
 // KNOWN FAULT, found 2026-12-29: the live prompts ask for a format that the validator throws away, so no visitor
 // has seen an AI explanation. While this is true, the first test records the fault instead of hiding it.
 // The change that repairs the format must set this to false: the test fails until it does.
-const LIVE_ANSWERS_ARE_BROKEN = true;
+const LIVE_ANSWERS_ARE_BROKEN = false;
 
 async function askLiveProvider(message: string, options?: ObedientAIOptions) {
   const corpusDb = new NodeSqlAdapter(new DatabaseSync(":memory:"));
