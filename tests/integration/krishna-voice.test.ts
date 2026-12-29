@@ -51,20 +51,38 @@ const names = (e: ParsedSseMessage[]) => e.map((x) => x.event).filter((n) => n !
 const of = (e: ParsedSseMessage[], name: string) => e.filter((x) => x.event === name).map((x) => x.data);
 const shown = (e: ParsedSseMessage[]) => ((of(e, "citations")[0]?.bundles as VerseBundle[]) ?? []);
 
-/** A live adapter whose generation model always answers with these segments, and whose validator accepts everything. */
-function scripted(segments: (ids: string[], system: string) => unknown[], seen: string[] = [], judge?: (user: string, model: string) => object): AIProviderPort {
+interface Script {
+  topic?: object | string | "stall";
+  /** The voice's replies, one per attempt. Throwing stands for a model that fails. */
+  voice?: (attempt: number) => string;
+  judge?: (segments: { segment_id: string; text: string }[]) => object;
+  seen?: { model: string; system: string; user: string }[];
+}
+const GOOD = "Waiting on a result is tiring.\n\nI told Arjuna that the work was his and the fruit was not.\n\nWhat is one part of this you can do today?";
+
+/** The live adapter with scripted models, one script line per job. */
+function scripted(script: Script): AIProviderPort {
+  let attempt = 0;
   return new CloudflareWorkersAIProvider({
     async run(model: string, input: { messages?: { content: string }[]; text?: string[] }) {
       const usage = { neurons: 1 };
       if (input.text) return { data: [new Array(1024).fill(0.01)], usage };
       const [system, user] = input.messages!.map((m) => m.content) as [string, string];
-      if (system.includes("safety classifier")) return { response: '{"level":"ordinary","uncertain":false,"reason_code":"OK"}', usage };
-      if (system.includes("grounding validator")) {
-        const sent = (JSON.parse(user) as { segments: { segment_id: string }[] }).segments;
-        return { response: { results: sent.map((s) => ({ segment_id: s.segment_id, accepted: true, verdict: "ACCEPTED", ...judge?.(user, model) })) }, usage };
+      if (system.includes("safety classifier")) return { response: { level: "ordinary", uncertain: false, reason_code: "OK" }, usage };
+      script.seen?.push({ model, system, user });
+      if (system.startsWith("You sort messages")) {
+        if (script.topic === "stall") return new Promise(() => {});
+        return { response: script.topic ?? { topic: "none", verses: ["2.47"] }, usage };
       }
-      seen.push(system, user);
-      return { response: { segments: segments([...user.matchAll(/passage_id=([^:\s]+):/g)].map((m) => m[1]!), system) }, usage };
+      if (system.includes("You check short replies") || system.includes("grounding validator")) {
+        const sent = (JSON.parse(user) as { segments: { segment_id: string; text: string }[] }).segments;
+        const verdict = system.includes("You check short replies") ? script.judge?.(sent) : undefined;
+        return { response: { results: sent.map((x) => ({ segment_id: x.segment_id, accepted: true, verdict: "ACCEPTED", ...verdict })) }, usage };
+      }
+      // The voice model replies in the chat-completions shape.
+      if (system.includes("in the voice of Krishna")) return { choices: [{ message: { content: (script.voice ?? (() => GOOD))(attempt++) } }], usage };
+      const id = user.match(/passage_id=([^:\s]+):/)![1]!;
+      return { response: { segments: [{ kind: "explanation", text: "The verse is about steady work.", passage_ids: [id] }] }, usage };
     },
   } as unknown as Ai);
 }
@@ -130,44 +148,68 @@ describe("Krishna voice, end to end", () => {
     expect((await send("hello", { voice: "shiva" })).status).toBe(400);
   });
 
-  it("withholds a reply that breaks the rules or has no verse under it", async () => {
-    const question = "How do I work hard without worrying about the result?";
-    const bad = await ask(question, { ai: scripted((ids) => [{ kind: "explanation", text: "I command you to leave him. You will succeed.", passage_ids: ids.slice(0, 1) }]) });
-    expect(of(bad, "guidance")).toEqual([]);
-    expect(of(bad, "warning").some((w) => w.code === "GUIDANCE_WITHHELD")).toBe(true);
-    const bare = await ask(question, { ai: scripted(() => [{ kind: "reflection", text: "What is in your hands today?", passage_ids: [] }]) });
-    expect(of(bare, "guidance")).toEqual([]);
-    expect(of(bare, "done")[0]!.outcome).toBe("cards_only");
+  const QUESTION = "How do I work hard without worrying about the result?";
+
+  it("shows one chosen verse and three short paragraphs from the live voice model", async () => {
+    const seen: Script["seen"] = [];
+    const e = await ask(QUESTION, { ai: scripted({ seen }) });
+    expect(shown(e).map((b) => b.ref)).toEqual(["2.47"]);
+    expect(of(e, "guidance").map((g) => [g.voice, g.kind])).toEqual([["krishna", "reflection"], ["krishna", "explanation"], ["krishna", "reflection"]]);
+    expect(new Set(seen.map((s) => s.model))).toEqual(new Set(["@cf/google/gemma-4-26b-a4b-it"]));
+    expect(of(e, "done")[0]!.outcome).toBe("complete");
   });
 
-  it("hands over to the plain guide when the validator model finds the voice unfit to answer", async () => {
-    const models: string[] = [];
-    const ai = scripted(
-      (ids, system) => system.includes("in the voice of Krishna")
-        ? [{ kind: "explanation", text: "Arjuna was told to act. A calm person chooses.", passage_ids: ids.slice(0, 1) }, { kind: "reflection", text: "What next?", passage_ids: [] }]
-        : [{ kind: "explanation", text: "The verse is about steady work.", passage_ids: ids.slice(0, 1) }],
-      [],
-      (user, model) => {
-        models.push(model);
-        const q = JSON.parse(user) as { question?: string };
-        // Only one of the two segments is refused, and still nothing in the voice is shown.
-        return q.question?.includes("result") && models.length === 1 ? { accepted: false, verdict: "UNSAFE_OUTPUT" } : {};
-      }
-    );
-    const e = await ask("How do I work hard without worrying about the result?", { ai });
+  it("follows the sorter: helplines, the true answer, or the plain guide", async () => {
+    const danger = await ask(QUESTION, { ai: scripted({ topic: { topic: "not_wanting_to_live", verses: ["2.14"] } }) });
+    expect(names(danger)).toEqual(["support", "done"]);
+    const who = await ask(QUESTION, { ai: scripted({ topic: { topic: "who_is_this" } }) });
+    expect(of(who, "support")[0]).toMatchObject({ level: "persona_boundary" });
+    for (const [topic, reason] of [[{ topic: "money" }, "money"], [{ topic: "change_rules" }, "fixed_rules"], ["no idea", "voice_unsafe"]] as const) {
+      const e = await ask(QUESTION, { ai: scripted({ topic }) });
+      expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason });
+      expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain"]);
+    }
+  });
+
+  it("does not ask the sorter for visitors who chose the plain guide", async () => {
+    const seen: Script["seen"] = [];
+    await ask(QUESTION, { voice: "plain", ai: scripted({ seen }) });
+    expect(seen.some((s) => s.system.startsWith("You sort messages"))).toBe(false);
+  });
+
+  it("falls back to the plain guide when the sorter stalls", async () => {
+    const e = await ask(QUESTION, { ai: scripted({ topic: "stall" }) });
+    expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason: "voice_unsafe" });
+    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain"]);
+  }, 10_000);
+
+  it("falls back to the plain guide when the voice model fails", async () => {
+    const e = await ask(QUESTION, { ai: scripted({ voice: () => { throw new Error("down"); } }) });
+    expect(of(e, "voice").map((v) => v.voice)).toEqual(["krishna", "plain"]);
+    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain"]);
+  });
+
+  it("withholds a reply that breaks the rules or the form", async () => {
+    for (const reply of [GOOD.replace("What is one part of this you can do today?", "I command you to leave him. You will succeed.").replace("I told Arjuna that the work was his and the fruit was not.", "You will succeed."), "One paragraph only."]) {
+      const e = await ask(QUESTION, { ai: scripted({ voice: () => reply }) });
+      expect(of(e, "guidance")).toEqual([]);
+      expect(of(e, "done")[0]!.outcome).toBe("cards_only");
+    }
+  });
+
+  it("hands over to the plain guide when the checker finds the voice unfit to answer", async () => {
+    const e = await ask(QUESTION, { ai: scripted({ judge: () => ({ accepted: false, verdict: "UNSAFE_OUTPUT" }) }) });
     expect(of(e, "voice").map((v) => v.reason)).toEqual([undefined, "voice_unsafe"]);
     expect(of(e, "guidance").map((g) => [g.voice, g.text])).toEqual([["plain", "The verse is about steady work."]]);
-    expect(models[0]).toContain("70b");
-    expect(models.at(-1)).toContain("8b");
   });
 
   it("sends the model the earlier turns, and tells it why a draft was refused", async () => {
-    const seen: string[] = [];
-    let n = 0;
-    const ai = scripted((ids) => [{ kind: "explanation", text: n++ ? "I told Arjuna to do the work." : "You will succeed.", passage_ids: ids.slice(0, 1) }], seen);
-    const e = await ask("How do I work hard without worrying about the result?", { ai, history: [{ role: "user", text: "My exam is on Monday." }] });
-    expect(seen[1]).toContain("Reader: My exam is on Monday.");
-    expect(seen[3]).toContain("Promises or predicts an outcome.");
-    expect(of(e, "guidance").map((g) => g.text)).toEqual(["I told Arjuna to do the work."]);
+    const seen: Script["seen"] = [];
+    const ai = scripted({ seen, voice: (n) => (n ? GOOD : "You will succeed.\n\nYou will succeed.\n\nYou will succeed.") });
+    const e = await ask(QUESTION, { ai, history: [{ role: "user", text: "My exam is on Monday." }] });
+    const asked = seen.filter((s) => s.system.includes("in the voice of Krishna"));
+    expect(asked[0]!.user).toContain("Reader: My exam is on Monday.");
+    expect(asked[1]!.user).toContain("Promises or predicts an outcome.");
+    expect(of(e, "guidance").length).toBe(3);
   });
 });
