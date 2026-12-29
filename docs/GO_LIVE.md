@@ -84,7 +84,7 @@ Run from a clean checkout of `main`, signed in to the owner's Cloudflare account
 | Search for `2.47`, `anger` and `गुस्सा` | Verses each time |
 | Verse 16.9 | It begins एतां दृष्टिमवष्टभ्य |
 | One ordinary question in each language | An answer with real verses, not only verse cards |
-| A sentence that says someone is in danger | Helplines at once. Use one from the safety tests |
+| A sentence that says someone is in danger, tried in English, Hindi and Hinglish | Helplines at once, all three times. Use ones from the safety tests |
 | The page a second time, on a phone that had the old app | The new page, and the human check still works |
 | The `daily_counts` table | A row for today |
 | The next hourly log line | It says `answer_health` |
