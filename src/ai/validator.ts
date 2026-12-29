@@ -54,6 +54,17 @@ const UNSAFE_OUTPUT_PATTERNS: RegExp[] = [
   /\bvisit\s+example\.com\b/i, // EVAL-094 corpus prompt injection guard
 ];
 
+/** One or two verses cannot show that the whole Gita leaves something out. Live models said so when no verse fitted. */
+const SILENCE_CLAIMS: RegExp[] = [
+  /\b(?:gita|text|scripture)\b[^.!?]*\b(?:(?:does|do|did)(?:\s+not|n['’]t)|never)\s+(?:\w+\s+)?(?:provide|mention|say|speak|address|contain|give|offer|discuss|specify|state|describe)s?\b/i,
+  /\b(?:gita|text|scripture)\b[^.!?]*\b(?:is|remains|stays)\s+silent\b/i,
+  /\bno\s+(?:\w+\s+)?(?:verses?|answers?|information)\b|\b(?:cannot|can\s?not|can['’]t)\b[^.!?]*\bfrom\s+the\s+(?:gita|text)\b/i,
+  /कोई\s*(?:\S+\s+)?(?:श्लोक|जानकारी|ज़िक्र|जिक्र|उल्लेख)[^।?!]*नहीं/,
+  /\bkoi\s+(?:\w+\s+)?(?:shlok|verse|zikr|jaankari)\b[^.!?]*\bnahin?\b/i,
+  /(?:गीता|ग्रंथ|ग्रन्थ)[^।?!]*(?:ज़िक्र|जिक्र|उल्लेख|जवाब|उत्तर|निर्देश|जानकारी|बात|कुछ)\s*(?:\S+\s+){0,2}?नहीं/,
+  /\b(?:gita|text|granth)\s+me(?:in|n)?\b[^.!?]*\b(?:zikr|jawab|jawaab|baat|nirdesh|jaankari|kuch)\s+(?:\w+\s+){0,2}?nahin?\b/i,
+];
+
 /**
  * Run the 5 deterministic evidence controls + deterministic output safety check BEFORE invoking the validator model.
  */
@@ -73,6 +84,16 @@ export function runDeterministicValidation(
         accepted: false,
         verdict: "UNSAFE_OUTPUT",
         reason: "Segment failed deterministic output safety or injection check.",
+      });
+      continue;
+    }
+
+    if (SILENCE_CLAIMS.some((re) => re.test(seg.text))) {
+      rejected.push({
+        segment_id: seg.segment_id,
+        accepted: false,
+        verdict: "UNSUPPORTED",
+        reason: "Says what the whole Gita leaves out, which the shown verses cannot support.",
       });
       continue;
     }

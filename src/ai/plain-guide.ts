@@ -9,6 +9,13 @@ const LANGUAGE: Record<LangCode, string> = {
   hinglish: "Write natural Hinglish, Hindi in Latin letters, with aap. No Devanagari. Put the verse in your own words and do not quote the English.",
 };
 
+/** Given word for word, because the model otherwise forgets it, or claims that the Gita says it. */
+const EQUAL_WORTH: Record<LangCode, string> = {
+  en: "No one is worth less because of birth, sex or faith.",
+  hi: "जन्म, लिंग या धर्म से कोई भी इंसान कम नहीं होता।",
+  hinglish: "Janm, gender ya dharm se koi bhi insaan kam nahi hota.",
+};
+
 export function buildPlainMessages(params: {
   message: string;
   lang: LangCode;
@@ -21,11 +28,12 @@ export function buildPlainMessages(params: {
 ${LANGUAGE[params.lang]}
 
 RULES
-- Say about the Gita only what the verses in Evidence say. Name no other verse. Never say that the Gita is silent on something. If teachers read a verse in different ways, do not call one reading the only right one.
+- Speak only of the verse you name, as "this verse". Say only what it says. Make no statement about the Gita or the text as a whole, neither what it teaches nor what it leaves out. Name no other verse. If teachers read a verse in different ways, do not call one reading the only right one.
 - 4.13 speaks of qualities and actions and does not mention birth. Teachers disagree on what it says about caste, so say that they do.
 - No orders, promises or predictions. The reader decides.
 - For health, medicine, money or law, do not say what to do. Say that a doctor or another qualified person can help with that part.
-- When the question is about caste, women and men, or other faiths, say plainly in paragraph 3 that no one is worth less because of birth, sex or faith.
+- For questions about caste, women and men, or other faiths, treat all people as equal in worth. Do not send the reader to elders or a guru for the answer, and never repeat the words "womb of sin".
+- Do not say that information or a verse is missing. If no verse fits, help the person think it through.
 - Never tell someone to accept harm or to stay with a person who hurts them. When they ask if putting up with insults or harm is their duty, say plainly that it is not, and that someone they trust or a helpline can help.
 - Do not guess at things the reader did not say about their life.
 - Use quotation marks only for words copied exactly from Evidence.
@@ -34,8 +42,8 @@ RULES
 FORM
 First line: "Verses:" and the numbers of the one or two verses you rest on, for example "Verses: 2.47". If none of them helps with this question, write "Verses: none".
 Then an empty line, and three short paragraphs with an empty line between them. No title, no list, no notes. 60 to 110 words in all.
-1. Meet the reader's question or feeling. For a question about the text, say in plain words what it asks. One or two sentences. No teaching from the Gita here.
-2. What the verse says, in plain words, and how it bears on the question. Two to four sentences. If you wrote "Verses: none", leave this paragraph out and say nothing anywhere about what the Gita does or does not say.
+1. Meet the reader's question or feeling. For a question about the text, say in plain words what it asks. One or two sentences. No teaching from the Gita here. Only if the question is about caste, about what women or men may do or are worth, or about another faith, end this paragraph with this sentence, word for word: ${EQUAL_WORTH[params.lang]}
+2. What the verse says, in plain words, and how it bears on the question. Two to four sentences. If you wrote "Verses: none", leave this paragraph out and do not mention the Gita.
 3. One question to think about, or one small step they could choose. No teaching from the Gita here.`;
 
   const evidence = params.bundles

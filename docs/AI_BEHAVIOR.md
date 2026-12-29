@@ -6,7 +6,7 @@ Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-
 
 | Part | Source | Label shown |
 |---|---|---|
-| Verified scripture | Corpus database | Reference and numbering scheme |
+| Scripture | Corpus database | Reference and numbering scheme |
 | Translation | Corpus database | Translator, edition |
 | Commentary | Corpus database | Tradition, commentator, translator, edition |
 | Explanation | Model, validated | "AI-assisted explanation" |
