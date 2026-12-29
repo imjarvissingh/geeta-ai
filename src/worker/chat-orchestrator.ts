@@ -65,13 +65,16 @@ import {
 } from "./security.js";
 import type { ChatTally } from "./chat-tally.js";
 
+/** `code` is why Cloudflare turned the check down, in its own fixed words. It holds nothing about the person. */
+export type HumanCheck = { ok: true } | { ok: false; code: string };
+
 export interface TurnstileVerifier {
-  verify(token: string): Promise<boolean>;
+  verify(token: string): Promise<HumanCheck>;
 }
 
 export class LocalMockTurnstileVerifier implements TurnstileVerifier {
-  async verify(token: string): Promise<boolean> {
-    return token === "mock-valid-token" || token === "local-dev-turnstile-ok";
+  async verify(token: string): Promise<HumanCheck> {
+    return token === "mock-valid-token" || token === "local-dev-turnstile-ok" ? { ok: true } : { ok: false, code: "INVALID_INPUT_RESPONSE" };
   }
 }
 
@@ -276,6 +279,8 @@ export async function handleChatRequest(
 
   if (!sessionId) {
     if (!chatReq.turnstile_token) {
+      // Ordinary on a first question: the page sends at once and brings the check when it is asked for.
+      deps.tally?.note("CHECK_MISSING");
       logAllowListed(deps.logger, {
         route: "/api/chat",
         method: "POST",
@@ -293,14 +298,15 @@ export async function handleChatRequest(
         includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
       });
     }
-    let ok: boolean;
+    let check: HumanCheck;
     try {
-      ok = await deps.turnstile.verify(chatReq.turnstile_token);
+      check = await deps.turnstile.verify(chatReq.turnstile_token);
     } catch {
       deps.tally?.note("HUMAN_CHECK_DOWN");
       return unavailable();
     }
-    if (!ok) {
+    if (!check.ok) {
+      deps.tally?.noteCheckFailed(check.code);
       logAllowListed(deps.logger, {
         route: "/api/chat",
         method: "POST",

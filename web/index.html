@@ -53,7 +53,7 @@
           <p id="ai-line" class="ai-line" data-t="aiLine">जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं।</p>
           <div id="turnstile-container" class="bot-check">
             <p class="small" data-t="botCheck">एक छोटी जाँच कि आप इंसान हैं</p>
-            <div class="cf-turnstile" data-sitekey="0x4AAAAAAHEMfN7IaocXER2W" data-theme="light" data-size="flexible" data-callback="onGeetaTurnstileSuccess" data-expired-callback="onGeetaTurnstileExpired" data-error-callback="onGeetaTurnstileExpired"></div>
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAAHEMfN7IaocXER2W" data-theme="light" data-size="flexible" data-callback="onGeetaTurnstileSuccess" data-expired-callback="onGeetaTurnstileExpired" data-error-callback="onGeetaTurnstileFailed" data-unsupported-callback="onGeetaTurnstileFailed" data-before-interactive-callback="onGeetaTurnstileTick"></div>
           </div>
           <label id="turnstile-local-wrap" class="small" hidden><input type="checkbox" id="turnstile-mock" checked /> <span>Local test check (this computer only)</span></label>
         </form>

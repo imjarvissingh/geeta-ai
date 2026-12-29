@@ -152,6 +152,9 @@ export async function openPage(fetchImpl: Fetch, saved: Record<string, string> =
     if (!node) throw new Error(`The page has no #${id} now`);
     return node;
   };
+  /** What Cloudflare's widget tells the page. */
+  const tell = (name: string, ...args: unknown[]) =>
+    (globalThis as unknown as { window: Record<string, (...a: unknown[]) => void> }).window[`onGeetaTurnstile${name}`]!(...args);
   const ask = (text: string) => {
     $("chat-input").value = text;
     $("chat-form").fire("submit");
@@ -167,7 +170,7 @@ export async function openPage(fetchImpl: Fetch, saved: Record<string, string> =
     await settle();
   };
   const busy = () => $("send-btn").getAttribute("aria-busy") === "true";
-  return { $, tabs, tiles: groups[".lang-tile"]!, storage, resets, location, ask, go, clear, busy };
+  return { $, tabs, tiles: groups[".lang-tile"]!, storage, resets, location, ask, go, clear, busy, tell };
 }
 
 /** Let everything that is ready to run, run. */

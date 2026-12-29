@@ -3,7 +3,7 @@
 import { readsHindi } from "../../src/shared/hindi-meanings.js";
 import { fitHistory } from "../../src/shared/history.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
-import { supportPanelFor } from "../../src/shared/support-view.js";
+import { helpLineFor, supportPanelFor } from "../../src/shared/support-view.js";
 import type { LangCode, VerseBundle } from "../../src/shared/types.js";
 import { showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
 import { renderCardMaker } from "./card.js";
@@ -11,6 +11,7 @@ import type { CopyKey } from "./copy.js";
 import { add, button, byId, el, reading, t, tag } from "./dom.js";
 import { renderLeaf } from "./leaf.js";
 import { showMore, type Settings } from "./more.js";
+import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
 import { renderSupport } from "./support.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
@@ -233,40 +234,9 @@ async function clearChat(): Promise<boolean> {
   if (toggle) toggle.checked = false;
   const res = await fetch("/api/session/clear", { method: "POST" }).catch(() => null);
   // The next session needs a human check that has not been used.
-  byId("turnstile-container").hidden = isLocalDevHost;
-  resetTurnstileWidget();
+  initHumanCheck();
+  resetCheck();
   return res?.ok === true;
-}
-
-/* ---------- The bot check ---------- */
-
-let currentTurnstileToken: string | undefined;
-const isLocalDevHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-
-(window as unknown as Record<string, unknown>).onGeetaTurnstileSuccess = (token: string) => {
-  currentTurnstileToken = token;
-};
-(window as unknown as Record<string, unknown>).onGeetaTurnstileExpired = () => {
-  currentTurnstileToken = undefined;
-};
-
-function initTurnstileMode(): void {
-  byId("turnstile-container").hidden = isLocalDevHost;
-  byId("turnstile-local-wrap").hidden = !isLocalDevHost;
-}
-
-function getTurnstileToken(): string | undefined {
-  if (isLocalDevHost) return byId<HTMLInputElement>("turnstile-mock").checked ? "local-dev-turnstile-ok" : undefined;
-  if (currentTurnstileToken) return currentTurnstileToken;
-  return document.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')?.value || undefined;
-}
-
-function resetTurnstileWidget(): void {
-  currentTurnstileToken = undefined;
-  const ts = (window as unknown as { turnstile?: { reset?: () => void } }).turnstile;
-  if (!isLocalDevHost && ts?.reset) {
-    try { ts.reset(); } catch { /* ignore */ }
-  }
 }
 
 /* ---------- Asking ---------- */
@@ -296,7 +266,7 @@ const ERRORS: Record<string, CopyKey> = {
   BUSY: "errBusy",
   BUDGET_EXHAUSTED: "errBudget",
   RATE_LIMITED: "errRate",
-  VERIFICATION_REQUIRED: "errVerify",
+  VERIFICATION_REQUIRED: "checkFailed",
 };
 
 function appendFeedback(home: HTMLElement): void {
@@ -330,9 +300,22 @@ function appendFeedback(home: HTMLElement): void {
   home.appendChild(box);
 }
 
+/** One calm line with the helplines a tap away. */
+function helpLine(key: CopyKey): HTMLElement {
+  const line = el("p", "small", `${t(key)} `);
+  const a = el("a", "", t("openHelp"));
+  a.href = "/support";
+  line.appendChild(a);
+  return line;
+}
+
+let retry: HTMLElement | null = null;
+
 async function sendChatMessage(message: string): Promise<void> {
   const feed = byId("chat-feed");
-  const turnstileToken = getTurnstileToken();
+  // An old "Try again" would send a question twice.
+  retry?.remove();
+  retry = null;
 
   const turn = el("article", "turn");
   const wait = el("p", "wait", t("searching"));
@@ -350,7 +333,6 @@ async function sendChatMessage(message: string): Promise<void> {
     wait.remove();
     const input = byId<HTMLTextAreaElement>("chat-input");
     if (!input.value) input.value = message;
-    if (code === "VERIFICATION_REQUIRED") byId("turnstile-container").hidden = isLocalDevHost;
     note(t((code && ERRORS[code]) || fallback));
   };
 
@@ -371,22 +353,57 @@ async function sendChatMessage(message: string): Promise<void> {
   heardFromServer();
 
   try {
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      signal: request.signal,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        v: 1,
-        message,
-        lang: settings.match ? "auto" : settings.lang,
-        history: fitHistory(state.history),
-        turnstile_token: turnstileToken,
-      }),
-    });
+    const post = (token: string | undefined) =>
+      fetch("/api/chat", {
+        method: "POST",
+        signal: request.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          v: 1,
+          message,
+          lang: settings.match ? "auto" : settings.lang,
+          history: fitHistory(state.history),
+          turnstile_token: token,
+        }),
+      });
 
+    // Sent at once, check or no check, so that a message about danger gets its helplines without waiting.
+    const token = checkToken();
+    let res = await post(token);
+    let passed: string | undefined;
+    if (await asksForCheck(res)) {
+      clearTimeout(silence);
+      initHumanCheck();
+      wait.textContent = t("checkRuns");
+      const help = helpLine("helpNoWait");
+      turn.appendChild(help);
+      const input = byId<HTMLTextAreaElement>("chat-input");
+      const tickNote = byId("chat-error");
+      let ticking = false;
+      passed = await passCheck(token, request.signal, () => {
+        // The box to tick stands beside the question field, so go there and show the question in it.
+        ticking = true;
+        input.value = message;
+        tickNote.textContent = t("tickBox");
+        tickNote.hidden = false;
+        go("ask");
+        byId("turnstile-container").scrollIntoView({ block: "center" });
+      });
+      if (ticking) tickNote.hidden = true;
+      if (state.pending !== request) return;
+      help.remove();
+      if (ticking) go("talk");
+      // Once for each finished check. If the server still says no, the person decides what happens next.
+      if (passed) {
+        if (ticking) input.value = "";
+        wait.textContent = t("searching");
+        heardFromServer();
+        res = await post(passed);
+      }
+    }
+
+    if (state.pending !== request) return;
     if (!res.ok) {
-      // A human check works once. After a refusal the next try needs a new one.
-      if (res.status === 403) resetTurnstileWidget();
       const errData = (await res.json().catch(() => null)) as {
         error?: { code?: string; message?: string; retry_after_s?: number };
         safety?: string;
@@ -396,7 +413,23 @@ async function sendChatMessage(message: string): Promise<void> {
       if (panel) {
         wait.remove();
         turn.appendChild(renderSupport(panel, errData?.error?.message));
-      } else failed(errData?.error?.code);
+      } else {
+        const code = errData?.error?.code;
+        failed(code);
+        if (code === "VERIFICATION_REQUIRED") {
+          retry = button("btn btn-main", t("tryAgain"), () => {
+            if (state.busy) return;
+            const input = byId<HTMLTextAreaElement>("chat-input");
+            if (input.value.trim() === message) input.value = "";
+            // A check that finished late is still good. One that was refused is not.
+            if (passed || !checkToken()) resetCheck();
+            turn.remove();
+            void sendChatMessage(message);
+          });
+          turn.appendChild(retry);
+        }
+        if (helpLineFor(code)) turn.appendChild(helpLine("notCheckedLine"));
+      }
       return;
     }
 
@@ -504,7 +537,7 @@ function initApp(): void {
   // Until someone chooses, a Hindi phone reads Hindi and any other reads English behind the language question.
   if (!chosen) settings.lang = readsHindi("auto", navigator.language) ? "hi" : "en";
   applySettings();
-  initTurnstileMode();
+  initHumanCheck();
   openKeptChat();
 
   window.addEventListener("online", updateSendButton);
