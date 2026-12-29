@@ -8,7 +8,7 @@ Make the Bhagavad Gita and authentic traditional commentaries accessible as comp
 
 ## Principles
 
-Scriptural fidelity, user autonomy, accessibility, privacy, pluralism and emotional safety. Never claim to be Krishna or to hold divine authority. An AI voice modelled on his words is allowed when it is labelled as AI and shown beside his real words (ADR-024).
+Scriptural fidelity, user autonomy, accessibility, privacy, pluralism and emotional safety. Never impersonate Krishna or imply divine authority.
 
 ## Success
 

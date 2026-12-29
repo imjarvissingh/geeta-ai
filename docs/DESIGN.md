@@ -2,7 +2,7 @@
 
 Version: 0.1 | Status: built in a draft, not deployed, not tried by outside readers | Date: 2026-12-29
 
-The owner asked for a page that does not look made by AI, that young people come back to, and that a 60-year-old can use without fear. This page says what the look is, why, and what must not change. Screens and states are in [UX_SPEC](UX_SPEC.md). The decision is ADR-027.
+The owner asked for a page that does not look made by AI, that young people come back to, and that a 60-year-old can use without fear. This page says what the look is, why, and what must not change. Screens and states are in [UX_SPEC](UX_SPEC.md). The decision is ADR-028.
 
 ## One rule to read by
 
@@ -39,10 +39,14 @@ A verse for today, the same for everyone, and a card to send to family. The card
 
 ## What must not change without a new decision
 
-1. The AI label stays at the top of each answer in Krishna's voice.
+1. The AI label stays at the top of each AI answer.
 2. A real verse with its source comes before any answer.
 3. Helplines are one tap from every screen, and take over the answer in danger. No verse and no share button go in there.
 4. The credit and the "no scholar has checked this yet" note stay on every Hindi meaning.
+
+## If the AI later speaks as Krishna
+
+The owner has chosen that direction, and it is a separate draft. The page then says "Ask Krishna", settings offer who answers, and his label sits where the AI label sits now. The colours do not change: his real words stay on yellow, and the AI's words in his voice stay on white.
 
 ## Weight
 

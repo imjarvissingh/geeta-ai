@@ -16,7 +16,7 @@ import { renderSupport } from "./support.js";
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
 /** The server sends a sign of life every 2 s while it works, so this much silence means the connection is lost. */
 const SILENCE_LIMIT_MS = 20_000;
-/** Language, text size, light or dark, and who answers. Never anything the reader typed. */
+/** Language, text size, and light or dark. Never anything the reader typed. */
 const READING_KEY = "geeta_ai_reading_v1";
 
 interface LocalTurn {
@@ -34,7 +34,7 @@ const state = {
   lastLang: "en" as LangCode,
 };
 
-const settings: Settings = { lang: "hi", match: false, size: "m", look: "auto", voice: "krishna" };
+const settings: Settings = { lang: "hi", match: false, size: "m", look: "auto" };
 let chosen = false;
 
 /* ---------- Settings ---------- */
@@ -48,7 +48,6 @@ function loadSettings(): void {
     }
     if (saved.size === "l" || saved.size === "xl") settings.size = saved.size;
     if (saved.look === "light" || saved.look === "dark") settings.look = saved.look;
-    if (saved.voice === "plain") settings.voice = "plain";
     settings.match = saved.match === true;
   } catch {
     // Storage is off or damaged: start from the defaults.
@@ -66,9 +65,7 @@ function applySettings(): void {
   document.querySelectorAll<HTMLElement>("[data-t]").forEach((node) => {
     node.textContent = t(node.dataset.t as CopyKey);
   });
-  const krishna = settings.voice === "krishna";
-  byId("ask-sub").textContent = t(krishna ? "askSub" : "askSubPlain");
-  byId("send-word").textContent = t(state.busy ? "sending" : krishna ? "send" : "sendPlain");
+  byId("send-word").textContent = t(state.busy ? "sending" : "send");
   byId<HTMLTextAreaElement>("chat-input").placeholder = t("askHint");
 }
 
@@ -280,7 +277,7 @@ function updateSendButton(): void {
   send.disabled = !navigator.onLine;
   if (state.busy) send.setAttribute("aria-busy", "true");
   else send.removeAttribute("aria-busy");
-  byId("send-word").textContent = t(state.busy ? "sending" : settings.voice === "krishna" ? "send" : "sendPlain");
+  byId("send-word").textContent = t(state.busy ? "sending" : "send");
 }
 
 function renderQuestion(text: string): HTMLElement {
@@ -382,7 +379,6 @@ async function sendChatMessage(message: string): Promise<void> {
         v: 1,
         message,
         lang: settings.match ? "auto" : settings.lang,
-        voice: settings.voice,
         history: fitHistory(state.history),
         turnstile_token: turnstileToken,
       }),
@@ -408,9 +404,9 @@ async function sendChatMessage(message: string): Promise<void> {
     if (!reader) return;
 
     let assistantSummary = "";
-    let voiceCard: HTMLElement | null = null;
-    let voiceSupport = "";
     let firstLeaf = true;
+    let aiCard: HTMLElement | null = null;
+    let aiLabel = "";
     const parser = new GeetaSseParser({
       onEvent(msg) {
         const panel = supportPanelFor(msg.event, msg.data);
@@ -420,9 +416,6 @@ async function sendChatMessage(message: string): Promise<void> {
         } else if (msg.event === "status") {
           const stage = String(msg.data.stage ?? "searching");
           wait.textContent = t(stage === "searching" ? "searching" : stage === "reflecting" ? "reflecting" : "checking");
-        } else if (msg.event === "voice") {
-          voiceSupport = (msg.data.support as { message?: string } | undefined)?.message ?? "";
-          if (msg.data.message) note(String(msg.data.message));
         } else if (msg.event === "citations") {
           const bundles = (msg.data.bundles as VerseBundle[]) ?? [];
           state.lastCorpusVersion = String(msg.data.corpus_version ?? "synthetic-v1");
@@ -444,10 +437,11 @@ async function sendChatMessage(message: string): Promise<void> {
           }
           turn.appendChild(wait);
         } else if (msg.event === "guidance") {
-          // One reply in the Krishna voice is one card, and its AI label stays at the top of it.
-          const inVoice = msg.data.voice === "krishna";
-          const card = inVoice && voiceCard ? voiceCard : renderAi(String(msg.data.label ?? t("aiExplains")));
-          if (inVoice) voiceCard = card;
+          // The server's AI label stays at the top. Paragraphs under the same label share one card.
+          const label = String(msg.data.label ?? t("aiExplains"));
+          if (!aiCard || label !== aiLabel) aiCard = renderAi(label);
+          aiLabel = label;
+          const card = aiCard;
           const text = String(msg.data.text ?? "");
           const lang = (msg.data.lang as LangCode) ?? "en";
           card.appendChild(el("p", "", text)).lang = tag(lang);
@@ -460,7 +454,6 @@ async function sendChatMessage(message: string): Promise<void> {
           failed(String(msg.data.code ?? ""));
         } else if (msg.event === "done") {
           wait.remove();
-          if (voiceSupport && msg.data.outcome !== "support") note(voiceSupport);
           if (msg.data.outcome === "cards_only") note(t("cardsOnly"));
           if (msg.data.outcome !== "support") {
             appendFeedback(turn);

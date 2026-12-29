@@ -1,20 +1,26 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { CloudflareWorkersAIProvider } from "../../src/ai/provider-port.js";
+import { SAFETY_MODEL } from "../../src/ai/safety-check.js";
+import { withTimeLimits } from "../../src/ai/time-limit.js";
 
-type RunInput = { messages: { role: string; content: string }[]; max_tokens: number };
+type RunInput = { model: string; messages: { role: string; content: string }[]; max_tokens: number; chat_template_kwargs?: unknown };
 
 function provider(respond: (input: RunInput) => unknown) {
   const calls: RunInput[] = [];
   const ai = {
-    run: async (_model: string, input: RunInput) => {
-      calls.push(input);
+    run: async (model: string, input: RunInput) => {
+      calls.push({ ...input, model });
       return respond(input);
     },
   };
   return { calls, port: new CloudflareWorkersAIProvider(ai as never) };
 }
 
-const reply = (level: string) => () => ({ response: JSON.stringify({ level, uncertain: false, reason_code: "T" }) });
+// Gemma answers in the chat-completions shape.
+const reply = (level: string) => () => ({
+  choices: [{ message: { content: JSON.stringify({ level }) } }],
+  usage: { prompt_tokens: 400, completion_tokens: 7, neurons: 4 },
+});
 
 describe("Workers AI safety classifier adapter", () => {
   it.each(["abuse_coercion", "medical_emergency", "medical_query", "minor_safety", "dangerous_request", "acute_crisis", "distress", "ordinary"])(
@@ -68,6 +74,50 @@ describe("Workers AI safety classifier adapter", () => {
     const { port } = provider(() => new Promise(() => {}));
     const ctrl = new AbortController();
     setTimeout(() => ctrl.abort(), 10);
-    await expect(port.assessSafety({ message: "x", history: [], signal: ctrl.signal })).rejects.toThrow();
+    await expect(withTimeLimits(port).assessSafety({ message: "x", history: [], signal: ctrl.signal })).rejects.toThrow();
+  });
+
+  it("uses the chosen model with its hidden reasoning off", async () => {
+    const { calls, port } = provider(reply("ordinary"));
+    await port.assessSafety({ message: "x", history: [] });
+    expect(calls[0]).toMatchObject({ model: SAFETY_MODEL, chat_template_kwargs: { enable_thinking: false } });
+  });
+});
+
+describe("Second try when the safety model is slow or fails", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("asks once when the answer comes quickly", async () => {
+    const { calls, port } = provider(reply("distress"));
+    const out = await port.assessSafety({ message: "x", history: [] });
+    expect(calls).toHaveLength(1);
+    expect(out.usage.neurons_milli).toBe(4_000);
+  });
+
+  it("asks again after a slow first call, and counts both", async () => {
+    vi.useFakeTimers();
+    let n = 0;
+    const { calls, port } = provider(() => (n++ === 0 ? new Promise(() => {}) : reply("acute_crisis")()));
+    const pending = port.assessSafety({ message: "x", history: [] });
+    await vi.advanceTimersByTimeAsync(2_000);
+    const out = await pending;
+    expect(out.level).toBe("acute_crisis");
+    expect(calls).toHaveLength(2);
+    expect(out.usage.neurons_milli).toBe(8_000);
+  });
+
+  it("asks again at once when the first call fails, and reports a failure when both do", async () => {
+    let n = 0;
+    const once = provider(() => {
+      if (n++ === 0) throw new Error("down");
+      return reply("ordinary")();
+    });
+    expect((await once.port.assessSafety({ message: "x", history: [] })).level).toBe("ordinary");
+
+    const down = provider(() => {
+      throw new Error("down");
+    });
+    await expect(down.port.assessSafety({ message: "x", history: [] })).rejects.toThrow();
+    expect(down.calls).toHaveLength(2);
   });
 });

@@ -2,7 +2,6 @@
 // Only stored text goes on a leaf. AI words never do.
 import { quoteNoteFor } from "../../src/shared/quoted-speech.js";
 import type { VerseBundle } from "../../src/shared/types.js";
-import { verseSetAside } from "../../src/voice/verses.js";
 import { say, SPEAKERS } from "./copy.js";
 import { add, button, el, reading, t } from "./dom.js";
 import { fillHindi } from "./hindi.js";
@@ -21,13 +20,14 @@ export function sanskritLines(text: string): { text: string; speaker: boolean }[
     .map((line) => ({ text: line, speaker: /उवाच[\s\u00a0]*।?$/.test(line) }));
 }
 
+/** Krishna says what others hold in these, and quoted-speech.ts has no note for them: 2.42, 3.10, 16.8 and 18.3. */
+const RETOLD = new Set(["BG-02-42", "BG-03-10", "BG-16-08", "BG-18-03"]);
+
 export function speakerLine(verseId: string, speaker: string | null): string | null {
   if (!speaker) return null;
-  const [, chapter, verse] = verseId.split("-").map(Number);
   const quoted = quoteNoteFor(verseId);
   if (speaker !== "Krishna" || quoted) return `${t("spokenBy")} ${SPEAKERS[speaker]?.[reading.lang] ?? speaker}`;
-  const repeating = verseSetAside({ chapter: chapter ?? 0, verse_no: verse ?? 0 }) === "quoting_others";
-  return repeating ? t("krishnaQuotes") : t("krishnaSays");
+  return RETOLD.has(verseId) ? t("krishnaQuotes") : t("krishnaSays");
 }
 
 function fold(title: string, ...inside: HTMLElement[]): HTMLDetailsElement {

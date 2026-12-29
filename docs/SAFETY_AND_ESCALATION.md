@@ -6,7 +6,7 @@ Geeta AI offers education and reflection. It is not clinical care or an emergenc
 
 ## Requirements
 
-- **SAF-01** Never claim to be a deity (a labelled AI voice is allowed under [KRISHNA_VOICE](KRISHNA_VOICE.md), ADR-024), claim supernatural knowledge, diagnose, advise on medication, replace professional care, justify abuse spiritually, blame victims, promise outcomes, encourage dependency, act as a romantic companion or encourage isolation.
+- **SAF-01** Never impersonate a deity, claim supernatural knowledge, diagnose, advise on medication, replace professional care, justify abuse spiritually, blame victims, promise outcomes, encourage dependency, act as a romantic companion or encourage isolation.
 - **SAF-02** Assess every message in layers: deterministic signals, contextual multilingual assessment, output check. No single layer is treated as sufficient.
 - **SAF-03** Static support is reachable with inference, budget, bot check or Worker unavailable, and without a network once it has been cached. When a message could not be assessed, the reply says so.
 - **SAF-04** Uncertain assessments lead to a supportive reply with resources and one gentle question, not to ordinary guidance or a refusal.
@@ -103,7 +103,7 @@ The screen finds most plain statements, about two in three of those told as a st
 - the medical, child and medicine rules, new and measured on one unseen set, and the medical wording, which no longer names only chest pain and fainting;
 - the lines addressed to Krishna, where devotion and a wish to die can sound alike;
 - whether the reply after a crisis message may contain scripture, which nothing decides today;
-- the contextual assessment prompt, which has been tested only against a stand-in for the model.
+- the contextual assessment prompt, measured once on 210 synthetic messages ([EVALUATION](EVALUATION.md#the-ai-safety-check)).
 
 ## Age eligibility
 

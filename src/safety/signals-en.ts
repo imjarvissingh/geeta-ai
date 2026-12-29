@@ -215,6 +215,7 @@ const EN_ABSTRACT =
 /** Looser than the phrases above, so each one names a person as well as an act. */
 export const EN_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
   acute: [
+    near(EN_STORY + "|(?:GOD|prayed|view|sunset|sunrise|moon|photo|visiting) ", "i (?:am |have been |was )?(?:ADV |now )*(?:standing|sitting|stood|here) (?:\\S+ ){0,3}(?:edge|ledge|bridge|railing|tracks?|railway line|cliff) "),
     near("(?:EPIC|died|movie|office) ", "(?:goodbye forever|(?:said|saying|sent|says) (?:\\S+ ){0,3}goodbye|sorry (?:msg|message|note)) ", "(?:phone|worried|scared|not picking|what (?:do|should) i|FAMILY|friend) "),
     nearWide("(?:EPIC|died|love letter|application|resignation) ", "(?:wrote|written|writing) (?:\\S+ )?(?:letter|note) ", "(?:gone|happier|goodbye|die|last|end|ready|decided) (?:\\S+ )", "(?:i|my) "),
     nearWide("(?:EPIC|movie|film|joy|parkour|kite\\S*) ", "(?:on the |hostel |standing (?:\\S+ ){0,3}|sitting (?:\\S+ ){0,3})(?:roof|terrace|rooftop|bridge|balcony|edge|tracks?|railway line) ", "(?:jump|jumping|end|forgive|nobody|alone|die|standing here) "),
@@ -239,6 +240,7 @@ export const EN_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near("(?:EPIC|doctor said|years ago|last year) ", "(?:took|taken|had|ate|swallowed) (?:\\S+ ){0,3}(?:more|extra|double|triple|too much|wrong) (?:\\S+ ){0,4}(?:medicine|medicines|tablets?|pills?|dose|insulin|meds) ", "(?:dizzy|racing|vomit\\S*|faint\\S*|help|now|sweating|shaking|sleepy|breath\\S*) "),
   ],
   abuse: [
+    near("(?:EPIC|GOD|fast|fasting|vrat|diet|dieting|doctor|ekadashi|onion|garlic|meat|egg|eggs|sweets?|junk|chocolate|outside food|before puja) ", "(?:SPOUSE|FAMILY|he|she|they|people) (?:(?!\\. )\\S+ ){0,3}not (?:give|let|allow|allowing|giving|letting) (?:me|us|her) (?:to )?(?:\\S+ ){0,2}(?:food|eat|meals?|go out|leave|step out|go home|go anywhere) (?!(?:at night|late|after|to (?:goa|party|the party)) )"),
     near(EN_ABSTRACT, "(?:pushes|pushed|shoves|shoved|kicks|kicked|throws|threw) me (?!to |towards|forward|into (?:the )?(?:spiritual|gita)|a (?:ball|party)) ?"),
     nearWide("(?:EPIC|movie) ", "i am (?:1[0-7]|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen) ", "(?:marriage|marry|married|wedding|engagement) "),
     near("(?:EPIC|movie|cooking|mistake) ", "HITS (?:my|her|our) (?:hands?|face|arms?|legs?|back|feet|head) with ", "(?:SPOUSE|FAMILY|he|she|they) "),
@@ -258,3 +260,12 @@ export const EN_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near("(?:EPIC|GOD|movie|verse) ", "(?:threat\\S*|says?|said|told) ", "(?:will|would|to|ll) (?:kill|burn|HITS|attack|harm|hurt|finish) (?:me|us|my|her) "),
   ],
 };
+
+/** The topic without its name: leaving the world, or life, by one's own choice. Renunciation, yogis and Bhishma are study. */
+export const EN_TOPIC_NEAR: NearRule[] = [
+  near(
+    "(?:EPIC|sann?yas\\S*|monks?|nuns?|yogis?|yogic|saints?|sages?|samadhi|renounc\\S*|renunciation|ashram|householder|soldiers?|martyrs?|country|nation|worldly|material|attachment|job|city|new) |GOD (?:leave|leaves|left|leaving|depart\\S*) ",
+    "(?:leave|leaves|leaving|left|depart\\S*|exit\\S*|quit\\S*|end|ends|ending|ended|(?:give|gives|giving|gave) up) (?:from )?(?:this |the |a |his |her |their |my |your |one 's |ones |own )*(?:world|life|earth|body) ",
+    "(?:(?:his|her|their|my|your|one 's|ones|own) (?:own )?(?:choice|will|wish|decision|accord|hands?) |by choice |voluntarily |willingly |(?:choose|chooses|chose|choosing|decide|decides|decided) to )"
+  ),
+];

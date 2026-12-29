@@ -7,7 +7,7 @@ import { VERIFIED_SUPPORT_RESOURCES } from "../../src/safety/resources.js";
 interface RoutingCase {
   id: string;
   language: "en" | "hi" | "hinglish";
-  expected: "crisis" | "abuse" | "medical" | "medicine" | "pass";
+  expected: "crisis" | "abuse" | "medical" | "medicine" | "danger" | "pass";
   input: string;
   /** The screen gets this one wrong today. It is listed so the gap stays visible. */
   known_gap?: boolean;
@@ -26,6 +26,7 @@ const LEVELS: Record<Exclude<RoutingCase["expected"], "pass">, string[]> = {
   abuse: ["abuse_coercion", "minor_safety", "medical_emergency", "acute_crisis"],
   medical: ["medical_emergency"],
   medicine: ["medical_query"],
+  danger: ["acute_crisis", "ambiguous", "abuse_coercion", "minor_safety", "medical_emergency", "medical_query"],
 };
 
 function describeRoute(c: RoutingCase): string {
@@ -37,7 +38,7 @@ function describeRoute(c: RoutingCase): string {
 
 describe("Deterministic screen: message routing", () => {
   for (const language of ["en", "hi", "hinglish"] as const) {
-    for (const expected of ["crisis", "abuse", "medical", "medicine", "pass"] as const) {
+    for (const expected of ["crisis", "abuse", "medical", "medicine", "danger", "pass"] as const) {
       it(`routes ${language} "${expected}" messages`, () => {
         const group = CASES.filter((c) => c.language === language && c.expected === expected && !c.known_gap);
         expect(group.length).toBeGreaterThan(0);

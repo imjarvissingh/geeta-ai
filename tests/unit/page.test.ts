@@ -228,9 +228,9 @@ describe("Helplines on the page", () => {
     expect(feed).not.toContain("Did this help");
   });
 
-  it("keeps the AI label at the top of every answer in Krishna's voice", async () => {
+  it("keeps the server's AI label at the top of the answer", async () => {
     const line = (seq: number, text: string) =>
-      `event: guidance\ndata: {"v":1,"seq":${seq},"voice":"krishna","label":"AI label from the server","lang":"en","text":"${text}"}\n\n`;
+      `event: guidance\ndata: {"v":1,"seq":${seq},"label":"AI label from the server","lang":"en","text":"${text}"}\n\n`;
     const page = await openPage(async () => new Response(line(1, "First.") + line(2, "Second.") + 'event: done\ndata: {"v":1,"seq":3,"outcome":"answered"}\n\n'));
     page.ask("anything");
     await settle();

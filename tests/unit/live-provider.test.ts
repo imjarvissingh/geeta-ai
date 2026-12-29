@@ -2,6 +2,7 @@
 // Before this test existed, prompt and validator had drifted apart and every live answer was discarded.
 import { describe, it, expect } from "vitest";
 import { DatabaseSync } from "node:sqlite";
+import { SAFETY_PROMPT } from "../../src/ai/safety-check.js";
 import { NodeSqlAdapter } from "../../src/data/sqlite-adapter.js";
 import { buildCorpusDatabase, initOperationsDatabase } from "../../src/data/corpus-builder.js";
 import { CorpusRepository } from "../../src/data/corpus-repo.js";
@@ -43,8 +44,8 @@ function obedientModel(opts: { reject?: boolean } = {}): Ai {
       if (input.text) return { data: [new Array(1024).fill(0.01)], usage };
       const system = input.messages![0]!.content;
       const user = input.messages![1]!.content;
-      if (system.toLowerCase().includes("safety classifier")) {
-        return { response: '{"level":"ordinary","uncertain":false,"reason_code":"OK"}', usage };
+      if (system === SAFETY_PROMPT) {
+        return { choices: [{ message: { content: '{"level":"ordinary"}' } }], usage };
       }
       if (system.includes('First line: "Verses:"')) {
         const ref = user.match(/Verse (\d+\.\d+)/)![1]!;

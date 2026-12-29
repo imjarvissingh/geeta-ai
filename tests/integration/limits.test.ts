@@ -39,7 +39,7 @@ describe("Visitor limits", () => {
     // Only the danger check was reserved, not an answer that was never going to be written.
     const holds = opsRaw.prepare("SELECT reserved FROM budget_reservations ORDER BY reserved").all() as { reserved: number }[];
     expect(holds).toHaveLength(11);
-    expect(holds[0]!.reserved).toBeLessThan(10_000);
+    expect(holds[0]!.reserved).toBeLessThan(15_000);
 
     const danger = await readEvents(await chat(DANGER));
     expect(danger[0]?.event).toBe("support");
