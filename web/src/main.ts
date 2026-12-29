@@ -10,14 +10,11 @@ import type {
   VerseBundle,
   VoiceId,
 } from "../../src/shared/types.js";
-<<<<<<< HEAD
 import { readsHindi } from "../../src/shared/hindi-meanings.js";
 import { verseSetAside } from "../../src/voice/verses.js";
 import { quoteNoteFor } from "../../src/shared/quoted-speech.js";
 import { hindiSlot, setHindiReader } from "./hindi.js";
-=======
 import { fitHistory } from "../../src/shared/history.js";
->>>>>>> origin/main
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
 /** The server sends a sign of life every 2 s while it works, so this much silence means the connection is lost. */
