@@ -7,6 +7,7 @@ import { NodeSqlAdapter } from "../data/sqlite-adapter.js";
 import { buildCorpusDatabase, initOperationsDatabase } from "../data/corpus-builder.js";
 import { CorpusRepository } from "../data/corpus-repo.js";
 import { OperationsRepository } from "../data/ops-repo.js";
+import { HealthRepository } from "../data/health-repo.js";
 import { LocalMockVectorIndex } from "../retrieval/vector-port.js";
 import { MockAIProvider } from "../ai/provider-port.js";
 import { LocalMockTurnstileVerifier } from "../worker/chat-orchestrator.js";
@@ -31,6 +32,7 @@ export async function startLocalServer(port = Number(process.env.PORT ?? 8787)) 
 
   const corpus = new CorpusRepository(corpusDb);
   const ops = new OperationsRepository(opsDb);
+  const health = new HealthRepository(opsDb);
   const chunks = await corpus.getAllChunks();
   const vectorIndex = new LocalMockVectorIndex("geeta-synthetic-v1-mock-bge-m3-1024-v1", chunks);
   const ai = new MockAIProvider();
@@ -60,6 +62,7 @@ export async function startLocalServer(port = Number(process.env.PORT ?? 8787)) 
     const webRes = await routeRequest(webReq, {
       corpus,
       ops,
+      health,
       ai,
       vectorIndex,
       turnstile,

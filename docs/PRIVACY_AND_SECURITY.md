@@ -36,10 +36,13 @@ Each of these is a separate system with its own switch or terms (ADR-019):
 | System | Rule | State |
 |---|---|---|
 | Application logs | Only these fields: route name, method, status, error code, safety state, stage durations, byte counts, provider error code, Worker version | Specified |
+| Scheduled job logs | Written by the hourly job only: whether answers are working, two totals, job names and fixed codes. Chat requests write no log line, because the platform may attach request details to it | Specified, check when deployed |
+| Daily totals and failure codes | Stored in the operations database, not in logs. Fixed names and codes that the database itself enforces (ADR-025) | Built and tested locally |
+| Warning email | Totals and codes only, to the owner's verified address. Helpline totals are left out | Built and tested locally, check when deployed |
 | Worker invocation logs | Off, because they are not limited to that list | Specified, check when deployed |
 | Request traces | `traces.enabled = false`, set explicitly. Traces stored full URLs, city, network number and user agent in the local test | Specified, check when deployed |
 | Workers Issues | Off. It groups exceptions and failed requests | Specified, check when deployed |
-| Analytics | None added. Cloudflare's own request metrics exist | Fields unverified |
+| Analytics | No visitor analytics. The daily totals above are the only counts we add. Cloudflare's own request metrics exist | Fields unverified |
 | Provider retention | PRV-03 | Provider statement only |
 | Edge metadata | Address, time and size at Cloudflare | Outside our control |
 | Developer tools | Wrangler usage metrics off in the project | Early experiment builds ran before this was set |
@@ -73,7 +76,7 @@ Exceptions are caught and mapped to a code. The original message is dropped, bec
 | Retrieval | Query vector, tokens | Search | Request only | D1, Vectorize | No | End of request | Query text in database metrics | Whether D1 insights keep parameters |
 | Generation and validation | Message, history, evidence | Answer | Request only | Provider | No | End of request | Provider retention; PRV-03 | Provider exceptions |
 | Response | Verified segments | Display | Not stored | User | No | Not applicable | Cache leak; `no-store` | None |
-| Operations database | Session hash and counters; budget ledger with amounts, times and a random ID; fixed-choice feedback | Limits, budget, quality | 24 h; 30 days after closing; 180 days | Maintainers | No | Scheduled delete | Linkage; hash is keyed and short-lived | D1 Time Travel keeps 7 days of history |
+| Operations database | Session hash and counters; budget ledger with amounts, times and a random ID; fixed-choice feedback; daily totals; hourly failure codes; the order of the last 20 answered or missed results | Limits, budget, quality, warning when answers stop | 24 h; 30 days after closing; 180 days; 365 days; 30 days; rolling | Maintainers | No | Scheduled delete | Linkage; hash is keyed and short-lived. On a day with one visitor a total describes that visitor, so totals hold no level, language or topic | D1 Time Travel keeps 7 days of history |
 
 Cloudflare's Workers AI data page, dated 2026-10-16, describes zero data retention for standard inference with limited exceptions, no training on customer content, and retention of operational metadata. That is a provider statement, not something this project has tested.
 

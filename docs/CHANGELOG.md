@@ -19,6 +19,8 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - 2026-12-29, unreleased, faults from the December audit (`docs/reviews/astra-audit-2026-12.md`, pull request 9). Clearing the chat also drops the question still being answered. Long questions no longer block the next one. Chat stays off if the deployed Worker lacks a secret, binding or price. Address limit, working time limits, live model prices in the ledger, server-stamped and capped feedback. A named verse is always shown, and Verse Browser search understands verse numbers and Hindi and Hinglish topic names. Not deployed.
 
+- Not yet merged or deployed, daily counts and answer warnings: the app counts how each question ended, keeps fixed failure codes, and emails the owner when answers stop. Nothing typed is stored. Session rows are now deleted after 24 hours and feedback after 180 days, as [PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md) already promised. An unexpected error now returns a plain 503 with the support link. ADR-025.
+
 ## Maintenance
 
 Record user-visible changes, fixes, security updates and migrations by release. Link evidence and ADRs; never list planned work as shipped.
