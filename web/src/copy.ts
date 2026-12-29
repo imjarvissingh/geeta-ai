@@ -310,6 +310,20 @@ export const SPEAKERS: Record<string, Words> = {
 };
 
 /** Traditional chapter names, with what each chapter is about in plain words. */
+/** Plain names for the topics. One that is not listed shows the name it came with. */
+export const TOPICS: Record<string, Words> = {
+  "concept:karma_yoga": { en: "Working without fear of the result", hi: "फल की चिंता छोड़कर काम करना", hinglish: "Phal ki chinta chhodkar kaam karna" },
+  "concept:krodha": { en: "Anger and staying calm", hi: "क्रोध और शांत रहना", hinglish: "Krodh aur shaant rehna" },
+  "concept:self_upliftment": { en: "A steady mind", hi: "मन को स्थिर रखना", hinglish: "Mann ko sthir rakhna" },
+  "concept:bhakti": { en: "Devotion and kindness", hi: "भक्ति और करुणा", hinglish: "Bhakti aur karuna" },
+  "concept:atma": { en: "The self that does not die", hi: "आत्मा, जो मरती नहीं", hinglish: "Aatma, jo marti nahi" },
+  "concept:dharma_ethics": { en: "Knowing what is right", hi: "सही क्या है, यह पहचानना", hinglish: "Sahi kya hai, yeh pehchaanna" },
+  "concept:sanyasa": { en: "Letting go and trusting", hi: "त्याग, ज्ञान और शरण", hinglish: "Tyaag, gyaan aur sharan" },
+  "situation:exam_career": { en: "Exams and work", hi: "परीक्षा और नौकरी", hinglish: "Exam aur naukri" },
+  "situation:comparison": { en: "Comparing yourself with others", hi: "दूसरों से तुलना", hinglish: "Doosron se tulna" },
+  "situation:family_anger": { en: "Losing your temper at home", hi: "घर में गुस्सा आ जाना", hinglish: "Ghar me gussa aa jaana" },
+};
+
 export const CHAPTERS: { name: string; about: Words }[] = [
   { name: "अर्जुनविषादयोग", about: { en: "Arjuna’s sorrow", hi: "अर्जुन का दुख", hinglish: "Arjun ka dukh" } },
   { name: "सांख्ययोग", about: { en: "What does not die", hi: "जो मरता नहीं", hinglish: "Jo marta nahi" } },
