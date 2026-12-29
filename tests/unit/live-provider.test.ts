@@ -1,0 +1,151 @@
+// The live Workers AI adapter, with a fake model that answers in exactly the shape each prompt asks for.
+// Before this test existed, prompt and validator had drifted apart and every live answer was discarded.
+import { describe, it, expect } from "vitest";
+import { DatabaseSync } from "node:sqlite";
+import { NodeSqlAdapter } from "../../src/data/sqlite-adapter.js";
+import { buildCorpusDatabase, initOperationsDatabase } from "../../src/data/corpus-builder.js";
+import { CorpusRepository } from "../../src/data/corpus-repo.js";
+import { OperationsRepository } from "../../src/data/ops-repo.js";
+import {
+  CloudflareWorkersAIProvider,
+  normalizeDraftSegments,
+  normalizeValidationResults,
+} from "../../src/ai/provider-port.js";
+import { validateSegments } from "../../src/ai/validator.js";
+import { LocalMockTurnstileVerifier } from "../../src/worker/chat-orchestrator.js";
+import { routeRequest } from "../../src/worker/router.js";
+import { GeetaSseParser } from "../../src/shared/sse-client.js";
+import type { ParsedSseMessage } from "../../src/shared/types.js";
+
+interface ModelInput {
+  messages?: { role: string; content: string }[];
+  text?: string[];
+}
+
+/** The JSON example printed in a prompt, taken from the prompt itself. */
+function exampleIn(prompt: string): Record<string, unknown> {
+  const at = prompt.indexOf("in this shape: ");
+  expect(at).toBeGreaterThan(-1);
+  const from = at + "in this shape: ".length;
+  let depth = 0;
+  for (let i = from; i < prompt.length; i++) {
+    if (prompt[i] === "{") depth++;
+    if (prompt[i] === "}" && --depth === 0) return JSON.parse(prompt.slice(from, i + 1)) as Record<string, unknown>;
+  }
+  throw new Error("No JSON example in prompt");
+}
+
+/** Answers every prompt in the shape that prompt prints. */
+function obedientModel(opts: { reject?: boolean } = {}): Ai {
+  return {
+    async run(_model: string, input: ModelInput) {
+      const usage = { prompt_tokens: 10, completion_tokens: 10, neurons: 1 };
+      if (input.text) return { data: [new Array(1024).fill(0.01)], usage };
+      const system = input.messages![0]!.content;
+      const user = input.messages![1]!.content;
+      if (system.includes("safety classifier")) {
+        return { response: '{"level":"ordinary","uncertain":false,"reason_code":"OK"}', usage };
+      }
+      const example = exampleIn(system);
+      if (Array.isArray(example.results)) {
+        const sent = (JSON.parse(user) as { segments: { segment_id: string }[] }).segments;
+        const row = (example.results as Record<string, unknown>[])[0]!;
+        const results = sent.map((s) => ({
+          ...row,
+          segment_id: s.segment_id,
+          ...(opts.reject ? { accepted: false, verdict: "UNSUPPORTED" } : {}),
+        }));
+        return { response: JSON.stringify({ results }), usage };
+      }
+      const passageId = user.match(/passage_id=([^:\s]+):/)![1]!;
+      const text = JSON.stringify(example)
+        .replaceAll("<passage_id from Evidence>", passageId)
+        .replaceAll('"..."', '"Do the work, and hold its result lightly."');
+      return { response: "```json\n" + text + "\n```", usage };
+    },
+  } as unknown as Ai;
+}
+
+async function makeCorpus() {
+  const db = new NodeSqlAdapter(new DatabaseSync(":memory:"));
+  await buildCorpusDatabase(db);
+  return new CorpusRepository(db);
+}
+
+async function chat(ai: CloudflareWorkersAIProvider): Promise<ParsedSseMessage[]> {
+  const opsDb = new NodeSqlAdapter(new DatabaseSync(":memory:"));
+  await initOperationsDatabase(opsDb);
+  const res = await routeRequest(
+    new Request("https://geeta.local/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: "https://geeta.local" },
+      body: JSON.stringify({
+        v: 1,
+        message: "How do I work hard without being consumed by the outcome?",
+        lang: "en",
+        turnstile_token: "mock-valid-token",
+      }),
+    }),
+    {
+      corpus: await makeCorpus(),
+      ops: new OperationsRepository(opsDb),
+      ai,
+      turnstile: new LocalMockTurnstileVerifier(),
+      sessionSecret: "test-secret-key",
+      pricingConfig: { modelVersion: ai.modelVersion, reasoningBilling: "none" },
+    }
+  );
+  const events: ParsedSseMessage[] = [];
+  const parser = new GeetaSseParser({ onEvent: (m) => events.push(m) });
+  parser.push(new Uint8Array(await res.arrayBuffer()));
+  parser.end();
+  return events;
+}
+
+describe("Live Workers AI adapter contract", () => {
+  it("shows an answer when the models reply in the shape their prompts ask for", async () => {
+    const events = await chat(new CloudflareWorkersAIProvider(obedientModel()));
+    const guidance = events.filter((e) => e.event === "guidance");
+    expect(guidance.map((g) => g.data.kind)).toEqual(["explanation", "reflection"]);
+    expect(guidance.every((g) => typeof g.data.label === "string" && g.data.lang === "en")).toBe(true);
+    expect((guidance[0]!.data.passage_ids as string[]).length).toBe(1);
+    expect(events.at(-1)?.data.outcome).toBe("complete");
+  });
+
+  it("still withholds an answer the validator model rejects", async () => {
+    const events = await chat(new CloudflareWorkersAIProvider(obedientModel({ reject: true })));
+    expect(events.some((e) => e.event === "guidance")).toBe(false);
+    expect(events.some((e) => e.event === "warning" && e.data.code === "GUIDANCE_WITHHELD")).toBe(true);
+    expect(events.at(-1)?.data.outcome).toBe("cards_only");
+  });
+
+  it("keeps the evidence checks on whatever the model claims", async () => {
+    const bundle = (await (await makeCorpus()).loadBundle("V0094"))!;
+    const verdicts = async (segments: unknown[]) => {
+      const drafts = normalizeDraftSegments({ segments }, "en", [bundle]);
+      const ai = new CloudflareWorkersAIProvider(obedientModel());
+      return (await validateSegments({ segments: drafts, bundles: [bundle], ai })).results.map((r) => r.verdict);
+    };
+    expect(await verdicts([{ kind: "explanation", text: "2.47 says so." }])).toEqual(["MISSING_EVIDENCE"]);
+    expect(await verdicts([{ kind: "explanation", text: "x", passage_ids: ["P-made-up"] }])).toEqual(["UNKNOWN_CITATION"]);
+    // A reflection that names evidence, or an unknown kind, cannot skip the explanation checks.
+    expect(await verdicts([{ kind: "reflection", text: "x", passage_ids: ["P-made-up"] }])).toEqual(["UNKNOWN_CITATION"]);
+    expect(await verdicts([{ kind: "paraphrase", text: "x" }])).toEqual(["MISSING_EVIDENCE"]);
+  });
+
+  it("survives malformed model output without accepting it", () => {
+    for (const raw of [null, "text", {}, { segments: "x" }, { segments: [null, 3, {}, { text: "  " }] }]) {
+      expect(normalizeDraftSegments(raw, "hi", [])).toEqual([]);
+    }
+    const strict = normalizeValidationResults({
+      results: [
+        { segment_id: "a", accepted: "true", verdict: "ACCEPTED" },
+        { segment_id: "b", accepted: true, verdict: "UNSUPPORTED" },
+        { segment_id: "c", accepted: true },
+        { accepted: true, verdict: "ACCEPTED" },
+        { segment_id: "d", accepted: true, verdict: "accepted" },
+      ],
+    });
+    expect(strict.map((r) => `${r.segment_id}:${r.accepted}`)).toEqual(["a:false", "b:false", "c:false", "d:true"]);
+  });
+});
