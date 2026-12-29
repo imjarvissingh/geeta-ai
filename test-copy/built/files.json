@@ -1,0 +1,62 @@
+[
+ {
+  "path": "migrations/0001_ops_schema.sql",
+  "size": 1688,
+  "sha256": "061713dad6bb361b01f8b12656ff6e184e39c4366477816dad0ffa57c825a187"
+ },
+ {
+  "path": "migrations/0002_daily_counts.sql",
+  "size": 1687,
+  "sha256": "5c8390c115e8bcacc31772d6c2514d245d12e9281f9c142c40122b273f4d51a7"
+ },
+ {
+  "path": "migrations/0003_hindi_reports.sql",
+  "size": 580,
+  "sha256": "0592c799329be346dbf7895299fd6174cb6e8110f118879680c1a51283397328"
+ },
+ {
+  "path": "web/assets/main-BM-U5NH5.js",
+  "size": 26251,
+  "sha256": "8f3162e4945a32d00f91592bb51d8bb2651b366aa4be862b4883054b3a6fd908"
+ },
+ {
+  "path": "web/assets/styles-CEsz6YYc.css",
+  "size": 8114,
+  "sha256": "6ed4b02b5a30e728401950a766e1f82971cc39203b3c6acd487ec43c785e0d9b"
+ },
+ {
+  "path": "web/data/chapters.json",
+  "size": 1138570,
+  "sha256": "4221287d6a97b04b76f5ff5d14b13ad6b00695d46b57a77b931d9c44e5f636ea"
+ },
+ {
+  "path": "web/data/hindi-meanings.json",
+  "size": 237612,
+  "sha256": "1609cbce633a7edc4b8a3af47109646b3d12fd3855445b2e07a6a8677d051b1d"
+ },
+ {
+  "path": "web/index.html",
+  "size": 9568,
+  "sha256": "0df3c0e26b8e97746ec020730cc45ceeba012691d368472ef2e35d7701bc3eaf"
+ },
+ {
+  "path": "web/manifest.webmanifest",
+  "size": 278,
+  "sha256": "1adba6a88567a864824cadd5f947d55fb309b9a96531c31f31c31676a3fef6bb"
+ },
+ {
+  "path": "web/support.html",
+  "size": 4000,
+  "sha256": "3876b6466902d6aa9f04aee9b6cf5597b82f1b3976bf65214105577afc1fdb19"
+ },
+ {
+  "path": "web/sw.js",
+  "size": 2657,
+  "sha256": "ffdafeae59c7b805499cf40488a144b846d39a3d560590a8b48f86f8d33c5b5b"
+ },
+ {
+  "path": "worker.js",
+  "size": 244611,
+  "sha256": "1b49b6599a58f6619ba9dc44588e1567773acbad0d0a0799664139ac8cbd4bfb"
+ }
+]

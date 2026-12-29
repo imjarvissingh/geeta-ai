@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Checks the merged drafts, then builds the test copy into test-copy/built/ with a list of file fingerprints.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+! git grep -nE "^(<<<<<<<|>>>>>>>) " || { echo "Unsettled clash"; exit 1; }
+checks=()
+for c in typecheck test eval check:docs; do npm run "$c" & checks+=($!); done
+for c in "${checks[@]}"; do wait "$c"; done
+rm -rf test-copy/built
+npx vite build -c test-copy/vite.config.ts
+npx esbuild test-copy/worker.ts --bundle --format=esm --target=es2022 --minify-syntax --minify-whitespace --outfile=test-copy/built/worker.js
+mkdir test-copy/built/migrations && cp migrations/ops/*.sql test-copy/built/migrations/
+sed -i 's/"name": "Geeta AI[^"]*"/"name": "Geeta AI (test version)"/; s/"short_name": "Geeta AI"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest
+printf '  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet\n' >> test-copy/built/web/_headers
+rm -f test-copy/built/web/fonts/README.md
+# The collector copies text, so typefaces travel as base64 and deploy.js turns them back.
+for f in test-copy/built/web/fonts/*.woff2; do base64 -w0 "$f" > "$f.b64" && rm "$f"; done
+node - <<'JS'
+const fs = require("fs"), path = require("path"), { createHash } = require("crypto");
+const root = "test-copy/built", files = [];
+(function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walk(p);
+    else { const b = fs.readFileSync(p); files.push({ path: path.relative(root, p), size: b.length, sha256: createHash("sha256").update(b).digest("hex") }); }
+  }
+})(root);
+fs.writeFileSync(root + "/files.json", JSON.stringify(files.sort((a, b) => a.path.localeCompare(b.path)), null, 1) + "\n");
+console.log(files);
+JS
