@@ -260,6 +260,21 @@
   "sha256": "45fb698257877d1eb9fe1bab9eef65305ea15d098158efe58bdf706c4a472269"
  },
  {
+  "path": "web/looks/close/assets/main-BnCCHu1V.js",
+  "size": 84599,
+  "sha256": "c04f564054915752843fe89d2b63610a42e17055d4e65e871fad577f24f28b18"
+ },
+ {
+  "path": "web/looks/close/assets/styles-Cal5N028.css",
+  "size": 13327,
+  "sha256": "549501c6b169b4e56d4fd38b4657f2c48473d58e8e21764c8f06b2462f7eb7ed"
+ },
+ {
+  "path": "web/looks/close/index.html",
+  "size": 7136,
+  "sha256": "e3b0585f9d0d81a9600b5b2e422837dbb9e26cb0a757606bb8fa33cef5fdb05a"
+ },
+ {
   "path": "web/manifest.webmanifest",
   "size": 489,
   "sha256": "9880af76754046ddad2e21223b289eb85b023f05472929dd1b02bf8f9527e940"
