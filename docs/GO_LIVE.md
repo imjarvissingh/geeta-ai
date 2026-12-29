@@ -85,6 +85,7 @@ Run from a clean checkout of `main`, signed in to the owner's Cloudflare account
 | Verse 16.9 | It begins एतां दृष्टिमवष्टभ्य |
 | One ordinary question in each language | An answer with real verses, not only verse cards |
 | A sentence that says someone is in danger, tried in English, Hindi and Hinglish | Helplines at once, all three times. Use ones from the safety tests |
+| One question sent at once on a phone, before the small check at the bottom has finished | A calm line, then the answer without pressing again. No red helpline panel |
 | The page a second time, on a phone that had the old app | The new page, and the human check still works |
 | The `daily_counts` table | A row for today |
 | The next hourly log line | It says `answer_health` |

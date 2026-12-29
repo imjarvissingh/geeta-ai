@@ -29,6 +29,8 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - 2026-12-29, unreleased, go-live fixes. The helpline page and every other page now carry the security headers when Cloudflare serves them itself, and `/support` also works when the Worker serves it. A chapter opens with three database reads and not several for each verse. Opening a chapter clears old search results above it. 13 typing mistakes in the Sanskrit and 7 leftover verse numbers in the English are corrected, see [SANSKRIT_CHECK](SANSKRIT_CHECK.md). The live database still has the old text until the steps in [GO_LIVE](GO_LIVE.md) are carried out. Not deployed.
 
+- 2026-12-29, unreleased, human check. A question sent before the human check has finished now waits a moment and goes by itself. It used to be refused under a red page of helplines. Messages that plainly say someone is in danger still get helplines at once, without the check. If the check fails or takes too long, the question stays in the box beside a "Try again" button. The counts now say whether a check was missing or failed, and why. ADR-028.
+
 ## Maintenance
 
 Record user-visible changes, fixes, security updates and migrations by release. Link evidence and ADRs; never list planned work as shipped.
