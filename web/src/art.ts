@@ -168,6 +168,21 @@ export function place(name: PaintingName, near: boolean, frameWidth: number, fra
   return { width, left, top: height < frameHeight ? 0 : between(frameHeight / 2 - hold.y * height, frameHeight - height, 0) };
 }
 
+/** A small picture of a painting, close to Krishna, for a list of choices. `high` is its height for a width of 1. */
+export function smallPicture(name: PaintingName, high: number): HTMLElement {
+  const at = place(name, true, 100, 100 * high);
+  const frame = el("span", "art-small");
+  const img = el("img");
+  img.src = `/art/${name}-${PAINTINGS[name].widths[0]}.webp`;
+  img.alt = "";
+  img.loading = "lazy";
+  img.style.width = `${at.width}%`;
+  img.style.left = `${at.left}%`;
+  img.style.top = `${at.top / high}%`;
+  add(frame, img);
+  return frame;
+}
+
 /** Chosen for a day by the phone's own date. */
 export function paintingOfDay(now: Date): PaintingName {
   return ORDER[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000) % ORDER.length]!;

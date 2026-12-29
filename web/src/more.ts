@@ -1,6 +1,6 @@
 // Geeta AI — settings and facts: language, text size, what is kept, and who to thank.
 import type { LangCode } from "../../src/shared/types.js";
-import { credit, ORDER, PAINTINGS, type PaintingName } from "./art.js";
+import { credit, ORDER, PAINTINGS, smallPicture, type PaintingName } from "./art.js";
 import type { CopyKey } from "./copy.js";
 import { add, button, el, reading, t } from "./dom.js";
 
@@ -74,6 +74,12 @@ export function showMore(home: HTMLElement, act: MoreActions): void {
   add(privacy, clear, done);
 
   const art = facts("aboutArt", "artNote");
+  const pickArt = choices<PaintingName | "auto">("painting", "art", [["auto", t("artTurn")], ...ORDER.map((n): [PaintingName, string] => [n, PAINTINGS[n].title[reading.lang]])], s.art, (name) => act.change({ art: name }));
+  // On a phone this screen has no painting, so each choice shows its own.
+  pickArt.querySelectorAll("label").forEach((label, i) => {
+    const name = ORDER[i - 1];
+    if (name) label.insertBefore(smallPicture(name, 1), label.lastChild);
+  });
   for (const name of ORDER) {
     const one = el("div", "one-art");
     credit(one, name, true);
@@ -85,7 +91,7 @@ export function showMore(home: HTMLElement, act: MoreActions): void {
     choices("textSize", "size", [["m", t("sizeM")], ["l", t("sizeL")], ["xl", t("sizeXl")]], s.size, (size) => act.change({ size })),
     language,
     choices("look", "look", [["dark", t("lookDark")], ["light", t("lookLight")], ["auto", t("lookAuto")]], s.look, (look) => act.change({ look })),
-    choices<PaintingName | "auto">("painting", "art", [["auto", t("artTurn")], ...ORDER.map((n): [PaintingName, string] => [n, PAINTINGS[n].title[reading.lang]])], s.art, (art) => act.change({ art })),
+    pickArt,
     privacy,
     facts("about", "about1", "about2", "noFear"),
     art,
