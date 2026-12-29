@@ -25,6 +25,8 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - Not yet merged or deployed, daily counts and answer warnings: the app counts how each question ended, keeps fixed failure codes, and emails the owner when answers stop. Nothing typed is stored. Session rows are now deleted after 24 hours and feedback after 180 days, as [PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md) already promised. An unexpected error now returns a plain 503 with the support link. ADR-025.
 
+- 2026-12-29, unreleased, go-live fixes. The helpline page and every other page now carry the security headers when Cloudflare serves them itself, and `/support` also works when the Worker serves it. A chapter opens with three database reads and not several for each verse. Opening a chapter clears old search results above it. 13 typing mistakes in the Sanskrit and 7 leftover verse numbers in the English are corrected, see [SANSKRIT_CHECK](SANSKRIT_CHECK.md). The live database still has the old text until the steps in [GO_LIVE](GO_LIVE.md) are carried out. Not deployed.
+
 ## Maintenance
 
 Record user-visible changes, fixes, security updates and migrations by release. Link evidence and ADRs; never list planned work as shipped.

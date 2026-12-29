@@ -80,13 +80,8 @@ export default {
       waitUntil: (p) => ctx.waitUntil(p),
       serveStatic: env.ASSETS
         ? async (req) => {
-            const url = new URL(req.url);
-            // Serve /support directly from /support.html with no redirect (PRV-05, UX_SPEC.md)
-            if (url.pathname === "/support") {
-              const mapped = new Request(new URL("/support.html", url.origin), req);
-              const r = await env.ASSETS!.fetch(mapped);
-              return r.ok ? r : null;
-            }
+            // Cloudflare keeps support.html at /support and answers /support.html with a redirect, so ask for the address
+            // as it came. Asking for the .html file here once turned the helpline page into "Not found" (PRV-05).
             const r = await env.ASSETS!.fetch(req);
             return r.status === 404 ? null : r;
           }

@@ -461,7 +461,11 @@ async function loadChapters(): Promise<void> {
     for (const ch of data.chapters) {
       const btn = el("button", "chip", `Chapter ${ch.chapter} (${ch.verse_count})`);
       btn.type = "button";
-      btn.addEventListener("click", () => void showChapter(ch.chapter, versesEl));
+      btn.addEventListener("click", () => {
+        // Results stay above the chapters, so old ones would push the chapter far down the page.
+        document.getElementById("search-results")!.textContent = "";
+        void showChapter(ch.chapter, versesEl);
+      });
       listEl.appendChild(btn);
     }
   } catch {
