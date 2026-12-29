@@ -7,8 +7,8 @@ import { HealthRepository } from "../data/health-repo.js";
 import { CloudflareVectorizeAdapter, LocalMockVectorIndex } from "../retrieval/vector-port.js";
 import { CloudflareWorkersAIProvider, MockAIProvider } from "../ai/provider-port.js";
 import { MILLI_NEURONS_PER_NEURON } from "../shared/constants.js";
-import type { ReasoningBillingMode } from "../ai/pricing.js";
-import { LocalMockTurnstileVerifier, type TurnstileVerifier } from "./chat-orchestrator.js";
+import { withPricedUsage, type ReasoningBillingMode } from "../ai/pricing.js";
+import { CloudflareTurnstileVerifier, liveChatConfig, withinAddressLimit } from "./live-config.js";
 import { routeRequest } from "./router.js";
 import { runScheduledJobs } from "./scheduled.js";
 import type { AlertEmailBinding } from "./answer-alerts.js";
@@ -18,6 +18,7 @@ export interface WorkerEnv {
   OPS_DB: D1Database;
   VECTOR_INDEX?: VectorizeIndex;
   AI?: Ai;
+  ADDRESS_LIMITER?: RateLimit;
   ASSETS?: { fetch(req: Request): Promise<Response> };
   APP_ENV?: string;
   PRODUCTION_ACTIVATION_ENABLED?: string;
@@ -37,42 +38,26 @@ export interface WorkerEnv {
   ALERT_TO?: string;
 }
 
-class CloudflareTurnstileVerifier implements TurnstileVerifier {
-  constructor(private readonly secret: string) {}
-  async verify(token: string): Promise<boolean> {
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ secret: this.secret, response: token }),
-    });
-    if (!res.ok) return false;
-    const data = (await res.json()) as { success?: boolean };
-    return data.success === true;
-  }
-}
-
 export default {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
     const corpus = new CorpusRepository(new D1SqlAdapter(env.CORPUS_DB));
     const ops = new OperationsRepository(new D1SqlAdapter(env.OPS_DB));
 
-    const prodEnabled = env.PRODUCTION_ACTIVATION_ENABLED === "true";
-    const useLiveProviders = prodEnabled && env.PROVIDER_MODE === "cloudflare" && Boolean(env.AI);
-
-    const ai = useLiveProviders && env.AI
-      ? new CloudflareWorkersAIProvider(env.AI, env.MODEL_VERSION)
+    // Without a full live setup, chat is off (chatConfigured) and the stand-ins below are never asked anything.
+    const live = liveChatConfig(env);
+    const ai = live
+      ? new CloudflareWorkersAIProvider(withPricedUsage(live.ai), live.pricing.modelVersion)
       : new MockAIProvider();
 
     const expectedIndexName = env.CORPUS_VERSION === "pd-besant-1922-v1" ? "geeta-corpus-v1-bge-m3" : `geeta-${env.CORPUS_VERSION ?? "synthetic-v1"}-${env.EMBEDDING_VERSION ?? "mock-bge-m3-1024-v1"}`;
     const vectorIndex =
-      useLiveProviders && env.VECTOR_INDEX
+      live && env.VECTOR_INDEX
         ? new CloudflareVectorizeAdapter(env.VECTOR_INDEX, expectedIndexName)
         : new LocalMockVectorIndex(expectedIndexName);
 
-    const turnstile =
-      useLiveProviders && env.TURNSTILE_SECRET_KEY
-        ? new CloudflareTurnstileVerifier(env.TURNSTILE_SECRET_KEY)
-        : new LocalMockTurnstileVerifier();
+    const turnstile = live
+      ? new CloudflareTurnstileVerifier(live.turnstileSecret, new URL(request.url).hostname)
+      : { verify: async () => false };
 
     const guidedCapMilli =
       Number(env.GUIDED_POOL_DAILY_NEURONS ?? "8000") * MILLI_NEURONS_PER_NEURON;
@@ -86,11 +71,10 @@ export default {
       ai,
       vectorIndex,
       turnstile,
-      sessionSecret: env.SESSION_SIGNING_SECRET ?? env.SESSION_SECRET ?? "local-dev-ephemeral-secret-not-for-prod",
-      pricingConfig: {
-        modelVersion: env.MODEL_VERSION ?? ai.modelVersion,
-        reasoningBilling: env.MODEL_REASONING_BILLING ?? "none",
-      },
+      chatConfigured: live !== null,
+      checkAddressLimit: (req) => withinAddressLimit(req, env.ADDRESS_LIMITER),
+      sessionSecret: live?.sessionSecret ?? crypto.randomUUID(),
+      pricingConfig: live?.pricing ?? { modelVersion: ai.modelVersion, reasoningBilling: "unknown" },
       guidedCapMilli,
       safetyCapMilli,
       waitUntil: (p) => ctx.waitUntil(p),
