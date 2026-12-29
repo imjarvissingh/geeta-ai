@@ -4,6 +4,7 @@ A separate copy of Geeta AI that holds all open drafts together, so the owner ca
 
 - `update.sh` brings in the newest main and drafts listed in `drafts.txt`.
 - `build.sh` runs every check and builds into `built/`.
+- `deploy.js` publishes the build, in two steps described at its top. Push first: the copy collects the files from this branch.
 - `worker.ts` wraps the app: it tells search engines to stay away and keeps chat shut unless `TEST_CHAT` is `on`.
 - `vite.config.ts` adds the "Test version" banner.
 
