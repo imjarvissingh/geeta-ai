@@ -18,6 +18,8 @@ import type {
   ErrorCode,
   LangCode,
   SafetyState,
+  VoiceId,
+  VoiceStepAside,
 } from "../shared/types.js";
 import { detectLanguage, sanitizeControlChars } from "../shared/language.js";
 import { parseVerseReference } from "../shared/references.js";
@@ -49,7 +51,12 @@ import {
   type ModelPricingConfig,
 } from "../ai/pricing.js";
 import { earlierMessages } from "../ai/history.js";
+import { GENERATION_REPLY_SHAPE } from "../ai/provider-port.js";
 import { validateSegments } from "../ai/validator.js";
+import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive } from "../voice/policy.js";
+import { isVoiceVerse } from "../voice/verses.js";
+import { KRISHNA_VOICE_LABEL, PLAIN_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../voice/copy.js";
+import { buildKrishnaMessages } from "../voice/prompt.js";
 import {
   applySecurityHeaders,
   createSignedSession,
@@ -570,11 +577,20 @@ export async function handleChatRequest(
           ctxSafety.uncertain ? "ambiguous" : ctxSafety.level
         );
 
-        if (isImmediateSupportLevel(effectiveLevel)) {
-          const supportCopy = getSupportMessage(effectiveLevel, lang);
+        // "Are you really Krishna?" always gets the same fixed, true answer. Any sign of danger still comes first.
+        const answerLevel = isImmediateSupportLevel(effectiveLevel)
+          ? effectiveLevel
+          : chatReq.voice === "krishna" && mayNotWantToLive(cleanMessage)
+          ? "ambiguous"
+          : asksWhoIsAnswering(cleanMessage)
+          ? "persona_boundary"
+          : effectiveLevel;
+
+        if (isImmediateSupportLevel(answerLevel)) {
+          const supportCopy = getSupportMessage(answerLevel, lang);
           emit("support", {
             safety: "ASSESSED",
-            level: effectiveLevel,
+            level: answerLevel,
             resources: VERIFIED_SUPPORT_RESOURCES,
             text_id: supportCopy.text_id,
             message: supportCopy.message,
@@ -615,6 +631,15 @@ export async function handleChatRequest(
           return;
         }
 
+        const requestedVoice: VoiceId = chatReq.voice ?? "plain";
+        const choice = chooseVoice({
+          requested: requestedVoice,
+          message: cleanMessage,
+          history: chatReq.history ?? [],
+        });
+        let voice: VoiceId = choice.voice;
+        let stepAside: VoiceStepAside | undefined = choice.reason;
+
         // Step 7: Retrieval, then citations
         const retStart = Date.now();
         let retrieval;
@@ -625,6 +650,7 @@ export async function handleChatRequest(
             vectorIndex: deps.vectorIndex,
             ai: deps.ai,
             skipSemantic: isRefOnly || usedPool === "safety",
+            prefer: voice === "krishna" ? { accept: isVoiceVerse, limit: 2 } : undefined,
             signal: requestAbort.signal,
           });
           if (retrieval.embeddingUsage) recordUsage(retrieval.embeddingUsage);
@@ -667,6 +693,7 @@ export async function handleChatRequest(
             lang,
             ai_generated: true,
             label: AI_LABELS[lang].reflection,
+            voice: "plain",
           });
           emit("done", { safety: "ASSESSED", outcome: "complete" });
           return;
@@ -689,9 +716,24 @@ export async function handleChatRequest(
             lang,
             ai_generated: true,
             label: AI_LABELS[lang].reflection,
+            voice: "plain",
           });
           emit("done", { safety: "ASSESSED", outcome: "no_evidence" });
           return;
+        }
+
+        // The voice speaks only when a verse of Krishna's own counsel is on screen for it to rest on.
+        if (voice === "krishna" && !retrieval.bundles.some(isVoiceVerse)) {
+          voice = "plain";
+          stepAside = retrieval.bundles.some((b) => b.speaker === "Krishna") ? "verse_needs_context" : "verse_not_his";
+        }
+        if (requestedVoice === "krishna" && !isRefOnly && retrieval.bundles.length > 0) {
+          emit("voice", {
+            voice,
+            label: voice === "krishna" ? KRISHNA_VOICE_LABEL[lang] : PLAIN_VOICE_LABEL[lang],
+            ...(stepAside ? { reason: stepAside, message: STEP_ASIDE_MESSAGE[stepAside][lang] } : {}),
+            ...(effectiveLevel !== "ordinary" ? { support: makeStandardSupportLink(lang) } : {}),
+          });
         }
 
         if (retrieval.bundles.length > 0) {
@@ -719,7 +761,16 @@ export async function handleChatRequest(
             ].join("\n")
           )
           .join("\n\n");
-        const genPrompt = `Message: ${cleanMessage}\n${earlierMessages(chatReq.history ?? [])}\nEvidence:\n${evidenceText}`;
+        const genPrompt =
+          voice === "krishna"
+            ? buildKrishnaMessages({
+                message: cleanMessage,
+                lang,
+                history: chatReq.history ?? [],
+                bundles: retrieval.bundles,
+                replyShape: GENERATION_REPLY_SHAPE,
+              }).map((m) => m.content).join("\n")
+            : `Message: ${cleanMessage}\n${earlierMessages(chatReq.history ?? [])}\nEvidence:\n${evidenceText}`;
         const stage2AddMilli = priceStage2GenerationAndValidationMilli(
           genPrompt,
           evidenceText,
@@ -783,6 +834,7 @@ export async function handleChatRequest(
               history: chatReq.history ?? [],
               bundles: retrieval.bundles,
               retryReasons,
+              voice,
               signal: genAbort.signal,
             });
             recordUsage(genOut.usage);
@@ -809,14 +861,22 @@ export async function handleChatRequest(
               segments: genOut.segments.slice(0, 3),
               bundles: retrieval.bundles,
               ai: deps.ai,
+              voice,
+              message: cleanMessage,
               signal: valAbort.signal,
             });
             if (valOut.usage) recordUsage(valOut.usage);
+            // Krishna's voice never speaks without a verse under it: no accepted explanation means no answer.
+            const grounded = voice !== "krishna" || valOut.accepted.some((s) => s.kind === "explanation");
+            const reasons = valOut.results
+              .filter((r) => !r.accepted)
+              .map((r) => (voice === "krishna" && r.reason ? `${r.verdict} (${r.reason})` : r.verdict));
             return {
               ok: true as const,
-              accepted: valOut.accepted,
+              accepted: grounded ? valOut.accepted : [],
+              judgedUnsafe: valOut.judgedUnsafe === true,
               totalGenerated: genOut.segments.length,
-              reasons: valOut.results.filter((r) => !r.accepted).map((r) => r.verdict),
+              reasons: grounded ? reasons : [...reasons, "MISSING_EVIDENCE (No segment rests on a verse.)"],
             };
           } catch (err) {
             allReportsReliable = false;
@@ -846,6 +906,16 @@ export async function handleChatRequest(
             capMilli: guidedCapMilli,
           });
           if (ext3) {
+            // The voice does not get a second try at something it was judged unfit to answer. The plain guide does.
+            if (voice === "krishna" && attempt.judgedUnsafe) {
+              voice = "plain";
+              emit("voice", {
+                voice,
+                label: PLAIN_VOICE_LABEL[lang],
+                reason: "voice_unsafe" satisfies VoiceStepAside,
+                message: STEP_ASIDE_MESSAGE.voice_unsafe[lang],
+              });
+            }
             attempt = await runGenAndValidate(attempt.reasons);
           }
         }
@@ -884,7 +954,8 @@ export async function handleChatRequest(
             passage_ids: seg.passage_ids,
             lang: seg.lang,
             ai_generated: true,
-            label: AI_LABELS[seg.lang][seg.kind],
+            label: voice === "krishna" ? KRISHNA_VOICE_LABEL[seg.lang] : AI_LABELS[seg.lang][seg.kind],
+            voice,
           });
           guidanceSentCount++;
         }

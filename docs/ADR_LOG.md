@@ -190,6 +190,19 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: none.
 - Condition: FEA-14 on the deployed platform. Review trigger: a request to turn tracing on, or a change in Cloudflare's defaults.
 
+## ADR-024: The AI may answer in a labelled Krishna voice
+
+- Date / status / owner: 2026-12-29 / `ACCEPTED` by the project owner as product direction; release is `CONDITIONAL` / project owner
+- Context: the owner wants people to feel they are getting answers from Lord Krishna. Shown a design with his verse first and a separate AI explanation, and one where the AI talks as Krishna, the owner chose "AI talks as Krishna".
+- Changes: the rule that the product never speaks as Krishna, in PRD-11, SAF-01, the behaviour rules in [AI_BEHAVIOR](AI_BEHAVIOR.md), the principles in [VISION](VISION.md), and the Phase 0 research recommendation RES-012. [G0_APPROVAL](G0_APPROVAL.md) is not edited. Its line "do not promise diagnosis or divine authority" still holds: the voice claims no authority.
+- Alternatives: verse first with a plain AI explanation (kept as the plain guide, and always available); the voice for every question (rejected, it would put orders about health, money or marriage in God's name); a voice without a verse (rejected, nothing to check it against).
+- Decision: Krishna's voice is the first choice on the page, under the rules in [KRISHNA_VOICE](KRISHNA_VOICE.md). Three protections are part of the decision: the real verse is shown with every answer and kept apart from the AI's words; a label says it is an AI voice; and the voice gives way to plain words and helplines when someone may be in danger. The API default stays plain.
+- Consequences: made-up words in Krishna's name can be taken as God's own, so harm from a bad answer is greater than before. Some devotees will object to the idea itself. Each answer costs more, because the larger model checks it.
+- Evidence: tests with scripted replies only. No live model run, no outside review.
+- Supersedes: no whole ADR; the persona rules named above.
+- Condition: every item under "Before it goes live" in [KRISHNA_VOICE](KRISHNA_VOICE.md#before-it-goes-live). Review trigger: any harmful live reply, a complaint from the devotional community, or reviewer findings.
+- Numbering: the four numbers after ADR-019 are used on unmerged branches and are skipped here.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

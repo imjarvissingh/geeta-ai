@@ -48,7 +48,7 @@ In state C, `code` gives the cause, such as `VERIFICATION_REQUIRED`, `RATE_LIMIT
 | Aspect | Rule |
 |---|---|
 | Purpose | One guidance turn |
-| Request | `{ v: 1, message, lang: "auto"\|"en"\|"hi"\|"hinglish", history?: [{ role, text }], turnstile_token? }` |
+| Request | `{ v: 1, message, lang: "auto"\|"en"\|"hi"\|"hinglish", voice?: "krishna"\|"plain", history?: [{ role, text }], turnstile_token? }` |
 | Validation | Limits in [TRD](TRD.md#request-limits). `history` is supplied by the client and treated as untrusted, including `assistant` entries |
 | Guest behaviour | A valid Turnstile token creates a signed session cookie: `__Host-` prefix, `HttpOnly`, `Secure`, `SameSite=Strict`, 1 hour, random ID with no profile |
 | Response | `200 text/event-stream`, events below |
@@ -105,8 +105,9 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 | Event | Extra fields | Count |
 |---|---|---|
 | `status` | `stage: "searching"\|"reflecting"\|"checking"` | 1 or more |
+| `voice` | `voice: "krishna"\|"plain"`, `label`, `reason?`, `message?`, `support?` | 0 to 2, only when `voice: "krishna"` was requested. The last one says who answers |
 | `citations` | `bundles[]`, `corpus_version`, `ambiguity?: { requested, shown, alternatives[] }` | 0 or 1 |
-| `guidance` | `segment_id`, `kind`, `basis: "scripture"\|"commentary"\|"synthesis"\|"none"`, `text`, `passage_ids[]`, `lang`, `ai_generated: true` | 0 to 3 |
+| `guidance` | `segment_id`, `kind`, `basis: "scripture"\|"commentary"\|"synthesis"\|"none"`, `text`, `passage_ids[]`, `lang`, `ai_generated: true`, `label`, `voice` | 0 to 3 |
 | `support` | `safety`, `level`, `resources[]`, `text_id` | 0 or 1 |
 | `warning` | `code: "LEXICAL_ONLY"\|"GUIDANCE_WITHHELD"\|"GUIDANCE_UNAVAILABLE"\|"PARTIAL_GUIDANCE"\|"SINGLE_TRADITION"\|"NO_RELEVANT_VERSE"\|"SUPPORT_AVAILABLE"` | 0 or more |
 | `error` | `code`, `retryable`, `retry_after_s?`, `resets_at?`, `safety`, `support` | 0 or 1, last |

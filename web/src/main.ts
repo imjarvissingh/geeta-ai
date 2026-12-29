@@ -8,7 +8,9 @@ import type {
   LangCode,
   RequestLang,
   VerseBundle,
+  VoiceId,
 } from "../../src/shared/types.js";
+import { verseSetAside } from "../../src/voice/verses.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
 
@@ -19,6 +21,7 @@ interface LocalTurn {
 
 const state = {
   lang: "auto" as RequestLang,
+  voice: "krishna" as VoiceId,
   localHistoryEnabled: false,
   history: [] as LocalTurn[],
   busy: false,
@@ -59,7 +62,13 @@ function renderVerseCard(bundle: VerseBundle): HTMLElement {
   card.appendChild(el("span", "badge-label", `Verified scripture · ${bundle.ref} (${bundle.scheme})`));
 
   if (bundle.speaker) {
-    card.appendChild(el("div", "verse-meta", `Speaker: ${bundle.speaker}`));
+    const quoting = bundle.speaker === "Krishna" && verseSetAside(bundle) === "quoting_others";
+    const who = quoting
+      ? "Krishna is repeating what others say here. This is not his own advice."
+      : bundle.speaker === "Krishna"
+      ? "Krishna's own words to Arjuna, from the Gita"
+      : `Spoken by ${bundle.speaker}`;
+    card.appendChild(el("div", "verse-speaker", who));
   }
   if (bundle.sanskrit) {
     const p = el("p", "verse-sanskrit devanagari", bundle.sanskrit.text);
@@ -239,7 +248,9 @@ async function sendChatMessage(message: string): Promise<void> {
         v: 1,
         message,
         lang: state.lang,
-        history: state.history.slice(-6),
+        voice: state.voice,
+        // The server refuses history items over 1,000 characters.
+        history: state.history.slice(-6).map((h) => ({ role: h.role, text: h.text.slice(0, 1000) })),
         turnstile_token: turnstileToken,
       }),
     });
@@ -265,6 +276,8 @@ async function sendChatMessage(message: string): Promise<void> {
     if (!reader) return;
 
     let assistantSummary = "";
+    let voiceCard: HTMLElement | null = null;
+    let voiceSupport = "";
     const parser = new GeetaSseParser({
       onEvent(msg) {
         const panel = supportPanelFor(msg.event, msg.data);
@@ -279,6 +292,9 @@ async function sendChatMessage(message: string): Promise<void> {
               : st === "reflecting"
               ? "Preparing grounded guidance..."
               : "Checking citations and safety...";
+        } else if (msg.event === "voice") {
+          voiceSupport = (msg.data.support as { message?: string } | undefined)?.message ?? "";
+          if (msg.data.message) assistantWrap.appendChild(el("div", "warning-box", String(msg.data.message)));
         } else if (msg.event === "citations") {
           const bundles = (msg.data.bundles as VerseBundle[]) ?? [];
           state.lastCorpusVersion = String(msg.data.corpus_version ?? "synthetic-v1");
@@ -297,8 +313,13 @@ async function sendChatMessage(message: string): Promise<void> {
             assistantWrap.appendChild(renderVerseCard(b));
           }
         } else if (msg.event === "guidance") {
-          const gCard = el("div", "guidance-card");
-          gCard.appendChild(el("span", "badge-label", String(msg.data.label ?? "AI-assisted explanation")));
+          // One reply in the Krishna voice is one card, and its AI label stays at the top of it.
+          const inVoice = msg.data.voice === "krishna";
+          const gCard = inVoice && voiceCard ? voiceCard : el("div", inVoice ? "guidance-card voice-card" : "guidance-card");
+          if (gCard !== voiceCard) {
+            gCard.appendChild(el("span", inVoice ? "voice-label" : "badge-label", String(msg.data.label ?? "AI-assisted explanation")));
+          }
+          if (inVoice) voiceCard = gCard;
           const text = String(msg.data.text ?? "");
           const p = el("p", msg.data.lang === "hi" ? "devanagari" : "", text);
           p.lang = String(msg.data.lang ?? "en");
@@ -313,6 +334,9 @@ async function sendChatMessage(message: string): Promise<void> {
           assistantWrap.appendChild(el("div", "warning-box", String(msg.data.message ?? msg.data.code)));
         } else if (msg.event === "done") {
           statusLine.remove();
+          if (voiceSupport && msg.data.outcome !== "support") {
+            assistantWrap.appendChild(el("p", "verse-meta", voiceSupport));
+          }
           if (msg.data.outcome === "cards_only") {
             assistantWrap.appendChild(el("div", "warning-box", "I could not write guidance this time. Verified verse cards are shown above."));
           }
@@ -457,6 +481,14 @@ function initApp(): void {
   const langSelect = document.getElementById("lang-select") as unknown as HTMLSelectElement;
   langSelect.addEventListener("change", () => {
     state.lang = langSelect.value as RequestLang;
+  });
+
+  // Who answers: the Krishna voice or the plain guide. Kept in memory only, like the language choice.
+  document.querySelectorAll<HTMLInputElement>('input[name="voice"]').forEach((radio) => {
+    if (radio.checked) state.voice = radio.value as VoiceId;
+    radio.addEventListener("change", () => {
+      if (radio.checked) state.voice = radio.value as VoiceId;
+    });
   });
 
   // Theme toggle
