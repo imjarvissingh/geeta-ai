@@ -1,4 +1,5 @@
 // Geeta AI — Byte-Based Bounded Inference Pricing (COST_MODEL.md, ADR-017, FEAF-006, EVAL-181, EVAL-182)
+import { SAFETY_CALLS_MAX, SAFETY_MODEL } from "./safety-check.js";
 import { MILLI_NEURONS_PER_NEURON, PROVISIONAL_RATES } from "../shared/constants.js";
 
 export type ReasoningBillingMode = "none" | "included_in_max_tokens" | "unknown";
@@ -9,7 +10,7 @@ export interface ModelPricingConfig {
   chatInputPerMillion?: number;
   chatOutputPerMillion?: number;
   embeddingInputPerMillion?: number;
-  /** The safety check runs on a smaller, cheaper model. Falls back to the chat rates. */
+  /** The safety check may run on a model of its own. Falls back to the chat rates. */
   safetyInputPerMillion?: number;
   safetyOutputPerMillion?: number;
   safetyMargin?: number;
@@ -30,7 +31,7 @@ export const MODEL_RATES: Readonly<Record<string, { input: number; output: numbe
 export function livePricingConfig(
   modelVersion: string,
   reasoningBilling: ReasoningBillingMode,
-  safetyModel = "@cf/meta/llama-3.1-8b-instruct-fast"
+  safetyModel: string = SAFETY_MODEL
 ): ModelPricingConfig | null {
   const chat = MODEL_RATES[modelVersion];
   const safety = MODEL_RATES[safetyModel];
@@ -120,7 +121,7 @@ export function priceStage1Milli(
     chatOutputPerMillion: cfg?.safetyOutputPerMillion ?? cfg?.chatOutputPerMillion,
   });
   const embedMilli = embedText ? priceEmbeddingCallMilli(embedText, cfg) : 0;
-  return safetyMilli + embedMilli;
+  return safetyMilli * SAFETY_CALLS_MAX + embedMilli;
 }
 
 export function priceStage2GenerationAndValidationMilli(

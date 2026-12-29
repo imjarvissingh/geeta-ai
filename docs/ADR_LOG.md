@@ -223,6 +223,17 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: none.
 - Condition: a live check in each language before release. Review trigger: FEA-07, a deprecation notice, or any harmful live answer.
 
+## ADR-027: Gemma 4 makes the contextual safety assessment, with a second try
+
+- Date / status / owner: 2026-12-29 / `CONDITIONAL`, proposed for the owner's review / Safety
+- Context: the phrase rules find most plain statements and almost no hints. The 8B model behind them found few hints either, stopped many harmless messages, and sometimes answered the question instead of sorting it.
+- Alternatives: the 8B model with a fuller prompt (measured below); the voice draft's sorting prompt (three times longer, and it does not separate medical, abuse and child cases); Llama Guard 3 (not tried, and dearer).
+- Decision: `@cf/google/gemma-4-26b-a4b-it` with reasoning off picks one of nine levels. If no reply has come after 1.5 seconds, or the call fails, it is asked once more and the first answer counts. The 4-second limit stays. No answer in time, or an unreadable one, shows every helpline and no AI answer.
+- Consequences: a check costs about 4 Neurons instead of 2, twice that when the second try is used. The reservation covers both calls.
+- Evidence: 210 messages neither the prompt nor its author had seen, in [EVALUATION](EVALUATION.md#the-ai-safety-check). SFT-01 stays open.
+- Supersedes: the safety model named in ADR-026.
+- Condition: the critical cases on the live model, five runs each (EVL-03), before release. Review trigger: any change of model or prompt, a deprecation notice, or a missed case.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.
