@@ -12,11 +12,22 @@ const SOURCE_COMMIT = "234a20162a7ec8f723f9a417a87e589153172a97";
 const SOURCE_SHA256 = "ef691fb3eaa4af76c3a28204110328e9b09d6e025c097a957c9fcaa3e52d8cba";
 const MIN_LIKENESS = 0.75;
 
-/** Source verses whose Hindi looks wrong. Take one out only when docs/HINDI_REVIEW.md records a reader's answer. */
+/**
+ * Source verses whose Hindi is held back: it gets the sense wrong, drops a word that carries meaning, or adds one, outside
+ * brackets, that the Sanskrit does not have. Take one out only when docs/HINDI_REVIEW.md records a reader's answer.
+ */
 const WITHHELD: Record<string, string> = {
+  "2.5": "Drops \"arthakaman\", which says something about the teachers.",
+  "2.16": "Reads \"antah\" as the end of both; here it is the settled truth about both.",
   "4.32": "The Hindi for \"brahmano mukhe\" is unclear and may not be the sense.",
+  "6.10": "Adds \"in the Supreme Self\"; the Sanskrit only says the yogi should steady the self.",
+  "7.24": "Adds \"ordinary\" and \"embodied\"; the Sanskrit only says come into manifestation.",
+  "9.32": "Adds \"considered\" to \"of sinful birth\", which the Sanskrit does not say.",
+  "10.7": "Adds \"bhakti\" to \"unfaltering yoga\".",
   "11.32": "The Hindi says only Arjuna will survive; the Sanskrit is widely read as \"even without you\".",
   "11.37": "The Hindi calls Brahma the first creator; the Sanskrit says it of Krishna.",
+  "12.16": "Narrows \"giving up all undertakings\" to selfish ones.",
+  "14.25": "Narrows \"giving up all undertakings\" to ones begun for oneself.",
 };
 
 interface SourceVerse {

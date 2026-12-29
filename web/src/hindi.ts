@@ -6,6 +6,7 @@ import {
   hindiMeaningFor,
   type HindiMeaningsFile,
 } from "../../src/shared/hindi-meanings.js";
+import { quoteNoteFor } from "../../src/shared/quoted-speech.js";
 
 const LOAD_FAILED = "हिन्दी अर्थ अभी लोड नहीं हो सका।";
 
@@ -48,6 +49,8 @@ async function show(slot: HTMLElement): Promise<void> {
     slot.textContent = "";
     if (!view) return;
     slot.appendChild(line("span", "badge-label", HINDI_LABEL));
+    const quote = quoteNoteFor(slot.dataset.verseId ?? "");
+    if (quote) slot.appendChild(line("p", "quote-note", quote.hi));
     slot.appendChild(line("p", "devanagari", view.text));
     if (view.notes.length > 0) slot.appendChild(line("p", "verse-meta", view.notes.join(" ")));
     if (view.credit) {

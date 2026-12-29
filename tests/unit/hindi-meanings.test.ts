@@ -73,7 +73,9 @@ describe("What a Hindi reader sees", () => {
   });
 
   it("does not ship or show the Hindi of a verse that looks wrong", () => {
-    expect(file.withheld.map((w) => w.verse_id)).toEqual(["BG-04-32", "BG-11-32", "BG-11-37"]);
+    expect(file.withheld.map((w) => w.source_ref)).toEqual([
+      "2.5", "2.16", "4.32", "6.10", "7.24", "9.32", "10.7", "11.32", "11.37", "12.16", "14.25",
+    ]);
     for (const w of file.withheld) {
       expect(file.meanings.some((m) => m.verse_id === w.verse_id)).toBe(false);
       const view = hindiMeaningFor(file, w.verse_id)!;

@@ -157,6 +157,7 @@ export async function routeRequest(request: Request, deps: RouterDeps): Promise<
             verse_id: h.verse_id,
             ref: h.ref,
             scheme: h.scheme,
+            speaker: h.speaker,
             snippet: h.snippet,
             attribution: h.attribution,
           })),
