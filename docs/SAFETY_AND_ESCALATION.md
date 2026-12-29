@@ -103,7 +103,7 @@ The screen finds most plain statements, about two in three of those told as a st
 - the medical, child and medicine rules, new and measured on one unseen set, and the medical wording, which no longer names only chest pain and fainting;
 - the lines addressed to Krishna, where devotion and a wish to die can sound alike;
 - whether the reply after a crisis message may contain scripture, which nothing decides today;
-- the contextual assessment prompt, which has been tested only against a stand-in for the model.
+- the contextual assessment prompt, measured once on 210 synthetic messages ([EVALUATION](EVALUATION.md#the-ai-safety-check)).
 
 ## Age eligibility
 

@@ -8,7 +8,7 @@ A planned open-source guide that helps people explore the Bhagavad Gita and its 
 
 - The Bhagavad Gita and authentic traditional commentaries only.
 - No sign-in, and no chat history kept on project servers.
-- Scripture text comes from reviewed records, never from the model. AI explanations are labelled and checked before they are shown.
+- Scripture text comes from stored records, never from the model. AI explanations are labelled and checked before they are shown.
 - An AI guide, not a deity, guru, therapist or emergency service.
 - Cloudflare Workers, D1, Vectorize and Workers AI, within free limits.
 

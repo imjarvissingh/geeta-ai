@@ -45,8 +45,9 @@ The example rates above are not the live ones. The live models cost more, and th
 
 | Model | Used for | Neurons per million tokens, in / out |
 |---|---|---|
-| `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | Generation | 26,668 / 204,805 |
-| `@cf/meta/llama-3.1-8b-instruct-fast` | Safety assessment, validation | 4,119 / 34,868 |
+| `@cf/google/gemma-4-26b-a4b-it` | Generation, validation (ADR-026) and safety assessment (ADR-027), not deployed yet | 9,091 / 27,273 |
+| `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | Generation until ADR-026 is deployed | 26,668 / 204,805 |
+| `@cf/meta/llama-3.1-8b-instruct-fast` | Safety assessment until ADR-027 is deployed | 4,119 / 34,868 |
 | `@cf/baai/bge-m3` | Embedding | 1,075 / none |
 
 Checked on 2026-12-29 against the account's own usage totals: four generation calls on 2026-12-28 used 1,596 tokens in and 875 out and were counted by Cloudflare as 221.8 Neurons, which these rates give. The ledger had booked 198.8 for those two questions, all calls included, and Cloudflare counted about 243.
@@ -77,9 +78,9 @@ The generation prompt does not exist until retrieval ends, so the reservation gr
 
 | Step | Covers | Largest bound at example rates |
 |---|---|---|
-| 1. Reserve | Safety assessment and query embedding | 81.4 Neurons |
-| 2. Extend | First generation and its validation | 302.7, total 384.1 |
-| 3. Extend, only if needed | The one regeneration and its validation | 302.7, total 686.8 |
+| 1. Reserve | Safety assessment, twice in case the first call is slow (ADR-027), and query embedding | 158.2 Neurons |
+| 2. Extend | First generation and its validation | 302.7, total 460.9 |
+| 3. Extend, only if needed | The one regeneration and its validation | 302.7, total 763.6 |
 
 A message that is only a verse reference reserves the safety assessment alone. The validator is priced from the evidence bytes plus the draft byte limit, because the draft is not written yet. If an extension is refused, the calls it covers do not run and the turn ends with verse cards.
 
@@ -133,7 +134,7 @@ Vectorize formula: `(queries + stored vectors) × dimensions`. Inference is the 
 | Control | Rule |
 |---|---|
 | Guided pool | 8,000 Neurons per accounting day |
-| Safety pool | 1,000 Neurons, used only for safety assessment when the guided pool refuses. At least 13 checks of the largest size; more when they settle lower |
+| Safety pool | 1,000 Neurons, used only for safety assessment when the guided pool refuses. At least 6 checks of the largest size held at once. A check settles near 4, so about 250 ordinary ones a day |
 | Unallocated margin | 1,000 Neurons |
 | Ledger | One row per reservation; statements and states in [DATA_MODEL](DATA_MODEL.md#budget-ledger) |
 | Per session, per request | Limits in [TRD](TRD.md#request-limits) |

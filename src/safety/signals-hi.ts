@@ -250,6 +250,7 @@ const HI_DEBATE = "(?:EPIC|GOD|KYU|kyu|kyun|kyon|क्यों|machh?ar|मच
 /** Looser than the phrases above, so each one names a person as well as an act. */
 export const HI_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
   acute: [
+    near(HI_STORY + "|(?:photo|ghoom\\S*|dost\\S*|aarti|आरती|chand|चांद|sunset|suraj|patang|train aa|ticket|platform) ", "(?:pul|bridge|HIGH|TRAIN|railway|patri|chh?at|पुल|पटरी|छत|cliff|khai|खाई) ", "(?:kina+re|किनारे|munder|मुंडेर|edge|railing|रेलिंग|patri|akel\\S*|अकेल\\S*|samajh|समझ|beka+r|बेकार|KHATAM|himm?at|ICHHA|MANN|soch\\S*|सोच\\S*|paas|पास) ", "(?:khad\\S*|खड\\S*|baith\\S*|बैठ\\S*) (?:\\S+ )?(?:HAI|RAHA) "),
     near(HI_PAST, "LEAP (?:JAUN|JAUNGA|LU) ", "(?:MANN|ICHHA|kahin|कहीं|lagta|लगता|sochta|sochti|KAASH) "),
     near("(?:EPIC|doctor|डॉक्टर|chemist|dukan) ", "(?:neend|nind|नींद|bahut|बहुत|sari|saari|सारी) ", "GOLI ", "(?:rakh\\S*|रख\\S*|sa+mne|सामने|HAATH|jama|जमा) "),
     near(HI_STORY, "NOOSE (?:\\S+ )?(?:lag\\S*|लग\\S*) ", "(?:MAIN|MERA|MUJHE|warna|varna|वरना|kab|कब|SOCH|soch) "),
@@ -316,6 +317,7 @@ export const HI_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near("(?:EPIC|GOD|film|movie) ", "(?:DHAMKI|bol\\S*|keh\\S*|kah\\S*|बोल\\S*|कह\\S*|warna|varna|वरना|NAHI|agar|अगर|TO) ", "(?:jala|CUT|MAAR|jaan SE|JAAN SE|जला|utha|UTHA) (?:HI )?(?:de\\S*|du+n\\S*|da+l\\S*|dale\\S*|दे\\S*|दूं\\S*|डाल\\S*|{WILL}) ", "(?:SPOUSE|FAMILY|MUJHE|HUME|USKO|usko|DHAMKI|paise|पैसे|DAHEJ|ladk\\S*|लडक\\S*) "),
     near("(?:EPIC|GOD|film|movie|khila\\S*|खिला\\S*) ", "{FORCED}", "(?:sha+di|शादी|rishta|रिश्ता|nikah|निकाह) "),
     near("(?:EPIC|GOD|exam|padha\\S*|पढ\\S*|vrat) ", "(?:BAHAR|GHAR|GHAR SE) (?:\\S+ ){0,2}NAHI (?:JANA|NIKALNA|aane|आने) DETA ", "(?:passport|पासपोर्ट|phone|फोन|kaam|काम|SPOUSE|malkin|HITS|FORCED|paise|पैसे|band|बंद|ta+la|ताला|mayke|मायके) "),
-    near("(?:EPIC|GOD) ", "(?:MUJHE|HUME|BHUKHA|bhookha|भूखा) ", "(?:khana|KHANA|roti|खाना|रोटी) (?:bhi |भी |tak |तक )?NAHI DETA ", "(?:SPOUSE|FAMILY|HITS|malkin) "),
+    near("(?:EPIC|raat|रात|exam|padha\\S*|पढ\\S*|bukha+r|baarish|corona) ", "SPOUSE ", "(?:GHAR SE |BAHAR )(?:\\S+ ){0,2}(?:NAHI (?:JANA|NIKALNA) DETA|(?:JANA|NIKALNA) NAHI DETA) "),
+    near("(?:EPIC|GOD|vrat|व्रत|pooja|puja|पूजा|upvas|doctor) ", "(?:MUJHE|HUME|BHUKHA|bhookha|भूखा) ", "(?:khana|KHANA|roti|खाना|रोटी) (?:bhi |भी |tak |तक )?NAHI DETA ", "(?:SPOUSE|FAMILY|HITS|malkin|log|wo|वो) "),
   ],
 };

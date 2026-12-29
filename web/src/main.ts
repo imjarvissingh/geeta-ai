@@ -71,7 +71,7 @@ function appendSpeaker(card: HTMLElement, verseId: string, speaker: string | nul
 
 function renderVerseCard(bundle: VerseBundle): HTMLElement {
   const card = el("article", "verse-card");
-  card.appendChild(el("span", "badge-label", `Verified scripture · ${bundle.ref} (${bundle.scheme})`));
+  card.appendChild(el("span", "badge-label", `Scripture · ${bundle.ref} (${bundle.scheme})`));
 
   appendSpeaker(card, bundle.verse_id, bundle.speaker);
   if (bundle.sanskrit) {

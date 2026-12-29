@@ -38,6 +38,10 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
+  // Leave other sites alone. Answering their requests by path from our own origin broke the Turnstile script,
+  // so chat was refused from a visitor's second visit on.
+  if (url.origin !== self.location.origin) return;
+
   // NEVER cache /api/ responses or non-GET requests (PRV-05, EVAL-157)
   if (req.method !== "GET" || url.pathname.startsWith("/api/")) {
     return;
