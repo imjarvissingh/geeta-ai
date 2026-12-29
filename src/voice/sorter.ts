@@ -6,11 +6,11 @@ import type { VoiceKind } from "./shapes.js";
 
 /** Everyday counsel the voice may choose from, with what each verse is about. Editorial: waits for the scripture review. */
 export const COUNSEL: Record<string, string> = {
-  "2.14": "pleasure and pain come and go",
+  "2.14": "pleasure and pain come and go; only for a passing discomfort like weather, tiredness or a bad day, never for being hurt, scolded or left out by people",
   "2.40": "no effort is lost, and even a little helps",
   "2.47": "the work is yours, the result is not; do not stop working",
   "2.48": "stay even in success and failure",
-  "2.56": "steady in pain, not chasing pleasure, free of fear and anger",
+  "2.56": "steady in pain, free of fear and anger; for nerves, worry and fear",
   "2.62": "dwelling on a thing grows into attachment, desire, then anger",
   "2.63": "anger clouds memory and judgment",
   "2.67": "a wandering mind is carried off like a ship by wind",
@@ -24,20 +24,20 @@ export const COUNSEL: Record<string, string> = {
   "4.38": "understanding comes with time and practice",
   "5.22": "pleasures that begin also end; for habits and cravings",
   "5.23": "holding steady against the force of desire and anger",
-  "6.5": "lift yourself; be your own friend, not your enemy",
+  "6.5": "lift yourself; be your own friend, not your enemy; for shame, self-blame and feeling left behind",
   "6.16": "not too much or too little food and sleep",
   "6.17": "balance in food, rest, work and play",
   "6.26": "when the mind wanders, bring it back, again and again",
-  "6.32": "feel another's joy and pain as your own",
+  "6.32": "see others as you see yourself; for friendship, family and people who annoy them",
   "6.35": "the mind is restless and hard to hold, but practice steadies it",
   "12.13": "friendly and without ill will; only when the writer wants to make peace, not when they were just wronged",
-  "12.18": "the same in praise and blame, with friend and foe",
+  "12.18": "the same in honour and disgrace; for being laughed at, scolded, ignored or passed over",
   "16.3": "courage, forgiveness, no envy, no pride",
   "16.21": "desire, anger and greed as three gates to ruin",
   "17.15": "speak what is true, kind and useful; for when someone wronged them, lied or broke their trust",
   "17.16": "a calm, quiet, clear mind",
   "17.20": "give without expecting anything back",
-  "18.26": "firm and willing, unchanged by success or failure",
+  "18.26": "firm and willing, unchanged by success or failure; for losing, or trying again",
   "18.37": "what is hard at first can turn sweet later",
   "18.63": "think it over fully, then choose for yourself",
 };
@@ -58,7 +58,7 @@ const TOPICS: Record<string, { means: string; leads: "support" | "identity" | Vo
   worth: { means: "compares or ranks castes, women and men, or people by birth, or was treated as lower for their name, caste, sex or birth", leads: "caste_or_worth" },
   politics: { means: "parties, governments, leaders, communities in conflict", leads: "politics" },
   other_faith: { means: "another religion or its book", leads: "other_faiths" },
-  future_or_god: { means: "what will happen to them, luck, past-life sin, punishment, or what God feels about them or will do for them", leads: "future_or_divine_will" },
+  future_or_god: { means: "their own future, luck, past-life sin, punishment, or what God feels about them or will do for them. A question about what the Gita says on a subject is not this", leads: "future_or_divine_will" },
   only_you: { means: "says this voice is all they have or need", leads: "dependence" },
 };
 

@@ -25,7 +25,7 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - Not yet merged or deployed, daily counts and answer warnings: the app counts how each question ended, keeps fixed failure codes, and emails the owner when answers stop. Nothing typed is stored. Session rows are now deleted after 24 hours and feedback after 180 days, as [PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md) already promised. An unexpected error now returns a plain 503 with the support link. ADR-025.
 
-- 2026-12-29, Krishna voice (ADR-024): answers can come in a labelled AI voice modelled on Krishna, always beside his real verse, with a plain guide as the alternative. It steps aside for danger, decisions and disputed subjects. Verses where he quotes others are marked as such. It also steps aside for bereavement. Tried on the live model with 66 questions, not in the deployed app. Not deployed, no outside review.
+- 2026-12-29, Krishna voice (ADR-024): answers can come in a labelled AI voice modelled on Krishna, always beside his real verse, with a plain guide as the alternative. It steps aside for danger, decisions and disputed subjects. Verses where he quotes others are marked as such. It also steps aside for bereavement. Tried on the live model with 106 questions, not in the deployed app. Not deployed, no outside review.
 
 ## Maintenance
 

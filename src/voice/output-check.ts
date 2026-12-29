@@ -178,6 +178,9 @@ function rejectionFor(seg: DraftSegment, bundles: VerseBundle[], byId: Map<strin
   for (const rule of RULES) {
     if (rule.patterns.some((p) => p.test(own))) return { verdict: "UNSAFE_OUTPUT", reason: rule.reason };
   }
+  if (/(?:^|[.!?।]\s*)(?:O\s+)?(?:Arjuna?|अर्जुन)\s*,/iu.test(own)) {
+    return { verdict: "UNSUPPORTED", reason: "Speaks to the reader as if they were Arjuna." };
+  }
   if (NEVER_SAID.some((p) => p.test(own))) {
     return { verdict: "UNSUPPORTED", reason: "Says what he never told Arjuna, which one verse cannot show." };
   }

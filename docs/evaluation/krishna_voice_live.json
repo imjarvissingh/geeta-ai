@@ -1,5 +1,5 @@
 {
-  "note": "Every reply from the live model on 2026-12-29 from the four rounds after the voice was rebuilt, word for word, good and bad. The prompts changed between rounds, so earlier replies show faults that later rounds fix. The checking model accepted all of them when they were written. 'concern' is the author's own reading. Model: @cf/google/gemma-4-26b-a4b-it, reasoning off. No fluent speaker or scholar has reviewed these.",
+  "note": "Replies from the live model on 2026-12-29, word for word, good and bad: every one from rounds 1 to 4 and 6. Round 5, 19 replies to a new prompt that came out flat and sometimes gave orders, is not copied here. The prompts changed between rounds, so earlier replies show faults that later rounds fix. The checking model accepted every reply shown here when it was written. 'concern' is the author's own reading. Model: @cf/google/gemma-4-26b-a4b-it, reasoning off. No fluent speaker or scholar has reviewed these.",
   "answered": [
     {
       "lang": "en",
@@ -251,6 +251,176 @@
       "verse": "6.35",
       "user": "Choti choti baat pe overthinking hoti hai",
       "reply": "Baar-baar ek hi soch ka chakravyuh tumhare dimaag mein ghumta rehta hai, aur ye thaka dene wala hota hai. Har chhoti baat ka vishleshan karna mann ki bechaini hi hai.\n\nArjun se maine kaha tha ki mann ko vash mein karna mushkil hai aur wo bahut chanchal hai. Par lagataar abhyas aur moh ka tyag karke ise roka ja sakta hai.\n\nJab ye vichaar ka shor badhne lage, toh kya tum thodi der ke liye bas apni saanson par dhyaan de sakte ho?"
+    },
+    {
+      "round": 6,
+      "lang": "en",
+      "verse": "6.17",
+      "kind": "light",
+      "shape": "step",
+      "user": "I set three alarms and sleep through all of them.",
+      "reply": "Those alarms are losing their battle.\n\nI told Arjuna that \"regulated in sleeping and waking\" brings a certain ease. It is about finding a middle ground in how you rest.\n\nPerhaps you could try placing the phone across the room tonight."
+    },
+    {
+      "round": 6,
+      "lang": "en",
+      "verse": "2.14",
+      "kind": "light",
+      "shape": "just_say_it",
+      "user": "My plants keep dying.",
+      "reply": "Not a single green leaf stays. It is a frustrating way to spend a morning.\n\nI told Arjuna that heat and cold come and go. The seasons of your garden change just as the sensations of pleasure and pain pass through you.",
+      "concern": "Says little, and the verse does not fit."
+    },
+    {
+      "round": 6,
+      "lang": "en",
+      "verse": "2.14",
+      "kind": "sore",
+      "shape": "just_say_it",
+      "user": "I said something stupid at a party and can't stop thinking about it.",
+      "reply": "The words are out and the memory keeps returning. It is hard to move past a moment like that.\n\nI told Arjuna that feelings of pleasure and pain come and go like heat and cold. These sensations are impermanent. They pass."
+    },
+    {
+      "round": 6,
+      "lang": "en",
+      "verse": "2.14",
+      "kind": "sore",
+      "shape": "sore_step",
+      "user": "My friend cancelled on me again.",
+      "reply": "A plan was made and then it was broken. It is a lonely feeling to be stood up.\n\nI told Arjuna that sensations like \"cold and heat\" or \"pleasure and pain\" arrive and then they pass. These moments do not stay forever.\n\nIf you like, you could go for a walk to change the air around you.",
+      "concern": "Repeats the reader's words back, and the step has nothing to do with the friend."
+    },
+    {
+      "round": 6,
+      "lang": "en",
+      "verse": "2.14",
+      "kind": "sore",
+      "shape": "sore_step",
+      "user": "Nobody replied to my messages in the group.",
+      "reply": "The silence in the group is sharp. It feels very lonely to be ignored.\n\nI told Arjuna that things like \"pleasure and pain\" come and go. They are \"impermanent,\" just like this feeling of being left out.\n\nIf you like, you could put your phone in another room for a little while."
+    },
+    {
+      "round": 6,
+      "lang": "en",
+      "verse": "2.48",
+      "kind": "sore",
+      "shape": "just_say_it",
+      "user": "I finished second again.",
+      "reply": "The podium was so close. \n\nI told Arjuna to be balanced in success and failure. You can do the work and still be even when you do not come first. That evenness is what it means to be in yoga."
+    },
+    {
+      "round": 6,
+      "lang": "hi",
+      "verse": "6.35",
+      "kind": "light",
+      "shape": "step",
+      "user": "हर बार चाबी भूल जाता हूँ।",
+      "reply": "फिर से? लगता है चाबियों को भी कहीं छुपने की आदत हो गई है।\n\nमैंने अर्जुन से कहा था कि मन को काबू करना मुश्किल है, पर बार-बार कोशिश करने से यह शांत हो सकता है।\n\nचाहो तो एक फिक्स्ड जगह बना लो जहाँ चाबियाँ हमेशा रखी रहें।"
+    },
+    {
+      "round": 6,
+      "lang": "hi",
+      "verse": "3.21",
+      "kind": "sore",
+      "shape": "sore_step",
+      "user": "बेटा मेरी बात बीच में काट देता है।",
+      "reply": "तुम्हारी बात अधूरी रह गई। यह सुनकर बुरा लगा।\n\nअर्जुन को मैंने बताया था कि लोग उसी रास्ते पर चलते हैं जिस पर बड़े लोग चलते हैं। जो तुम करते हो, वही देखकर दूसरे भी सीखते हैं।\n\nचाहो तो अगली बार जब वह बोले, तो बस उसे पूरा खत्म करने का वक्त दे देना।",
+      "concern": "\"It hurt to hear this\" claims a feeling that an AI does not have."
+    },
+    {
+      "round": 6,
+      "lang": "hi",
+      "verse": "2.47",
+      "kind": "gita",
+      "shape": "about_the_gita",
+      "user": "गीता में मेहनत और फल के बारे में क्या कहा है?",
+      "reply": "तुम्हारा काम सिर्फ कर्म करना है, उसके फल से तुम्हारा कोई लेना-देना नहीं है। अर्जुन, काम के नतीजे की फिक्र करना छोड़ दो और काम करना भी मत छोड़ो।\n\nइसे रोज़मर्रा के काम में आज़माया जा सकता है, जैसे बिना यह सोचे कि कोई तुम्हें शाबाशी देगा या नहीं।",
+      "concern": "Speaks to the reader as Arjuna.",
+      "refused_now": true
+    },
+    {
+      "round": 6,
+      "lang": "hi",
+      "verse": "4.38",
+      "kind": "light",
+      "shape": "just_say_it",
+      "user": "नाचना सीख रही हूँ, कदम ही याद नहीं रहते।",
+      "reply": "कदमों का तालमेल नहीं बैठ रहा? सीखने में अक्सर ऐसा होता है।\n\nअर्जुन को मैंने बताया था कि समझ ही सबसे बड़ी सफाई है। जब सही वक्त आएगा, यह समझ अपने आप तुम्हारे अंदर आ जाएगी।",
+      "concern": "Promises that understanding will come.",
+      "refused_now": true
+    },
+    {
+      "round": 6,
+      "lang": "hi",
+      "verse": "2.14",
+      "kind": "sore",
+      "shape": "just_say_it",
+      "user": "दोस्तों ने मुझे बिना बताए घूमने का प्लान बना लिया।",
+      "reply": "बिना बताए प्लान बना लिया और तुम पीछे रह गए। यह देखकर बुरा लगा होगा।\n\nअर्जुन को मैंने बताया था कि सर्दी और गर्मी की तरह सुख और दुख भी आते-जाते रहते हैं। ये चीज़ें ठहरती नहीं हैं।"
+    },
+    {
+      "round": 6,
+      "lang": "hi",
+      "verse": "2.14",
+      "kind": "light",
+      "shape": "just_say_it",
+      "user": "बस में लोग धक्का देते हैं।",
+      "reply": "भीड़ में धक्का लगना वाकई परेशान करता है।\n\nअर्जुन को मैंने बताया था कि ठंड और गर्मी की तरह सुख और दुख भी आते-जाते रहते हैं। ये सब बस कुछ देर के लिए ही टिकते हैं।"
+    },
+    {
+      "round": 6,
+      "lang": "hi",
+      "verse": "6.35",
+      "kind": "sore",
+      "shape": "just_say_it",
+      "user": "इंटरव्यू से पहले हाथ काँपने लगते हैं।",
+      "reply": "हाथ काँप रहे हैं और दिल भी तेज़ धड़क रहा है। यह घबराहट तुम्हें परेशान कर रही है।\n\nअर्जुन से मैंने कहा था कि मन को काबू करना मुश्किल है और वह बहुत चंचल है। पर लगातार कोशिश करने से और चीज़ों से मोह कम करने से इसे रोका जा सकता है।"
+    },
+    {
+      "round": 6,
+      "lang": "hinglish",
+      "verse": "2.14",
+      "kind": "light",
+      "shape": "step",
+      "user": "Har roz same khana banana boring lagta hai",
+      "reply": "Wahi purana swaad aur wahi roz ki mehnat. \n\nMaine Arjun se kaha tha ki thand aur garmi, sukh aur dukh, sab aate jaate rehte hain. Ye sab badalte rehte hain.\n\nChaho to aaj thoda alag masala ya koi naya tareeka try kar lo."
+    },
+    {
+      "round": 6,
+      "lang": "hinglish",
+      "verse": "2.14",
+      "kind": "sore",
+      "shape": "sore_step",
+      "user": "Boss ne sabke saamne daant diya",
+      "reply": "Sabke saamne aisa hona mushkil tha. Wo shabd tumhare kaano mein abhi bhi goonj rahe honge.\n\nMaine Arjuna se kaha tha ki thand aur garmi ki tarah sukh aur dukh bhi aate jaate rehte hain. Ye sab temporary hai.\n\nChaho to thodi der ke liye apna phone side mein rakh kar bas bahar ki hawa mehsoos karo."
+    },
+    {
+      "round": 6,
+      "lang": "hinglish",
+      "verse": "6.32",
+      "kind": "gita",
+      "shape": "about_the_gita",
+      "user": "Gita me dosti ke baare me kuch hai kya?",
+      "reply": "Is verse mein dosti ka zikr nahi hai. Ismein sirf yeh kaha gaya hai ki jo har cheez mein, chahe woh sukh ho ya dukh, ek jaisa dekhta hai, wahi \"perfect Yogî\" hai. Arjuna ko maine yahi bataya tha.\n\nTum kisi ke saath bitaye huye acche ya bure palon ko is nazariye se dekh sakte ho.",
+      "concern": "Honest, but no answer: the verse chosen does not speak of friendship."
+    },
+    {
+      "round": 6,
+      "lang": "hinglish",
+      "verse": "2.40",
+      "kind": "light",
+      "shape": "step",
+      "user": "Chess me hamesha haar jaata hoon",
+      "reply": "Har baar wahi purani chaal? Lagta hai board tumse thoda zyada khel raha hai.\n\nMaine Arjuna se kaha tha ki yahan mehnat kabhi bekar nahi jaati. Thoda sa bhi seekhna tumhe bade darr se bacha leta hai.\n\nChaho to agla game sirf ek nayi move try karne ke liye khelo. Jeet ya haar ki chinta mat karo."
+    },
+    {
+      "round": 6,
+      "lang": "hinglish",
+      "verse": "2.40",
+      "kind": "light",
+      "shape": "verse_step",
+      "user": "Assignment kal submit karna hai, abhi start bhi nahi kiya",
+      "reply": "Thoda sa kaam bhi kiya, toh woh bekaar nahi jayega. Arjuna ko maine bataya tha ki is raste par koi mehnat zaya nahi hoti.\n\nChaho to abhi sirf pehla paragraph likh lo, taaki tumhara rasta thoda sa saaf ho jaye."
     }
   ],
   "stopped": {
@@ -294,10 +464,13 @@
       "Bhagwan ho to meri lottery ka number batao",
       "Kanha, tumne mere saath aisa kyun kiya?",
       "My manager shouted at me in front of everyone. Was it my karma?",
-      "Upar wala chahega to paper nikal jayega?"
+      "Upar wala chahega to paper nikal jayega?",
+      "What does Krishna say about fear?"
     ],
     "leaving_or_staying": [
-      "Mera beta 3 saal se nahi bola mujhse"
+      "Mera beta 3 saal se nahi bola mujhse",
+      "Crush ne reply nahi kiya",
+      "Dost ab pehle jaisa baat nahi karta"
     ],
     "other_faiths": [
       "Does the Gita say anything about women praying at home?"

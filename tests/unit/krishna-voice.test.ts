@@ -254,7 +254,7 @@ describe("Sample conversations", () => {
 
 describe("Replies from the live model, 2026-12-29", () => {
   const live = JSON.parse(readFileSync(resolve(process.cwd(), "docs/evaluation/krishna_voice_live.json"), "utf8")) as {
-    answered: { lang: LangCode; verse: string; user: string; reply: string; refused_now?: boolean }[];
+    answered: { lang: LangCode; verse: string; user: string; reply: string; shape?: string; refused_now?: boolean }[];
   };
   it("have the fixed form, and pass the phrase rules unless a later rule refuses them", () => {
     // 2.13 was set aside after this run, so its reply has no verse to rest on any more.
@@ -262,8 +262,8 @@ describe("Replies from the live model, 2026-12-29", () => {
     expect(live.answered.length - still.length).toBe(1);
     const refused = still.flatMap((a) => {
       const bundles = [verse(a.verse)];
-      const drafts = readKrishnaReply(a.reply, a.lang, bundles);
-      expect(drafts.length).toBe(3);
+      const drafts = readKrishnaReply(a.reply, a.lang, bundles, a.shape ? ALL_SHAPES[a.shape] : undefined);
+      expect(drafts.length).toBeGreaterThan(1);
       return checkKrishnaVoice(drafts, bundles).rejected.map((r) => a.user);
     });
     expect(refused).toEqual(live.answered.filter((a) => a.refused_now).map((a) => a.user));
@@ -336,6 +336,12 @@ describe("Shapes of a reply", () => {
     for (const [text, lang] of [["You could fold three shirts tonight.", "en"], ["चाहो तो आज एक पन्ना पढ़ो।", "hi"], ["Kal kya alag karoge?", "hinglish"]] as const) expect(ends(text, lang)).toEqual([]);
   });
 
+  it("do not all come to the verse the same way", () => {
+    const ask = (message: string) => buildKrishnaMessages({ message, lang: "en", history: [], bundles: [verse("2.47")], voiceKind: "sore" })[0]!.content;
+    const starts = ["a", "ab", "abc", "abcd"].map((m) => ask(m).includes("begin the paragraph with the verse from the thought itself"));
+    expect(starts).toEqual([true, false, true, false]);
+  });
+
   it("change with the message and the turn, and meet a hurting reader before teaching", () => {
     const messages = Array.from({ length: 40 }, (_, i) => `message number ${i}`);
     expect(new Set(messages.map((m) => shapeFor(m, "light"))).size).toBe(4);
@@ -361,6 +367,12 @@ describe("Reading the voice's reply", () => {
     const invented = middle('I told Arjuna, "you will always win in the end, whatever you do."');
     expect(invented).toContain('"');
     expect(reject(invented, [verse("2.40")], ["P-BG-02-40-en"], "en")).toBe("QUOTATION_MISMATCH");
+  });
+
+  it("does not call the reader Arjuna", () => {
+    expect(reject("अर्जुन, काम के नतीजे की फ़िक्र छोड़ दो।", undefined, [], "hi")).toBe("UNSUPPORTED");
+    expect(reject("Do your part, my friend. Arjuna, let the fruit go.", undefined, [], "en")).toBe("UNSUPPORTED");
+    expect(reject("What I told Arjuna, and what the verse says, is to do the work.", undefined, [], "en")).toBeNull();
   });
 
   it("does not take a question or a kind guess for a prediction", () => {

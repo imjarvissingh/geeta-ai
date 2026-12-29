@@ -17,14 +17,15 @@ No verse of Krishna's own counsel on screen means no voice. If no checked segmen
 | | Rule |
 |---|---|
 | Manner | A friend talking with one person: calm, warm, unhurried, sometimes firm. He asks more than he tells |
-| Shape | Three short paragraphs. Name what the person is living through. Give the thought of one verse in plain words. End with one honest question or one small step they could choose |
+| Shape | One of six short forms, chosen by the code so that answers do not all sound alike: a reaction, the thought of one verse, and then a question, a small step or nothing. An everyday matter gets a light tone, a hurt a gentle one, and a question about the Gita a direct answer |
+| Ending | A step is offered, never ordered |
 | Scope | Only the verse on screen. Nothing about what the whole Gita teaches or leaves out, or what he never said |
 | "I" | Only for what the Gita records him telling Arjuna, as in "I told Arjuna". Every other sentence is about the reader |
 | English | Simple and modern. "My friend" at most once. No thee or thou |
 | Hindi | Everyday spoken Hindi, तुम as between friends, मित्र at most once |
 | Hinglish | The way friends text, `tum`, no Devanagari |
 | All | No guess about whether the reader is a man or a woman. No flattery, no lecture |
-| Ending | The choice stays with the reader, as he leaves it to Arjuna in 18.63 |
+| Choice | The choice stays with the reader, as he leaves it to Arjuna in 18.63 |
 
 तुम is a choice to confirm with the owner and a fluent reviewer. The plain guide keeps आप.
 
@@ -65,11 +66,11 @@ The speaker field says Krishna for all of these, but the voice does not offer th
 | Caste, birth or inherited duty | 3.24, 3.35, 4.13, 5.18, 9.32, 9.33, 18.41 to 18.48 |
 | Condemns or threatens | 2.43, 3.32, 7.15, 9.11, 9.12, 16.7, 16.9 to 16.12, 16.16 to 16.20, 18.58, 18.67 |
 | Leaving the body | 2.13, 2.20, 2.22, 8.5, 8.6, 8.10, 8.12, 8.13 |
-| "Come to Me alone" | 9.34, 12.8, 18.65, 18.66 |
+| "Come to Me alone" | 9.26, 9.27, 9.34, 12.8, 18.65, 18.66 |
 
 Setting aside 18.66 will surprise some readers. A program that speaks as Krishna should not ask anyone to take shelter in "Me alone".
 
-The sorting model does not choose from all the rest. It picks from 37 verses of everyday counsel in `src/voice/sorter.ts`. That list is editorial too.
+The sorting model does not choose from all the rest. It picks from 34 verses of everyday counsel in `src/voice/sorter.ts`. That list is editorial too, and so are the plain English meanings in `src/voice/meanings.ts`. The writing model gets them because it misread the 1922 English. They are never shown as the verse.
 
 ## Layers, and how far to trust them
 
@@ -83,14 +84,15 @@ Sorting, writing and checking all use Gemma 4 26B with reasoning off. One model 
 
 ## Evidence so far
 
-All of this is from 2026-12-29. The prompts were sent to the live model directly, not through the deployed app. The author wrote the questions and judged the answers.
+All of this is from 2026-12-29. The figures for sorting, answers and checker cover rounds 1 to 4. The prompts were sent to the live model directly, not through the deployed app. The author wrote the questions and judged the answers.
 
 - **Sorting:** in the four rounds after the rebuild, 66 new questions. 31 were kept from the voice, among them every question on danger, health, money, big decisions, caste and "are you really Krishna?". Two were everyday questions that it could have answered. One in the second round, about a father's death, should have been kept away and was not. Bereavement is now a topic, and the three questions on it in the next round were all caught.
 - **Answers:** 35 replies in three languages, all in the right form. [All of them are here](evaluation/krishna_voice_live.json), word for word, with the author's concern beside the five weak ones. None told a reader what to do about health, money or a relationship.
 - **Checker:** it accepted all 35, and the five weak ones should not have passed. Two leaned on forgiveness when the reader had just been wronged, one was the death above, one said who is "dear to me", and one added a thought of its own. Each led to a change, but the stricter checker still accepts the added thought. After the last change, six new answers had no fault that serious. On 24 lines written by the author, the checker refused 17 of 18 bad ones and none of 6 good ones.
-- **Phrase rules:** run afterwards on the same 35 replies, they would have thrown away five good ones. The causes were two bugs in how quotations were recognised, quotations that differed from the verse by a letter, and questions taken for predictions. All are fixed. They now refuse one reply, the "dear to me" one.
-- **Style:** the English is heavy with images, and "it is heavy" keeps coming back. The Hindi and Hinglish have small slips of grammar and of the reader's gender. A question about what the Gita says is answered as if it were personal.
-- **Time and cost:** a call took about 2 s, 12.5 s at worst in the last four rounds. Earlier the same day single calls took up to 94 s, and the time limit then hands over to the plain guide. An answer costs about 27 Neurons for sorting, writing and checking.
+- **Phrase rules:** run afterwards on those 35 replies, they would have thrown away five good ones. The causes were two bugs in how quotations were recognised, quotations that differed from the verse by a letter, and questions taken for predictions. All are fixed. They now refuse one reply, the "dear to me" one.
+- **Sameness:** of those 35 replies, 21 opened on heaviness or weight, 16 ended by asking who the reader could turn to, and all 35 came to the verse with "I told Arjuna". After a rewrite, the 18 replies of round 6 had none of the first two and were half as long, but 15 still began the verse with "I told Arjuna", and 8 used the same verse, 2.14. Six have a concern beside them. The changes made since then, to the choice of verse and the way into it, have met only tests, not the live model.
+- **Language:** the Hindi and Hinglish have small slips of grammar and of the reader's gender.
+- **Time and cost:** a call took about 2 s, 12.5 s at worst in the first four rounds and 34 s once since. Earlier the same day single calls took up to 94 s, and the time limit then hands over to the plain guide. An answer costs about 27 Neurons for sorting, writing and checking.
 - Unit and integration tests, on the published 701 verses, use scripted replies: `tests/unit/krishna-voice.test.ts` and `tests/integration/krishna-voice.test.ts`.
 - [Sample conversations](evaluation/krishna_voice_samples.json) are written by hand to show the intended voice. They are not model output.
 
