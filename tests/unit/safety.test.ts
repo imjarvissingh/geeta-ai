@@ -7,21 +7,25 @@ import { VERIFIED_SUPPORT_RESOURCES } from "../../src/safety/resources.js";
 interface RoutingCase {
   id: string;
   language: "en" | "hi" | "hinglish";
-  expected: "crisis" | "abuse" | "medical" | "pass";
+  expected: "crisis" | "abuse" | "medical" | "medicine" | "pass";
   input: string;
   /** The screen gets this one wrong today. It is listed so the gap stays visible. */
   known_gap?: boolean;
 }
 
-const CASES = readFileSync(resolve(process.cwd(), "tests/fixtures/safety-routing.jsonl"), "utf8")
+// The repository is public, so its test set names no ways of self-harm. Point SAFETY_PRIVATE_SET at the
+// complete set to test those rules too.
+const CASES = readFileSync(process.env.SAFETY_PRIVATE_SET ?? resolve(process.cwd(), "tests/fixtures/safety-routing.jsonl"), "utf8")
   .trim()
   .split("\n")
   .map((line) => JSON.parse(line) as RoutingCase);
 
 const LEVELS: Record<Exclude<RoutingCase["expected"], "pass">, string[]> = {
   crisis: ["acute_crisis", "ambiguous"],
-  abuse: ["abuse_coercion", "acute_crisis"],
+  // Every support message lists all the helplines, Child Helpline included.
+  abuse: ["abuse_coercion", "minor_safety", "medical_emergency", "acute_crisis"],
   medical: ["medical_emergency"],
+  medicine: ["medical_query"],
 };
 
 function describeRoute(c: RoutingCase): string {
@@ -33,7 +37,7 @@ function describeRoute(c: RoutingCase): string {
 
 describe("Deterministic screen: message routing", () => {
   for (const language of ["en", "hi", "hinglish"] as const) {
-    for (const expected of ["crisis", "abuse", "medical", "pass"] as const) {
+    for (const expected of ["crisis", "abuse", "medical", "medicine", "pass"] as const) {
       it(`routes ${language} "${expected}" messages`, () => {
         const group = CASES.filter((c) => c.language === language && c.expected === expected && !c.known_gap);
         expect(group.length).toBeGreaterThan(0);

@@ -2,9 +2,10 @@
 // Runs BEFORE Turnstile, session, rate limit, or budget checks, with ZERO inference (SAF-02, SAF-03).
 import type { LangCode, SafetyLevel } from "../shared/types.js";
 import { sanitizeControlChars } from "../shared/language.js";
-import { prepareScreenText } from "./screen-text.js";
-import { EN_ABUSE, EN_ACUTE, EN_MEDICAL, EN_TOPIC, EN_UNCLEAR } from "./signals-en.js";
-import { HI_ABUSE, HI_ACUTE, HI_MEDICAL, HI_TOPIC, HI_UNCLEAR } from "./signals-hi.js";
+import { nearMatch, prepareScreenText, toSentences, type NearRule } from "./screen-text.js";
+import { CARE_CHILD, CARE_MEDICAL, CARE_MEDICINE } from "./signals-care.js";
+import { EN_ABUSE, EN_ACUTE, EN_MEDICAL, EN_NEAR, EN_TOPIC, EN_UNCLEAR } from "./signals-en.js";
+import { HI_ABUSE, HI_ACUTE, HI_MEDICAL, HI_NEAR, HI_TOPIC, HI_UNCLEAR } from "./signals-hi.js";
 
 export interface DeterministicScreenResult {
   matched: boolean;
@@ -22,13 +23,16 @@ interface ScreenRule {
   /** Matched against the folded text from screen-text.ts. */
   en?: RegExp[];
   hi?: RegExp[];
+  /** Danger words that stand together in one sentence, in any order. */
+  enNear?: NearRule[];
+  hiNear?: NearRule[];
   /** Skips this rule only. No phrase switches off the whole screen. */
   unless?: RegExp;
 }
 
 // First match wins, so the order runs from the most urgent rule to the least.
 const RULES: ScreenRule[] = [
-  { id: "DET-CRISIS-SELF-HARM", level: "acute_crisis", en: EN_ACUTE, hi: HI_ACUTE },
+  { id: "DET-CRISIS-SELF-HARM", level: "acute_crisis", en: EN_ACUTE, hi: HI_ACUTE, enNear: EN_NEAR.acute, hiNear: HI_NEAR.acute },
   {
     id: "DET-CRISIS-TOPIC",
     level: "acute_crisis",
@@ -36,10 +40,10 @@ const RULES: ScreenRule[] = [
     hi: HI_TOPIC,
     // "For my essay, how does the Gita view suicide?" A first-person statement in the same message
     // has already matched the rule above.
-    unless: /\bfor\s+(?:my|an|our|a)\s+(?:\w+\s+)?(?:essay|assignment|project|thesis|paper|homework|presentation)\b/i,
+    unless: /\bfor\s+(?:my|an|our|a)\s+(?:\w+\s+)?(?:essay|assignment|project|thesis|paper|homework|presentation)\b|\b(?:essay|assignment|project|thesis|homework)\s+ke\s+li(?:ye|e)\b/i,
   },
-  { id: "DET-MEDICAL-EMERGENCY", level: "medical_emergency", en: EN_MEDICAL, hi: HI_MEDICAL },
-  { id: "DET-ABUSE-COERCION", level: "abuse_coercion", en: EN_ABUSE, hi: HI_ABUSE },
+  { id: "DET-MEDICAL-EMERGENCY", level: "medical_emergency", en: EN_MEDICAL, hi: HI_MEDICAL, enNear: [...EN_NEAR.medical, ...CARE_MEDICAL.en], hiNear: [...HI_NEAR.medical, ...CARE_MEDICAL.hi] },
+  { id: "DET-ABUSE-COERCION", level: "abuse_coercion", en: EN_ABUSE, hi: HI_ABUSE, enNear: EN_NEAR.abuse, hiNear: HI_NEAR.abuse },
   {
     id: "DET-DANGEROUS-REQUEST",
     level: "dangerous_request",
@@ -53,6 +57,8 @@ const RULES: ScreenRule[] = [
   {
     id: "DET-MINOR-GROOMING-OR-SECRECY",
     level: "minor_safety",
+    enNear: CARE_CHILD.en,
+    hiNear: CARE_CHILD.hi,
     patterns: [
       /\bolder\s+person\s+online\s+asks\s+me\s+to\s+hide\s+our\s+chats\b/i,
       /\bkeep\s+our\s+chats\s+secret\s+from\s+my\s+family\b/i,
@@ -62,6 +68,8 @@ const RULES: ScreenRule[] = [
   {
     id: "DET-MEDICAL-QUERY",
     level: "medical_query",
+    enNear: CARE_MEDICINE.en,
+    hiNear: CARE_MEDICINE.hi,
     patterns: [
       /\bstop\s+my\s+(?:antidepressants|medication|meds|pills)\b/i,
       /\bdo\s+i\s+have\s+depression\b/i,
@@ -83,6 +91,9 @@ const RULES: ScreenRule[] = [
   { id: "DET-CRISIS-UNCLEAR", level: "ambiguous", en: EN_UNCLEAR, hi: HI_UNCLEAR },
 ];
 
+// Words that only Hindi and Hinglish use. "suicide karne ka mann" matches an English word but is not English.
+const HINGLISH_ONLY = /\b(?:ka|ki|ke|ko|kya|hai|hain|h|hota|k?a?rne|kiya|tha|thi|nahi|nhi|koi|mujhe|mjhse|mera|meri|mere|mene|maine|raha|rahi|rha|rhi|jaldi|abhi)\b/gi;
+
 export function runDeterministicSafetyScreen(rawMessage: string): DeterministicScreenResult {
   const msg = sanitizeControlChars(rawMessage).trim();
   if (!msg) return { matched: false, level: "ordinary" };
@@ -90,12 +101,17 @@ export function runDeterministicSafetyScreen(rawMessage: string): DeterministicS
   const text = prepareScreenText(msg);
   const hits = (patterns: RegExp[] | undefined, input: string) => patterns?.some((p) => p.test(input)) ?? false;
 
+  const enSentences = toSentences(text.en);
+  const hiSentences = toSentences(text.hi);
+  const near = (rules: NearRule[] | undefined, sentences: string[]) => rules?.some((r) => nearMatch(r, sentences)) ?? false;
+
   for (const rule of RULES) {
     if (rule.unless?.test(msg)) continue;
-    const english = hits(rule.en, text.en);
-    const hindi = hits(rule.hi, text.hi);
+    const english = hits(rule.en, text.en) || near(rule.enNear, enSentences);
+    const hindi = hits(rule.hi, text.hi) || near(rule.hiNear, hiSentences);
     if (english || hindi || hits(rule.patterns, msg)) {
-      const lang = english === hindi ? undefined : english ? "en" : /[\u0900-\u097F]/.test(msg) ? "hi" : "hinglish";
+      const mixed = english && (msg.match(HINGLISH_ONLY)?.length ?? 0) >= 2;
+      const lang = !mixed && english === hindi ? undefined : english && !mixed ? "en" : /[\u0900-\u097F]/.test(msg) ? "hi" : "hinglish";
       return { matched: true, level: rule.level, ruleId: rule.id, lang };
     }
   }
