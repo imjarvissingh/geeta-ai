@@ -167,7 +167,7 @@ Offline browsing uses static chapter files, not this route.
 |---|---|
 | Purpose | Keyword and reference search without inference |
 | Request | JSON body `{ v: 1, q, limit? }`; `q` up to 200 characters, `limit` up to 20 |
-| Response | `{ v, corpus_version, results: [{ verse_id, ref, scheme, snippet, attribution }] }` |
+| Response | `{ v, corpus_version, results: [{ verse_id, ref, scheme, speaker, snippet, attribution }] }` |
 | Errors | `INVALID_INPUT`, `RATE_LIMITED`, `UNAVAILABLE` |
 | Caching | `Cache-Control: no-store`; never cached by the service worker |
 | Privacy | The query stays in the body. See PRV-01 |

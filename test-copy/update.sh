@@ -7,7 +7,10 @@ git fetch origin
 for b in main $(grep -v '^#' test-copy/drafts.txt); do
   git merge --no-edit "origin/$b" && continue
   clash=$(git diff --name-only --diff-filter=U)
-  if grep -qv '^docs/' <<<"$clash"; then echo "Settle by hand, commit, then run this again:"; echo "$clash"; exit 1; fi
-  sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' $clash
-  git add $clash && git commit --no-edit
+  for f in $clash; do
+    [[ $f == docs/* ]] && sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' "$f" && git add "$f"
+  done
+  clash=$(git diff --name-only --diff-filter=U)
+  if [ -n "$clash" ]; then echo "Settle by hand, commit, then run this again:"; echo "$clash"; exit 1; fi
+  git commit --no-edit
 done

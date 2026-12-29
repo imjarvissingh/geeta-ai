@@ -12,6 +12,7 @@ import type {
 } from "../../src/shared/types.js";
 import { verseSetAside } from "../../src/voice/verses.js";
 import { readsHindi } from "../../src/shared/hindi-meanings.js";
+import { quoteNoteFor } from "../../src/shared/quoted-speech.js";
 import { hindiSlot, setHindiReader } from "./hindi.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
@@ -59,10 +60,18 @@ function saveLocalHistory(): void {
   }
 }
 
+/** Who speaks the verse, and whose words they are when the speaker is quoting someone. */
+function appendSpeaker(card: HTMLElement, verseId: string, speaker: string | null): void {
+  if (speaker) card.appendChild(el("div", "verse-meta", `Speaker: ${speaker}`));
+  const quote = quoteNoteFor(verseId);
+  if (quote) card.appendChild(el("p", "quote-note", quote.en));
+}
+
 function renderVerseCard(bundle: VerseBundle): HTMLElement {
   const card = el("article", "verse-card");
   card.appendChild(el("span", "badge-label", `Verified scripture · ${bundle.ref} (${bundle.scheme})`));
 
+<<<<<<< HEAD
   if (bundle.speaker) {
     const quoting = bundle.speaker === "Krishna" && verseSetAside(bundle) === "quoting_others";
     const who = quoting
@@ -72,6 +81,9 @@ function renderVerseCard(bundle: VerseBundle): HTMLElement {
       : `Spoken by ${bundle.speaker}`;
     card.appendChild(el("div", "verse-speaker", who));
   }
+=======
+  appendSpeaker(card, bundle.verse_id, bundle.speaker);
+>>>>>>> origin/jarvis/project-thread-wwxngk
   if (bundle.sanskrit) {
     const p = el("p", "verse-sanskrit devanagari", bundle.sanskrit.text);
     p.lang = "sa";
@@ -592,7 +604,7 @@ function initApp(): void {
         body: JSON.stringify({ v: 1, q, limit: 10 }),
       });
       const data = (await res.json()) as {
-        results?: { verse_id: string; ref: string; scheme: string; snippet: string; attribution: string }[];
+        results?: { verse_id: string; speaker: string | null; ref: string; scheme: string; snippet: string; attribution: string }[];
       };
       searchResults.textContent = "";
       const hits = data.results ?? [];
@@ -603,6 +615,7 @@ function initApp(): void {
       for (const h of hits) {
         const card = el("article", "verse-card");
         card.appendChild(el("span", "badge-label", `${h.ref} (${h.scheme})`));
+        appendSpeaker(card, h.verse_id, h.speaker);
         card.appendChild(hindiSlot(h.verse_id));
         card.appendChild(el("p", "", h.snippet));
         card.appendChild(el("p", "verse-meta", h.attribution));

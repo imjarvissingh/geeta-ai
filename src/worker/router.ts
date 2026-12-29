@@ -191,6 +191,7 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
             verse_id: h.verse_id,
             ref: h.ref,
             scheme: h.scheme,
+            speaker: h.speaker,
             snippet: h.snippet,
             attribution: h.attribution,
           })),

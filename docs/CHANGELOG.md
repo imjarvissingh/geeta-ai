@@ -23,6 +23,7 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 - 2026-12-29, Krishna voice (ADR-024): answers can come in a labelled AI voice modelled on Krishna, always beside his real verse, with a plain guide as the alternative. It steps aside for danger, decisions and disputed subjects. Verses where he quotes others are marked as such. Not deployed, not tested on the live models, no outside review.
 - Not released: Hindi meanings for 697 of 701 verses (`SRC-16`, CC BY 4.0, readgita.com), shown on verse cards to people who read Hindi, with credit and a note that no Gita reader has checked them for Geeta AI yet. See ADR-020 and [HINDI_REVIEW](HINDI_REVIEW.md).
 - Not yet merged or deployed, daily counts and answer warnings: the app counts how each question ended, keeps fixed failure codes, and emails the owner when answers stop. Nothing typed is stored. Session rows are now deleted after 24 hours and feedback after 180 days, as [PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md) already promised. An unexpected error now returns a plain 503 with the support link. ADR-025.
+- Not released: Hindi meanings for 689 of 701 verses (`SRC-16`, CC BY 4.0, readgita.com), shown on verse cards to people who read Hindi, with credit and a note that no Gita reader has checked them for Geeta AI yet. See ADR-020 and [HINDI_REVIEW](HINDI_REVIEW.md). Cards in every language now also say when a speaker is quoting someone else, as in 16.13 to 16.15, and search results name the speaker.
 
 ## Maintenance
 

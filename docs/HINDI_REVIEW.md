@@ -2,54 +2,99 @@
 
 Status: waiting for a reader | Date: 2026-12-29 | Source: SRC-16 in [CORPUS_SOURCE_REGISTRY](CORPUS_SOURCE_REGISTRY.md)
 
-The source has a Hindi meaning for 700 of the app's 701 verses. The app shows 697 and holds back three, listed first below. All 700 were read once by an AI assistant beside Besant's English, and the verses below were checked against the Sanskrit. That reading only finds places to look at. It approves nothing. The questions below are for a person who knows the Gita and reads Sanskrit and Hindi.
+The source has a Hindi meaning for 700 of the app's 701 verses. The app shows 689 and hides the 11 listed first. Two AI assistants each read all 700 beside the Sanskrit and Besant's English, and this is their one merged list, most serious first. The second flagged 78 verses, and all 78 are here. AI reading only finds places to look at. It approves nothing. The answers have to come from a person who knows the Gita and reads Sanskrit and Hindi.
 
-Verse numbers are the usual 700-verse numbers, which the app shows first.
+Verse numbers are the usual 700-verse numbers, which the app shows first. If time is short, do parts 1 to 3.
 
-## Hidden until settled: the meaning looks wrong
+## 1. Hidden: the meaning looks wrong
 
-The app does not show the Hindi for these three. A Hindi reader sees a note that the verse is being checked, with the Sanskrit and Besant's English.
+A verse is hidden when its Hindi gets the sense wrong, drops a word that carries meaning, or adds one, outside brackets, that the Sanskrit does not have. The card then says the Hindi is being checked, and still shows the Sanskrit and Besant's English.
 
 | Verse | Hindi in the source | What to settle |
 |---|---|---|
-| 11.32 | श्रीभगवान ने कहा: मैं लोकों का नाश करने वाला, बढ़ा हुआ काल हूँ, और अभी लोगों को समेटने में लगा हूँ। विरोधी सेनाओं में खड़े योद्धाओं में से तुम्हें छोड़कर कोई नहीं बचेगा। | "ऋतेऽपि त्वाम्" is widely read as "even without you": the warriors will die even if Arjuna does not fight. The Hindi says that nobody but Arjuna will survive, which also clashes with the story, where others live. The source changed this verse to follow Besant. |
-| 11.37 | हे महात्मन्! वे आपको प्रणाम क्यों न करें, आप तो आदि-रचयिता ब्रह्मा से भी बड़े हैं। हे अनंत! हे देवेश! हे जगन्निवास! आप ही अक्षर हैं, सत् और असत् हैं, और उनसे परे जो परम है, वह भी आप ही हैं। | "आदिकर्त्रे" goes with "ते", so it is Krishna who is the first creator, greater even than Brahma. The Hindi gives that title to Brahma. |
-| 4.32 | इस तरह के बहुत से यज्ञ ब्रह्म, सनातन के सामने फैले हुए हैं। इन सबको कर्म से पैदा हुआ जानो। ऐसा जानकर तुम मुक्त हो जाओगे। | "ब्रह्मणो मुखे" is often read as "in the words of the Veda". The Hindi, "ब्रह्म, सनातन के सामने फैले हुए", is hard to follow. The source changed this verse to follow Besant. |
+| 11.32 | तुम्हें छोड़कर कोई नहीं बचेगा | "ऋतेऽपि त्वाम्" is widely read as "even without you": the warriors will die even if Arjuna does not fight. The Hindi says that only Arjuna will survive. |
+| 11.37 | आदि-रचयिता ब्रह्मा से भी बड़े | "आदिकर्त्रे" goes with "ते": Krishna is the first creator, greater even than Brahma. The Hindi gives that title to Brahma. |
+| 2.16 | इन दोनों का अंत देख लिया है | "अन्तः" here is the settled truth about both. "अंत देख लिया" reads as "have seen both end", against the first half of the verse. |
+| 9.32 | "पाप योनि" के माने गए हों | "Considered" is added; the Sanskrit says only "स्युः". Also decide whether "पापयोनयः" is a group of its own or describes women, Vaishyas and Shudras. |
+| 6.10 | मन को लगातार परमात्मा में लगाना | "परमात्मा" is added. The Sanskrit is "युञ्जीत … आत्मानम्", to steady the self or the mind. |
+| 10.7 | अटल भक्ति-योग से | "भक्ति" is added. The Sanskrit is "अविकम्पेन योगेन", unfaltering yoga. |
+| 7.24 | साधारण देहधारी मान लेते हैं | "Ordinary" and "embodied" are added to "व्यक्तिमापन्नम्", come into manifestation. |
+| 2.5 | महान गुरुओं को मारने से … | "अर्थकामान्" is left out. It is read as "who wish us well" or as "who want wealth". |
+| 12.16 | अपने स्वार्थ के लिए शुरू किए सब काम | "For one's own interest" is added to "सर्वारम्भपरित्यागी". |
+| 14.25 | अपने लिए शुरू किए सब काम | "For oneself" is added to the same phrase. |
+| 4.32 | ब्रह्म, सनातन के सामने फैले हुए | "ब्रह्मणो मुखे" is often read as "in the words of the Veda". The Hindi is hard to follow. |
 
-Besant's English has the same trouble in two of them, and it stays on the card for every reader. At 11.32 it says "thou alone shalt survive", and at 4.32 "spread out before the Eternal". Her words are a historical text and are not changed. Decide whether the English card needs a note.
+Besant's English has the same trouble in two of them, and it stays on the card for every reader. At 11.32 it says "thou alone shalt survive", and at 4.32 "spread out before the Eternal". Her words are a historical text and are not changed. Decide whether those English cards need a note.
 
-## Check next: the meaning may be off
+## 2. One decision each: words that can hurt or be misused
+
+The Hindi here is mostly close to the Sanskrit. The question is how it lands when one verse is read alone.
+
+| Verses | What to decide |
+|---|---|
+| 2.31, 3.35, 18.47 | "अपना धर्म / दूसरे का धर्म" can be read today as "my religion, your religion", and 2.31's "धर्म के लिए लड़े जाने वाले युद्ध" as religious war. Should "धर्म" be explained as duty? |
+| 18.66 | What "सब धर्मों को छोड़कर" asks a person to give up. It can be misread as "leave every religion" or "drop all morals", and schools explain it differently. |
+| 4.13, 18.41 to 18.48 | The four varnas. How to keep "गुण" and "कर्म" clear, above all in 18.44 (Shudras and service) and 18.48. |
+| 1.41 to 1.43, 3.24 | "वर्णों में मिलावट": "मिलावट" is the word for adulterated food. 3.24 has "समाज में अव्यवस्था" for the same idea. Choose one. |
+| 5.18, 17.14 | "चांडाल" for "श्वपाके" is felt as a slur today. "ब्राह्मणों" for "द्विज" is narrower than the Sanskrit. |
+| 2.32 to 2.37, 11.33, 11.34, 18.17 | Fighting and killing. 2.37, 11.33 and 18.17 read very starkly alone. |
+| 2.34, 3.35, 8.5 to 8.13 | "अपयश मृत्यु से भी बुरा", dying in one's own dharma, and leaving the body. A person in distress may read these alone. |
+| 11.18, 14.27 | "सनातन धर्म" for "शाश्वत धर्म" is also a group's name today. |
+| 16.19, 16.20, 17.10 | Harsh words about groups of people. |
+
+## 3. One decision each: schools read these differently
+
+The Hindi has picked a reading. Choose one rule for the first two rows, so that the app does not lean one way by accident.
+
+| Verses | What is open |
+|---|---|
+| 5.24, 6.27, 14.2, 14.26, 18.53, 18.54 | "ब्रह्मभूत" as "ब्रह्म से एक", and "साधर्म्य" as "मेरे स्वरूप को पा लेते हैं": being one with, or being like? |
+| 2.59, 3.19, 5.14 to 5.17, 6.7, 8.9, 13.30, 17.27 | Open words such as "परम्", "प्रभुः", "तत्" and "एकस्थम्" are given as "परमात्मा" or "परमेश्वर". |
+| 3.15 | "ब्रह्म" is "वेद" in the first line and "परमात्मा" in the second. |
+| 13.12 | "अनादिमत्परम्" can be divided in two ways. The Hindi takes one. |
+| 13.2, 14.27, 15.7, 15.16 to 15.18 | How Krishna is related to the Knower of the Field, to Brahman and to the living being ("अंश"), and who the three persons are. |
+| 1.10 | "अपर्याप्त" and "पर्याप्त": too small and enough, or beyond measure and limited? |
+| 10.6 | The "four" are named as Sanaka and the others. Another common reading is four Manus. |
+
+## 4. A nearer word may exist
 
 | Verse | What to look at |
 |---|---|
-| 2.5 | "अर्थकामान्" is left out. It is read either as "who wish us well" or as "who want wealth". |
-| 3.24 | "सङ्करस्य" became "समाज में अव्यवस्था". Besant has "confusion of castes", and 1.41 to 1.43 translate the same idea as mixing of varnas. |
-| 9.32 | "पापयोनयः" became "'पाप योनि' के माने गए", that is, *considered* to be of sinful birth. The Sanskrit has no "considered". Decide whether to keep the softer wording and say so. |
-| 10.6 | The Hindi names the "four" as Sanaka and the others. Another common reading is four Manus. |
-| 1.10 | "अपर्याप्त" and "पर्याप्त" are kept as they are. Commentators disagree on whether Duryodhana calls his army too small or beyond measure, and today's Hindi reader will see only "too small". |
-| 7.24 | "साधारण देहधारी" (an ordinary embodied person) says more than "व्यक्तिमापन्नम्". |
-| 3.9 | "(परहित)" is added as the meaning of yajna. |
-| 12.16, 14.25 | "अपने स्वार्थ के लिए" / "अपने लिए" is added to "giving up all undertakings". |
+| 1.23 | "राजा" is added, and "भला चाहने वाले" is softer than "प्रियचिकीर्षवः". |
+| 2.9 | "हे राजन्" is added. |
+| 2.53 | "अनेक बातें सुनकर" loses the scriptures in "श्रुतिविप्रतिपन्ना". |
+| 2.64, 2.65 | "प्रसन्नता" sounds like cheerfulness; "प्रसाद" is a clear, calm mind. |
+| 3.9 | "(परहित)" is added, in brackets, as the meaning of yajna. |
+| 3.37 | "काम ही क्रोध है" makes the two one. |
+| 4.18 | "युक्तः" seems to be given twice, as "योगी" and as "स्थिर". |
+| 9.21 | "कर्मकांड" is narrower than "त्रयीधर्मम्". |
+| 12.15 | "ईर्ष्या" for "अमर्ष", which is nearer to anger or impatience. |
+| 17.8 | "बल, शक्ति" for "सत्त्व, बल". |
+| 18.14 | "दैव" is not explained. |
+| 18.53 | "बल" to be given up reads as strength; here it is force. |
 
-## Then: schools read these differently
+## 5. Style only
 
-| Verse | What is open |
+The sense holds, but the Hindi is stiff or unusual: 1.36 (आततायी), 3.28, 5.9 and 14.23 (बरत रहे हैं), 8.15, 10.34 (स्त्री-वाचक गुणों में), 11.25, 11.31 and 11.45 (प्रसन्न होइए for प्रसीद), 11.44 (सह लीजिए), 17.24, 18.16 (अप्रशिक्षित बुद्धि), 18.24 (खिंचाव), 18.55 (कितना हूँ) and 18.73 (होश).
+
+## 6. Draft notes to approve or drop
+
+None of these is in the app. The verse text would stay as it is, with the note beside it.
+
+| Verses | Draft note |
 |---|---|
-| 3.15 | "ब्रह्म" is given as "वेद" in the first line and "परमात्मा" in the second. |
-| 13.2 | How the Knower of the Field and Krishna are related. |
-| 13.12 | "अनादि मत्परम्" can be divided in two ways. The Hindi takes "अनादि परम ब्रह्म". |
-| 15.7 | What it means that the living being is Krishna's "अंश". |
-| 15.16 to 15.18 | Who the perishable, the imperishable and the highest person are. |
-| 18.66 | What "सब धर्मों को छोड़कर" asks a person to give up. |
+| 2.31, 3.35, 18.47 | यहाँ "धर्म" का अर्थ अपना कर्तव्य है, कोई मज़हब नहीं। |
+| 2.37, 11.33, 18.17 | यह बात युद्धभूमि में अर्जुन से कही गई है। |
+| 4.13, 18.41 to 18.48 | ये श्लोक गुण और कर्म की बात करते हैं। जन्म से इनका क्या संबंध है, इस पर व्याख्याकारों में मतभेद है। |
+| 8.5 to 8.13 | यहाँ जीवन के स्वाभाविक अंत की बात है। |
 
-## Check with care: words that can hurt or be misused
+## Already on the cards: whose words these are
 
-| Verses | Why |
-|---|---|
-| 1.41 to 1.43, 4.13, 5.18, 9.32, 18.41 to 18.48 | Caste, birth and women |
-| 2.31 to 2.37, 11.33, 11.34, 18.17 | Fighting and killing. 18.17 reads very starkly when shown alone |
-| 2.34, 2.37, 3.35, 8.5 to 8.13 | "अपयश मृत्यु से भी बुरा", dying in one's own dharma, and leaving the body. A person in distress may read these alone |
-| 16.19, 16.20, 17.10 | Harsh words about groups of people |
+The app names the speaker. Where that speaker is quoting someone else, the card now says so, for every reader, in `src/shared/quoted-speech.ts`. Please check these too.
+
+- 16.13 to 16.15, with "मैं ही ईश्वर हूँ" in 16.14, are what an arrogant person thinks. Krishna quotes them and is not speaking about himself.
+- 1.3 to 1.11 are Duryodhana's words, told by Sanjaya. 3.11 and 3.12 are Prajapati's, told by Krishna; whether the quotation ends at 3.12 or earlier is also yours to settle.
+- 1.41 to 1.43 are Arjuna's own, and their cards already say Arjuna.
 
 ## Known limits
 
