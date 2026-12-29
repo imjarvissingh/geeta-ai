@@ -27,6 +27,8 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 - 2026-12-29, Krishna voice (ADR-024): answers can come in a labelled AI voice modelled on Krishna, always beside his real verse, with a plain guide as the alternative. It steps aside for danger, decisions and disputed subjects. Verses where he quotes others are marked as such. Not deployed, not tested on the live models, no outside review.
 - Not released, new look (ADR-028): the page asks for a language, then shows one question. Verses sit on yellow manuscript leaves and AI answers on the plain page. New: a verse for the day, cards to share, one verse at a time when reading, three text sizes, Hindi and Hinglish for the whole page, and the phone's Back button. A slow chapter can no longer replace the one chosen after it. Clearing the chat also empties the question box. Not tried on a real phone yet. See [DESIGN](DESIGN.md).
 
+- 2026-12-29, unreleased, go-live fixes. The helpline page and every other page now carry the security headers when Cloudflare serves them itself, and `/support` also works when the Worker serves it. A chapter opens with three database reads and not several for each verse. Opening a chapter clears old search results above it. 13 typing mistakes in the Sanskrit and 7 leftover verse numbers in the English are corrected, see [SANSKRIT_CHECK](SANSKRIT_CHECK.md). The live database still has the old text until the steps in [GO_LIVE](GO_LIVE.md) are carried out. Not deployed.
+
 ## Maintenance
 
 Record user-visible changes, fixes, security updates and migrations by release. Link evidence and ADRs; never list planned work as shipped.
