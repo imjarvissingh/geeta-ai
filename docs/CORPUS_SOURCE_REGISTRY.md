@@ -23,6 +23,7 @@ Rules and status meanings are in [CORPUS_AND_LICENSING](CORPUS_AND_LICENSING.md)
 | SRC-13 | Hindi translation gap | Hindi | `DISCOVERED` | Placeholder; see SRC-14 |
 | SRC-14 | Tilak, Hindi by Sapre, 1916 | Hindi translation | `EVIDENCE_PENDING` | Edition year, OCR quality, scope decision |
 | SRC-15 | Besant with Devanagari text, Natesan 1922 | Sanskrit & English translation | `APPROVED_FOR_INGESTION` | Ingested in `pd-besant-1922-v1` (701 verses, 1,402 passages); external legal/scholarly sign-off remains human review |
+| SRC-16 | readgita.com Hindi meanings, 2026 | Hindi meaning beside the verse, outside the corpus | `EVIDENCE_PENDING` | Owner sign-off; check by a Gita reader |
 
 ## SRC-04: GRETIL Sanskrit files
 
@@ -100,6 +101,19 @@ Rules and status meanings are in [CORPUS_AND_LICENSING](CORPUS_AND_LICENSING.md)
 - Edition: Madras, G. A. Natesan, 1922, catalogued as "with the text in Devanagari and an English translation". Scan: <https://archive.org/details/bhagavadgitaorlo00besa>.
 - Reason for interest: the Sanskrit is ancient, and a fresh transcription from an old printed edition avoids SRC-04's terms.
 - Outstanding: everything beyond the catalogue entry.
+
+## SRC-16: readgita.com Hindi meanings, 2026
+
+- Work / author: "Bhagavad Gita: all 700 verses as open data", version 1.0.0, field `meaning_hindi`, by Ankita Sharma, published by Sharma Ink. Accessed 2026-12-29.
+- What it is: a modern meaning in simple Hindi. The site says it was written from Besant's 1922 English and checked against it. It is not Besant's translation and not a translation made straight from the Sanskrit.
+- Source: <https://github.com/anki38/gita-verses-dataset>, commit `234a20162a7ec8f723f9a417a87e589153172a97`; `data/verses.json` SHA-256 `ef691fb3eaa4af76c3a28204110328e9b09d6e025c097a957c9fcaa3e52d8cba`.
+- Licence evidence: `LICENSE.md` in the dataset puts the Hindi meanings under CC BY 4.0. The site's terms page names the same dataset, the Hindi meanings and the same licence, and names Ankita Sharma as the copyright holder.
+- Jurisdictions: CC BY 4.0 is a worldwide licence from the author, so no copyright term has to be worked out.
+- Attribution: "Bhagavad Gita verse data from readgita.com", linked, with the licence.
+- Not stated by the source: whether a Gita scholar checked the Hindi, and whether AI helped to write it. The site describes its own proofreading pass in December 2026 and says nine Hindi meanings were corrected to follow Besant's English, 4.32 and 11.32 among them.
+- Permitted use proposed: display beside the verse with credit and a label. Not ingestion, not search, not evidence for AI answers.
+- Matching: 700 of the app's 701 verses, paired by their Sanskrit and confirmed by Besant's English. Unmatched: `BG-13-01`, Arjuna's opening question in chapter 13, which 700-verse editions leave out. The Hindi of 4.32, 11.32 and 11.37 is held back because it looks wrong.
+- Outstanding: owner sign-off, and the check in [HINDI_REVIEW](HINDI_REVIEW.md).
 
 ## Sources kept blocked
 

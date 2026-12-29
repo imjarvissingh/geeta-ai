@@ -21,6 +21,7 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 - Not yet merged or deployed, safety check: the deterministic screen now finds plain statements of crisis and abuse in English, Hindi and Hinglish, including those addressed to Krishna, and no phrase can switch it off. Distress is answered with helplines in view. A failed check shows helplines on the page. The contextual assessment knows every safety level, reads the supplied history and stops at its time limit. SFT-01 stays open. See [EVALUATION](EVALUATION.md#routing-messages-for-the-screen).
 - 2026-12-29, live answer repair: the generation and validation prompts now ask for the shapes the code reads. Before this, every live AI answer was discarded and visitors saw only verse cards. The service worker no longer answers requests to other sites, which had broken the Turnstile script from a visitor's second visit on. Tests cover both. Not deployed.
 - 2026-12-29, Krishna voice (ADR-024): answers can come in a labelled AI voice modelled on Krishna, always beside his real verse, with a plain guide as the alternative. It steps aside for danger, decisions and disputed subjects. Verses where he quotes others are marked as such. Not deployed, not tested on the live models, no outside review.
+- Not released: Hindi meanings for 697 of 701 verses (`SRC-16`, CC BY 4.0, readgita.com), shown on verse cards to people who read Hindi, with credit and a note that no Gita reader has checked them for Geeta AI yet. See ADR-020 and [HINDI_REVIEW](HINDI_REVIEW.md).
 
 ## Maintenance
 

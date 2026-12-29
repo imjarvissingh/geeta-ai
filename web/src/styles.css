@@ -260,6 +260,9 @@ button, .btn-support-link, .btn-secondary {
 .verse-sanskrit { font-size: 1.08rem; line-height: 1.85; margin: 0.4rem 0; }
 .verse-translit { font-style: italic; color: var(--muted); margin: 0.3rem 0; }
 .verse-translation { margin: 0.5rem 0; }
+.verse-hindi a { color: var(--accent); }
+/* Letter spacing breaks the joined top line of Devanagari. */
+.verse-hindi .badge-label { letter-spacing: 0; }
 
 details.commentary-box {
   margin-top: 0.6rem;
