@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { NodeSqlAdapter } from "../../src/data/sqlite-adapter.js";
 import { initOperationsDatabase } from "../../src/data/corpus-builder.js";
 import { OperationsRepository } from "../../src/data/ops-repo.js";
-import { HealthRepository, type CountMetric } from "../../src/data/health-repo.js";
+import { DAILY_COUNT_CAP, HealthRepository, type CountMetric } from "../../src/data/health-repo.js";
 import { judgeRecent, type AlertSettings } from "../../src/worker/answer-alerts.js";
 import { runScheduledJobs } from "../../src/worker/scheduled.js";
 
@@ -22,8 +22,8 @@ async function harness(settings?: Partial<AlertSettings>) {
     to: "owner@example.com",
     ...settings,
   };
-  const run = (nowSec: number) =>
-    runScheduledJobs({ ops: new OperationsRepository(db), health, settings: full, nowSec, log: (e) => logs.push(e) });
+  const run = (nowSec: number, deleteOldRows?: boolean) =>
+    runScheduledJobs({ ops: new OperationsRepository(db), health, settings: full, nowSec, deleteOldRows, log: (e) => logs.push(e) });
   const results = async (letters: string) => {
     for (const c of letters) await health.addAnswerResult(c === "A");
   };
@@ -146,6 +146,24 @@ describe("Answer warnings (ADR-025)", () => {
     expect(h.mail[0]!.subject).toBe("Geeta AI: the counts cannot be read");
   });
 
+  it("warns when a counting table is there but lacks a column", async () => {
+    const h = await harness();
+    // CREATE TABLE IF NOT EXISTS leaves such a table alone and reports success.
+    await h.db.exec("DROP TABLE daily_counts; CREATE TABLE daily_counts (day_utc TEXT)");
+    await h.health.markDailyNotice("2026-12-29");
+    await h.run(NOON);
+    expect(h.mail.map((m) => m.subject)).toEqual(["Geeta AI: the counts cannot be read"]);
+  });
+
+  it("says that a capped total is only the least it can be", async () => {
+    const h = await harness();
+    await h.results("NNN");
+    await h.counts("2026-12-30", { questions: DAILY_COUNT_CAP, failed: 3 });
+    await h.run(NOON);
+    expect(h.mail[0]!.text).toContain("at least 5000 questions, 0 answered");
+    expect(h.mail[0]!.text).toContain("3 failed");
+  });
+
   it("deletes old rows at the ages the privacy page promises, and keeps newer ones", async () => {
     const h = await harness();
     const day = (ago: number) => new Date((NOON - ago * 86_400) * 1000).toISOString().slice(0, 10);
@@ -155,9 +173,21 @@ describe("Answer warnings (ADR-025)", () => {
       await h.db.run("INSERT INTO anonymous_feedback (day_utc, rating, lang, corpus_version, model_version) VALUES (?, 'helpful', 'en', 'c', 'm')", [day(ago)]);
     for (const ago of [29, 31]) await h.db.run("INSERT INTO failure_counts VALUES (?, 'chat', 'X', '', 1)", [hourStart(ago)]);
     for (const ago of [364, 366]) await h.db.run("INSERT INTO daily_counts VALUES (?, 'questions', 1)", [day(ago)]);
+    const left = async () => {
+      const n: Record<string, number> = {};
+      for (const t of ["session_counters", "anonymous_feedback", "failure_counts", "daily_counts"]) {
+        n[t] = (await h.db.first<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t}`))!.n;
+      }
+      return n;
+    };
+    // Until the owner turns deletion on, everything stays and the log says how much is waiting.
     await h.run(NOON);
-    for (const t of ["session_counters", "anonymous_feedback", "failure_counts", "daily_counts"]) {
-      expect((await h.db.first<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t}`))!.n).toBe(1);
-    }
+    expect(await left()).toEqual({ session_counters: 2, anonymous_feedback: 2, failure_counts: 2, daily_counts: 2 });
+    expect(h.logs).toContainEqual({ event: "deletion_off", ledger: 0, sessions: 1, feedback: 1 });
+
+    h.logs.length = 0;
+    await h.run(NOON, true);
+    expect(await left()).toEqual({ session_counters: 1, anonymous_feedback: 1, failure_counts: 1, daily_counts: 1 });
+    expect(JSON.stringify(h.logs)).not.toContain("deletion_off");
   });
 });

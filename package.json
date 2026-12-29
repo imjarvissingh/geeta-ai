@@ -13,6 +13,7 @@
     "dev": "tsx src/server/local-server.ts",
     "test": "vitest run",
     "eval": "tsx scripts/run-eval.ts",
+    "check:release": "tsx scripts/release-check.ts",
     "check:docs": "python3 scripts/check_docs.py",
     "check:all": "npm run check:docs && npm run typecheck && npm run test && npm run eval && npm run build"
   },

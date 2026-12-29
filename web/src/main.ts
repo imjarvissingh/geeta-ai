@@ -189,7 +189,9 @@ function appendFeedbackControls(container: HTMLElement, lang: LangCode, corpusVe
 }
 
 
-const inMinutes = (seconds: number) => (seconds <= 60 ? "a minute" : `about ${Math.ceil(seconds / 60)} minutes`);
+/** A limit can last a minute, the rest of the hour or the rest of the day. */
+const waitInWords = (seconds: number) =>
+  seconds <= 60 ? "a minute" : seconds <= 5_400 ? `about ${Math.ceil(seconds / 60)} minutes` : `about ${Math.ceil(seconds / 3_600)} hours`;
 
 /** One calm line with the helplines a tap away. */
 function helpLine(text: string): HTMLElement {
@@ -321,7 +323,7 @@ async function sendChatMessage(message: string): Promise<void> {
         });
       } else {
         const wait = errData?.error?.retry_after_s;
-        assistantWrap.appendChild(el("div", "warning-box", wait ? `${errMsg} You can ask again in ${inMinutes(wait)}.` : errMsg));
+        assistantWrap.appendChild(el("div", "warning-box", wait ? `${errMsg} You can ask again in ${waitInWords(wait)}.` : errMsg));
         keepQuestion(message);
       }
       const quiet = helpLineFor(errData?.error?.code);

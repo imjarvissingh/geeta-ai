@@ -249,6 +249,15 @@ describe("Human check", () => {
     expect(page.$("chat-input").value).toBe("How do I stay calm?");
   });
 
+  it("gives a wait for the next day in hours", async () => {
+    const page = await openPage(async () =>
+      Response.json({ error: { code: "RATE_LIMITED", message: "Too many messages from this network today.", retry_after_s: 79_000 }, safety: "SAFETY_UNAVAILABLE" }, { status: 429 })
+    );
+    page.ask("How do I stay calm?");
+    await settle();
+    expect(page.$("chat-feed").textContent).toContain("You can ask again in about 22 hours");
+  });
+
   it("loads Cloudflare's script only after its callbacks exist, because it looks them up when it draws the widget", async () => {
     const page = await openPage(async () => new Response(null), { widget: false });
     const html = readFileSync("web/index.html", "utf8");

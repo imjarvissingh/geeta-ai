@@ -32,11 +32,14 @@ export async function searchVerses(corpus: CorpusRepository, q: string, limit: n
   const ref = parseVerseReference(q);
   if (ref.kind === "exact") {
     const found = await corpus.resolveVerse(ref.chapter, ref.verse, ref.editionHint);
-    if (found) return [found.primary, ...found.alternatives].map(toHit).filter(present).slice(0, limit);
+    // A number that does not exist finds nothing. Its digits would match other verses, which looks like an answer.
+    return found ? [found.primary, ...found.alternatives].map(toHit).filter(present).slice(0, limit) : [];
   }
 
-  const hits = await corpus.searchFts(q, limit, "or");
-  if (hits.length > 0) return hits;
+  // A verse can match in several texts. Its best match comes first and stands for the verse.
+  const seen = new Set<string>();
+  const hits = (await corpus.searchFts(q, 20, "or")).filter((h) => !seen.has(h.verse_id) && seen.add(h.verse_id));
+  if (hits.length > 0) return hits.slice(0, limit);
 
   // The verses are stored in English and Sanskrit, so "krodh" and "गुस्सा" are found through the topic list.
   const byTopic = (await corpus.expandByConcepts(q)).slice(0, limit);

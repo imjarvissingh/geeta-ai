@@ -4,10 +4,11 @@ import { D1SqlAdapter } from "../data/sqlite-adapter.js";
 import { CorpusRepository } from "../data/corpus-repo.js";
 import { OperationsRepository } from "../data/ops-repo.js";
 import { HealthRepository } from "../data/health-repo.js";
-import { CloudflareVectorizeAdapter, LocalMockVectorIndex } from "../retrieval/vector-port.js";
+import { CloudflareVectorizeAdapter, LocalMockVectorIndex, type VectorIndexPort } from "../retrieval/vector-port.js";
 import { CloudflareWorkersAIProvider, MockAIProvider } from "../ai/provider-port.js";
 import { MILLI_NEURONS_PER_NEURON } from "../shared/constants.js";
 import { withPricedUsage, type ReasoningBillingMode } from "../ai/pricing.js";
+import { dailyAddressCode } from "./address-code.js";
 import { CloudflareTurnstileVerifier, liveChatConfig, withinAddressLimit } from "./live-config.js";
 import { routeRequest } from "./router.js";
 import { runScheduledJobs } from "./scheduled.js";
@@ -36,7 +37,15 @@ export interface WorkerEnv {
   ALERT_EMAIL?: AlertEmailBinding;
   ALERT_FROM?: string;
   ALERT_TO?: string;
+  /** "true" lets the hourly job delete old rows for good. Left off until a release has been checked (docs/GO_LIVE.md). */
+  OLD_ROW_DELETION_ENABLED?: string;
 }
+
+/** Search by meaning then fails as it would in an outage, so word search takes over and LEXICAL_ONLY is counted. */
+const MISSING_VECTOR_INDEX: VectorIndexPort = {
+  indexName: "missing",
+  query: async () => Promise.reject(new Error("NO_VECTOR_INDEX")),
+};
 
 export default {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
@@ -53,6 +62,8 @@ export default {
     const vectorIndex =
       live && env.VECTOR_INDEX
         ? new CloudflareVectorizeAdapter(env.VECTOR_INDEX, expectedIndexName)
+        : live
+        ? MISSING_VECTOR_INDEX
         : new LocalMockVectorIndex(expectedIndexName);
 
     const turnstile = live
@@ -73,6 +84,7 @@ export default {
       turnstile,
       chatConfigured: live !== null,
       checkAddressLimit: (req, purpose) => withinAddressLimit(req, env.ADDRESS_LIMITER, purpose),
+      dailyAddressCode: live ? (req, dayUtc) => dailyAddressCode(req, live.sessionSecret, dayUtc) : undefined,
       sessionSecret: live?.sessionSecret ?? crypto.randomUUID(),
       pricingConfig: live?.pricing ?? { modelVersion: ai.modelVersion, reasoningBilling: "unknown" },
       guidedCapMilli,
@@ -90,11 +102,13 @@ export default {
   },
 
   async scheduled(_controller: ScheduledController, env: WorkerEnv): Promise<void> {
-    const db = new D1SqlAdapter(env.OPS_DB);
+    // Nobody waits for this one, and clearing old rows may take a while.
+    const db = new D1SqlAdapter(env.OPS_DB, 30_000);
     await runScheduledJobs({
       ops: new OperationsRepository(db),
       health: new HealthRepository(db),
       settings: { binding: env.ALERT_EMAIL, from: env.ALERT_FROM, to: env.ALERT_TO },
+      deleteOldRows: env.OLD_ROW_DELETION_ENABLED === "true",
       nowSec: Math.floor(Date.now() / 1000),
       // Written only from scheduled runs, so no visitor's request is attached to a log line.
       log: (entry) => console.log(JSON.stringify(entry)),

@@ -144,7 +144,8 @@ export class CorpusRepository {
 
     // Compare retrieval_chunks row count with FTS5 index row count & content checksum
     const chunkCount = await this.db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM retrieval_chunks");
-    const ftsCount = await this.db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM chunks_fts");
+    // Counting chunks_fts itself reads retrieval_chunks, so an emptied index would still look full. This table is the index's own.
+    const ftsCount = await this.db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM chunks_fts_docsize");
     if ((chunkCount?.cnt ?? -1) !== (ftsCount?.cnt ?? -2)) {
       return { ok: false, reason: "FTS5 row count diverges from retrieval_chunks" };
     }
@@ -161,6 +162,10 @@ export class CorpusRepository {
     }
 
     return { ok: true };
+  }
+
+  async hasEdition(id: string): Promise<boolean> {
+    return (await this.db.first("SELECT 1 AS found FROM editions WHERE id = ?", [id])) !== null;
   }
 
   async resolveVerse(
