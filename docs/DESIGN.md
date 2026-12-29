@@ -45,8 +45,8 @@ The painting of the day, a verse for today, and a card to send to family: a pain
 ## What must not change without a new decision
 
 1. The AI label stays at the top of each AI answer.
-2. A real verse with its source comes before any answer.
-3. Helplines are one tap from every screen, and take over the answer in danger: the numbers open the screen, above every other word, and on a phone the painting goes away. 14416 and 112 both show without scrolling on a 320 × 568 phone. No verse and no share button go in there.
+2. The real verse an answer rests on stands under it in full, with its source. Other verses are folded. If no answer comes, all of them stand open (ADR-031).
+3. Helplines are one tap from every screen, and take over the answer in danger: the numbers open the screen, above every other word, and on a phone the painting goes away. 14416 and 112 both show without scrolling on a 320 × 568 phone. No verse and no share button go in there. When someone sounds low but not in danger, it is one line above the answer, with 14416 to tap and the other numbers folded.
 4. The credit and the "no scholar has checked this yet" note stay on every Hindi meaning.
 5. Krishna is never cut, covered or altered, and each painting keeps its credit.
 

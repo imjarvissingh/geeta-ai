@@ -185,6 +185,18 @@ details > * + * + * { margin-top: .6rem; }
 .call > span { grid-area: 2 / 1 / auto / -1; margin-top: .3rem; line-height: 1.4; }
 .call .whole { white-space: nowrap; }
 
+/* Someone sounds low, not in danger: one line above the answer. While the answer is being written it cannot leave the screen. */
+.soft-help { margin: .2rem 0 1rem; background: var(--panel); }
+.soft-help > p { line-height: 1.4; }
+.soft-help > p a { display: inline-flex; align-items: center; min-height: 48px; font-size: 1.35rem; font-weight: 600; }
+.soft-help summary { font-weight: 400; }
+.soft-help .call b { font-size: 1.6rem; }
+.turn:not([data-writing="no"]) > .soft-help { position: sticky; top: calc(3.2rem + env(safe-area-inset-top, 0px)); bottom: 0; z-index: 1; }
+.more-verses { margin-top: 1.4rem; }
+.more-verses .verse { margin-top: 1rem; }
+.more-verses .verse + .verse { margin-top: 2.6rem; }
+.ai + .verse, .note + .verse, .turn > .verse + .verse { margin-top: 2.2rem; }
+
 /* Today */
 .quiet-title { font-size: 1.15rem; color: var(--soft); }
 .view-today .verse { margin-top: .3rem; }

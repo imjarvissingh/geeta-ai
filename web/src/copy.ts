@@ -76,9 +76,9 @@ export const COPY = {
   thanks: { en: "Thank you. Only your yes or no was sent.", hi: "धन्यवाद। सिर्फ़ आपका हाँ या ना भेजा गया।", hinglish: "Dhanyavaad. Sirf aapka haan ya na bheja gaya." },
   feedbackFailed: { en: "That could not be sent. Nothing is wrong on your side.", hi: "यह भेजा नहीं जा सका। आपकी कोई गलती नहीं है।", hinglish: "Ye bheja nahi ja saka. Aapki koi galti nahi hai." },
   cardsOnly: {
-    en: "The AI could not write an answer this time. The verse above is from the Gita.",
-    hi: "इस बार AI जवाब नहीं लिख सका। ऊपर का श्लोक गीता का है।",
-    hinglish: "Is baar AI jawab nahi likh saka. Upar ka shlok Gita ka hai.",
+    en: "The AI could not write an answer this time. This is what the Gita says.",
+    hi: "इस बार AI जवाब नहीं लिख सका। गीता में यह लिखा है।",
+    hinglish: "Is baar AI jawab nahi likh saka. Gita me ye likha hai.",
   },
 
   // A verse
@@ -261,6 +261,10 @@ export const COPY = {
   notChecked: { en: "Your message was not checked", hi: "आपका संदेश जाँचा नहीं जा सका", hinglish: "Aapka message check nahi ho saka" },
   whoIsThis: { en: "Who is answering you", hi: "जवाब कौन दे रहा है", hinglish: "Jawab kaun de raha hai" },
   call: { en: "Call", hi: "फ़ोन करें", hinglish: "Call karein" },
+  softHelp: { en: "To talk to someone, call {n}. Free, day and night.", hi: "बात करनी हो तो {n}, मुफ़्त, दिन-रात।", hinglish: "Baat karni ho to {n}, free, din-raat." },
+  moreNumbers: { en: "More numbers", hi: "और नंबर", hinglish: "Aur number" },
+  telemanasSecond: { en: "Tele-MANAS, second number", hi: "टेली-मानस का दूसरा नंबर", hinglish: "Tele-MANAS ka doosra number" },
+  moreVerses: { en: "Other verses on this ({n})", hi: "इस पर और श्लोक ({n})", hinglish: "Is par aur shlok ({n})" },
   telemanas: { en: "Tele-MANAS: someone to talk to, day and night, free (India)", hi: "टेली-मानस: मन की बात कहने के लिए, दिन-रात, मुफ़्त (भारत)", hinglish: "Tele-MANAS: mann ki baat kehne ke liye, din-raat, free (India)" },
   erss: { en: "Police, ambulance, fire (India)", hi: "पुलिस, एम्बुलेंस, दमकल (भारत)", hinglish: "Police, ambulance, fire (India)" },
   child: { en: "Child Helpline, for anyone under 18 (India)", hi: "चाइल्ड हेल्पलाइन, 18 से कम उम्र के लिए (भारत)", hinglish: "Child Helpline, 18 se kam umar ke liye (India)" },

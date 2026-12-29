@@ -30,7 +30,7 @@ export function speakerLine(verseId: string, speaker: string | null): string | n
   return RETOLD.has(verseId) ? t("krishnaQuotes") : t("krishnaSays");
 }
 
-function fold(title: string, ...inside: HTMLElement[]): HTMLDetailsElement {
+export function fold(title: string, ...inside: HTMLElement[]): HTMLDetailsElement {
   const d = el("details");
   d.appendChild(el("summary", "", title));
   add(d, ...inside);

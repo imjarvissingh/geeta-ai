@@ -12,8 +12,8 @@ import type { CopyKey } from "./copy.js";
 import { add, button, byId, el, reading, t, tag } from "./dom.js";
 import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
 import { showMore, type Settings } from "./more.js";
-import { renderSupport } from "./support.js";
-import { renderVerse } from "./verse.js";
+import { renderSoftHelp, renderSupport } from "./support.js";
+import { fold, renderVerse } from "./verse.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
 /** The server sends a sign of life every 2 s while it works, so this much silence means the connection is lost. */
@@ -366,18 +366,41 @@ async function sendChatMessage(message: string): Promise<void> {
   const note = (words: string) => turn.appendChild(el("p", "note", words));
   /** The question goes back into the box, so nobody has to write it twice. */
   const failed = (code: string | undefined, fallback: CopyKey = "errOther") => {
-    wait.remove();
     const input = byId<HTMLTextAreaElement>("chat-input");
     if (!input.value) input.value = message;
     grow(input);
     note(t((code && ERRORS[code]) || fallback));
+    settleReply();
+  };
+  let verses: VerseBundle[] = [];
+  /** The passages the answer says it rests on, in its own order. */
+  const restsOn: string[] = [];
+  let aiCard: HTMLElement | null = null;
+  /**
+   * The verses wait until the answer is there, and go under it: the one it rests on in full, the others folded.
+   * If no answer came, they are what there is to read, so all of them stand open.
+   */
+  const settleReply = () => {
+    wait.remove();
+    turn.dataset.writing = "no";
+    const found = verses;
+    verses = [];
+    const draw = (b: VerseBundle) => renderVerse(b, { card: () => book.card(b.ref) });
+    if (!aiCard) return found.forEach((b) => turn.appendChild(draw(b)));
+    const holds = (b: VerseBundle, id: string) => [b.sanskrit, b.transliteration, ...b.translations, ...b.commentaries].some((p) => p?.id === id);
+    // An answer may name no verse. Then the closest one found is shown.
+    const main = restsOn.map((id) => found.find((b) => holds(b, id))).find(Boolean) ?? found[0];
+    if (!main) return;
+    turn.appendChild(draw(main));
+    const others = found.filter((b) => b !== main);
+    if (others.length) turn.appendChild(fold(t("moreVerses").replace("{n}", String(others.length)), ...others.map(draw))).className = "more-verses";
   };
   /** In danger the numbers take the top of the screen: the painting goes, and the question moves under them. */
   const showHelplines = (panel: SupportPanel, cause?: string) => {
+    if (!panel.takesFocus) return void turn.insertBefore(renderSoftHelp(panel), wait);
     const shown = renderSupport(panel, cause);
     if (panel.numbersFirst) turn.insertBefore(shown, turn.firstChild);
     else turn.appendChild(shown);
-    if (!panel.takesFocus) return;
     state.helplines = true;
     // Someone who went on to read something else meanwhile finds it when they come back.
     if (location.hash !== "#talk") return;
@@ -485,7 +508,6 @@ async function sendChatMessage(message: string): Promise<void> {
     if (!reader) return;
 
     let assistantSummary = "";
-    let aiCard: HTMLElement | null = null;
     let aiLabel = "";
     const parser = new GeetaSseParser({
       onEvent(msg) {
@@ -508,11 +530,7 @@ async function sendChatMessage(message: string): Promise<void> {
             const notes = amb.alternatives.map((a) => `${a.ref} (${a.scheme}): ${a.note}`).join(" ");
             note(`${t("numbering")}: ${amb.requested}, ${amb.shown.scheme}. ${notes}`);
           }
-          for (const b of bundles) {
-            const verse = renderVerse(b, { card: () => book.card(b.ref) });
-            verse.classList.add("arrive");
-            turn.appendChild(verse);
-          }
+          verses = bundles;
           turn.appendChild(wait);
         } else if (msg.event === "guidance") {
           // The server's AI label stays at the top. Paragraphs under the same label share one card.
@@ -524,6 +542,7 @@ async function sendChatMessage(message: string): Promise<void> {
           const lang = (msg.data.lang as LangCode) ?? "en";
           card.appendChild(el("p", "", text)).lang = tag(lang);
           add(turn, card, wait);
+          restsOn.push(...((msg.data.passage_ids as string[] | undefined) ?? []));
           assistantSummary += (assistantSummary ? " " : "") + text;
           state.lastLang = lang;
         } else if (msg.event === "warning") {
@@ -531,8 +550,8 @@ async function sendChatMessage(message: string): Promise<void> {
         } else if (msg.event === "error") {
           failed(String(msg.data.code ?? ""));
         } else if (msg.event === "done") {
-          wait.remove();
           if (msg.data.outcome === "cards_only") note(t("cardsOnly"));
+          settleReply();
           if (msg.data.outcome !== "support") appendFeedback(turn);
         }
       },

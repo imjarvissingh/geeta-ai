@@ -268,6 +268,18 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: the direction paragraph of [UX_SPEC](UX_SPEC.md) v0.3.
 - Review trigger: findings from readers over 60, a complaint about a painting, or a change in the museum's terms.
 
+## ADR-031: The answer comes first, and distress gets one line
+
+- Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: when the page was first tried on a phone, one reply for distress filled the screen with three numbers in full size, then several whole verses, and the AI's answer stood at the very end where nobody would look.
+- Alternatives: only make the numbers smaller (the verses would still hide the answer); show the answer first and the numbers after it (help could then be off the screen while someone waits); make the assessment less careful (rejected, it would miss people).
+- Decision: a reply is the question, the labelled answer, the verse it rests on in full, and the other verses folded. Until the answer is there, a waiting line stands in their place. Which verse it rests on comes from `passage_ids`, never from reading the text. Distress shows one line above the answer with 14416 to tap and the other numbers folded, and that line cannot leave the screen while the answer is being written. Danger is unchanged: the numbers open the screen (UXR-05).
+- Consequences: someone waiting sees no verse until the answer is there, a few seconds later than before. An answer that names no verse is followed by the closest one found, which it does not say it rests on. The words of the distress line are the page's own, so the server's `message` is not shown there.
+- Evidence: `tests/unit/page.test.ts`, "An ordinary reply".
+- Supersedes: the response order of [UX_SPEC](UX_SPEC.md) v0.3, which put the verses first.
+- Condition: the wording of the distress line needs the same qualified review as the other safety texts (SFT-01).
+- Review trigger: a reader who sounded low and did not notice the line.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

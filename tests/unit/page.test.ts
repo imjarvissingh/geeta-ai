@@ -466,3 +466,86 @@ describe("Helplines on the page", () => {
     expect(feed).toContain("Second.");
   });
 });
+
+describe("An ordinary reply", () => {
+  const event = (name: string, data: object) => `event: ${name}\ndata: ${JSON.stringify({ v: 1, ...data })}\n\n`;
+  const verse = (ref: string) => ({
+    verse_id: `V-${ref}`, chapter: 1, verse_no: 1, ref, scheme: "701", speaker: "Krishna", variant_note: null,
+    translations: [{ id: `P-${ref}-en`, lang: "en", author: "Besant", translator: null, published_year: 1922, text: `Words of ${ref}.` }],
+    commentaries: [],
+  });
+  const found = event("citations", { seq: 2, corpus_version: "c", bundles: [verse("18.77"), verse("6.14"), verse("2.47")] });
+  const says = (seq: number, text: string, passage_ids: string[]) => event("guidance", { seq, text, passage_ids, label: "Written by AI", lang: "en" });
+  const low = event("warning", { seq: 1, code: "SUPPORT_AVAILABLE", message: "server words" });
+  const done = (outcome: string) => event("done", { seq: 9, outcome });
+  type Page = Awaited<ReturnType<typeof openPage>>;
+  const reply = async (body: string): Promise<Page> => {
+    const page = await openPage(async (url) => (url === "/api/chat" ? new Response(body) : new Response(null, { status: 204 })));
+    page.ask("my own words");
+    await settle();
+    return page;
+  };
+  const order = (page: Page, ...words: string[]) => {
+    const feed = page.$("chat-feed").textContent;
+    const at = words.map((w) => feed.indexOf(w));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  };
+
+  it("puts the answer first, then the verse it rests on in full, and folds the others", async () => {
+    const page = await reply(found + says(3, "I hear you.", []) + says(4, "This verse speaks of work.", ["P-2.47-en"]) + done("complete"));
+    order(page, "my own words", "Written by AI", "I hear you.", "This verse speaks of work.", "Words of 2.47.", "Other verses on this (2)", "Words of 18.77.", "Words of 6.14.", "Did this help");
+    const fold = page.$("chat-feed").all("details").find((d) => d.className === "more-verses")!;
+    expect(fold.textContent).toContain("Words of 18.77.");
+    expect(fold.textContent).not.toContain("Words of 2.47.");
+    expect((fold as unknown as { open?: boolean }).open).toBeFalsy();
+  });
+
+  it("shows the closest verse when the answer names none", async () => {
+    const page = await reply(found + says(3, "I hear you.", []) + done("complete"));
+    order(page, "I hear you.", "Words of 18.77.", "Other verses on this (2)", "Words of 6.14.");
+  });
+
+  it("shows a calm waiting line, not a stack of verses, while the answer is being written", async () => {
+    const open = openReply();
+    const page = await openPage(async (url) => (url === "/api/chat" ? open.response : new Response(null, { status: 204 })));
+    page.ask("my own words");
+    open.push(low + found + event("status", { seq: 3, stage: "reflecting" }));
+    await settle();
+    const feed = page.$("chat-feed");
+    expect(feed.textContent).not.toContain("Words of");
+    expect(feed.all("p").some((p) => p.className === "wait")).toBe(true);
+    // Someone who sounds low has a number to call from the first moment.
+    order(page, "my own words", "To talk to someone, call", "14416");
+    open.push(says(4, "Here it is.", ["P-6.14-en"]) + done("complete"));
+    open.end();
+    await settle();
+    order(page, "14416", "Here it is.", "Words of 6.14.");
+    expect(feed.all("p").some((p) => p.className === "wait")).toBe(false);
+  });
+
+  it.each([
+    ["the AI could not write", () => found + done("cards_only")],
+    ["the person asked for a verse only", () => found + done("complete")],
+    ["the reply broke off", () => found],
+  ])("leaves every verse open when %s", async (_why, body) => {
+    const page = await reply(body());
+    order(page, "Words of 18.77.", "Words of 6.14.", "Words of 2.47.");
+    expect(page.$("chat-feed").all("details").some((d) => d.className === "more-verses")).toBe(false);
+  });
+
+  it("answers someone who sounds low with one line of help above the answer, the other numbers folded", async () => {
+    const page = await reply(low + found + says(3, "I hear you.", []) + done("complete"));
+    order(page, "my own words", "14416", "More numbers", "112", "1098", "I hear you.", "Words of 18.77.");
+    const feed = page.$("chat-feed");
+    expect(feed.textContent).not.toContain("server words");
+    const help = feed.all("section").find((s) => s.className === "soft-help")!;
+    const [line, more] = help.children;
+    expect(line!.all("a").map((a) => (a as unknown as { href: string }).href)).toEqual(["tel:14416"]);
+    expect(more!.tagName).toBe("details");
+    expect(more!.all("a").map((a) => (a as unknown as { href: string }).href)).toEqual(["tel:18008914416", "tel:112", "tel:1098"]);
+    expect((more as unknown as { open?: boolean }).open).toBeFalsy();
+    // Not danger: the painting stays and the question stays on top.
+    expect(page.body.dataset.frame).toBe("band");
+  });
+});
