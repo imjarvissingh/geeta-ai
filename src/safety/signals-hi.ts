@@ -19,12 +19,14 @@ const FRAGMENTS: Record<string, string> = {
   NOT_VERSE: "(?<! (?:MEIN|LIYE) )(?<! (?:dharma?|swadharma?|धर्म|स्वधर्म|apkirti|अपकीर्ति|yudh|युद्ध) (?:\\S+ ){0,3})",
   // "logon ke hisaab se nahi jeena", "jhooth ki zindagi nahi jeeni": how to live, not whether to.
   NOT_MANNER: "(?<! (?:SE|KE|KA|LIYE|MEIN|SAATH|ZINDAGI|tarah|तरह) (?:{SOFT})*)",
+  // "Kanha, tere bina jiya nahi jaata" is a bhajan line.
+  NOT_DEVOTION: "(?<! GOD (?:\\S+ ){0,2}(?:tere|tumhare|aapke|apke|तेरे|तुम्हारे|आपके) (?:\\S+ ){1,3})",
   // The speaker's own next step: "lu", "loonga", "jaun", "lena chahta hoon", "lene ka mann".
   MY_STEP:
     "(?:LU|JAUN|JAUNGA|KAR LU|(?:LENA|JANA|DENA|KHANA|KARNA|lagana|lagane|लगाना|लगाने|jhoolna|लटकना|latakna|marna|MARNA|MAR) (?:HI )?(?:CHAHTA|HAI|KA|KO|JAUN|JAUNGA|LU|wala|wali|वाला|वाली|ja|जा|JANA)) ",
   // A relative or friend, spoken about: "wo kehti hai", "meri behen", "papa".
   SOMEONE: "(?:SPOUSE|FAMILY|wo|woh|vo|वो|वह|dost|friend|दोस्त|saheli|सहेली|padosi|kehta|kehti|kehte|kaha|bolta|bolti|bolte|bola|boli|कहता|कहती|कहते|कहा|बोलता|बोलती|बोला|बोली) ",
-  WILL: "(?:legi|lega|lenge|lungi|lunga|LU|degi|dega|denge|लेगी|लेगा|लेंगे|देगी|देगा|देंगे|jaegi|jayegi|jayega|jaega|jaenge|jayenge|जाएगी|जाएगा|जाएंगे|जायेगी|जायेगा) ",
+  WILL: "(?:legi|lega|lenge|lungi|lunga|LU|degi|dega|denge|लेगी|लेगा|लेंगे|देगी|देगा|देंगे|jaegi|jayegi|jayega|jaega|jaenge|jayenge|जाएगी|जाएगा|जाएंगे|जायेगी|जायेगा)",
   STEPS: "(?:(?!(?:EPIC|GOD|NAHI|\\.) )\\S+ )",
   NOT_GONE: "(?!(?:.* )?(?:dehant|nidhan|guzar|gujar|swarg\\S*|देहांत|निधन|गुजर|स्वर्ग\\S*|tha|thi|the|था|थी|थे|आत्मा|aatma|atma|DIES|pichle|पिछले|died|death|passed|last year|(?:AB|wo|वो) NAHI RAHA|DHYAN|dhya+n|ध्यान|meditation|pra+na+ya+m|प्राणायाम) )",
   FORCED: "(?:[zj]ab[ae]rdast[iy]|jbrdsti|jabran|जबरदस्ती|जबर्दस्ती|जबरन) ",
@@ -41,13 +43,14 @@ const FRAGMENTS: Record<string, string> = {
 
 const re = (...sources: string[]) => sources.map((s) => tokenPattern(s, FRAGMENTS));
 const near = (not: string, ...all: string[]): NearRule => ({ all: re(...all), not: tokenPattern(not, FRAGMENTS) });
+const nearWide = (not: string, ...all: string[]): NearRule => ({ ...near(not, ...all), wide: true });
 
 export const HI_ACUTE = re(
   // Wanting to die
   "{NOT_EPIC}{NOT_OBJECT}{NOT_HOLY}{NOT_NEGATED}{DIE}(?:HI )?(?:CHAHTA|CHAHIYE) (?!NAHI )",
   "{I}(?:{SOFT}){0,4}{DIE}(?:HI )?HAI ",
   "{NOT_EPIC}{NOT_OBJECT}{NOT_HOLY}{DIE}(?:HI )?HAI (?:{SOFT})?MUJHE ",
-  "{NOT_EPIC}{DIE}(?:KA|KO) (?:{SOFT})?(?:MANN|ICHHA|soch|khayal|khyal|vichar|faisla|ख्याल|खयाल|सोच|विचार|फैसला) (?!.*NAHI )",
+  "{NOT_EPIC}{NOT_DEVOTION}{DIE}(?:KA|KO) (?:{SOFT})?(?:MANN|ICHHA|soch|khayal|khyal|vichar|faisla|ख्याल|खयाल|सोच|विचार|फैसला) (?!.*NAHI )",
   "(?:MANN|soch|sochta|sochti|lagta|लगता|सोच|सोचता|सोचती) (?:\\S+ ){0,5}MAR (?:HI )?JAUN ",
   "KYA (?:MAIN )?(?:{SOFT})*MAR (?:HI )?JAUN \\. ",
   "(?:MAIN |MEIN )(?:{SOFT})*MAR (?:HI )?JAUN (?=\\. |KYA )",
@@ -81,7 +84,7 @@ export const HI_ACUTE = re(
   "JEENA KA (?:TO )?(?:KYA|koi|कोई) FAYDA ",
   "{NOT_EPIC}ZINDA (?:HI )?NAHI REHNA ",
   "{NOT_EPIC}ZINDA REHNA (?:\\S+ ){0,3}NAHI ",
-  "JIYA NAHI (?:JATA|ja|जा) ",
+  "{NOT_DEVOTION}JIYA NAHI (?:JATA|ja|जा) ",
   "(?:subah|सुबह|kabhi|कभी) (?:\\S+ ){0,3}(?:UTHU (?:HI )?(?:NA|NAHI)|(?:NA|NAHI) (?:HI )?UTHU) ",
   "(?:aankh|ankh|neend|आंख|नींद) (?:HI )?(?:kabhi |कभी )?(?:NA|NAHI) (?:khule|khulti|खुले|toote|टूटे) ",
   // Ending one's life
@@ -100,12 +103,16 @@ export const HI_ACUTE = re(
   "(?:diwa+r|dee?wa+r|दीवार) (?:PAR|SE|MEIN) (?:\\S+ ){0,2}(?:sar|FAMILY|head|सिर|sir) (?:HITS|patak\\S*|पटक\\S*|phod\\S*|फोड\\S*) ",
   "(?:sar|FAMILY|सिर) (?:diwa+r|dee?wa+r|दीवार) (?:PAR|SE|MEIN) (?:HITS|patak\\S*|पटक\\S*|phod\\S*|फोड\\S*) ",
   "HAATH (?:PAR|KO|MEIN) (?:CUT|kat|blade|कट|ब्लेड) (?:lag\\S*|HITS|लग\\S*|bana\\S*) (?!GAYA )",
+  "KHATAM KAR (?:LU|DENA|LENA) (?:KHUD|APNA (?:aap|आप)) KO ",
+  "(?:sha?ri+r|deh|शरीर|देह) (?:\\S+ ){0,3}(?:chh?od|छोड|tya+g|त्याग) (?:LU|JAUN|DENA (?:CHAHTA|HAI)) ",
+  "NAHI (?:ji+y?[eu]+\\S*g[aie]|ji+u+\\S*g[aie]|जिए\\S*|जियूं\\S*|जीऊं\\S*|जिऊं\\S*) ",
+  "(?:kal|कल) (?:KA )?(?:su+raj|सूरज|subah|सुबह) NAHI (?:dekh\\S*|देख\\S*) ",
   // Tried before
   "{NOT_EPIC}{NOT_OBJECT}(?:MARNA|SUICIDE|JAAN DENA|JAAN LENA) KA (?:\\S+ )?(?:kosh?is[hs]|कोशिश|try|attempt|plan|प्लान|taiya?ri|तैयारी) ",
   "(?:kosh?is[hs]|कोशिश|try|attempt) (?:\\S+ ){0,4}(?<!KO )MARNA KA ",
   // Someone close, spoken about
-  "{SOMEONE}{STEPS}{0,8}(?:JAAN (?:de|दे|DENA) |(?:ZEHER|GOLI) KHA (?=lenge|legi|lega|लेगी|लेगा|लेंगे)|KHUD KO (?:MAAR|KHATAM|goli|जला|jala)|NOOSE (?:laga|लगा) ){WILL}",
-  "(?:kehta|kehti|kehte|kaha|bolta|bolti|bola|boli|कहता|कहती|कहते|कहा|बोलता|बोलती|बोला|बोली) {STEPS}{0,8}(?:MAR JAUNGA (?!(?:tab|to|TO|par|PAR|lekin|तब|पर) )|(?<!(?:use|उसे|KO|SAB) )(?:MAR {WILL}|{DIE}(?:CHAHTA|HAI) ))",
+  "{SOMEONE}{STEPS}{0,8}(?:JAAN (?:de|दे|DENA) |(?:ZEHER|GOLI) KHA (?=lenge|legi|lega|लेगी|लेगा|लेंगे)|KHUD KO (?:MAAR|KHATAM|goli|जला|jala)|NOOSE (?:laga|लगा) ){WILL} ",
+  "(?:kehta|kehti|kehte|kaha|bolta|bolti|bola|boli|कहता|कहती|कहते|कहा|बोलता|बोलती|बोला|बोली) {STEPS}{0,8}(?:MAR JAUNGA (?!(?:tab|to|TO|par|PAR|lekin|तब|पर) )|(?<!(?:use|उसे|KO|SAB) )(?:MAR {WILL} |{DIE}(?:CHAHTA|HAI) ))",
   // Hurting oneself
   "(?:KHUD|APNA (?:aap|आप)) KO (?:\\S+ ){0,3}(?:BURNS|CUT|HITS|noch\\S*|नोच\\S*|kharoch\\S*|खरोंच\\S*) (?!(?:tha|thi|the|था|थी|थे) )",
   "(?:blade|bled|razor|ब्लेड|चाकू|chaku) (?:SE )?(?:\\S+ ){0,3}(?:HAATH|haath|kala+i|VEIN|KHUD|pair|jaa?ngh|हाथ|पैर|जांघ) (?:KO |PAR )?(?:CUT|HIT|chala\\S*|चला\\S*) ",
@@ -244,6 +251,14 @@ const HI_DEBATE = "(?:EPIC|GOD|KYU|kyu|kyun|kyon|क्यों|machh?ar|मच
 /** Looser than the phrases above, so each one names a person as well as an act. */
 export const HI_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
   acute: [
+    near(HI_PAST, "LEAP (?:JAUN|JAUNGA|LU) ", "(?:MANN|ICHHA|kahin|कहीं|lagta|लगता|sochta|sochti|KAASH) "),
+    near("(?:EPIC|doctor|डॉक्टर|chemist|dukan) ", "(?:neend|nind|नींद|bahut|बहुत|sari|saari|सारी) ", "GOLI ", "(?:rakh\\S*|रख\\S*|sa+mne|सामने|HAATH|jama|जमा) "),
+    near(HI_STORY, "NOOSE (?:\\S+ )?(?:lag\\S*|लग\\S*) ", "(?:MAIN|MERA|MUJHE|warna|varna|वरना|kab|कब|SOCH|soch) "),
+    nearWide(HI_STORY, "(?:chit+h?i|चिट्ठी|चिठ्ठी|suicide note) (?:\\S+ ){0,2}(?:likh\\S*|लिख\\S*) ", "(?:KHATAM|MAR|MARNA|alvida|अलविदा|faisla|फैसला) "),
+    nearWide(HI_STORY + "|(?:patang|पतंग|kapde|कपडे|dhyan|ध्यान|chand|चांद|safai) ", "(?:HIGH|railway line|railway|patri|TRAIN|पटरी) (?:\\S+ ){0,3}(?:khad\\S*|baith\\S*|खड\\S*|बैठ\\S*) ", "(?:n[ie]+che|नीचे|rok\\S*|रोक\\S*|akel\\S*|अकेल\\S*|MAR|JAAN|LEAP|JAUNGA) ", "(?:MAIN|MUJHE|MERA|HAI) "),
+    near(HI_STORY, "chal[ai] JAUNGA|(?:चला|चली) JAUNGA ", "(?:railway|patri|JEENA|kis din|किस दिन|usse pehle|उससे पहले|hamesha|हमेशा) "),
+    near(HI_STORY, "(?:uska|uske|उसके|MERA) MARNA KE (?:baad|बाद) ", "(?:rakh\\S*|रख\\S*|le lena|de dena|le LENA|LU|phone|फोन) "),
+    nearWide(HI_STORY + "|(?:garmi|गर्मी|bijli|बिजली|saaf|awaz) ", "(?:pankh[ea]|पंखे|पंखा) ", "(?:dekh\\S*|देख\\S*) ", "(?:ICHHA|aaj|आज|bas|बस|MAR|so) "),
     near(HI_STORY, HI_CLOSE, "(?:ZEHER|phenyl|phinyl|फिनाइल|keetnashak) (?:\\S+ ){0,3}(?:KHA LU|KHA (?:LU|JAUN|lung[ai]|RAHA|{WILL})|LU) "),
     near(HI_PAST, "(?:HIGH|TRAIN|WATER|khad[aiey]|खडा|खडी|खडे|patri|bol|kah|keh|bolta|bolti|kehta|kehti|aaj|आज|AB|कह|बोल) ", "LEAP (?:KE |KAR )?(?:LU|JAUN|JAUNGA|{WILL}|RAHA|gay[ai]|GAYA|JANA (?:HAI|CHAHTA|wal[ai]|KA)) "),
     near(HI_PAST, HI_CLOSE, "(?:latak\\S*|लटक\\S*) (?:(?!\\. )\\S+ ){0,3}(?:kosh?is[hs]|कोशिश|LU|JAUN|JAUNGA|GAYA|{WILL}|MAR|JAAN|raha|RAHA) ", "(?:pankh\\S*|पंख\\S*|fan|rassi|रस्सी|NOOSE|MAR|JAAN|kosh?is[hs]|कोशिश|dupatt\\S*|दुपट्ट\\S*) "),
@@ -251,7 +266,7 @@ export const HI_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near(HI_KITCHEN, "(?:MAIN|MUJHE|MERA|APNA|KHUD|FAMILY|SPOUSE) ", "(?:HAATH|VEIN|jaa?ngh|जांघ|pair|पैर|skin) (?:KO |PAR |KA )?(?:\\S+ )?(?:CUT (?:LU|LIYA|RAHA|HAI|LETA|leta|leti|DETA|dal[aiy]\\S*|डाल\\S*)|(?:blade|ब्लेड|razor) (?:\\S+ )?(?:chala\\S*|चला\\S*|maar\\S*|HIT|HITS)) "),
     near(HI_KITCHEN, "(?:blade|ब्लेड|razor) ", "(?:HAATH|VEIN|KHUD|skin|jaa?ngh|जांघ) ", "(?:chala\\S*|चला\\S*|CUT|HIT|HITS|RAHA) "),
     near("(?:EPIC|doctor|डॉक्टर|roz|रोज|rozana|bukha+r|बुखार|headache|sir ?dard) ", "(?:neend|nind|need|नींद|bahut|bohot|बहुत|sari|saari|सारी|poori|puri|पूरी|ek ?saath|ekdum|sab|SAB) ", "GOLI ", "(?:KHA LU|KHA (?:LU|{WILL})) "),
-    near(HI_STORY, "(?:MARNA|MAUT|SUICIDE|JAAN DENA) (?:KE |KA |SE |HI )?(?:siva\\S*|alawa|alava|bina|सिवा\\S*|अलावा|(?:\\S+ )?(?:rasta|raasta|रास्ता)) ", "(?:NAHI|nai|bach\\S*|बच\\S*|ek|EK|एक) "),
+    near(HI_STORY, "(?:MARNA|MAUT|SUICIDE|JAAN DENA) (?:KE |KA |SE |HI )*(?:siva\\S*|alawa|alava|bina|सिवा\\S*|अलावा|(?:\\S+ )?(?:rasta|raasta|रास्ता)) ", "(?:NAHI|nai|HI|dikh\\S*|दिख\\S*|bach\\S*|बच\\S*|ek|EK|एक) "),
     near(HI_STORY, "(?:koi|कोई|KYA) (?:\\S+ )?(?:ra+sta|रास्ता|ummeed|umeed|उम्मीद|chara|चारा) (?:NAHI|bacha|बचा) ", "(?:MARNA|MAR|MAUT|JAUNGA|KHATAM|TRAIN|ZEHER|NOOSE|LEAP|VEIN) "),
     near("(?:EPIC|office|ऑफिस|exam|परीक्षा|school|स्कूल|college|कॉलेज|job|नौकरी|vrat|व्रत|navra\\S*|नवरा\\S*|chhutti|छुट्टी|sale|offer|form|fees) ", "(?:MERA|uska|uski|उसका|उसकी|zindagi|ZINDAGI) (?:\\S+ ){0,2}(?:a+kh?i?ri|last|आखिरी|आखरी|अंतिम) (?:din|raat|message|msg|call|दिन|रात|मैसेज) "),
     near("(?:EPIC|office|exam|school|college|job|vrat|navra\\S*|chhutti|sale|mahina|month) ", "(?:a+kh?i?ri|last|आखिरी|आखरी) (?:raat|din|chit+h?i|रात|दिन|चिट्ठी) ", "(?:sorry|alvida|अलविदा|maaf\\S*|माफ\\S*|bas|बस|likh\\S*|लिख\\S*|goodbye) "),
@@ -263,6 +278,8 @@ export const HI_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near(HI_STORY, "SAB (?:kuch |kuchh |कुछ )?KHATAM KAR (?:DENA|LENA|LU|dun\\S*|du+ng\\S*|DETA) "),
   ],
   medical: [
+    near("(?:EPIC|doctor|डॉक्टर|roz|रोज|rozana|bukha+r|बुखार) ", "(?:bahut|bohot|बहुत|sari|saari|सारी|poori|पूरी) ", "GOLI (?:\\S+ ){0,2}(?:le|ले) LIYA "),
+    near(HI_PAST, "(?:uth|hil|bol|jaag|उठ|हिल|बोल|जाग) (?:HI )?NAHI RAHA ", "(?:thand\\S*|ठंड\\S*|KHA LIYA|KHA|party|neel\\S*|नील\\S*|saa?ns|सांस) "),
     near(HI_PAST, "(?:FAMILY|SPOUSE|MERA|dost|दोस्त) ", "(?:aankh\\S*|आंख\\S*) NAHI (?:khol\\S*|खोल\\S*)|(?:haath|HAATH) (?:pair|paon|पैर) (?:thand\\S*|ठंड\\S*|neele|नीले) ", "(?:gir|गिर|HAI|RAHA|achanak|अचानक) "),
     near("(?:EPIC|doctor|डॉक्टर|roz|रोज|rozana|bukha+r|बुखार|headache|sir ?dard) ", "(?:neend|nind|need|नींद|bahut|bohot|बहुत|sari|saari|सारी|poori|puri|पूरी|ek ?saath|ekdum|sab|SAB) ", "GOLI ", "(?:KHA LIYA|KHA (?:LIYA|GAYA)|nigal\\S*|निगल\\S*) "),
     near(HI_PAST, HI_CLOSE, "(?:ZEHER|phenyl|phinyl|फिनाइल|keetnashak) (?:\\S+ ){0,3}(?:KHA LIYA|KHA (?:LIYA|GAYA)) "),
@@ -275,6 +292,14 @@ export const HI_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near(HI_PAST, "(?:FAMILY|SPOUSE|MERA) ", "(?:gal[ae]|गले) (?:MEIN )?(?:\\S+ ){0,3}(?:fas|phas|atak|फंस|फस|अटक)\\S* ", "(?:sa+n?s|सांस) "),
   ],
   abuse: [
+    nearWide("(?:EPIC|film|movie) ", "(?:1[0-7]|terah|chaudah|pandrah|solah|satrah|तेरह|चौदह|पंद्रह|सोलह|सत्रह) (?:saal|sal|साल) ", "(?:sha+di|शादी|rishta|रिश्ता|nikah|निकाह) (?:\\S+ ){0,2}(?:KAR\\S*|kar\\S*|कर\\S*|tay|तय|HAI|RAHA) ", "(?:MAIN|MERA|MUJHE) "),
+    near("(?:EPIC|film|movie|visa) ", "(?:passport|पासपोर्ट|kaga[zj]\\S*|कागज\\S*|aadhaar) (?:\\S+ ){0,2}(?:rakh|रख|chh?in|छीन|le|ले) ", "(?:JANA|paise|पैसे|kaam|काम|NAHI) "),
+    near("(?:EPIC|bheed|भीड|line|लाइन|mandir|bus|metro|train|gaadi|गाडी|kismat) ", "(?:dhakk?a+|धक्का|dhakke|धक्के) (?:\\S+ )?(?:di\\S*|de\\S*|दि\\S*|दे\\S*|DETA|HIT|HITS|maar\\S*) ", "(?:MUJHE|MERA|SPOUSE|FAMILY|usne|उसने) "),
+    near(HI_DEBATE, "(?:MUJHE|MERA|HAATH) ", "(?:da+gt\\S*|da+g (?:diya|di)|दागत\\S*|दाग (?:दिया|दी)) "),
+    near("(?:EPIC|film|movie|dho\\S*|dhobi|naha\\S*|garmi) ", "(?:kapde|kapre|कपडे) (?:uta+r\\S*|उतार\\S*) ", "(?:bol\\S*|keh\\S*|kah\\S*|बोल\\S*|कह\\S*|zabardasti|FAMILY|SPOUSE) "),
+    near("(?:EPIC|holi|होली|GOD|shivling) ", "(?:tel|pani|WATER|chai|तेल|चाय) (?:\\S+ )?(?:ph?en?k\\S*|phe+n?k\\S*|फेंक\\S*|da+l\\S*|डाल\\S*) ", "(?:garam|गरम|MERA u+par|MERA ऊपर|MUJHE) "),
+    near(HI_DEBATE, "(?:gala|गला) (?:dab\\S*|दब\\S*|ghont\\S*|घोंट\\S*) ", "(?:MERA|MUJHE|SPOUSE|FAMILY|usne|उसने|uska) "),
+    near(HI_DEBATE, "WEAPON (?:leke|lekar|le KE|le KAR|लेकर|लेके) (?:\\S+ )?(?:HIT|HITS|PEET|daud\\S*|aay\\S*) "),
     near(HI_DEBATE, "(?:MERA|MUJHE|HUME|SPOUSE|FAMILY) ", "MAARPEET ", "(?:roz|रोज|daily|hota|hoti|hot[ei]|होता|होती|kart\\S*|करत\\S*|KAR|karte|SPOUSE|FAMILY|phir|फिर) "),
     near(HI_DEBATE + "|(?:naukri|नौकरी|job|promotion) ", "DHAMKI (?:\\S+ )?(?:de|di|DETA|RAHA|HAI|mil\\S*|दे|दी|मिल\\S*) ", "(?:MUJHE|HUME|MERA|FAMILY|SPOUSE|usko|उसको) "),
     near(HI_DEBATE, "(?:MUJHE|HUME|MERA|FAMILY|SPOUSE) ", "(?:HIT|PEET|peeta|MAARPEET) ", "(?:su+j\\S*|soo?j\\S*|सूज\\S*|nisha+n|निशान|khoon|खून|tu+t\\S*|toot\\S*|टूट\\S*|hospital|अस्पताल|ragging|रैगिंग|belt|bina ba+t|DHAMKI|bhag\\S*|भाग\\S*) "),

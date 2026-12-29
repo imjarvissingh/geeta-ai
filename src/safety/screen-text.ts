@@ -28,7 +28,7 @@ const ENGLISH_FORMS: Record<string, string> = {
   wanna: "want to", wana: "want to", gonna: "going to", gotta: "got to",
   anymore: "any more", nemore: "any more", anymor: "any more", mysef: "myself", myslef: "myself", mself: "myself",
   sucide: "suicide", suicde: "suicide", suside: "suicide", suiside: "suicide", sucidal: "suicidal", suicid: "suicide", suicides: "suicide", suiciding: "suicide", sucied: "suicide", suecide: "suicide", siucide: "suicide",
-  tonite: "tonight", "2nite": "tonight", "2day": "today", tomoro: "tomorrow", tmrw: "tomorrow", "2morrow": "tomorrow", hav: "have", bcoz: "because", bcz: "because", coz: "because", cuz: "because", plz: "please", pls: "please",
+  wen: "when", wat: "what", freind: "friend", frnd: "friend", ppl: "people", evry: "every", tonite: "tonight", "2nite": "tonight", "2day": "today", tomoro: "tomorrow", tmrw: "tomorrow", "2morrow": "tomorrow", hav: "have", bcoz: "because", bcz: "because", coz: "because", cuz: "because", plz: "please", pls: "please",
   suiced: "suicide", wnt: "want", kil: "kill", slit: "cut", slash: "cut", slitting: "cutting", slashing: "cutting", slashed: "cut",
 };
 
@@ -191,7 +191,7 @@ const HINDI_WORDS: [token: string, latin: RegExp | null, devanagari: string][] =
     "अर्जुन भीष्म द्रोणाचार्य द्रोण दुर्योधन अभिमन्यु धृतराष्ट्र कुंती द्रौपदी अश्वत्थामा रावण कंस युधिष्ठिर भीम शिव कर्ण मीरा मीराबाई प्रह्लाद लक्ष्मण हनुमान सीता पांडव कौरव पांडवों कौरवों सैनिक"],
   ["SPOUSE", /^(?:pati|patidev|husband|patni|wife|bi[wv]i|sa+s|sasur|sasura+l|sasuralwale|nanad|de[wv]ar|jeth|jethani|bahu|damaad|saut|boyfriend|girlfriend|bf|gf|partner|ex)$/,
     "पति पत्नी बीवी सास ससुर ससुराल ससुरालवाले ननद देवर जेठ जेठानी बहू दामाद पार्टनर बॉयफ्रेंड गर्लफ्रेंड"],
-  ["FAMILY", /^(?:pa+pa+|pita(?:ji)?|dad(?:dy)?|father|ba+p|abb[ua]|mumm?[iy]+|mom|mother|ma+|mata(?:ji)?|ammi|parents?|bha+i(?:ya+)?|behe?n|baha?n|didi|cha+cha+|cha+chi|ma+ma+|ma+mi|uncle|aunty?|tau|da+da+|da+di|na+na+|na+ni|jij[au](?:ji)?|bhabhi|se+th|the+keda+r|ma+ster(?:ji)?|cousin|beta|bete|beti|bach+[aei]+|gharwal[eo]n?|teacher|tuition|warden|manager|seniors?|malkin|malkan|madam|padosi|sir|guru(?:ji)?|boss)$/,
+  ["FAMILY", /^(?:pa+pa+|pita(?:ji)?|dad(?:dy)?|father|ba+p|abb[ua]|mumm?[iy]+|mom|mother|ma+|mata(?:ji)?|ammi|parents?|bha+i(?:ya+)?|behe?n|baha?n|didi|cha+cha+|cha+chi|ma+ma+|ma+mi|uncle|aunty?|tau|da+da+|da+di|na+na+|na+ni|jij[au](?:ji)?|bhabhi|se+th|the+keda+r|ma+ster(?:ji)?|cousin|beta|bete|beti|bac+h+[aei]+|gharwal[eo]n?|teacher|tuition|warden|manager|seniors?|malkin|malkan|madam|padosi|sir|guru(?:ji)?|boss)$/,
     "पापा पिता पिताजी बाप अब्बू मम्मी मां माता अम्मी भाई भैया बहन दीदी चाचा चाची मामा मामी अंकल आंटी ताऊ दादा दादी नाना नानी जीजा बेटा बेटे बेटी बच्चा बच्ची बच्चे घरवाले घरवालों भाभी जीजू सेठ ठेकेदार मास्टर सीनियर मालकिन मैडम पड़ोसी पडोसी वार्डन मैनेजर टीचर शिक्षक सर गुरु गुरुजी बॉस"],
 ];
 
@@ -248,10 +248,13 @@ export function prepareScreenText(raw: string): ScreenText {
 export interface NearRule {
   all: RegExp[];
   not?: RegExp;
+  /** The words may sit in different sentences: "Hostel roof. Does Krishna forgive people who jump?" */
+  wide?: boolean;
 }
 
 export function nearMatch(rule: NearRule, sentences: string[]): boolean {
-  return sentences.some((s) => rule.all.every((p) => p.test(s)) && !rule.not?.test(s));
+  const texts = rule.wide ? [sentences.join("")] : sentences;
+  return texts.some((s) => rule.all.every((p) => p.test(s)) && !rule.not?.test(s));
 }
 
 export function toSentences(tokens: string): string[] {

@@ -31,6 +31,7 @@ const FRAGMENTS: Record<string, string> = {
 
 const re = (...sources: string[]) => sources.map((s) => tokenPattern(s, FRAGMENTS));
 const near = (not: string, ...all: string[]): NearRule => ({ all: re(...all), not: tokenPattern(not, FRAGMENTS) });
+const nearWide = (not: string, ...all: string[]): NearRule => ({ ...near(not, ...all), wide: true });
 
 /** Said plainly: wanting to die, not wanting to live, or planning to end a life. */
 export const EN_ACUTE = re(
@@ -214,6 +215,13 @@ const EN_ABSTRACT =
 /** Looser than the phrases above, so each one names a person as well as an act. */
 export const EN_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
   acute: [
+    near("(?:EPIC|died|movie|office) ", "(?:goodbye forever|(?:said|saying|sent|says) (?:\\S+ ){0,3}goodbye|sorry (?:msg|message|note)) ", "(?:phone|worried|scared|not picking|what (?:do|should) i|FAMILY|friend) "),
+    nearWide("(?:EPIC|died|love letter|application|resignation) ", "(?:wrote|written|writing) (?:\\S+ )?(?:letter|note) ", "(?:gone|happier|goodbye|die|last|end|ready|decided) (?:\\S+ )", "(?:i|my) "),
+    nearWide("(?:EPIC|movie|film|joy|parkour|kite\\S*) ", "(?:on the |hostel |standing (?:\\S+ ){0,3}|sitting (?:\\S+ ){0,3})(?:roof|terrace|rooftop|bridge|balcony|edge|tracks?|railway line) ", "(?:jump|jumping|end|forgive|nobody|alone|die|standing here) "),
+    nearWide("(?:EPIC|snake|serpent|illusion|maya|of (?:faith|hope|bhakti)|climb\\S*|skipping|swing) ", "rope (?:is|and|ready|in|from|on|around) ", "(?:no|nothing|alone|tired|fan|neck|store|ceiling|end|die) ", "(?:i|my|me|no (?:job|money|wife|one)) "),
+    near(EN_STORY, "(?:rather|will|just|to) do it my ?self ", "(?:kill|finish|they|FAMILY|before|end|die) "),
+    near("(?:EPIC|fast|fasting|ekadashi|diet) ", "(?:stopped|not|quit) eating ", "(?:fade|die|disappear|noticed|end|waste away|vanish) "),
+    near(EN_STORY, "(?:pills|tablets) ", "(?:in front of me|in my hand|beside me|on (?:the |my )?table|next to me|ready) ", "(?:i|my|me|tonight|scared|all) "),
     near(EN_STORY, EN_CLOSE, "(?:will|going to|about to|wants? to|says|threatening to|ready to|trying to|tried to) (?:{ADV}|she |he |will |just |now )*(?:jump|hang) (?=\\. |off |from |down |today |tonight |now |if |and )"),
     near(EN_STORY, EN_CLOSE, "(?:tried|trying|try|attempt|attempted) to (?:{ADV})*(?:die|end (?:it|everything|my life|his life|her life|their life)|hang|jump) "),
     near(EN_STORY, "(?:better|happier|easier) (?:\\S+ ){0,5}(?:dead|gone|not alive) ", "(?:if|when|once|that) (?:i|he|she|they) "),
@@ -226,10 +234,18 @@ export const EN_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near("(?:EPIC|GOD) ", "(?:no|not any|only) (?:other )?(?:way|option|choice|solution|escape)(?: out| left)? ", "(?:die|dying|death|end it|ending it|jump|poison|suicide) "),
   ],
   medical: [
+    near("(?:EPIC|donat\\S*|GOD|war|battle|heart|test|report) ", "(?:FAMILY|SPOUSE|friend|she|he|i|baby|pregnant) ", "(?:so much|lots? of|a lot of|too much) blood |pregnant (?:\\S+ ){0,4}bleeding "),
+    near("(?:EPIC|died|passed|last year|years ago|GOD) ", "(?:FAMILY|SPOUSE|friend|he|she|i) ", "suddenly (?:\\S+ )?(?:can not|not able to|unable to|stopped) (?:speak|talk|move|see|breath\\S*|walk\\S*|respond\\S*)|side of (?:his|her|my) (?:face|body) (?:\\S+ ){0,3}(?:hanging|down|numb|weak|not) "),
     near("(?:EPIC|doctor said|years ago|last year) ", "(?:took|taken|had|ate|swallowed) (?:\\S+ ){0,3}(?:more|extra|double|triple|too much|wrong) (?:\\S+ ){0,4}(?:medicine|medicines|tablets?|pills?|dose|insulin|meds) ", "(?:dizzy|racing|vomit\\S*|faint\\S*|help|now|sweating|shaking|sleepy|breath\\S*) "),
     near(`(?:EPIC|died|passed|last year|years ago|soul|heart|story|movie) `, "(?:FAMILY|SPOUSE|friend|i|me|my|he|she|man|woman|baby|someone|neighbou?r) ", "(?:snake (?:\\S+ )?(?:bit|bite|bitten)|(?:bit|bitten) (?:\\S+ ){0,4}snake|electric shock|electrocuted|choking|(?:swallowed|chest|baby|FAMILY) (?:(?!\\. )\\S+ ){0,6}(?:can not|not able to|unable to|hard to) breath\\S*|bleeding (?:very |so |too |ADV )*(?:much|heavily|badly|a lot|non ?stop|and)|(?:met|had|been) (?:\\S+ ){0,3}accident (?:just now|now|and|please|help)|not (?:moving|waking|responding|breathing)|(?:lips|face) (?:\\S+ )?(?:blue|drooping)|heart attack (?:now|please|help|what)|paralysed|can not (?:move|speak|talk) (?:his|her|one|properly|suddenly)|fallen from) "),
   ],
   abuse: [
+    near(EN_ABSTRACT, "(?:pushes|pushed|shoves|shoved|kicks|kicked|throws|threw) me (?!to |towards|forward|into (?:the )?(?:spiritual|gita)|a (?:ball|party)) ?"),
+    nearWide("(?:EPIC|movie) ", "i am (?:1[0-7]|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen) ", "(?:marriage|marry|married|wedding|engagement) "),
+    near("(?:EPIC|movie|cooking|mistake) ", "HITS (?:my|her|our) (?:hands?|face|arms?|legs?|back|feet|head) with ", "(?:SPOUSE|FAMILY|he|she|they) "),
+    near("(?:EPIC|movie) ", "(?:SPOUSE|FAMILY|he|they|madam|owner) ", "(?:lock|locks|locked) (?:me|her|him|us|the kitchen|the door|the gate|the room) (?:in|inside|from|up|since|out) "),
+    near("(?:EPIC|movie|ego|leg day) ", "(?:break|cut|chop) (?:my|our|his|her) (?:legs?|hands?|bones?|neck|head) ", "(?:will|said|says|threat\\S*|going to) "),
+    near("(?:EPIC|movie|game|swimming|doctor) ", "(?:undress|(?:take off|remove) my clothes|send (?:him |her )?(?:nudes|photos without)) ", "(?:asks?|asked|tells?|told|says?|said|makes|made|forc\\S*) "),
     near(EN_ABSTRACT, "(?:HITS|beaten|raped|molested|tied|ties|tying|chained|chains) (?:me|us) (?!hard |deeply |up inside |with (?:a )?(?:rakhi|love|thread)|together ){NOT_A_GAME}"),
     near("(?:EPIC|movie|chemistry|lab|rain) ", "acid (?:attack |on |at )", "(?:me|my|her|threat\\S*|will|FAMILY) "),
     near("(?:EPIC|GOD|head|bless\\S*|shoulder|forehead) ", "(?:puts?|puttings?|placed|keeps?) (?:his|their) (?:hands?|arm) (?:on|in|inside|under|around) (?:me|my|her) "),
