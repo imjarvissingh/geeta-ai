@@ -1,6 +1,7 @@
 // The "This Hindi looks wrong" button: what is stored, what is refused, and what happens without its table.
 import { describe, expect, it } from "vitest";
 import { makeApp } from "../support/app.js";
+import { HealthRepository } from "../../src/data/health-repo.js";
 import { withinAddressLimit } from "../../src/worker/live-config.js";
 
 const REPORT = { v: 1, verse_id: "V0094", lang: "hi" };
@@ -56,6 +57,18 @@ describe("POST /api/verses/report", () => {
     await withinAddressLimit(req, limiter);
     await withinAddressLimit(req, limiter, "report");
     expect(keys).toEqual(["203.0.113.7", "report:203.0.113.7"]);
+  });
+
+  it("counts a failed report as \"other\", without the verse", async () => {
+    const { post, deps, opsDb, opsRaw } = await makeApp();
+    deps.health = new HealthRepository(opsDb);
+    expect((await post("/api/verses/report", REPORT)).status).toBe(204);
+    expect(opsRaw.prepare("SELECT count(*) AS n FROM failure_counts").get()!.n).toBe(0);
+    opsRaw.exec("DROP TABLE hindi_reports");
+    expect((await post("/api/verses/report", REPORT)).status).toBe(503);
+    const rows = opsRaw.prepare("SELECT route, reason, provider_code, n FROM failure_counts").all().map((r) => ({ ...r }));
+    expect(rows).toEqual([{ route: "other", reason: "UNAVAILABLE", provider_code: "", n: 1 }]);
+    expect(opsRaw.prepare("SELECT count(*) AS n FROM daily_counts").get()!.n).toBe(0);
   });
 
   it("says it could not be saved when the table is not there, and leaves the rest working", async () => {

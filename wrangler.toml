@@ -34,6 +34,13 @@ MODEL_REASONING_BILLING = "none"
 TURNSTILE_SITE_KEY = "0x4AAAAAAHEMfN7IaocXER2W"
 GUIDED_POOL_DAILY_NEURONS = "8000"
 SAFETY_POOL_DAILY_NEURONS = "1000"
+ALERT_FROM = "geeta-ai@voidjarvis.workers.dev"
+
+# Warning email to the owner when answers stop. The recipient is the Worker secret ALERT_TO, never this public file.
+# It must first be verified in Cloudflare as a destination address (docs/RUNBOOK.md, Answer warnings).
+[[send_email]]
+name = "ALERT_EMAIL"
+allowed_sender_addresses = ["geeta-ai@voidjarvis.workers.dev"]
 
 [[d1_databases]]
 binding = "CORPUS_DB"
@@ -65,5 +72,5 @@ namespace_id = "4701"
   period = 60
 
 [triggers]
-# Hourly abandoned reservation settlement; daily ledger reconciliation & 30-day cleanup
+# Hourly: settle abandoned reservations, check that people get answers, delete old rows. The daily run does the same
 crons = ["0 * * * *", "15 0 * * *"]

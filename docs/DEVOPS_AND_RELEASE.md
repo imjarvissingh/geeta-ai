@@ -64,4 +64,4 @@ Checks pass, evaluation and reviews recorded, owner approval, database backup, m
 
 ## Operations
 
-Metrics are counts, durations and codes. Scheduled jobs settle abandoned reservations hourly, and close and delete ledger rows daily. Alerts fire on any budget discrepancy and on ledger rows left unclosed for 30 days. A switch disables generation while keeping browsing and support. Alerts inform people and are not spending limits.
+Metrics are counts, durations and codes. Scheduled jobs settle abandoned reservations hourly, check whether people are getting answers, and delete rows past their retention. An email goes to the owner when answers stop; see [RUNBOOK](RUNBOOK.md#answer-warnings). A budget discrepancy stops answers, so it raises that warning too. Closing ledger rows daily, and an alert on rows left unclosed for 30 days, are specified but not built. A switch disables generation while keeping browsing and support. Alerts inform people and are not spending limits.

@@ -200,6 +200,18 @@ Proposed responsive web first; native app later. Pending audience research.
 - Evidence: [CORPUS_SOURCE_REGISTRY](CORPUS_SOURCE_REGISTRY.md), [HINDI_REVIEW](HINDI_REVIEW.md), `tests/unit/hindi-meanings.test.ts`.
 - Review trigger: the Gita reader's findings, or a cleared Hindi edition.
 
+## ADR-025: Daily totals and an emailed warning when answers stop
+
+- Date / status / owner: 2026-12-29 / `CONDITIONAL`, proposed for the owner's review / operations
+- Context: from launch, live AI answers were always withheld and nobody noticed. The Worker had an allow-listed logger, but nothing was connected to it.
+- Alternatives: connect the logger and write a line per request (rejected, the platform may attach request details such as an address to a log line, and some requests are about a crisis); Workers Analytics Engine (another binding, sampled); Workers Issues or invocation logs (off under ADR-019); a public health field with an outside monitor (needs another account or a public notice); a GitHub issue (public).
+- Decision: count how requests end as daily totals, and failure codes by hour, in the operations database. An hourly job judges the last 20 results and emails the owner through Cloudflare's own `send_email` binding. Chat requests still write no log line. Only the scheduled job logs.
+- Consequences: about three more database writes per question. No record of a single request, so a fault is traced by code and hour. No warning if the Worker itself is down or while nobody asks. The owner must verify one email address in Cloudflare.
+- Evidence: local tests; a local run of the Worker entry with the reply formats seen live, where three rejected answers produced the warning; Cloudflare Email Service documentation checked 2026-12-29. Not run on the deployed platform.
+- Supersedes: none. ADR-019 stands.
+- Condition: the deploy check in [RUNBOOK](RUNBOOK.md#answer-warnings). Review trigger: a wish to store anything per request, or false warnings.
+- Numbering: the five numbers after ADR-019 are used on unmerged branches and are skipped here.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

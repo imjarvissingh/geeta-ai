@@ -19,12 +19,46 @@ import {
   verifySessionCookie,
 } from "./security.js";
 import { handleChatRequest, type ChatRuntimeDeps } from "./chat-orchestrator.js";
+import { ChatTally, failureRoute } from "./chat-tally.js";
+import type { HealthRepository } from "../data/health-repo.js";
 
 export interface RouterDeps extends ChatRuntimeDeps {
   serveStatic?: (request: Request) => Promise<Response | null>;
+  /** Daily totals and failure codes (ADR-025). Left out, nothing is counted. */
+  health?: HealthRepository;
 }
 
+/** Route the request, then count how it ended. An unexpected error becomes a plain 503 and a code. */
+
 export async function routeRequest(request: Request, deps: RouterDeps): Promise<Response> {
+  const path = new URL(request.url).pathname;
+  const tally = deps.health ? new ChatTally(deps.health, deps.nowMs ?? Date.now, deps.waitUntil) : undefined;
+  let res: Response;
+  let code: string | undefined;
+  try {
+    res = await handleRoute(request, tally ? { ...deps, tally } : deps);
+    // Error bodies are ours and hold a fixed code. Nothing else is read.
+    if (tally && res.status >= 400 && path.startsWith("/api/")) {
+      code = ((await res.clone().json().catch(() => null)) as { error?: { code?: string } } | null)?.error?.code;
+    }
+  } catch {
+    code = "UNHANDLED";
+    res = jsonErrorResponse({
+      status: 503,
+      code: "UNAVAILABLE",
+      message: "Service is temporarily unavailable.",
+      requestId: generateRequestId(),
+      ...(path === "/api/chat" ? { includeChatSafety: { safety: "SAFETY_UNAVAILABLE" as const } } : {}),
+    });
+  }
+  if (tally && !tally.streaming) {
+    if (path === "/api/chat" && request.method === "POST") await tally.finishWhole(res.status, code);
+    else if (res.status >= 500) await tally.otherFailure(failureRoute(path), code ?? "UNAVAILABLE");
+  }
+  return res;
+}
+
+async function handleRoute(request: Request, deps: RouterDeps): Promise<Response> {
   const requestId = generateRequestId();
   const url = new URL(request.url);
   const path = url.pathname;
