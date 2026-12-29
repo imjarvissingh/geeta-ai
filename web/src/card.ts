@@ -41,7 +41,7 @@ function fit(ctx: CanvasRenderingContext2D, parts: string[], font: (px: number) 
 
 function picture(name: PaintingName): Promise<HTMLImageElement> {
   const img = el("img");
-  img.src = `/art/${name}-1170.webp`;
+  img.src = `/art/${name}-${PAINTINGS[name].widths[2]}.webp`;
   return img.decode().then(() => img);
 }
 
@@ -66,7 +66,7 @@ export async function drawCard(bundle: VerseBundle, painting: PaintingName): Pro
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("No canvas");
-  ctx.fillStyle = painting === "flute" ? PAINTINGS.flute.edge : PANEL[painting];
+  ctx.fillStyle = PAINTINGS[painting].wall;
   ctx.fillRect(0, 0, W, ART);
   const at = place(painting, false, W, ART);
   ctx.drawImage(img, at.left, at.top, at.width, at.width * PAINTINGS[painting].tall);
@@ -127,7 +127,7 @@ export function renderCardMaker(home: HTMLElement, bundle: VerseBundle, first: P
     const b = el("button", "art-choice");
     b.type = "button";
     const small = el("img");
-    small.src = `/art/${name}-480.webp`;
+    small.src = `/art/${name}-${PAINTINGS[name].widths[0]}.webp`;
     small.alt = PAINTINGS[name].title[reading.lang];
     small.loading = "lazy";
     b.appendChild(small);

@@ -8,7 +8,7 @@ import {
 import { add, button, el, link } from "./dom.js";
 
 const LOAD_FAILED = "हिन्दी अर्थ अभी खुल नहीं सका। इंटरनेट देखकर दोबारा कोशिश कीजिए।";
-const NOT_CHECKED = "। इसकी जाँच अभी किसी विद्वान ने नहीं की है।";
+const NOT_CHECKED = "\u00a0। इसकी जाँच अभी किसी विद्वान ने नहीं की है।";
 const REPORT_BUTTON = "यह हिन्दी गलत लगती है";
 const REPORT_SENDING = "भेज रहे हैं…";
 const REPORT_THANKS = "धन्यवाद। आपने बताया कि यह हिन्दी गलत लगती है, और हमने इसे दर्ज कर लिया है।";

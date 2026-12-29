@@ -34,7 +34,7 @@ export const COPY = {
   sending: { en: "Asking…", hi: "पूछ रहे हैं…", hinglish: "Pooch rahe hain…" },
   aiLine: {
     en: "Geeta AI. An AI writes the answers, from the Gita. It is not Krishna himself.",
-    hi: "गीता AI। जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं।",
+    hi: "गीता AI में जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं।",
     hinglish: "Geeta AI. Jawab AI likhta hai, Gita ke aadhar par. Ye swayam Shri Krishna nahi hain.",
   },
   noFear: {
@@ -297,7 +297,8 @@ export const COPY = {
 export type CopyKey = keyof typeof COPY;
 
 export function say(key: CopyKey, lang: LangCode): string {
-  return COPY[key][lang];
+  // A danda right after a Latin letter or a number reads as another letter, so it gets a little room.
+  return COPY[key][lang].replace(/([A-Za-z0-9])।/g, "$1\u00a0।");
 }
 
 /** The speakers of the Gita, as each language writes them. */

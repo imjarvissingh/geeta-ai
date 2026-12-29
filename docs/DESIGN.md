@@ -21,7 +21,7 @@ Four paintings from The Cleveland Museum of Art, all in the public domain, made 
 
 - They take turns by the day, and the verse for today and the reading list show the next ones. Settings can keep one. The page does not promise a new painting, because there are four.
 - **Krishna is always whole.** `place()` in `web/src/art.ts` holds each painting by what must stay in view. A test tries it on some 4,600 screen shapes, with the slow drift added.
-- They are cropped inside their borders and made smaller. They are never redrawn, recoloured or extended, and no words go on them.
+- They are cropped and made smaller. They are never redrawn or recoloured, and no words go on them. On a low screen a painting's own side border shows, and past that the plain colour of the border.
 - No AI pictures of Krishna, ever.
 
 Each painting gives the panel its colour: the ocean's dark brown, Krishna's own blue beside the red of the flute painting, the storm cloud, the green-black of the Govardhan border.
