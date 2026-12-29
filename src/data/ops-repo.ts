@@ -249,6 +249,17 @@ export class OperationsRepository {
     return res.changes;
   }
 
+  /** Session rows hold a hash and an hour. They go once that hour is 24 hours old. */
+  async deleteOldSessions(cutoffSec: number): Promise<number> {
+    const res = await this.db.run("DELETE FROM session_counters WHERE window_start <= ?", [cutoffSec]);
+    return res.changes;
+  }
+
+  async deleteOldFeedback(beforeDayUtc: string): Promise<number> {
+    const res = await this.db.run("DELETE FROM anonymous_feedback WHERE day_utc < ?", [beforeDayUtc]);
+    return res.changes;
+  }
+
   async getReservation(id: string): Promise<BudgetReservationRow | null> {
     return this.db.first<BudgetReservationRow>(
       "SELECT id, day_utc, pool, reserved, used, reported, state, discrepancy, created_at, settled_at FROM budget_reservations WHERE id = ?",

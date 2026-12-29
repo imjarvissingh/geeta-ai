@@ -3,12 +3,15 @@
 import { D1SqlAdapter } from "../data/sqlite-adapter.js";
 import { CorpusRepository } from "../data/corpus-repo.js";
 import { OperationsRepository } from "../data/ops-repo.js";
+import { HealthRepository } from "../data/health-repo.js";
 import { CloudflareVectorizeAdapter, LocalMockVectorIndex } from "../retrieval/vector-port.js";
 import { CloudflareWorkersAIProvider, MockAIProvider } from "../ai/provider-port.js";
 import { MILLI_NEURONS_PER_NEURON } from "../shared/constants.js";
 import type { ReasoningBillingMode } from "../ai/pricing.js";
 import { LocalMockTurnstileVerifier, type TurnstileVerifier } from "./chat-orchestrator.js";
 import { routeRequest } from "./router.js";
+import { runScheduledJobs } from "./scheduled.js";
+import type { AlertEmailBinding } from "./answer-alerts.js";
 
 export interface WorkerEnv {
   CORPUS_DB: D1Database;
@@ -28,6 +31,10 @@ export interface WorkerEnv {
   SESSION_SIGNING_SECRET?: string;
   SESSION_SECRET?: string;
   TURNSTILE_SECRET_KEY?: string;
+  /** Cloudflare send_email binding, sender and the owner's verified address (RUNBOOK.md, Answer warnings). */
+  ALERT_EMAIL?: AlertEmailBinding;
+  ALERT_FROM?: string;
+  ALERT_TO?: string;
 }
 
 class CloudflareTurnstileVerifier implements TurnstileVerifier {
@@ -75,6 +82,7 @@ export default {
     return routeRequest(request, {
       corpus,
       ops,
+      health: new HealthRepository(new D1SqlAdapter(env.OPS_DB)),
       ai,
       vectorIndex,
       turnstile,
@@ -103,11 +111,14 @@ export default {
   },
 
   async scheduled(_controller: ScheduledController, env: WorkerEnv): Promise<void> {
-    const ops = new OperationsRepository(new D1SqlAdapter(env.OPS_DB));
-    const nowSec = Math.floor(Date.now() / 1000);
-    // Settle abandoned reservations older than 5 minutes at full reserved amount
-    await ops.settleAbandoned(nowSec - 300, nowSec);
-    // Delete reconciled ledger rows older than 30 days
-    await ops.cleanupOldReconciled(nowSec - 30 * 86400);
+    const db = new D1SqlAdapter(env.OPS_DB);
+    await runScheduledJobs({
+      ops: new OperationsRepository(db),
+      health: new HealthRepository(db),
+      settings: { binding: env.ALERT_EMAIL, from: env.ALERT_FROM, to: env.ALERT_TO },
+      nowSec: Math.floor(Date.now() / 1000),
+      // Written only from scheduled runs, so no visitor's request is attached to a log line.
+      log: (entry) => console.log(JSON.stringify(entry)),
+    });
   },
 };
