@@ -28,13 +28,11 @@ function collectPassages(bundles: VerseBundle[]): Map<string, PassageRecord> {
 }
 
 function extractQuotedSpans(text: string): string[] {
-  const spans: string[] = [];
-  const doubleRe = /"([^"]{10,})"/g;
-  const singleRe = /'([^']{12,})'/g;
-  let m: RegExpExecArray | null;
-  while ((m = doubleRe.exec(text)) !== null) spans.push(m[1]!.trim());
-  while ((m = singleRe.exec(text)) !== null) spans.push(m[1]!.trim());
-  return spans;
+  // Pair every mark before dropping short quotes, or the words between two quotes are taken for one.
+  const double = [...text.matchAll(/"([^"]*)"/g)].map((m) => m[1]!.trim()).filter((q) => q.length >= 10);
+  // An apostrophe inside a word is no quotation mark: "don't hold what isn't yours".
+  const single = [...text.matchAll(/(?<![\p{L}\p{M}\p{N}])'([^']*(?:(?<=\p{L})'(?=\p{L})[^']*)*)'(?!\p{L})/gu)].map((m) => m[1]!.trim()).filter((q) => q.length >= 12);
+  return [...double, ...single];
 }
 
 const TRANSLATOR_NAMES = ["besant", "telang"];
