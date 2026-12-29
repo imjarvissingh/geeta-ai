@@ -92,19 +92,57 @@ describe("Deployed Worker with something missing", () => {
     expect(res.status).toBe(200);
     expect((await readEvents(res)).at(-1)?.data.outcome).toBe("complete");
     expect(keys).toEqual(["203.0.113.9"]);
+    // Counted for the day under a code, never under the address itself (ADR-029).
+    const { results } = await env.OPS_DB.prepare("SELECT session_hash, attempts FROM session_counters").bind().all();
+    expect(results.filter((r) => /^day:[0-9a-f]{32}$/.test(String(r.session_hash)))).toEqual([expect.objectContaining({ attempts: 1 })]);
+    expect(JSON.stringify(results)).not.toContain("203.0.113");
+  });
+});
+
+describe("Health answer", () => {
+  const health = async (env: WorkerEnv) => (await worker.fetch(new Request(`${ORIGIN}/api/health`), env, ctx)).json();
+
+  it("says chat is paused when the operations database lacks a table chat writes to", async () => {
+    const env = await liveEnv();
+    expect(await health(env)).toEqual({ v: 1, status: "ok", chat: "available" });
+    for (const table of ["session_counters", "budget_reservations"]) {
+      const broken = await liveEnv();
+      await broken.OPS_DB.prepare(`DROP TABLE ${table}`).bind().run();
+      expect(await health(broken)).toEqual({ v: 1, status: "degraded", chat: "paused" });
+    }
+  });
+
+  it("says chat is paused while a cost dispute is open", async () => {
+    const env = await liveEnv();
+    await env.OPS_DB.prepare(
+      "INSERT INTO budget_reservations (id, day_utc, pool, reserved, used, state, discrepancy, created_at) VALUES ('d', '2026-12-01', 'guided', 1, 2, 'SETTLED_CONFIRMED', 1, 0)"
+    ).bind().run();
+    expect(await health(env)).toEqual({ v: 1, status: "ok", chat: "paused" });
+  });
+});
+
+describe("Search by meaning", () => {
+  it("counts a missing index as a fault instead of searching an empty one", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({ success: true, hostname: "geeta.local" }));
+    const env = await liveEnv({ VECTOR_INDEX: undefined });
+    const events = await readEvents(await send(env, "How do I stay calm at work?"));
+    expect(events.filter((e) => e.event === "warning").map((e) => e.data.code)).toContain("LEXICAL_ONLY");
   });
 });
 
 describe("Human check", () => {
   const verifier = new CloudflareTurnstileVerifier("k", "geeta.local", 30);
   it.each([
-    [{ success: true, hostname: "geeta.local" }, true],
-    [{ success: true, hostname: "elsewhere.example" }, false],
-    [{ success: true }, false],
-    [{ success: false, hostname: "geeta.local" }, false],
-  ])("reads %j as %s", async (reply, ok) => {
+    [{ success: true, hostname: "geeta.local" }, { ok: true }],
+    [{ success: true, hostname: "elsewhere.example" }, { ok: false, code: "OTHER_ADDRESS" }],
+    [{ success: true }, { ok: false, code: "OTHER_ADDRESS" }],
+    [{ success: false, "error-codes": ["timeout-or-duplicate"] }, { ok: false, code: "TIMEOUT_OR_DUPLICATE" }],
+    [{ success: false, "error-codes": ["invalid-input-secret"] }, { ok: false, code: "INVALID_INPUT_SECRET" }],
+    [{ success: false, "error-codes": ["something about a person"] }, { ok: false, code: "NO_CODE" }],
+    [{ success: false, hostname: "geeta.local" }, { ok: false, code: "NO_CODE" }],
+  ])("reads %j as %j", async (reply, check) => {
     vi.stubGlobal("fetch", async () => Response.json(reply));
-    expect(await verifier.verify("t")).toBe(ok);
+    expect(await verifier.verify("t")).toEqual(check);
   });
 
   it("gives up on a check that hangs, and reports an outage as an outage", async () => {

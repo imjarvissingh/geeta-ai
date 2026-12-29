@@ -1,102 +1,100 @@
 <!doctype html>
-<html lang="hi" data-size="m">
+<html lang="hi" data-art="ocean" data-hung="ocean">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>गीता AI · Ask, and read the Gita</title>
     <meta name="description" content="Tell it what is on your mind and get an answer from the Bhagavad Gita in English, Hindi or Hinglish. Real verses from a published book, and AI answers that always say they are AI." />
-    <meta name="theme-color" content="#f6bc1c" />
+    <meta name="theme-color" content="#4d4144" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/jaini-page.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script src="/settle.js"></script>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <link rel="preload" href="/fonts/anek-devanagari-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/styles.css" />
   </head>
-  <body>
+  <body data-view="language" data-stage="start" data-frame="full">
     <a class="skip-link" href="#main-content" data-t="navAsk">पूछें</a>
 
-    <header class="top">
-      <button type="button" id="back-btn" class="top-back" hidden><span aria-hidden="true">←</span> <span data-t="back">वापस</span></button>
-      <p class="mark"><span lang="hi">गीता</span> <b>AI</b></p>
-      <a class="top-help" href="/support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.6 1.8a12 12 0 0 0 5.8 5.8L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" /></svg><span data-t="help">मदद</span></a>
-    </header>
+    <!-- One of four museum paintings. art.ts hangs it here. -->
+    <div id="art" class="art"></div>
 
-    <div id="offline-banner" class="banner-offline" role="status" data-t="offline" hidden></div>
-    <noscript><p class="banner-offline">Geeta AI needs JavaScript. The helplines work without it: <a href="/support">मदद · Get help</a></p></noscript>
+    <div class="sheet">
+      <header class="top" id="top">
+        <button type="button" id="back-btn" class="btn" hidden><span data-t="back">वापस</span></button>
+        <a class="btn" href="/support" data-t="help">मदद</a>
+      </header>
 
-    <main id="main-content" tabindex="-1">
-      <!-- First visit: one question, answered in the reader's own script -->
-      <section id="view-language" class="view view-language" aria-labelledby="lang-title" hidden>
-        <h1 id="lang-title" class="lang-title"><span lang="hi">अपनी भाषा चुनिए</span> <span lang="en">Choose your language</span></h1>
-        <button type="button" class="lang-tile tile-haldi" data-lang="hi" lang="hi"><strong>हिन्दी</strong><span>हिन्दी में आगे बढ़ें</span></button>
-        <button type="button" class="lang-tile tile-neel" data-lang="hinglish" lang="hi-Latn"><strong>Hinglish</strong><span>Hindi, English letters me</span></button>
-        <button type="button" class="lang-tile tile-laal" data-lang="en" lang="en"><strong>English</strong><span>Continue in English</span></button>
-      </section>
+      <div id="offline-banner" class="note banner-offline" role="status" data-t="offline" hidden></div>
+      <noscript><p class="note">Geeta AI needs JavaScript. The helplines work without it: <a href="/support">मदद · Get help</a></p></noscript>
 
-      <!-- Ask: the opening screen, and the talk that follows on the same form -->
-      <section id="view-ask" class="view view-ask" data-stage="start" aria-labelledby="ask-title" hidden>
-        <div class="ask-open">
-          <h1 id="ask-title" class="big" data-t="askTitle">मन में क्या है?</h1>
-          <p class="ask-sub" id="ask-sub" data-t="askSub">अपने शब्दों में पूछिए।</p>
-          <!-- FIELD --><svg class="field" viewBox="0 30 420 160" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><path fill="var(--f-hara)" d="M-900 167H1320V190H-900z"/><g class="army army-l"><path class="pole" d="M-1.5 43.7V168"/><path class="flag" fill="var(--f-laal)" d="M-1.5 47.7q12.5 -2.7 25 1.9l-7.5 7.2l7.5 8q-12.5 -3 -25 1.9z"/><path class="pole" d="M30.8 55.8V168"/><path class="flag" fill="var(--f-white)" d="M30.8 59.8q11.2 -2.3 25 9.9q-12.5 1.9 -25 9.1z"/><path class="pole" d="M62.1 56.4V168"/><path class="flag" fill="var(--f-laal)" d="M62.1 60.4q11.2 -2.3 25 9.9q-12.5 1.9 -25 9.1z"/><path class="pole" d="M94.6 59.4V168"/><path class="flag" fill="var(--f-white)" d="M94.6 63.4q12.5 -2.7 25 1.9l-7.5 7.2l7.5 8q-12.5 -3 -25 1.9z"/><path class="pole" d="M122.9 68.4V168"/><path class="flag" fill="var(--f-laal)" d="M122.9 72.4q11.2 -2.3 25 9.9q-12.5 1.9 -25 9.1z"/><path class="pole" d="M3.8 69.9V168"/><path class="flag" fill="var(--f-ink)" d="M3.8 73.9q13.5 -2.6 30 11.4q-15 2.2 -30 10.6z"/><path class="pole" d="M33.1 70.9V168"/><path class="flag" fill="var(--f-neel)" d="M33.1 74.9q13.5 -2.6 30 11.4q-15 2.2 -30 10.6z"/><path class="pole" d="M61.1 68.4V168"/><path class="flag" fill="var(--f-ink)" d="M61.1 72.4q15 -3.1 30 2.2l-9 8.4l9 9.2q-15 -3.5 -30 2.2z"/><path class="pole" d="M85.3 88.6V168"/><path class="flag" fill="var(--f-neel)" d="M85.3 92.6q13.5 -2.6 30 11.4q-15 2.2 -30 10.6z"/><path class="pole" d="M116.5 88.8V168"/><path class="flag" fill="var(--f-ink)" d="M116.5 92.8q13.5 -2.6 30 11.4q-15 2.2 -30 10.6z"/><path class="pole" d="M2 82.8V168"/><path class="flag" fill="var(--f-white)" d="M2 86.8q15.3 -3 34 13q-17 2.5 -34 12z"/><path class="pole" d="M37.5 87.6V168"/><path class="flag" fill="var(--f-laal)" d="M37.5 91.6q17 -3.5 34 2.5l-10.2 9.5l10.2 10.5q-17 -4 -34 2.5z"/><path class="pole" d="M76.1 104.6V168"/><path class="flag" fill="var(--f-white)" d="M76.1 108.6q15.3 -3 34 13q-17 2.5 -34 12z"/><path class="pole" d="M105.5 105.7V168"/><path class="flag" fill="var(--f-laal)" d="M105.5 109.7q15.3 -3 34 13q-17 2.5 -34 12z"/><circle cx="-4" cy="160" r="13" fill="var(--f-ink)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="-8" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="0" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="-8" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="0" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="15" cy="163" r="13" fill="var(--f-laal)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="11" cy="159" r="1.7" fill="var(--f-white)"/><circle cx="19" cy="159" r="1.7" fill="var(--f-white)"/><circle cx="11" cy="167" r="1.7" fill="var(--f-white)"/><circle cx="19" cy="167" r="1.7" fill="var(--f-white)"/><circle cx="34" cy="160" r="13" fill="var(--f-ink)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="30" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="38" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="30" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="38" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="53" cy="163" r="13" fill="var(--f-laal)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="49" cy="159" r="1.7" fill="var(--f-white)"/><circle cx="57" cy="159" r="1.7" fill="var(--f-white)"/><circle cx="49" cy="167" r="1.7" fill="var(--f-white)"/><circle cx="57" cy="167" r="1.7" fill="var(--f-white)"/><circle cx="72" cy="160" r="13" fill="var(--f-ink)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="68" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="76" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="68" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="76" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="91" cy="163" r="13" fill="var(--f-laal)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="87" cy="159" r="1.7" fill="var(--f-white)"/><circle cx="95" cy="159" r="1.7" fill="var(--f-white)"/><circle cx="87" cy="167" r="1.7" fill="var(--f-white)"/><circle cx="95" cy="167" r="1.7" fill="var(--f-white)"/><circle cx="110" cy="160" r="13" fill="var(--f-ink)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="106" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="114" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="106" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="114" cy="164" r="1.7" fill="var(--f-white)"/></g><g class="army army-r"><path class="pole" d="M403.2 41V168"/><path class="flag" fill="var(--f-neel)" d="M403.2 45q12.5 -2.7 25 1.9l-7.5 7.2l7.5 8q-12.5 -3 -25 1.9z"/><path class="pole" d="M375.7 46.6V168"/><path class="flag" fill="var(--f-white)" d="M375.7 50.6q11.2 -2.3 25 9.9q-12.5 1.9 -25 9.1z"/><path class="pole" d="M344.3 59.8V168"/><path class="flag" fill="var(--f-neel)" d="M344.3 63.8q11.2 -2.3 25 9.9q-12.5 1.9 -25 9.1z"/><path class="pole" d="M309.7 54.9V168"/><path class="flag" fill="var(--f-white)" d="M309.7 58.9q12.5 -2.7 25 1.9l-7.5 7.2l7.5 8q-12.5 -3 -25 1.9z"/><path class="pole" d="M288.2 75.3V168"/><path class="flag" fill="var(--f-neel)" d="M288.2 79.3q11.2 -2.3 25 9.9q-12.5 1.9 -25 9.1z"/><path class="pole" d="M406.9 58.5V168"/><path class="flag" fill="var(--f-laal)" d="M406.9 62.5q13.5 -2.6 30 11.4q-15 2.2 -30 10.6z"/><path class="pole" d="M373.4 69.7V168"/><path class="flag" fill="var(--f-hara)" d="M373.4 73.7q13.5 -2.6 30 11.4q-15 2.2 -30 10.6z"/><path class="pole" d="M348.8 80.1V168"/><path class="flag" fill="var(--f-laal)" d="M348.8 84.1q15 -3.1 30 2.2l-9 8.4l9 9.2q-15 -3.5 -30 2.2z"/><path class="pole" d="M315.9 74.9V168"/><path class="flag" fill="var(--f-hara)" d="M315.9 78.9q13.5 -2.6 30 11.4q-15 2.2 -30 10.6z"/><path class="pole" d="M287.9 87.6V168"/><path class="flag" fill="var(--f-laal)" d="M287.9 91.6q13.5 -2.6 30 11.4q-15 2.2 -30 10.6z"/><path class="pole" d="M399.3 86.5V168"/><path class="flag" fill="var(--f-white)" d="M399.3 90.5q15.3 -3 34 13q-17 2.5 -34 12z"/><path class="pole" d="M364.2 98.6V168"/><path class="flag" fill="var(--f-neel)" d="M364.2 102.6q17 -3.5 34 2.5l-10.2 9.5l10.2 10.5q-17 -4 -34 2.5z"/><path class="pole" d="M335.4 97.3V168"/><path class="flag" fill="var(--f-white)" d="M335.4 101.3q15.3 -3 34 13q-17 2.5 -34 12z"/><path class="pole" d="M301.7 105.7V168"/><path class="flag" fill="var(--f-neel)" d="M301.7 109.7q15.3 -3 34 13q-17 2.5 -34 12z"/><circle cx="424" cy="160" r="13" fill="var(--f-laal)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="420" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="428" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="420" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="428" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="405" cy="163" r="13" fill="var(--f-neel)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="401" cy="159" r="1.7" fill="var(--f-white)"/><circle cx="409" cy="159" r="1.7" fill="var(--f-white)"/><circle cx="401" cy="167" r="1.7" fill="var(--f-white)"/><circle cx="409" cy="167" r="1.7" fill="var(--f-white)"/><circle cx="386" cy="160" r="13" fill="var(--f-laal)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="382" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="390" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="382" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="390" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="367" cy="163" r="13" fill="var(--f-neel)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="363" cy="159" r="1.7" fill="var(--f-white)"/><circle cx="371" cy="159" r="1.7" fill="var(--f-white)"/><circle cx="363" cy="167" r="1.7" fill="var(--f-white)"/><circle cx="371" cy="167" r="1.7" fill="var(--f-white)"/><circle cx="348" cy="160" r="13" fill="var(--f-laal)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="344" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="352" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="344" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="352" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="329" cy="163" r="13" fill="var(--f-neel)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="325" cy="159" r="1.7" fill="var(--f-white)"/><circle cx="333" cy="159" r="1.7" fill="var(--f-white)"/><circle cx="325" cy="167" r="1.7" fill="var(--f-white)"/><circle cx="333" cy="167" r="1.7" fill="var(--f-white)"/><circle cx="310" cy="160" r="13" fill="var(--f-laal)" stroke="var(--f-ink)" stroke-width="2"/><circle cx="306" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="314" cy="156" r="1.7" fill="var(--f-white)"/><circle cx="306" cy="164" r="1.7" fill="var(--f-white)"/><circle cx="314" cy="164" r="1.7" fill="var(--f-white)"/></g><g class="rath"><path class="pole" d="M210.0 40V70"/><path class="flag" fill="var(--f-laal)" d="M210 38q19 -3.1 38 2.2l-11.4 8.4l11.4 9.2q-19 -3.5 -38 2.2z"/><path fill="var(--f-laal)" d="M176.0 90q4 -22 34 -26q30 4 34 26z"/><path fill="var(--f-white)" d="M172.0 89h76v6h-76z"/><circle cx="177" cy="98" r="3.4" fill="var(--f-neel)"/><circle cx="188" cy="98" r="3.4" fill="var(--f-neel)"/><circle cx="199" cy="98" r="3.4" fill="var(--f-neel)"/><circle cx="210" cy="98" r="3.4" fill="var(--f-neel)"/><circle cx="221" cy="98" r="3.4" fill="var(--f-neel)"/><circle cx="232" cy="98" r="3.4" fill="var(--f-neel)"/><circle cx="243" cy="98" r="3.4" fill="var(--f-neel)"/><path fill="var(--f-ink)" d="M179.0 95h4v44h-4zM237.0 95h4v44h-4z"/><path fill="var(--f-neel)" d="M176.0 128q34 -15 68 0v22h-68z"/><path fill="none" stroke="var(--f-white)" stroke-width="2" d="M182.0 132q28 -11 56 0v12h-56z"/><path fill="var(--f-ink)" d="M166.0 150h88v5h-88z"/><ellipse cx="164.0" cy="146" rx="8" ry="23" fill="var(--f-white)" stroke="var(--f-ink)" stroke-width="4"/><path stroke="var(--f-ink)" stroke-width="2" d="M164.0 125v42M158.0 137l12 18M170.0 137l-12 18"/><ellipse cx="164.0" cy="146" rx="2.6" ry="5" fill="var(--f-ink)"/><ellipse cx="256.0" cy="146" rx="8" ry="23" fill="var(--f-white)" stroke="var(--f-ink)" stroke-width="4"/><path stroke="var(--f-ink)" stroke-width="2" d="M256.0 125v42M250.0 137l12 18M262.0 137l-12 18"/><ellipse cx="256.0" cy="146" rx="2.6" ry="5" fill="var(--f-ink)"/></g></svg><!-- /FIELD -->
-        </div>
+      <main id="main-content" tabindex="-1">
+        <!-- First visit: one question, answered in the reader's own script -->
+        <section id="view-language" class="view view-language" aria-labelledby="lang-title" hidden>
+          <p class="mark"><span lang="hi">गीता AI</span> · Geeta AI</p>
+          <h1 id="lang-title" class="lang-title"><span lang="hi">अपनी भाषा चुनिए</span> <span lang="en">Choose your language</span></h1>
+          <button type="button" class="lang-tile" data-lang="hi" lang="hi">हिन्दी</button>
+          <button type="button" class="lang-tile" data-lang="hinglish" lang="hi-Latn">Hinglish</button>
+          <button type="button" class="lang-tile" data-lang="en" lang="en">English</button>
+          <p class="small" data-t="noFear">यहाँ कुछ बिगड़ेगा नहीं। न लॉगिन, न पैसे।</p>
+        </section>
 
-        <div id="chat-feed" class="feed" aria-live="polite" aria-relevant="additions"></div>
+        <!-- Ask: the opening screen, and the talk that follows on the same form -->
+        <section id="view-ask" class="view view-ask" data-stage="start" aria-labelledby="ask-title" hidden>
+          <h1 id="ask-title" data-t="askTitle">मन में क्या है?</h1>
 
-        <form id="chat-form" class="ask-form" novalidate>
-          <label for="chat-input" class="ask-label" id="ask-label" data-t="askField">आपका सवाल</label>
-          <textarea id="chat-input" name="message" rows="2" maxlength="1500" aria-describedby="chat-error ai-line"></textarea>
-          <p id="char-count" class="small" aria-live="polite" hidden></p>
-          <p id="chat-error" class="field-error" role="alert" hidden></p>
-          <button type="submit" id="send-btn" class="btn btn-main"><span id="send-word" data-t="send">पूछिए</span></button>
-          <p id="ai-line" class="ai-line" data-t="aiLine">जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं।</p>
-          <div id="turnstile-container" class="bot-check">
-            <p class="small" data-t="botCheck">एक छोटी जाँच कि आप इंसान हैं</p>
-            <div class="cf-turnstile" data-sitekey="0x4AAAAAAHEMfN7IaocXER2W" data-theme="light" data-size="flexible" data-callback="onGeetaTurnstileSuccess" data-expired-callback="onGeetaTurnstileExpired" data-error-callback="onGeetaTurnstileExpired"></div>
-          </div>
-          <label id="turnstile-local-wrap" class="small" hidden><input type="checkbox" id="turnstile-mock" checked /> <span>Local test check (this computer only)</span></label>
-        </form>
+          <div id="chat-feed" class="feed" aria-live="polite" aria-relevant="additions"></div>
 
-        <div class="picks">
-          <button type="button" id="last-answer" class="row" hidden><span data-t="lastAnswer">पिछला जवाब देखिए</span></button>
-          <h2 class="picks-title" data-t="orPick">या इनमें से एक दबाइए</h2>
-          <button type="button" class="row" data-pick="pick1"><span data-t="pick1">छोटी-छोटी बात पर गुस्सा आ जाता है</span></button>
-          <button type="button" class="row" data-pick="pick2"><span data-t="pick2">नतीजे की चिंता लगी रहती है</span></button>
-          <button type="button" class="row" data-pick="pick3"><span data-t="pick3">समझ नहीं आता, क्या करूँ</span></button>
-          <button type="button" class="row" data-pick="pick4"><span data-t="pick4">मन एक जगह टिकता नहीं</span></button>
-          <p class="no-fear" data-t="noFear">यहाँ कुछ बिगड़ेगा नहीं। न लॉगिन, न पैसे।</p>
-        </div>
-        <button type="button" id="start-over" class="btn btn-quiet start-over"><span data-t="startOver">नए सिरे से शुरू करें</span></button>
-      </section>
+          <form id="chat-form" class="ask-form" novalidate>
+            <label for="chat-input" class="ask-label" id="ask-label" data-t="askField">आपका सवाल</label>
+            <div class="write">
+              <textarea id="chat-input" name="message" rows="1" maxlength="1500" enterkeyhint="send" aria-describedby="chat-error ai-line"></textarea>
+              <button type="submit" id="send-btn" class="btn"><span id="send-word" data-t="send">पूछिए</span></button>
+            </div>
+            <p id="char-count" class="small" aria-live="polite" hidden></p>
+            <p id="chat-error" class="field-error" role="alert" hidden></p>
+            <div id="turnstile-container" class="bot-check">
+              <!-- It draws itself only when Cloudflare wants a person to tick the box. -->
+              <div class="cf-turnstile" data-sitekey="0x4AAAAAAHEMfN7IaocXER2W" data-appearance="interaction-only" data-theme="dark" data-size="flexible" data-callback="onGeetaTurnstileSuccess" data-expired-callback="onGeetaTurnstileExpired" data-error-callback="onGeetaTurnstileFailed" data-unsupported-callback="onGeetaTurnstileFailed" data-before-interactive-callback="onGeetaTurnstileTick"></div>
+            </div>
+            <label id="turnstile-local-wrap" class="small" hidden><input type="checkbox" id="turnstile-mock" checked /> <span>Local test check (this computer only)</span></label>
+          </form>
 
-      <section id="view-today" class="view view-today" aria-labelledby="today-title" hidden>
-        <h1 id="today-title" class="big" data-t="todayTitle">आज का श्लोक</h1>
-        <div id="today-leaf" aria-live="polite"></div>
-      </section>
+          <button type="button" id="example" class="example" data-pick="pick2"><span data-t="suchAs">जैसे:</span> <span id="example-words">नतीजे की चिंता लगी रहती है</span></button>
+          <button type="button" id="last-answer" class="btn" hidden><span data-t="lastAnswer">पिछला जवाब देखिए</span></button>
+          <p id="ai-line" class="small ai-line" data-t="aiLine">गीता AI। जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं।</p>
+        </section>
 
-      <section id="view-read" class="view" aria-labelledby="read-title" hidden>
-        <h1 id="read-title" class="big" data-t="readTitle">गीता पढ़ें</h1>
-        <div id="read-body"></div>
-      </section>
+        <section id="view-today" class="view view-today" aria-labelledby="today-title" hidden>
+          <h1 id="today-title" class="quiet-title" data-t="todayTitle">आज का श्लोक</h1>
+          <div id="today-verse" aria-live="polite"></div>
+        </section>
 
-      <section id="view-card" class="view view-card" aria-labelledby="card-title" hidden>
-        <h1 id="card-title" class="big" data-t="cardTitle">आपका कार्ड</h1>
-        <div id="card-body"></div>
-      </section>
+        <section id="view-read" class="view" aria-labelledby="read-title" hidden>
+          <h1 id="read-title" data-t="readTitle">गीता पढ़ें</h1>
+          <div id="read-body"></div>
+        </section>
 
-      <section id="view-more" class="view" aria-labelledby="more-title" hidden>
-        <h1 id="more-title" class="big" data-t="moreTitle">सेटिंग और जानकारी</h1>
-        <div id="more-body"></div>
-      </section>
-    </main>
+        <section id="view-card" class="view view-card" aria-labelledby="card-title" hidden>
+          <h1 id="card-title" data-t="cardTitle">आपका कार्ड</h1>
+          <div id="card-body"></div>
+        </section>
 
-    <nav class="tabs" id="tabs" aria-label="Geeta AI" hidden>
-      <a href="#ask" data-tab="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13h-9l-5 4v-4H3z" /></svg><span data-t="navAsk">पूछें</span></a>
-      <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM3.5 4.9l1.4-1.4 2.8 2.8-1.4 1.4zM16.3 17.7l1.4-1.4 2.8 2.8-1.4 1.4zM19.1 3.5l1.4 1.4-2.8 2.8-1.4-1.4zM6.3 16.3l1.4 1.4-2.8 2.8-1.4-1.4z" /></svg><span data-t="navToday">आज</span></a>
-      <a href="#read" data-tab="read"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 6h22v4H1zM1 11.5h22v4H1zM1 17h22v4H1z" /></svg><span data-t="navRead">पढ़ें</span></a>
-      <a href="#more" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h11v3H3zM17 3h3v7h-3zM10 14.500h11v3H10zM4 12.500h3v7H4z" /></svg><span data-t="navMore">और</span></a>
-    </nav>
+        <section id="view-more" class="view" aria-labelledby="more-title" hidden>
+          <h1 id="more-title" data-t="moreTitle">सेटिंग और जानकारी</h1>
+          <div id="more-body"></div>
+        </section>
+      </main>
+
+      <nav class="tabs" id="tabs" aria-label="Geeta AI" hidden>
+        <a href="#ask" data-tab="ask" data-t="navAsk">पूछें</a>
+        <a href="#today" data-tab="today" data-t="navToday">आज का श्लोक</a>
+        <a href="#read" data-tab="read" data-t="navRead">पढ़ें</a>
+        <a href="/support" class="tabs-help" data-t="help">मदद</a>
+        <a href="#more" data-tab="more" data-t="navMore">सेटिंग</a>
+      </nav>
+      <footer id="art-credit"></footer>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

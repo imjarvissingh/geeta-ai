@@ -166,6 +166,17 @@ describe("Live Workers AI adapter contract", () => {
     ]) expect([text, refused(text)]).toEqual([text, false]);
   });
 
+  it("takes only real quotations for quotations", async () => {
+    const bundle = (await (await makeCorpus()).loadBundle("V0094"))!;
+    const words = bundle.translations[0]!.text.replace(/\u200b/g, "").trim().split(/\s+/);
+    const verdict = (text: string) =>
+      runDeterministicValidation(readPlainReply(`Verses: ${bundle.ref}\n\nHello.\n\n${text}\n\nWhat now?`, "en", [bundle]), [bundle]).rejected[0]?.verdict ?? null;
+    expect(verdict(`This verse says "${words[0]}" and also "${words.slice(0, 3).join(" ")}" to him.`)).toBeNull();
+    expect(verdict("This verse says you don't have to hold what isn't yours.")).toBeNull();
+    expect(verdict('This verse says "you will always win in the end" to him.')).toBe("QUOTATION_MISMATCH");
+    expect(verdict("This verse says 'you will always win in the end' to him.")).toBe("QUOTATION_MISMATCH");
+  });
+
   it("accepts only a clear yes from the checking model", () => {
     const strict = normalizeValidationResults({
       results: [

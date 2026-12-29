@@ -148,7 +148,26 @@ describe("Daily counts and failure reasons (PRV-01, ADR-025)", () => {
     const h = await harness();
     expect((await h.ask(QUESTION, {})).status).toBe(403);
     expect((await h.ask(QUESTION, { nonsense: 1 })).status).toBe(400);
-    expect(await h.state()).toEqual({ day: { refused_check: 1, refused_invalid: 1 }, failures: [], recent: "" });
+    expect((await h.state()).day).toEqual({ refused_check: 1, refused_invalid: 1 });
+  });
+
+  it("tells a check that was not sent from one that was turned down", async () => {
+    const h = await harness();
+    await h.ask(QUESTION, {});
+    await h.ask(QUESTION, { turnstile_token: "used" });
+    const s = await h.state();
+    expect(s.failures).toEqual([
+      { route: "chat", reason: "CHECK_FAILED", provider_code: "INVALID_INPUT_RESPONSE", n: 1 },
+      { route: "chat", reason: "CHECK_MISSING", provider_code: "", n: 1 },
+    ]);
+    expect(s.recent).toBe("");
+  });
+
+  it("spends nothing on a question that is held for the human check", async () => {
+    const h = await harness();
+    await h.ask(QUESTION, {});
+    expect(await h.opsDb.all("SELECT * FROM session_counters")).toEqual([]);
+    expect(await h.opsDb.all("SELECT * FROM budget_reservations")).toEqual([]);
   });
 
   it("counts a used-up daily limit as paused and as a missed answer", async () => {

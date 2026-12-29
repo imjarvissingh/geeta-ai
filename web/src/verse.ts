@@ -1,5 +1,5 @@
-// Geeta AI — a leaf of the Gita: the real verse, who speaks it, its meaning and where the words come from.
-// Only stored text goes on a leaf. AI words never do.
+// Geeta AI — a verse of the Gita: the real words, who speaks them, their meaning and where they come from.
+// Only stored text goes in here, set in the book's own lettering. AI words never do.
 import { quoteNoteFor } from "../../src/shared/quoted-speech.js";
 import type { VerseBundle } from "../../src/shared/types.js";
 import { say, SPEAKERS } from "./copy.js";
@@ -39,81 +39,76 @@ function fold(title: string, ...inside: HTMLElement[]): HTMLDetailsElement {
 
 function english(bundle: VerseBundle): HTMLElement[] {
   return bundle.translations.flatMap((tr) => {
-    const p = el("p", "leaf-mean", tidy(tr.text));
+    const p = el("p", "mean", tidy(tr.text));
     p.lang = tr.lang;
     const year = tr.published_year ? `, ${tr.published_year}` : "";
-    return [p, el("p", "leaf-src", `${t("englishBy")} ${tr.translator ?? tr.author}${year}`)];
+    return [p, el("p", "src", `${t("englishBy")} ${tr.translator ?? tr.author}${year}`)];
   });
 }
 
-export interface LeafActions {
+export interface VerseActions {
   card?: () => void;
   ask?: () => void;
 }
 
-export function renderLeaf(bundle: VerseBundle, actions: LeafActions = {}): HTMLElement {
-  const leaf = el("article", "leaf");
-  leaf.setAttribute("aria-label", `${t("gita")} ${bundle.ref}`);
+export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HTMLElement {
+  const verse = el("article", "verse");
+  verse.setAttribute("aria-label", `${t("gita")} ${bundle.ref}`);
 
   const who = speakerLine(bundle.verse_id, bundle.speaker);
-  if (who) leaf.appendChild(el("p", "leaf-who", who));
+  verse.appendChild(el("p", "who", [`${t("gita")} ${bundle.ref}`, who].filter(Boolean).join(" · ")));
   const quote = quoteNoteFor(bundle.verse_id);
   if (quote) {
-    const note = el("p", "leaf-quote", reading.lang === "hi" ? quote.hi : quote.en);
+    const note = el("p", "quote", reading.lang === "hi" ? quote.hi : quote.en);
     note.lang = reading.lang === "hi" ? "hi" : "en";
-    leaf.appendChild(note);
+    verse.appendChild(note);
   }
 
   if (bundle.sanskrit) {
-    const p = el("p", "leaf-sa");
+    const p = el("p", "sa");
     p.lang = "sa";
     for (const line of sanskritLines(bundle.sanskrit.text)) p.appendChild(el("span", line.speaker ? "uvacha" : "", line.text));
-    leaf.appendChild(p);
+    verse.appendChild(p);
   }
-  if (bundle.transliteration) leaf.appendChild(el("p", "leaf-src", tidy(bundle.transliteration.text)));
-
-  const hole = el("span", "leaf-hole");
-  hole.setAttribute("aria-hidden", "true");
-  leaf.appendChild(hole);
+  if (bundle.transliteration) verse.appendChild(el("p", "src", tidy(bundle.transliteration.text)));
 
   // The reader's own language first; the other one is a tap away.
-  const ref = el("p", "leaf-src", `${t("gita")} ${bundle.ref}`);
   if (reading.lang === "hi") {
     const slot = el("div");
-    slot.appendChild(el("p", "leaf-src", t("loading")));
+    slot.appendChild(el("p", "src", t("loading")));
     const englishFold = fold(t("seeEnglish"), ...english(bundle));
-    add(leaf, slot, ref, englishFold);
+    add(verse, slot, englishFold);
     void fillHindi(slot, bundle.verse_id).then((found) => {
       if (!found) englishFold.open = true;
     });
   } else {
-    add(leaf, ...english(bundle), ref);
+    add(verse, ...english(bundle));
     const slot = el("div");
     const hindiFold = fold(t("seeHindi"), slot);
     hindiFold.addEventListener("toggle", () => {
       if (hindiFold.open && !slot.hasChildNodes()) void fillHindi(slot, bundle.verse_id);
     });
-    leaf.appendChild(hindiFold);
+    verse.appendChild(hindiFold);
   }
 
-  if (bundle.variant_note) leaf.appendChild(fold(t("numbering"), el("p", "", bundle.variant_note)));
+  if (bundle.variant_note) verse.appendChild(fold(t("numbering"), el("p", "", bundle.variant_note)));
   if (bundle.commentaries.length > 0) {
-    leaf.appendChild(
+    verse.appendChild(
       fold(
         `${t("commentary")} (${bundle.commentaries.length})`,
         ...bundle.commentaries.flatMap((c) => [
-          el("p", "leaf-who", [c.tradition, c.author, c.translator && `tr. ${c.translator}`].filter(Boolean).join(" · ")),
+          el("p", "who", [c.tradition, c.author, c.translator && `tr. ${c.translator}`].filter(Boolean).join(" · ")),
           el("p", "", tidy(c.text)),
         ])
       )
     );
   }
 
-  const act = el("div", "leaf-act");
+  const act = el("div", "links");
   if (actions.ask) act.appendChild(button("btn", t("askAbout"), actions.ask));
   if (actions.card) act.appendChild(button("btn", t("makeCard"), actions.card));
-  if (act.hasChildNodes()) leaf.appendChild(act);
-  return leaf;
+  if (act.hasChildNodes()) verse.appendChild(act);
+  return verse;
 }
 
 /** English is always there to fall back on when a Hindi meaning is held back. */

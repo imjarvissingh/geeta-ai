@@ -1,7 +1,7 @@
 // Geeta AI — What the deployed Worker needs before it may answer questions (SEC-08, CST-04).
 // Nothing here falls back to a development value. The local server has its own setup in src/server/local-server.ts.
 import { livePricingConfig, type ModelPricingConfig, type ReasoningBillingMode } from "../ai/pricing.js";
-import type { TurnstileVerifier } from "./chat-orchestrator.js";
+import type { HumanCheck, TurnstileVerifier } from "./chat-orchestrator.js";
 
 export interface LiveChatEnv {
   AI?: Ai;
@@ -35,6 +35,22 @@ export function liveChatConfig(env: LiveChatEnv): LiveChatConfig | null {
 
 const SITEVERIFY_TIMEOUT_MS = 5_000;
 
+/** Cloudflare's own words for a refused check. They say nothing about the person. Anything else is kept out. */
+const SITEVERIFY_CODES = new Set([
+  "missing-input-secret",
+  "invalid-input-secret",
+  "missing-input-response",
+  "invalid-input-response",
+  "bad-request",
+  "timeout-or-duplicate",
+  "internal-error",
+]);
+
+function siteverifyCode(codes: unknown): string {
+  const known = Array.isArray(codes) ? codes.find((c) => SITEVERIFY_CODES.has(c)) : undefined;
+  return known ? String(known).toUpperCase().replaceAll("-", "_") : "NO_CODE";
+}
+
 /** Throws when Cloudflare cannot be reached, so an outage is not reported as a failed check. */
 export class CloudflareTurnstileVerifier implements TurnstileVerifier {
   constructor(
@@ -43,7 +59,7 @@ export class CloudflareTurnstileVerifier implements TurnstileVerifier {
     private readonly timeoutMs = SITEVERIFY_TIMEOUT_MS
   ) {}
 
-  async verify(token: string): Promise<boolean> {
+  async verify(token: string): Promise<HumanCheck> {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -51,8 +67,9 @@ export class CloudflareTurnstileVerifier implements TurnstileVerifier {
       signal: AbortSignal.timeout(this.timeoutMs),
     });
     if (!res.ok) throw new Error("SITEVERIFY_UNAVAILABLE");
-    const data = (await res.json()) as { success?: boolean; hostname?: string };
-    return data.success === true && data.hostname === this.hostname;
+    const data = (await res.json()) as { success?: boolean; hostname?: string; "error-codes"?: unknown };
+    if (data.success !== true) return { ok: false, code: siteverifyCode(data["error-codes"]) };
+    return data.hostname === this.hostname ? { ok: true } : { ok: false, code: "OTHER_ADDRESS" };
   }
 }
 

@@ -1,6 +1,6 @@
 # UX specification — Geeta AI
 
-Version: 0.4 | Status: matches the redesign draft (ADR-028), which is not deployed | Date: 2026-12-29
+Version: 0.5 | Status: matches the redesign draft (ADR-030), which is not deployed | Date: 2026-12-30
 
 The look and its reasons are in [DESIGN](DESIGN.md).
 
@@ -16,13 +16,13 @@ The look and its reasons are in [DESIGN](DESIGN.md).
 
 ## Direction
 
-Manuscript leaves for the Gita, a plain page for everything else, phone first, light and dark. See [DESIGN](DESIGN.md).
+A museum painting, and words on a panel in its colour. Phone first, with the painting beside the words on a computer. See [DESIGN](DESIGN.md).
 
 ## Flow
 
-Language first, asked once in each script. Then one question with one box. An answer brings the verse on its leaf, then the labelled AI text, then optional feedback. There is no sign-in step. Any message can lead to the support view.
+Language first, asked once in each script. Then one question with one box. An answer brings the verse, then the labelled AI text, then optional feedback. There is no sign-in step. Any message can lead to the support view.
 
-Four places sit at the bottom of the screen: Ask, Today, Read, More. Help is at the top of all of them. Each screen has its own address, so the phone's Back button returns to the one before.
+The places are words at the foot of each screen: Ask, Today's verse, Read, Settings. Help is among them on the opening screen and at the top, beside Back, on all others. Each screen has its own address, so the phone's Back button returns to the one before. Turning to the next verse does not add a step to Back.
 
 ## Response order
 
@@ -38,11 +38,11 @@ Commentary stays collapsed until opened.
 
 | State | What the user sees | Notes |
 |---|---|---|
-| First visit | Language choice, then the question with its AI line, four ready questions and "no login, no money". What this is and what is kept are under More | Age wording waits for OD-01 |
+| First visit | Language choice with "no sign-in, no payment", then the question with its AI line and one ready question. What this is and what is kept are under Settings | Age wording waits for OD-01 |
 | Guest chat | Composer with a character count near the limit | 1,500 characters |
-| Language selection | The language chosen on the first visit. More can change it, or have answers follow the language typed | UXR-07 |
-| Today | One verse on a leaf, the same for everyone that day, with "Make a card" and "Another verse" | From a list of 24 in `web/src/copy.ts` |
-| Card | A picture of the verse in three colours to save or send | Holds the verse and its credit only. Drawn on the phone |
+| Language selection | The language chosen on the first visit. Settings can change it, or have answers follow the language typed | UXR-07 |
+| Today | One verse under another painting, the same for everyone that day, with "Make a card" and "Another verse" | From a list of 24 in `web/src/copy.ts` |
+| Card | The verse under one of the four paintings, to save or send | Holds the verse and the credits only. Drawn on the phone |
 | Reading | 18 chapters, one verse at a time, topics and search | Works from the saved copy when offline |
 | Loading | Neutral text such as "Looking for relevant verses" | From `status`; announced politely to screen readers |
 | Verified citations | Cards appear before any guidance | From `citations` |
@@ -53,11 +53,11 @@ Commentary stays collapsed until opened.
 | No relevant sources | An honest statement and a link to browse | No invented verse |
 | Cards only | Verse cards, and "I could not write guidance this time" | `done` with `cards_only`. A useful result, not an error screen |
 | Safety support | Support view | From `support`; focus moves to its heading |
-| Message not assessed | "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust", with contacts, then the cause | `SAFETY_UNAVAILABLE`. Shown before any cause message; input kept. Wording is a placeholder until SFT-01 |
+| Message not assessed | "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust", with contacts, then the cause | `SAFETY_UNAVAILABLE`. Shown before any cause message; input kept. Not for `VERIFICATION_REQUIRED` or `RATE_LIMITED`, below. Wording is a placeholder until SFT-01 |
 | Busy | "Many people are asking right now. You can try again in a few seconds" | `BUSY`. Send enabled after `retry_after_s`; never says the day is used up |
 | Quota exhausted | "AI guidance is paused until 05:30 IST" with browsing and support | `BUDGET_EXHAUSTED`; 00:00 UTC reset |
-| Too many requests | When the visitor can write again | `RATE_LIMITED` |
-| Verification needed | The bot check, with the message kept | `VERIFICATION_REQUIRED` |
+| Too many requests | When the visitor can write again, in minutes or hours, with the question kept and one line linking to the helplines | `RATE_LIMITED`. No helpline panel (ADR-028) |
+| Verification needed | "Making sure a person is asking. Your question then goes by itself", or a request to tick the small box, with a link to the helplines while waiting. If the check fails or takes too long: a plain reason, "Try again", and the question kept | `VERIFICATION_REQUIRED`. No helpline panel (ADR-028). The question goes once more for each finished check, never in a loop |
 | Provider outage | Verse cards if available, a retry button, support link | No automatic retry |
 | Offline | Browse cached approved verses; chat disabled with a reason; support page if cached; "Messages cannot be checked while you are offline" | Never caches chat. A first visit offline has nothing cached |
 | Local history | Off; turning it on explains what is stored and where | PRV-04 |

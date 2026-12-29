@@ -230,20 +230,43 @@ Proposed responsive web first; native app later. Pending audience research.
 - Alternatives: the 8B model with a fuller prompt (measured below); the voice draft's sorting prompt (three times longer, and it does not separate medical, abuse and child cases); Llama Guard 3 (not tried, and dearer).
 - Decision: `@cf/google/gemma-4-26b-a4b-it` with reasoning off picks one of nine levels. If no reply has come after 1.5 seconds, or the call fails, it is asked once more and the first answer counts. The 4-second limit stays. No answer in time, or an unreadable one, shows every helpline and no AI answer.
 - Consequences: a check costs about 4 Neurons instead of 2, twice that when the second try is used. The reservation covers both calls.
-- Evidence: 210 messages neither the prompt nor its author had seen, in [EVALUATION](EVALUATION.md#the-ai-safety-check). SFT-01 stays open.
+- Evidence: 210 messages neither the prompt nor its author had seen, in [EVALUATION](EVALUATION.md#the-ai-safety-check), and the [critical cases](EVALUATION.md#critical-cases-five-runs-each-2026-12-29), after which the prompt named three more groups. SFT-01 stays open.
 - Supersedes: the safety model named in ADR-026.
 - Condition: the critical cases on the live model, five runs each (EVL-03), before release. Review trigger: any change of model or prompt, a deprecation notice, or a missed case.
 
-## ADR-028: One look for young and old, taken from manuscripts
+## ADR-028: The question goes first, and a held check is not an alarm
 
-- Date / status / owner: 2026-12-29 / `PROPOSED`; accepted when the owner merges it / project owner
-- Context: the owner asked for a page that does not look made by AI, that Gen Z returns to and a 60-year-old uses without fear. The first page showed notices, settings, starters and the chat all at once, in English.
-- Alternatives: a repaint of the old page (rejected, the crowding was the problem); a dark devotional theme with pictures of Krishna (rejected, it would use AI or unlicensed images of a deity); streaks and rewards as in other Gita apps (rejected, UXR-06).
-- Decision: the direction in [DESIGN](DESIGN.md). The language is asked first. One question on the first screen, and four places after that. Verses only ever appear on a yellow leaf, and AI text never does. A verse for the day and a card to share are the reasons to return.
-- Consequences: language, text size, and light or dark are now kept in the browser (`geeta_ai_reading_v1`), so that nobody has to choose twice. That record never holds anything typed. The page's own words are now ours in three languages and need a fluent reader. Typefaces add about 100 to 320 KB on a first visit, depending on the language and screens opened.
+- Date / status / owner: 2026-12-29 / `PROPOSED`; accepted when the owner merges it / architecture with the safety reviewer
+- Context: on a test copy, an ordinary question sent from an iPhone reached the server before the human check had finished. The server refused it, and the page answered with the red "Message not assessed" panel and three helplines. The person had done nothing wrong, had to send the question again, and nothing recorded why it was refused.
+- Alternatives: hold the question in the page until the check is done (rejected, a message about danger would wait too); drop the check (rejected, bots would use up the day's AI); keep the panel for these refusals (rejected, it frightens people who asked something ordinary and wears out the panel for those who need it).
+- Decision: the page sends every question at once. If the server asks for the check, the page says so calmly, waits up to 15 seconds, or 2 minutes when a box must be ticked, and sends the question once more for each finished check. If the check fails, the question stays in the box beside a plain reason and a "Try again" button. `VERIFICATION_REQUIRED` and `RATE_LIMITED` show one line linking to the helplines instead of the panel. Every other cause of `SAFETY_UNAVAILABLE` keeps the panel.
+- Consequences: a first question usually costs two requests. The first uses no turn, no budget and no AI. An indirect hint of distress that the phrase rules miss is met with one quiet line while the check runs, not a panel; it is assessed as soon as the check passes. The page loads Cloudflare's script itself, after its own callbacks exist.
+- Evidence: Cloudflare's own counts for the refused question (the check was issued, no result came with the request); page tests for each way the check can end; a look at the waiting line and the danger case in a browser. A real answer after a tick on a phone is still to be seen.
+- Changes: how ADR-018 is shown on the page, for these two causes only. Its four states stand.
+- Condition: SFT-01 covers this wording. Review trigger: `CHECK_FAILED` rows that are not bots, or reviewer findings.
+
+## ADR-029: A daily share for each address, kept as a code that lasts one day
+
+- Date / status / owner: 2026-12-29 / `CONDITIONAL`, proposed for the owner's review / operations
+- Context: every limit on a visitor is per session, and a new session starts fresh. In a local test one visitor who cleared the session and passed the human check again got an eleventh answer. Someone patient could use up the day's answers, and then the danger checks kept for others.
+- Alternatives: a fixed number of answers per address (rejected, a school or a phone network can put hundreds of people behind one address); accounts (rejected by ADR-005); a code kept in the browser (cleared as easily as the session); a longer rate-limit window (the binding counts a minute at most).
+- Decision: count messages and answers by address and UTC day. After 20 answers or 60 messages, an address goes on only while less than half of the day's budget is spent, for answers and for danger checks alike. After that its messages are still checked for danger and get verse cards. After 300 messages it gets the verses and a way to the helplines, and no AI call. The instant helpline screen runs before any of this, and reading the verses is never limited by it.
+- What is stored: a code made from the address with a secret key, the day and two counts, in `session_counters`. The key changes every day and comes from the session signing secret, so no new secret is needed. The address itself is not stored. The hourly job deletes the code within an hour or so of its day ending. Someone who held both the database and the secret could test a guessed address against a code from the same day.
+- Consequences: one more database write for each message and one for each answer. Busy shared networks get less in the second half of a busy day. Someone with many addresses gets a share for each, so this slows abuse and does not end it. If the count cannot be read, chat says it is unavailable, with helplines.
+- Evidence: `tests/integration/ai-spending.test.ts`. The numbers are a judgement and have not been measured on real visitors.
+- Supersedes: none.
+- Condition: the privacy notice says it. Review trigger: `refused_limit` rising in the daily totals, or a legal view on LR-01.
+
+## ADR-030: The Painting look, with four museum paintings
+
+- Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner asked for a page that does not look made by AI, that Gen Z returns to and a 60-year-old uses without fear. The first page showed notices, settings, starters and the chat all at once, in English. A first new look, drawn after manuscripts with yellow leaves and flags, was rejected by the owner as old and AI-made.
+- Alternatives: the manuscript look (rejected by the owner); two other directions shown beside this one, a printed page and a night sky (not chosen); AI pictures of Krishna (rejected, no invented image of a deity); streaks and rewards as in other Gita apps (rejected, UXR-06).
+- Decision: "Painting", as described in [DESIGN](DESIGN.md). One of four public-domain paintings fills the opening screen, words sit on a panel in its colour, and the painting comes closer to Krishna during an answer. The four take turns, and nothing promises more than four. The app serves the pictures itself, so no visitor's address goes to the museum unless they open its page.
+- Consequences: language, text size, painting, and dark or light are kept in the browser (`geeta_ai_reading_v1`). That record never holds anything typed. The page's own words are ours in three languages and need a fluent reader. The repository grows by about 5 MB of pictures. The human check draws its box only when Cloudflare wants a person to tick it.
 - Evidence: [DESIGN](DESIGN.md#checked-so-far). No real phone and no outside reader yet.
 - Supersedes: the direction paragraph of [UX_SPEC](UX_SPEC.md) v0.3.
-- Review trigger: findings from readers over 60, or a complaint about the picture.
+- Review trigger: findings from readers over 60, a complaint about a painting, or a change in the museum's terms.
 
 ## Template
 

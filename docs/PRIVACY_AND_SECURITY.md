@@ -14,7 +14,7 @@ Version: 0.3 | Status: G1-C correction, pending coordinator and legal review | D
 | Messages are processed briefly in memory | Yes, by the Worker |
 | A provider processes the messages | Yes, Cloudflare Workers AI |
 | Infrastructure metadata exists | Yes, such as IP address, time and size at the network edge |
-| Data may stay in the user's browser | Chat only after the user turns on local history. Reading settings (language, text size, light or dark) stay so that nobody chooses twice; they never hold anything typed |
+| Data may stay in the user's browser | Chat only after the user turns on local history. Reading settings (language, text size, painting, light or dark) stay so that nobody chooses twice; they never hold anything typed |
 
 No legal compliance is claimed.
 
@@ -76,7 +76,10 @@ Exceptions are caught and mapped to a code. The original message is dropped, bec
 | Retrieval | Query vector, tokens | Search | Request only | D1, Vectorize | No | End of request | Query text in database metrics | Whether D1 insights keep parameters |
 | Generation and validation | Message, history, evidence | Answer | Request only | Provider | No | End of request | Provider retention; PRV-03 | Provider exceptions |
 | Response | Verified segments | Display | Not stored | User | No | Not applicable | Cache leak; `no-store` | None |
-| Operations database | Session hash and counters; budget ledger with amounts, times and a random ID; fixed-choice feedback; daily totals; daily count of reports for a verse's Hindi; hourly failure codes; the order of the last 20 answered or missed results | Limits, budget, quality, warning when answers stop | 24 h; 30 days after closing; 180 days; 365 days; until the verse is settled; 30 days; rolling | Maintainers | No | Scheduled delete | Linkage; hash is keyed and short-lived. On a day with one visitor a total describes that visitor, so totals hold no level, language or topic | D1 Time Travel keeps 7 days of history |
+| Operations database, daily address code | A code made from the visitor's IP address with a secret key that changes every day, and two counts. Not the address (ADR-029) | One visitor cannot use up the day's AI | The UTC day, then deleted within about an hour | Maintainers | No | Scheduled delete | Linkage within one day. With the database and the secret together, a guessed address could be tested | D1 Time Travel keeps 7 days of history |
+| Operations database | Session hash and counters; budget ledger with amounts, times and a random ID; fixed-choice feedback; daily totals; daily count of reports for a verse's Hindi; hourly failure codes; the order of the last 20 answered or missed results | Limits, budget, quality, warning when answers stop | 24 h; 30 days after closing; 180 days; 365 days; until the verse is settled; 30 days; rolling | Maintainers | No | Scheduled delete | Linkage. The session hash is a plain SHA-256 of a random 128-bit ID, not keyed, so whoever holds the cookie could find its counters for a day; it says nothing about the person. On a day with one visitor a total describes that visitor, so totals hold no level, language or topic | D1 Time Travel keeps 7 days of history |
+
+The scheduled delete of old rows is off until `OLD_ROW_DELETION_ENABLED` is turned on after a release has been checked ([GO_LIVE](GO_LIVE.md), step 7). Until then those rows are kept longer than the table says. The daily address codes are deleted in any case.
 
 Cloudflare's Workers AI data page, dated 2026-10-16, describes zero data retention for standard inference with limited exceptions, no training on customer content, and retention of operational metadata. That is a provider statement, not something this project has tested.
 

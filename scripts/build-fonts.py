@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
-"""Cuts the page's typefaces down to the letters it uses. Needs: pip install fonttools brotli uharfbuzz
+"""Makes the page's typefaces from the full ones. Needs: pip install fonttools brotli uharfbuzz
 
   python3 scripts/build-fonts.py <folder with the unpacked @fontsource packages>
 
-jaini-page    the page's own Hindi headings (the *Title words in web/src/copy.ts, and the ones named below)
-jaini-latin   the same hand for English and Hinglish headings and for numbers
-jaini-verse   every Sanskrit verse, for "today" and for cards
-tiro-verse    every Sanskrit verse, for reading
-mukta-*       kept whole, because AI answers and what people type can hold any letter
-Glyphs for the verse files are found by shaping all 701 verses, so no joined letter goes missing.
+anek-*       two weights cut from the variable Anek. Every letter is kept, because answers and questions can hold any.
+tiro-verse   only what the Sanskrit verses need, found by shaping all 701 of them, so no joined letter goes missing.
 """
-import glob, io, json, re, shutil, sys
+import glob, io, json, re, sys
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools import subset
+from fontTools.varLib import instancer
 
 src, out = sys.argv[1], "web/public/fonts"
 
@@ -62,12 +59,9 @@ def cut(path, texts, name):
 
 
 verses = [re.sub(r"[\u200b\ufeff]", "", v["sanskrit"]["text"]) for v in json.load(open("web/public/data/chapters.json"))["verses"]]
-headings = re.findall(r'Title: \{.*?hi: "([^"]+)"', open("web/src/copy.ts", encoding="utf-8").read())
-headings += ["गीता", "हिन्दी", "अभी किसी से बात कीजिए"]
-cut(find("jaini-devanagari-400"), headings, "jaini-page")
-cut(find("jaini-latin-400"), ["".join(map(chr, range(0x20, 0x7F))) + "’‘“”…·"], "jaini-latin")
-cut(find("jaini-devanagari-400"), verses, "jaini-verse")
-cut(find("tiro-devanagari-sanskrit-devanagari-400"), verses, "tiro-verse")
+cut(find("tiro-devanagari-hindi-devanagari-400"), verses, "tiro-verse")
 for script in ("latin", "devanagari"):
     for weight in (400, 600):
-        shutil.copy(find(f"mukta-{script}-{weight}"), f"{out}/mukta-{script}-{weight}.woff2")
+        font = instancer.instantiateVariableFont(TTFont(find(f"anek-{script}-{script}-wght")), {"wght": weight})
+        font.flavor = "woff2"
+        font.save(f"{out}/anek-{script}-{weight}.woff2")

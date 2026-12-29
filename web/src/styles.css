@@ -1,389 +1,262 @@
 /* Geeta AI — page styles (docs/DESIGN.md).
-   One rule runs through everything: a yellow leaf is the Gita's own text, a white page is the app or the AI.
-   Yellow is haldi, red is the ink that scribes used for "who is speaking", blue is for things to press. */
+   A museum painting, and words on a panel in a colour taken from it. No boxes, no icons, no words on the painting.
+   The serif is the Gita's own verse. Everything else is Anek. Coloured words are the ones to tap. */
 
 /* Type. Files, sources and licences: web/public/fonts/README.md */
-@font-face { font-family: Jaini; src: url("/fonts/jaini-page.woff2") format("woff2"); font-display: swap; unicode-range: U+0900-097F, U+200C-200D; }
-@font-face { font-family: Jaini; src: url("/fonts/jaini-latin.woff2") format("woff2"); font-display: swap; unicode-range: U+0020-007E, U+00B7, U+2018-201D, U+2026; }
-@font-face { font-family: "Jaini Verse"; src: url("/fonts/jaini-verse.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: Shloka; src: url("/fonts/tiro-verse.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: Mukta; font-weight: 400; src: url("/fonts/mukta-latin-400.woff2") format("woff2"); font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200E-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
-@font-face { font-family: Mukta; font-weight: 600; src: url("/fonts/mukta-latin-600.woff2") format("woff2"); font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200E-206F, U+20AC, U+2122, U+2190-2193, U+2212; }
-@font-face { font-family: Mukta; font-weight: 400; src: url("/fonts/mukta-devanagari-400.woff2") format("woff2"); font-display: swap;
+@font-face { font-family: Anek; font-weight: 400; src: url("/fonts/anek-latin-400.woff2") format("woff2"); font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200E-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: Anek; font-weight: 600; src: url("/fonts/anek-latin-600.woff2") format("woff2"); font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200E-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: Anek; font-weight: 400; src: url("/fonts/anek-devanagari-400.woff2") format("woff2"); font-display: swap;
   unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
-@font-face { font-family: Mukta; font-weight: 600; src: url("/fonts/mukta-devanagari-600.woff2") format("woff2"); font-display: swap;
+@font-face { font-family: Anek; font-weight: 600; src: url("/fonts/anek-devanagari-600.woff2") format("woff2"); font-display: swap;
   unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+@font-face { font-family: Tiro; src: url("/fonts/tiro-verse.woff2") format("woff2"); font-display: swap; }
 
+/* Each painting lends its own colours. --wall is what shows beside it when it is narrower than its frame. */
 :root {
-  color-scheme: light;
-  --page: #ffffff;
-  --text: #1b1440;
-  --soft: #544d74;
-  --line: #cfcbdd;
-  --haldi: #f6bc1c;
-  --on-haldi: #1b1440;
-  --rubric: #960d16;
-  --open: #f6bc1c;
-  --on-open: #1b1440;
-  --press: #2136a8;
-  --on-press: #ffffff;
-  --link: #2136a8;
-  --help: #b0151f;
-  --f-ink: #1b1440;
-  --f-laal: #b0151f;
-  --f-neel: #2136a8;
-  --f-white: #ffffff;
-  --f-hara: #1f6b45;
-  --display: Jaini, "Noto Serif Devanagari", Georgia, serif;
-  --read: Mukta, "Noto Sans Devanagari", system-ui, sans-serif;
-  --lead: 1.55;
-  --gutter: max(1.1rem, 5vw);
-  --tabs: 4.1rem;
+  color-scheme: dark;
+  --panel: #30272a; --tap: #c3cd86; --soft: #cbc4c1; --wall: #30272a; --tap-on-light: #4c5a17;
+  --ink: #f1efec;
+  --danger: #ffb4a6;
+  --read: Anek, "Noto Sans Devanagari", system-ui, sans-serif;
+  --verse: Tiro, "Noto Serif Devanagari", serif;
+  --gutter: max(1.3rem, 5vw);
   --out: cubic-bezier(.2, .8, .2, 1);
 }
-
-[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #1f0812;
-  --text: #fbeee0;
-  --soft: #d9bfc0;
-  --line: #5c3341;
-  --haldi: #e2a71a;
-  --rubric: #7c0910;
-  --open: #5d0d1e;
-  --on-open: #ffe3a1;
-  --press: #b9c6ff;
-  --on-press: #150f38;
-  --link: #c3ceff;
-  --help: #ffb3ac;
-  --f-ink: #22040d;
-  --f-laal: #e2a71a;
-  --f-neel: #5d76f0;
-  --f-hara: #174a35;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --page: #1f0812;
-    --text: #fbeee0;
-    --soft: #d9bfc0;
-    --line: #5c3341;
-    --haldi: #e2a71a;
-    --rubric: #7c0910;
-    --open: #5d0d1e;
-    --on-open: #ffe3a1;
-    --press: #b9c6ff;
-    --on-press: #150f38;
-    --link: #c3ceff;
-    --help: #ffb3ac;
-    --f-ink: #22040d;
-    --f-laal: #e2a71a;
-    --f-neel: #5d76f0;
-    --f-hara: #174a35;
-  }
+[data-hung="flute"] { --panel: #1e3142; --tap: #f7b23b; --soft: #c3cbd2; --wall: #d34941; --tap-on-light: #8f3a10; }
+[data-hung="storm"] { --panel: #2b2a2a; --tap: #efb3a4; --soft: #c9c6c2; --wall: #2b2a2a; --tap-on-light: #8a3f2b; }
+[data-hung="mountain"] { --panel: #18292c; --tap: #f3cd4a; --soft: #c0cac9; --wall: #18292c; --tap-on-light: #1f5a50; }
+[data-theme="light"] {
+  color-scheme: light;
+  --panel: #f1efec; --ink: #28292b; --soft: #5a5456; --tap: var(--tap-on-light); --danger: #9b1c10;
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 
 /* The whole page is measured in rem, so the reader's text size moves everything together. */
-html { font-size: 112.5%; -webkit-text-size-adjust: 100%; }
+html { font-size: 112.5%; -webkit-text-size-adjust: 100%; background: var(--panel); }
 html[data-size="l"] { font-size: 131.25%; }
 html[data-size="xl"] { font-size: 156.25%; }
-
 body {
   margin: 0;
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: var(--page);
-  color: var(--text);
-  font-family: var(--read);
-  font-size: 1rem;
-  line-height: var(--lead);
+  background: var(--panel);
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--read);
   overflow-wrap: break-word;
-  overflow-x: hidden;
-  overflow-x: clip;
 }
-/* Devanagari needs more air between lines, for the vowel signs above and below. */
-:root:lang(hi) { --lead: 1.7; }
-:where([lang="hi"], [lang="sa"]) { line-height: 1.7; }
-h1, h2, h3, p { margin: 0; }
-a { color: var(--link); text-underline-offset: .18em; }
-button, input, select, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--press); outline-offset: 3px; }
+/* Devanagari needs more air between lines, for the signs above and below (UXR-03). */
+:lang(hi):where(body, p), .sa { line-height: 1.7; }
+h1, h2, p, ul, fieldset { margin: 0; padding: 0; border: 0; }
+h1 { font-size: 1.75rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+h2 { font-size: 1.15rem; font-weight: 600; line-height: 1.4; }
+a { color: var(--tap); text-underline-offset: .25em; }
+button, input, select, textarea { font: inherit; color: inherit; border-radius: 0; }
+button { cursor: pointer; background: none; border: 0; padding: 0; text-align: left; }
+:focus-visible { outline: 3px solid var(--tap); outline-offset: 3px; }
 main:focus, h1:focus, h2:focus { outline: none; }
-svg { fill: currentColor; }
-
-.small { font-size: .85rem; color: var(--soft); }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip-link { position: absolute; left: -999px; z-index: 9; background: var(--press); color: var(--on-press); padding: .7rem 1rem; }
+.small { color: var(--soft); }
+.skip-link { position: absolute; left: -999px; z-index: 9; background: var(--panel); padding: .7rem 1rem; }
 .skip-link:focus { left: 0; }
 
-/* Top line: where you are, the way back, and help on every screen */
+/* The painting. art.ts places it so that Krishna is whole; this is only its frame. */
+.art { position: relative; flex: none; overflow: hidden; background: var(--wall); }
+.art picture { position: absolute; transform-origin: 0 0; }
+.art img { display: block; width: 100%; height: 100%; }
+[data-frame="full"] .art { flex: 1 1 0; min-height: max(38vh, 14rem); min-height: max(38svh, 14rem); }
+[data-frame="band"] .art { position: sticky; top: 0; height: 44vh; height: 44svh; }
+[data-frame="none"] .art { display: none; }
+
+/* The panel. Under a band it slides up over the painting as you read. */
+.sheet { position: relative; z-index: 1; flex: none; background: var(--panel); padding: .9rem var(--gutter) calc(1rem + env(safe-area-inset-bottom, 0px)); }
+[data-frame="none"] .sheet { min-height: 100svh; }
+[data-frame="band"] .sheet { min-height: 56svh; padding-top: 0; }
+[data-frame="none"] .sheet { padding-top: 0; }
 .top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .3rem .8rem;
-  padding: .55rem var(--gutter);
-  background: var(--page);
+  position: sticky; top: 0; z-index: 2;
+  display: flex; justify-content: space-between; gap: 1rem;
+  margin: 0 calc(var(--gutter) * -1) .3rem; padding: calc(.2rem + env(safe-area-inset-top, 0px)) var(--gutter) .1rem;
+  background: var(--panel);
 }
-body[data-view="ask"][data-stage="start"] .top { background: var(--open); color: var(--on-open); }
-body[data-view="today"] .top { background: var(--haldi); color: var(--on-haldi); }
-.mark { font-size: .95rem; line-height: 1; margin-right: auto; }
-.mark span { font-family: var(--display); font-size: 1.9rem; line-height: 1.2; }
-.mark b { font-weight: 600; }
-.top-back {
-  display: inline-flex; align-items: center; gap: .4rem;
-  min-height: 2.7rem; padding: 0 .8rem 0 0; background: none; border: 0; font-weight: 600;
-}
-.top-back:not([hidden]) + .mark { display: none; }
-.top-help {
-  display: inline-flex; align-items: center; gap: .45rem; margin-left: auto;
-  min-height: 2.7rem; padding: .2rem .85rem;
-  background: var(--page); color: var(--text);
-  border: 2px solid currentColor; border-radius: 4px;
-  font-weight: 600; text-decoration: none; white-space: nowrap;
-}
-.top-help svg { width: 1.1rem; height: 1.1rem; fill: var(--help); flex: none; }
+.top .btn { text-decoration: none; }
 
-.banner-offline { background: var(--text); color: var(--page); padding: .7rem var(--gutter); }
-.banner-offline a { color: inherit; }
-
-main { flex: 1; width: 100%; padding-bottom: calc(var(--tabs) + 1.5rem); }
-.view { max-width: 44rem; margin: 0 auto; padding: .8rem var(--gutter) 0; }
-.big { font-family: var(--display); font-weight: 400; font-size: 2.7rem; line-height: 1.15; text-wrap: balance; }
-.big:lang(hi) { line-height: 1.35; }
-
-/* Buttons and rows. Every one is at least 48px tall and says what it does in words. */
+/* Words to tap: coloured, and at least 48px tall */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-height: 3.1rem; padding: .45rem 1.1rem;
-  border-radius: 4px; border: 2px solid var(--press);
-  background: var(--page); color: var(--link);
-  font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none;
-  transition: transform .08s var(--out);
+  display: inline-flex; align-items: center;
+  min-height: 48px; min-height: max(48px, 2.7rem);
+  color: var(--tap); font-weight: 600; line-height: 1.35;
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .3em;
+  transition: opacity .1s;
 }
-.btn:active, .row:active { transform: scale(.985); }
-.btn-main { width: 100%; background: var(--press); color: var(--on-press); font-size: 1.2rem; min-height: 3.5rem; }
-.btn-main[aria-busy="true"] { cursor: progress; }
-.btn-main:disabled { opacity: .55; }
-.btn-quiet { border-color: var(--line); color: var(--text); }
-.row {
-  display: flex; align-items: center; justify-content: space-between; gap: .8rem;
-  width: 100%; min-height: 3.4rem; padding: .7rem 0;
-  background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
-  text-align: left; text-decoration: none; color: var(--text); font-size: 1.08rem; line-height: 1.4;
-  transition: transform .08s var(--out);
-}
-.row::after { content: ""; flex: none; width: .6rem; height: .6rem; border: solid var(--link); border-width: 3px 3px 0 0; transform: rotate(45deg); margin-right: .3rem; }
-
-/* First visit: three blocks, each in its own script */
-.view-language { width: 100%; max-width: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-body[data-view="language"] main { display: flex; padding-bottom: 0; }
-body[data-view="language"] .view-language { flex: 1; }
-.lang-title { padding: 1rem var(--gutter) 1.2rem; font-size: 1.15rem; font-weight: 600; line-height: 1.6; }
-.lang-title span { display: block; }
-.lang-tile {
-  flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-  min-height: 7.5rem; padding: 1rem var(--gutter); border: 0; border-radius: 0; text-align: left;
-}
-.lang-tile strong { font-family: var(--display); font-weight: 400; font-size: 3.4rem; line-height: 1.25; }
-.lang-tile span { font-size: 1.05rem; }
-.lang-tile:focus-visible { outline-offset: -8px; outline-color: currentColor; }
-.tile-haldi { background: #f6bc1c; color: #1b1440; }
-.tile-neel { background: #2136a8; color: #fff; }
-.tile-laal { background: #b0151f; color: #fff; }
+.btn:active, .example:active, .row:active, .lang-tile:active { opacity: .6; }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn-main { font-size: 1.2rem; }
+.links { display: flex; flex-wrap: wrap; column-gap: 1.8rem; }
 
 /* Ask */
-.ask-open {
-  margin: -.8rem calc(var(--gutter) * -1) 1.1rem; padding: .6rem var(--gutter) 0;
-  background: var(--open); color: var(--on-open);
-  position: relative;
+.view-ask[data-stage="start"] h1 { font-size: 1.5rem; }
+.view-ask[data-stage="start"] .feed, .view-ask[data-stage="talk"] > h1,
+.view-ask[data-stage="talk"] .example, .view-ask[data-stage="talk"] #last-answer, .view-ask[data-stage="talk"] .ai-line { display: none; }
+.view-ask[data-stage="start"] .ask-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ask-label { display: block; font-size: 1.2rem; font-weight: 600; }
+.view-ask[data-stage="talk"] .ask-form { margin-top: 2.6rem; }
+.write { display: flex; align-items: flex-end; gap: 1rem; border-bottom: 2px solid var(--ink); }
+.write:focus-within { border-color: var(--tap); }
+.write textarea {
+  flex: 1; display: block; min-height: 48px; max-height: 9.5em; padding: .5rem 0; resize: none;
+  background: none; border: 0; outline: 0; font-size: 1.22rem; line-height: 1.4; caret-color: var(--tap);
 }
-/* The yellow runs to both edges on wide screens too. */
-.ask-open::before { content: ""; position: absolute; inset: 0 -100vw; background: inherit; z-index: -1; }
-.view-ask { position: relative; z-index: 0; }
-.ask-open .big { font-size: 2.8rem; }
-.ask-sub { font-size: 1.15rem; }
-.field { display: block; width: calc(100% + var(--gutter) * 2); max-width: none; margin: -.4rem calc(var(--gutter) * -1) 0; overflow: visible; }
-@media (min-width: 46rem) { .field { width: 100%; margin-inline: 0; } }
-.pole { stroke: var(--f-ink); stroke-width: 2; fill: none; }
-.flag { transform-box: fill-box; transform-origin: 0 50%; animation: wind .9s ease-in-out 4 alternate; }
-.flag:nth-of-type(3n) { animation-delay: -.35s; }
-.flag:nth-of-type(4n+1) { animation-delay: -.6s; }
-@keyframes wind { from { transform: skewY(0) scaleX(1); } to { transform: skewY(-7deg) scaleX(.93); } }
-/* When the reader begins to write, the two armies draw back and the ground is theirs. */
-.army { transition: transform .5s var(--out); }
-.view-ask:focus-within .army-l { transform: translateX(-26px); }
-.view-ask:focus-within .army-r { transform: translateX(26px); }
-
-.ask-form { display: grid; gap: .7rem; }
-.ask-label { font-weight: 600; }
-.ask-form textarea {
-  display: block; width: 100%; min-height: 5.6rem; padding: .7rem .85rem; resize: vertical;
-  background: var(--page); color: var(--text); border: 2px solid var(--text); border-radius: 4px;
-  font-size: 1.12rem; line-height: 1.5;
-}
+.write .btn { flex: none; font-size: 1.15rem; min-height: 52px; text-decoration: none; }
+.write .btn[aria-busy="true"] { cursor: progress; }
 ::placeholder { color: var(--soft); opacity: 1; }
-.ai-line { font-size: .92rem; }
-.field-error { font-weight: 600; padding: .6rem .8rem; border: 2px solid var(--help); border-radius: 4px; }
-.bot-check { display: grid; gap: .3rem; min-height: 5.8rem; }
-.picks { margin-top: 1.6rem; }
-.picks-title { font-size: 1rem; font-weight: 600; padding-bottom: .3rem; border-bottom: 2px solid var(--text); }
-.no-fear { margin-top: 1rem; color: var(--soft); }
-.start-over { width: 100%; margin-top: 1.4rem; }
+.example { display: block; min-height: 48px; padding: .55rem 0 .3rem; font-size: 1.05rem; line-height: 1.4; text-decoration: underline; text-decoration-color: var(--tap); text-underline-offset: .32em; }
+.example [data-t] { color: var(--soft); }
+.field-error { margin-top: .7rem; font-weight: 600; color: var(--danger); }
+.bot-check:not(:empty) { overflow: hidden; }
+.ai-line { margin-top: .3rem; line-height: 1.4; }
 
-.view-ask[data-stage="start"] .feed, .view-ask[data-stage="start"] .start-over { display: none; }
-.view-ask[data-stage="talk"] .ask-open, .view-ask[data-stage="talk"] .picks { display: none; }
-.view-ask[data-stage="talk"] .ask-form { margin-top: 1.8rem; padding-top: 1.2rem; border-top: 2px solid var(--text); }
+/* The places, in words, in the same order everywhere */
+.tabs { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+.tabs a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.tabs a[aria-current="page"] { color: var(--ink); }
+[data-view="ask"][data-stage="start"] .tabs [data-tab="ask"], body:not([data-view="ask"][data-stage="start"]) .tabs-help { display: none; }
+body:not([data-view="ask"][data-stage="start"]) .tabs { margin-top: 2.6rem; }
+.tale { color: var(--soft); margin-top: 1rem; }
+.cred { color: var(--soft); font-size: .84rem; line-height: 1.4; margin-top: .3rem; }
+.cred a { color: inherit; }
+
+/* First visit: three languages, each in its own script */
+.mark { color: var(--soft); }
+.lang-title { font-size: 1.3rem; margin: .1rem 0 .3rem; }
+.lang-title span { display: block; line-height: 1.4; }
+.lang-title span + span { font-weight: 400; font-size: 1.1rem; }
+.lang-tile { display: block; width: 100%; min-height: 58px; color: var(--tap); font-size: 1.6rem; font-weight: 600; line-height: 1.4; }
 
 /* The talk */
-.turn { scroll-margin-top: .5rem; }
-.you { margin: .2rem 0 1.2rem; }
-.you p { font-size: 1.35rem; font-weight: 600; line-height: 1.4; white-space: pre-wrap; }
-.wait { display: flex; align-items: center; gap: .8rem; padding: 1rem 0; font-size: 1.1rem; }
-.wait::before { content: ""; width: .9rem; height: .9rem; flex: none; border-radius: 50%; background: var(--haldi); animation: lamp 1.4s ease-in-out infinite alternate; }
-@keyframes lamp { from { opacity: .35; } to { opacity: 1; } }
-.colours { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .7rem; font-size: .92rem; }
-.colours::before { content: ""; width: 1.9rem; height: 1.1rem; border: 1px solid var(--text); background: linear-gradient(90deg, var(--haldi) 50%, var(--page) 50%); }
+.turn { scroll-margin-top: 4.5rem; }
+.turn + .turn { margin-top: 3.2rem; }
+.you { margin-bottom: 1rem; }
+.you .small { font-size: 1rem; }
+.you p { font-size: 1.22rem; font-weight: 600; line-height: 1.4; white-space: pre-wrap; }
+.wait { padding: .6rem 0; font-size: 1.1rem; color: var(--soft); }
+.note { margin: 1rem 0 0; }
+.ai { margin-top: 2.4rem; }
+.ai-label { color: var(--soft); }
+.ai p:not(.ai-label) { margin-top: .7rem; font-size: 1.16rem; text-wrap: pretty; }
+.asked { margin-top: 1.6rem; display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.6rem; }
+.asked .small { flex: 1 0 100%; }
+.asked .small:empty { display: none; }
 
-/* A leaf of the Gita: long page, red double rules, the round hole where the binding string ran. */
-.leaf {
-  position: relative; margin: 0 calc(var(--gutter) * -1) 1.4rem; padding: 1.3rem calc(var(--gutter) + .55rem) 1.1rem;
-  background: var(--haldi); color: var(--on-haldi);
-}
-.leaf::before, .leaf::after {
-  content: ""; position: absolute; top: 0; bottom: 0; width: 7px;
-  border: solid var(--rubric); border-width: 0 2px;
-}
-.leaf::before { left: calc(var(--gutter) * .4); }
-.leaf::after { right: calc(var(--gutter) * .4); }
-.leaf > * + * { margin-top: .8rem; }
-.leaf a, .leaf summary { color: var(--on-haldi); }
-.leaf :focus-visible { outline-color: var(--on-haldi); }
-.leaf-who { color: var(--rubric); font-weight: 600; font-size: 1.05rem; }
-.leaf-quote { font-weight: 600; }
-.leaf-sa { font-family: Shloka, "Noto Serif Devanagari", serif; font-size: 1.36rem; line-height: 1.6; }
-.leaf-sa span { display: block; text-wrap: balance; }
-.leaf-sa span + span { margin-top: .15em; }
-.leaf-sa .uvacha { color: var(--rubric); }
-.leaf-hole { display: block; width: 1.1rem; height: 1.1rem; margin-inline: auto; border-radius: 50%; background: var(--page); border: 2px solid var(--rubric); }
-.leaf-mean { font-size: 1.14rem; line-height: 1.6; }
-.leaf-mean:lang(hi) { line-height: 1.75; }
-.leaf-src { font-size: .88rem; }
-.text-btn { min-height: 2.7rem; padding: 0; background: none; border: 0; font-size: .92rem; font-weight: 600; text-decoration: underline; text-underline-offset: .18em; }
-.leaf details { border-top: 1px solid var(--on-haldi); }
-.leaf details > :not(summary) { padding-bottom: .5rem; }
-.leaf summary { display: flex; align-items: center; min-height: 2.7rem; font-weight: 600; cursor: pointer; }
-.leaf summary::before { content: "+"; width: 1.3rem; font-size: 1.3rem; line-height: 1; }
-.leaf details[open] summary::before { content: "−"; }
-.leaf-act { display: flex; flex-wrap: wrap; gap: .6rem; }
-.leaf .btn { flex: 1 1 12rem; border-color: var(--on-haldi); background: none; color: var(--on-haldi); }
+/* A verse */
+.verse { max-width: 38rem; }
+.verse > * + * { margin-top: .75rem; }
+.who { color: var(--soft); }
+.quote { font-weight: 600; }
+.sa { font-family: var(--verse); font-size: 1.55rem; }
+.sa span { display: block; text-wrap: balance; }
+.sa .uvacha { font-size: 1.15rem; color: var(--soft); }
+.mean { font-size: 1.16rem; text-wrap: pretty; }
+.src { color: var(--soft); margin-top: .5rem; }
+.src a { color: inherit; }
+.report .btn { font-weight: 400; }
+summary { display: flex; align-items: center; min-height: 48px; color: var(--tap); font-weight: 600; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 1.3rem; font-size: 1.25rem; }
+details[open] > summary::before { content: "−"; }
+.verse details + details, .verse .report + details { margin-top: 0; }
+details > * + * + * { margin-top: .6rem; }
 
-/* The AI's part: plain page, blue rule, its label first and always in view */
-.ai { margin: 0 0 1.4rem; border-top: 4px solid var(--press); }
-.ai-label { padding: .55rem 0 .5rem; border-bottom: 1px solid var(--line); color: var(--link); font-weight: 600; font-size: .95rem; }
-.ai p:not(.ai-label) { margin-top: .8rem; font-size: 1.12rem; line-height: 1.65; }
-.ai p:lang(hi) { line-height: 1.8; }
-.note { margin: 0 0 1.2rem; padding: .7rem 0; border-block: 1px solid var(--line); }
-
-.asked { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
-.asked .btn { min-width: 5.5rem; }
-.asked p { flex: 1 1 100%; }
-
-/* Help. No verse, no yellow, numbers first. */
-.support { margin: 0 0 1.4rem; border: 3px solid var(--help); border-radius: 4px; padding: 1.1rem 1rem .4rem; }
-.support h2 { font-size: 1.35rem; line-height: 1.35; }
+/* Help: numbers first. No painting's story, no verse. */
+.support { margin-top: .4rem; scroll-margin-top: 4.5rem; }
+.support h2 { font-size: 1.35rem; }
 .support > p { margin-top: .6rem; }
-.calls { list-style: none; margin: 1rem 0 0; padding: 0; }
-.calls li { border-top: 1px solid var(--line); }
-.call { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem 1rem; padding: .8rem 0; color: var(--text); text-decoration: none; }
-.call b { flex: none; font-size: 2.1rem; line-height: 1.1; font-weight: 600; white-space: nowrap; }
-.call > span { order: 3; flex: 1 0 100%; line-height: 1.45; }
-.call i { flex: none; white-space: nowrap; font-style: normal; font-weight: 600; background: var(--press); color: var(--on-press); border-radius: 4px; padding: .5rem .9rem; }
-.support .outside { padding: .8rem 0; border-top: 1px solid var(--line); }
+.calls { list-style: none; margin-top: 1rem; }
+.call { display: block; padding: .7rem 0; color: var(--ink); text-decoration: none; }
+.call b { font-size: 2.3rem; line-height: 1.1; font-weight: 600; color: var(--tap); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+.call i { font-style: normal; font-weight: 600; color: var(--tap); margin-left: .8rem; }
+.call > span { display: block; margin-top: .35rem; line-height: 1.45; }
 
-/* Today: the whole screen is the leaf */
-body[data-view="today"] { background: var(--haldi); }
-.view-today { color: var(--on-haldi); }
-.view-today .leaf { margin-top: .4rem; padding-top: .6rem; }
-.view-today .leaf-sa { font-family: "Jaini Verse", Jaini, serif; font-size: 2.05rem; line-height: 1.32; }
-.view-today .leaf-hole { background: var(--on-haldi); border-color: var(--on-haldi); }
-.view-today .btn-main { background: var(--on-haldi); color: var(--haldi); border-color: var(--on-haldi); }
+/* Today */
+.quiet-title { font-size: 1.15rem; color: var(--soft); }
+.view-today .verse { margin-top: .3rem; }
+.view-today .sa { font-size: 1.75rem; }
 
 /* Read */
-.find { display: grid; gap: .5rem; margin: 1rem 0 1.4rem; }
+.find { margin: .9rem 0 1.2rem; }
 .find label { font-weight: 600; }
-.find-line { display: flex; gap: .5rem; flex-wrap: wrap; }
-.find input {
-  flex: 1 1 9rem; min-height: 3.1rem; padding: .3rem .8rem; border: 2px solid var(--text); border-radius: 4px; background: var(--page);
-}
-.chap-num { flex: none; width: 2.6rem; font-family: var(--display); font-size: 2rem; line-height: 1.3; color: var(--link); }
-.chap-name { flex: 1; display: grid; }
-.chap-name span:first-child { font-size: 1.1rem; font-weight: 600; }
-.chap-name span + span { font-size: .92rem; color: var(--soft); }
-.where { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; margin: .4rem 0 .9rem; }
-.where p { font-size: 1.05rem; }
-.where select { min-height: 3rem; padding: .3rem .6rem; border: 2px solid var(--text); border-radius: 4px; background: var(--page); }
-.pager { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-bottom: 1rem; }
-.section-title { margin-top: 1.8rem; font-size: 1.2rem; font-weight: 600; padding-bottom: .3rem; border-bottom: 2px solid var(--text); }
+.find-line { display: flex; align-items: flex-end; gap: 1rem; border-bottom: 2px solid var(--ink); }
+.find-line:focus-within { border-color: var(--tap); }
+.find input { flex: 1; min-height: 48px; padding: .3rem 0; background: none; border: 0; outline: 0; font-size: 1.15rem; caret-color: var(--tap); }
+.find .btn { text-decoration: none; font-size: 1.1rem; }
+.find .small { margin-top: .4rem; }
+#search-results .verse { margin: 1.6rem 0 2.4rem; }
+#read-body > .verse + .verse { margin-top: 3rem; }
+.row { display: flex; gap: .9rem; width: 100%; min-height: 48px; padding: .6rem 0; line-height: 1.35; }
+.chap-num { flex: none; width: 1.7rem; color: var(--soft); font-size: 1.15rem; }
+.chap-name span { display: block; }
+.chap-name span:first-child, .row > span:only-child { font-size: 1.15rem; font-weight: 600; color: var(--tap); }
+.chap-name span + span { color: var(--soft); }
+.section-title { margin: 2rem 0 .3rem; font-size: 1.35rem; }
+.where { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 1.2rem; margin-bottom: .9rem; }
+.where p { font-size: 1.15rem; }
+.where select { min-height: 48px; padding: 0; background: var(--panel); border: 0; border-bottom: 2px solid var(--ink); }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.8rem; }
 
 /* Card */
-.card-shot { display: block; width: min(100%, 20rem); height: auto; margin: 1rem auto; }
-.picks-colour { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: 1rem; }
-.swatch { min-height: 3.2rem; border-radius: 4px; border: 2px solid transparent; font-weight: 600; }
-.swatch[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 2px; }
-.stack { display: grid; gap: .7rem; }
+.card-shot { display: block; width: min(100%, 22rem); aspect-ratio: 4 / 5; margin: .9rem 0; background: var(--wall); }
+.art-choices { display: flex; gap: .7rem; margin: .5rem 0 .6rem; }
+.art-choice { flex: 0 1 5rem; height: 6.4rem; }
+.art-choice img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.art-choice[aria-pressed="true"] { outline: 3px solid var(--tap); outline-offset: 3px; }
 
-/* More */
-.set { border: 0; margin: 1.4rem 0 0; padding: 0; }
-.set legend, .set h2 { padding: 0 0 .3rem; width: 100%; font-size: 1.15rem; font-weight: 600; border-bottom: 2px solid var(--text); }
-.set p { margin-top: .7rem; }
-.choice { display: flex; align-items: center; gap: .8rem; min-height: 3.2rem; padding: .4rem 0; border-bottom: 1px solid var(--line); cursor: pointer; }
-.choice input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--press); }
-.set .btn { margin-top: .9rem; }
+/* Settings */
+.set { margin-top: 2.2rem; }
+.set legend, .set h2 { font-size: 1.35rem; font-weight: 600; margin-bottom: .2rem; }
+.set > p { margin-top: .6rem; }
+.choice { display: flex; align-items: center; gap: .8rem; min-height: 48px; padding: .3rem 0; line-height: 1.4; cursor: pointer; }
+.choice input { flex: none; width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--tap); }
+.one-art .tale { color: var(--ink); }
 
-/* The four places, always in the same spot, always with their names */
-.tabs {
-  position: fixed; inset: auto 0 0; z-index: 5;
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  min-height: var(--tabs); padding-bottom: env(safe-area-inset-bottom, 0);
-  background: var(--page); border-top: 2px solid var(--text);
-}
-.tabs a {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem;
-  padding: .35rem .1rem; color: var(--text); text-decoration: none;
-  font-size: min(.92rem, 4.8vw); font-weight: 600; line-height: 1.3;
-}
-.tabs svg { width: 1.35rem; height: 1.35rem; }
-.tabs a[aria-current="page"] { background: var(--text); color: var(--page); }
-.tabs a:focus-visible { outline-offset: -5px; }
-body.typing .tabs { display: none; }
-
-.arrive { animation: arrive .24s var(--out); }
+.arrive { animation: arrive .5s var(--out); }
 @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
-
+@media (prefers-reduced-motion: no-preference) {
+  .art img { animation: drift 45s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: scale(1.05); } }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media (forced-colors: active) {
-  .leaf { border: 2px solid CanvasText; }
-  .tabs a[aria-current="page"] { outline: 3px solid Highlight; outline-offset: -4px; }
+  .tabs a[aria-current="page"], .art-choice[aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
+}
+
+/* A computer, or a phone on its side: the painting hangs on the left all the time and the words are on the right. */
+@media (min-width: 60rem), (min-width: 36rem) and (orientation: landscape) and (max-height: 34rem) {
+  body { display: grid; grid-template-columns: 46vw minmax(0, 1fr); }
+  body .art, [data-frame] .art { display: block; position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; }
+  [data-frame] .sheet { min-height: 100vh; min-height: 100svh; padding: 0 clamp(1.5rem, 5vw, 6rem) 2.5rem; }
+  .sheet > * { max-width: 38rem; }
+  .top { margin-inline: 0; padding-inline: 0; padding-top: 1rem; }
+  [data-frame="full"] .sheet { display: flex; flex-direction: column; justify-content: center; padding-top: 2rem; }
+}
+@media (min-width: 60rem) {
+  .view-ask[data-stage="start"] h1 { font-size: 2.6rem; }
+  .view-ask[data-stage="start"] .write { margin-top: 1.2rem; }
+  .write textarea { font-size: 1.4rem; }
+  .ai-line { margin-top: 1rem; }
+  .sa, .view-today .sa { font-size: 2rem; }
+  h1 { font-size: 2.2rem; }
 }
 
 /* Helplines page (support.html): works with no script and no connection */
-.support-page { max-width: 44rem; margin: 0 auto; padding: 1rem var(--gutter) 2rem; }
-.support-page h1 { font-family: var(--display); font-weight: 400; font-size: 2.6rem; line-height: 1.3; }
-.support-page h1 span { display: block; line-height: inherit; }
-.support-page h1 span + span { font-size: 1.7rem; }
+.support-page { max-width: 38rem; margin: 0 auto; padding: 1rem var(--gutter) 2.5rem; }
+.support-page h1 span { display: block; }
+.support-page h1 span + span { font-size: 1.3rem; }
 .support-page > p { margin-top: .8rem; }
-.support-page .calls { border-bottom: 1px solid var(--line); margin-block: 1.2rem; }
-.support-page .source { font-size: .8rem; color: var(--soft); padding-bottom: .7rem; }
-.support-page .btn { width: 100%; margin-top: 1.4rem; }
+.support-page .calls { margin-block: 1.2rem; }
+.support-page .source { font-size: .84rem; color: var(--soft); padding-bottom: .5rem; }

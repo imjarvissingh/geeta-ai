@@ -15,6 +15,11 @@ export class FakeElement {
   disabled = false;
   checked = false;
   value = "";
+  /** Set, never read back: the stand-in has no layout. */
+  style: Record<string, unknown> = {};
+  clientWidth = 0;
+  clientHeight = 0;
+  scrollHeight = 0;
   private ownText = "";
   private readonly listeners = new Map<string, ((e: unknown) => unknown)[]>();
   readonly classList = { toggle: () => {}, add: () => {}, remove: () => {} };
@@ -83,9 +88,12 @@ const HTML = readFileSync("web/index.html", "utf8");
 
 /**
  * Loads the page script fresh, for someone who already chose English unless `saved` says otherwise.
- * `fetch` answers its requests. The IDs come from web/index.html, so a missing one fails here too.
+ * `fetch` answers its requests. Without `widget`, Cloudflare's script has not loaded. The IDs come from web/index.html, so a missing one fails here too.
  */
-export async function openPage(fetchImpl: Fetch, saved: Record<string, string> = { geeta_ai_reading_v1: '{"lang":"en"}' }) {
+export async function openPage(
+  fetchImpl: Fetch,
+  { saved = { geeta_ai_reading_v1: '{"lang":"en"}' }, widget = true }: { saved?: Record<string, string>; widget?: boolean } = {}
+) {
   const fixed = new Map([...HTML.matchAll(/\sid="([^"]+)"/g)].map((m) => [m[1]!, new FakeElement("div")] as const));
   const lookUp = (id: string): FakeElement | null => {
     if (fixed.has(id)) return fixed.get(id)!;
@@ -107,6 +115,7 @@ export async function openPage(fetchImpl: Fetch, saved: Record<string, string> =
   const storage = new Map(Object.entries(saved));
   const resets = { count: 0 };
   const onWindow = new Map<string, () => void>();
+  const body = new FakeElement("body");
   const location = {
     hostname: "geeta.example",
     place: "",
@@ -117,10 +126,13 @@ export async function openPage(fetchImpl: Fetch, saved: Record<string, string> =
       this.place = v.startsWith("#") ? v : `#${v}`;
       onWindow.get("hashchange")?.();
     },
+    replace(v: string) {
+      this.hash = v;
+    },
   };
   vi.stubGlobal("document", {
     title: "",
-    body: new FakeElement("body"),
+    body,
     documentElement: new FakeElement("html"),
     getElementById: lookUp,
     createElement: (tag: string) => new FakeElement(tag),
@@ -135,7 +147,7 @@ export async function openPage(fetchImpl: Fetch, saved: Record<string, string> =
     addEventListener: (type: string, fn: () => void) => onWindow.set(type, fn),
     matchMedia: () => ({ matches: false }),
     scrollTo: () => {},
-    turnstile: { reset: () => resets.count++ },
+    turnstile: widget ? { reset: () => resets.count++ } : undefined,
   });
   vi.stubGlobal("navigator", { onLine: true, language: "en" });
   vi.stubGlobal("localStorage", {
@@ -166,8 +178,11 @@ export async function openPage(fetchImpl: Fetch, saved: Record<string, string> =
     $("clear-session-btn").fire("click");
     await settle();
   };
+  /** What Cloudflare's widget tells the page. */
+  const tell = (name: string, ...args: unknown[]) =>
+    (globalThis as unknown as { window: Record<string, (...a: unknown[]) => void> }).window[`onGeetaTurnstile${name}`]!(...args);
   const busy = () => $("send-btn").getAttribute("aria-busy") === "true";
-  return { $, tabs, tiles: groups[".lang-tile"]!, storage, resets, location, ask, go, clear, busy };
+  return { $, body, tell, tabs, tiles: groups[".lang-tile"]!, storage, resets, location, ask, go, clear, busy };
 }
 
 /** Let everything that is ready to run, run. */

@@ -56,6 +56,8 @@ export function withPricedUsage(ai: Ai): Ai {
     const usage = (res as { usage?: { prompt_tokens?: number; completion_tokens?: number; neurons?: number } } | null)?.usage;
     const rates = MODEL_RATES[model];
     if (!usage || !rates || (usage.neurons ?? 0) > 0 || !((usage.prompt_tokens ?? 0) > 0)) return res;
+    // A model that writes also charges for what it wrote. Without that number the cost is unknown, not zero.
+    if (rates.output > 0 && usage.completion_tokens === undefined) return res;
     const neurons = (usage.prompt_tokens! * rates.input + (usage.completion_tokens ?? 0) * rates.output) / 1_000_000;
     return { ...(res as object), usage: { ...usage, neurons } };
   };
@@ -110,16 +112,21 @@ export function priceEmbeddingCallMilli(
   return Math.max(1, Math.ceil(neurons * MILLI_NEURONS_PER_NEURON * margin));
 }
 
+/** The most that one contextual safety call can cost. */
+export function priceSafetyCallMilli(safetyPrompt: string, cfg?: Partial<ModelPricingConfig>): number {
+  return priceChatCallMilli(safetyPrompt, PROVISIONAL_RATES.safetyMaxOutputTokens, {
+    ...cfg,
+    chatInputPerMillion: cfg?.safetyInputPerMillion ?? cfg?.chatInputPerMillion,
+    chatOutputPerMillion: cfg?.safetyOutputPerMillion ?? cfg?.chatOutputPerMillion,
+  });
+}
+
 export function priceStage1Milli(
   safetyPrompt: string,
   embedText: string | null,
   cfg?: Partial<ModelPricingConfig>
 ): number {
-  const safetyMilli = priceChatCallMilli(safetyPrompt, PROVISIONAL_RATES.safetyMaxOutputTokens, {
-    ...cfg,
-    chatInputPerMillion: cfg?.safetyInputPerMillion ?? cfg?.chatInputPerMillion,
-    chatOutputPerMillion: cfg?.safetyOutputPerMillion ?? cfg?.chatOutputPerMillion,
-  });
+  const safetyMilli = priceSafetyCallMilli(safetyPrompt, cfg);
   const embedMilli = embedText ? priceEmbeddingCallMilli(embedText, cfg) : 0;
   return safetyMilli * SAFETY_CALLS_MAX + embedMilli;
 }

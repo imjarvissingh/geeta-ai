@@ -8,9 +8,17 @@ export const COPY = {
   // Shell
   help: { en: "Get help", hi: "मदद", hinglish: "Madad" },
   navAsk: { en: "Ask", hi: "पूछें", hinglish: "Poochein" },
-  navToday: { en: "Today", hi: "आज", hinglish: "Aaj" },
+  navToday: {
+    en: "Today’s verse",
+    hi: "आज का श्लोक",
+    hinglish: "Aaj ka shlok",
+  },
   navRead: { en: "Read", hi: "पढ़ें", hinglish: "Padhein" },
-  navMore: { en: "More", hi: "और", hinglish: "Aur" },
+  navMore: {
+    en: "Settings",
+    hi: "सेटिंग",
+    hinglish: "Setting",
+  },
   back: { en: "Back", hi: "वापस", hinglish: "Wapas" },
   offline: {
     en: "You are offline. You can still read the Gita and see the helplines. Asking needs the internet.",
@@ -20,38 +28,32 @@ export const COPY = {
 
   // Ask
   askTitle: { en: "What’s on your mind?", hi: "मन में क्या है?", hinglish: "Mann me kya hai?" },
-  askSub: {
-    en: "Ask in your own words.",
-    hi: "अपने शब्दों में पूछिए।",
-    hinglish: "Apne shabdon me poochiye.",
-  },
   askField: { en: "Your question", hi: "आपका सवाल", hinglish: "Aapka sawaal" },
   askHint: { en: "Write here", hi: "यहाँ लिखिए", hinglish: "Yahan likhiye" },
   send: { en: "Ask", hi: "पूछिए", hinglish: "Poochiye" },
   sending: { en: "Asking…", hi: "पूछ रहे हैं…", hinglish: "Pooch rahe hain…" },
   aiLine: {
-    en: "An AI writes the answers from the Gita. It is not Krishna himself.",
-    hi: "जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं।",
-    hinglish: "Jawab AI likhta hai, Gita ke aadhar par. Ye swayam Shri Krishna nahi hain.",
+    en: "Geeta AI. An AI writes the answers, from the Gita. It is not Krishna himself.",
+    hi: "गीता AI। जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं।",
+    hinglish: "Geeta AI. Jawab AI likhta hai, Gita ke aadhar par. Ye swayam Shri Krishna nahi hain.",
   },
   noFear: {
     en: "You can’t break anything here. No sign-in, no payment.",
     hi: "यहाँ कुछ बिगड़ेगा नहीं। न लॉगिन, न पैसे।",
     hinglish: "Yahan kuch bigdega nahi. Na login, na paise.",
   },
-  orPick: { en: "Or tap one of these", hi: "या इनमें से एक दबाइए", hinglish: "Ya inme se ek dabaiye" },
+  suchAs: { en: "Such as:", hi: "जैसे:", hinglish: "Jaise:" },
   pick1: { en: "I get angry over small things", hi: "छोटी-छोटी बात पर गुस्सा आ जाता है", hinglish: "Chhoti chhoti baat par gussa aa jata hai" },
   pick2: { en: "I keep worrying about results", hi: "नतीजे की चिंता लगी रहती है", hinglish: "Result ki tension lagi rehti hai" },
   pick3: { en: "I can’t decide what to do", hi: "समझ नहीं आता, क्या करूँ", hinglish: "Samajh nahi aata, kya karun" },
   pick4: { en: "My mind won’t settle", hi: "मन एक जगह टिकता नहीं", hinglish: "Mann ek jagah tikta nahi" },
   lastAnswer: { en: "See your last answer", hi: "पिछला जवाब देखिए", hinglish: "Pichhla jawab dekhiye" },
   askMore: { en: "Ask something more", hi: "कुछ और पूछिए", hinglish: "Kuch aur poochiye" },
-  startOver: { en: "Start again", hi: "नए सिरे से शुरू करें", hinglish: "Naye sire se shuru karein" },
   youAsked: { en: "You asked", hi: "आपने पूछा", hinglish: "Aapne poocha" },
   empty: {
-    en: "Write a few words first, then tap the blue button.",
-    hi: "पहले दो-चार शब्द लिखिए, फिर नीला बटन दबाइए।",
-    hinglish: "Pehle do-chaar shabd likhiye, phir neela button dabaiye.",
+    en: "Write a few words first, then tap Ask.",
+    hi: "पहले दो-चार शब्द लिखिए, फिर “पूछिए” दबाइए।",
+    hinglish: "Pehle do-chaar shabd likhiye, phir Poochiye dabaiye.",
   },
   tooLong: {
     en: "That is too long. Please keep it under 1,500 letters.",
@@ -66,7 +68,6 @@ export const COPY = {
   checking: { en: "Checking it against the verse…", hi: "श्लोक से मिलाकर देख रहे हैं…", hinglish: "Shlok se milakar dekh rahe hain…" },
 
   // Answer
-  guide: { en: "Yellow is the Gita. White is the AI.", hi: "पीला पन्ना गीता है। सफ़ेद पन्ना AI है।", hinglish: "Peela panna Gita hai. Safed panna AI hai." },
   aiExplains: { en: "Written by AI", hi: "AI का लिखा हुआ", hinglish: "AI ka likha hua" },
   makeCard: { en: "Make a card to share", hi: "भेजने के लिए कार्ड बनाइए", hinglish: "Bhejne ke liye card banaiye" },
   helped: { en: "Did this help?", hi: "क्या इससे मदद मिली?", hinglish: "Kya isse madad mili?" },
@@ -80,7 +81,7 @@ export const COPY = {
     hinglish: "Is baar AI jawab nahi likh saka. Upar ka shlok Gita ka hai.",
   },
 
-  // Verse leaf
+  // A verse
   krishnaSays: { en: "Krishna’s words to Arjuna", hi: "अर्जुन से श्रीकृष्ण के वचन", hinglish: "Arjun se Shri Krishna ke vachan" },
   krishnaQuotes: {
     en: "Krishna is repeating what others say here. This is not his own advice.",
@@ -103,10 +104,11 @@ export const COPY = {
 
   // Card
   cardTitle: { en: "Your card", hi: "आपका कार्ड", hinglish: "Aapka card" },
-  cardColour: { en: "Pick a colour", hi: "रंग चुनिए", hinglish: "Rang chuniye" },
-  haldi: { en: "Yellow", hi: "पीला", hinglish: "Peela" },
-  neel: { en: "Blue", hi: "नीला", hinglish: "Neela" },
-  laal: { en: "Red", hi: "लाल", hinglish: "Laal" },
+  cardColour: {
+    en: "Pick a painting",
+    hi: "चित्र चुनिए",
+    hinglish: "Painting chuniye",
+  },
   share: { en: "Send this card", hi: "कार्ड भेजिए", hinglish: "Card bhejiye" },
   save: { en: "Save to phone", hi: "फ़ोन में रखिए", hinglish: "Phone me save kijiye" },
   holdToSave: { en: "Press and hold the card to save it.", hi: "कार्ड को दबाकर रखिए, फिर उसे सेव कीजिए।", hinglish: "Card ko dabakar rakhiye, phir use save kijiye." },
@@ -134,7 +136,6 @@ export const COPY = {
   topics: { en: "By topic", hi: "विषय के अनुसार", hinglish: "Vishay ke hisaab se" },
   chapter: { en: "Chapter", hi: "अध्याय", hinglish: "Adhyay" },
   verse: { en: "Verse", hi: "श्लोक", hinglish: "Shlok" },
-  verses: { en: "verses", hi: "श्लोक", hinglish: "shlok" },
   of: { en: "of", hi: "/", hinglish: "/" },
   goTo: { en: "Go to verse", hi: "श्लोक चुनिए", hinglish: "Shlok chuniye" },
   prev: { en: "Previous", hi: "पिछला", hinglish: "Pichhla" },
@@ -144,17 +145,45 @@ export const COPY = {
   tryAgain: { en: "Try again", hi: "दोबारा कोशिश करें", hinglish: "Dobara koshish karein" },
 
   // More
-  moreTitle: { en: "Settings and facts", hi: "सेटिंग और जानकारी", hinglish: "Setting aur jaankari" },
+  moreTitle: {
+    en: "Settings and facts",
+    hi: "सेटिंग और जानकारी",
+    hinglish: "Setting aur jaankari",
+  },
   language: { en: "Language", hi: "भाषा", hinglish: "Bhasha" },
   matchMe: { en: "Answer in the language I write in", hi: "मैं जिस भाषा में लिखूँ, उसी में जवाब दें", hinglish: "Jis bhasha me likhun, usi me jawab dein" },
   textSize: { en: "Text size", hi: "अक्षर कितने बड़े", hinglish: "Akshar kitne bade" },
   sizeM: { en: "Normal", hi: "सामान्य", hinglish: "Normal" },
   sizeL: { en: "Big", hi: "बड़े", hinglish: "Bade" },
   sizeXl: { en: "Very big", hi: "बहुत बड़े", hinglish: "Bahut bade" },
-  look: { en: "Screen", hi: "स्क्रीन", hinglish: "Screen" },
-  lookAuto: { en: "Same as phone", hi: "फ़ोन जैसी", hinglish: "Phone jaisi" },
-  lookLight: { en: "Light", hi: "उजली", hinglish: "Ujli" },
-  lookDark: { en: "Dark", hi: "गहरी", hinglish: "Gehri" },
+  look: {
+    en: "Dark or light",
+    hi: "गहरा या उजला",
+    hinglish: "Gehra ya ujla",
+  },
+  lookAuto: {
+    en: "Same as my phone",
+    hi: "मेरे फ़ोन जैसा",
+    hinglish: "Mere phone jaisa",
+  },
+  lookLight: {
+    en: "Light, with dark letters",
+    hi: "उजला, गहरे अक्षर",
+    hinglish: "Ujla, gehre akshar",
+  },
+  lookDark: {
+    en: "Dark, like the painting",
+    hi: "गहरा, चित्र जैसा",
+    hinglish: "Gehra, painting jaisa",
+  },
+  painting: { en: "Painting", hi: "चित्र", hinglish: "Painting" },
+  artTurn: { en: "Let the four take turns", hi: "चारों बारी-बारी से दिखें", hinglish: "Chaaron baari baari se dikhein" },
+  aboutArt: { en: "The paintings", hi: "ये चित्र", hinglish: "Ye paintings" },
+  artNote: {
+    en: "Four real paintings, made by hand in India more than 200 years ago. They are cropped to fit the screen. Nothing in them is redrawn, and none is made by AI. The museum has put all four in the public domain.",
+    hi: "चार असली चित्र, जो भारत में 200 साल से भी पहले हाथ से बनाए गए। स्क्रीन पर आने के लिए इनके किनारे काटे गए हैं। इनमें कुछ भी दोबारा नहीं बनाया गया, और कोई चित्र AI का नहीं है। संग्रहालय ने चारों को सबके लिए मुक्त रखा है।",
+    hinglish: "Chaar asli paintings, jo Bharat me 200 saal se bhi pehle haath se banayi gayi. Screen par aane ke liye inke kinaare kaate gaye hain. Inme kuch bhi dobara nahi banaya gaya, aur koi painting AI ki nahi hai. Museum ne chaaron ko sabke liye free rakha hai.",
+  },
   keep: { en: "Keep my chat on this phone", hi: "मेरी बातचीत इस फ़ोन में रखें", hinglish: "Meri baatcheet is phone me rakhein" },
   keepNote: {
     en: "Off unless you turn it on. Anyone who uses this phone could read it.",
@@ -188,6 +217,11 @@ export const COPY = {
     hi: "हम रोज़ की गिनती रखते हैं, जैसे कितने सवाल पूछे गए और कितनी बार मदद के नंबर दिखाए गए, और गड़बड़ी के कोड। अगर आप बताएँ कि किसी श्लोक की हिन्दी गलत लगती है, तो हम उस श्लोक और दिन की गिनती रखते हैं। आपने क्या लिखा या आप कौन हैं, यह कभी नहीं।",
     hinglish: "Hum roz ki ginti rakhte hain, jaise kitne sawaal pooche gaye aur kitni baar madad ke number dikhaye gaye, aur error code. Agar aap batayein ki kisi shlok ki Hindi galat lagti hai, to hum us shlok aur din ki ginti rakhte hain. Aapne kya likha ya aap kaun hain, ye kabhi nahi.",
   },
+  privacyDay: {
+    en: "So that one visitor cannot use up the day’s AI for everyone, we keep a code made from your internet address, and how many messages came from it, for that day only. The address itself is not stored.",
+    hi: "कोई एक व्यक्ति सबके हिस्से का AI ख़र्च न कर दे, इसलिए हम आपके इंटरनेट पते से बना एक कोड और उससे आए संदेशों की गिनती रखते हैं, सिर्फ़ उसी दिन के लिए। पता ख़ुद नहीं रखा जाता।",
+    hinglish: "Koi ek insaan sabke hisse ka AI kharch na kar de, isliye hum aapke internet address se bana ek code aur usse aaye messages ki ginti rakhte hain, sirf usi din ke liye. Address khud nahi rakha jaata.",
+  },
   privacy4: {
     en: "Please don’t write phone numbers, medical records or other people’s details.",
     hi: "कृपया फ़ोन नंबर, इलाज के काग़ज़ या दूसरों की निजी बातें न लिखें।",
@@ -216,9 +250,9 @@ export const COPY = {
     hinglish: "Hindi arth: readgita.com, Ankita Sharma, CC BY 4.0. Is app ke liye Gita ke kisi vidvaan ne abhi inki jaanch nahi ki hai.",
   },
   creditType: {
-    en: "Lettering: Jaini, drawn by Ek Type from a Kalpasutra manuscript of 1503. Reading type: Mukta by Ek Type and Tiro Devanagari Sanskrit by Tiro Typeworks. Open Font Licence.",
-    hi: "अक्षर: Jaini, जिसे Ek Type ने 1503 की कल्पसूत्र पांडुलिपि देखकर बनाया। पढ़ने के अक्षर: Ek Type का Mukta और Tiro Typeworks का Tiro Devanagari Sanskrit। Open Font Licence।",
-    hinglish: "Akshar: Jaini, jise Ek Type ne 1503 ki Kalpasutra pandulipi dekhkar banaya. Padhne ke akshar: Ek Type ka Mukta aur Tiro Typeworks ka Tiro Devanagari Sanskrit. Open Font Licence.",
+    en: "Letters: Anek by Ek Type, and Tiro Devanagari Hindi by Tiro Typeworks for the Gita’s own verses. Open Font Licence.",
+    hi: "अक्षर: Ek Type का Anek, और गीता के श्लोकों के लिए Tiro Typeworks का Tiro Devanagari Hindi। Open Font Licence।",
+    hinglish: "Akshar: Ek Type ka Anek, aur Gita ke shlokon ke liye Tiro Typeworks ka Tiro Devanagari Hindi. Open Font Licence.",
   },
 
   // Support
@@ -233,10 +267,27 @@ export const COPY = {
   outside: { en: "Outside India, call your local emergency number.", hi: "भारत से बाहर हों, तो वहाँ के आपातकालीन नंबर पर फ़ोन करें।", hinglish: "India ke bahar hon, to wahan ke emergency number par call karein." },
 
   // Trouble
-  errBusy: { en: "Many people are asking right now. Your words are still here. Try again in a few seconds.", hi: "अभी बहुत लोग पूछ रहे हैं। आपका लिखा हुआ यहीं है। कुछ सेकंड बाद फिर दबाइए।", hinglish: "Abhi bahut log pooch rahe hain. Aapka likha hua yahin hai. Kuch second baad phir dabaiye." },
+  errBusy: { en: "Many people are asking right now. Your words are still here. Try again in a few seconds.", hi: "अभी बहुत लोग पूछ रहे हैं। आपका लिखा हुआ यहीं है। कुछ सेकंड बाद फिर पूछिए।", hinglish: "Abhi bahut log pooch rahe hain. Aapka likha hua yahin hai. Kuch second baad phir poochiye." },
   errBudget: { en: "Today’s free answers are used up. They start again at 5:30 in the morning, India time. You can still read the Gita.", hi: "आज के मुफ़्त जवाब पूरे हो गए। भारत में सुबह 5:30 बजे फिर शुरू होंगे। तब तक आप गीता पढ़ सकते हैं।", hinglish: "Aaj ke free jawab poore ho gaye. India me subah 5:30 baje phir shuru honge. Tab tak aap Gita padh sakte hain." },
-  errRate: { en: "That was a lot of questions quickly. Wait a minute, then ask again.", hi: "बहुत जल्दी-जल्दी सवाल आ गए। एक मिनट रुकिए, फिर पूछिए।", hinglish: "Bahut jaldi jaldi sawaal aa gaye. Ek minute rukiye, phir poochiye." },
-  errVerify: { en: "Wait for the small check below to show a tick, then tap the blue button again. Your words are still here.", hi: "नीचे की छोटी जाँच में सही का निशान आने दीजिए, फिर नीला बटन दबाइए। आपका लिखा हुआ यहीं है।", hinglish: "Neeche ki chhoti jaanch me sahi ka nishaan aane dijiye, phir neela button dabaiye. Aapka likha hua yahin hai." },
+  errRate: {
+    en: "A lot of questions came from here, so I have not answered this one. Your words are still here.",
+    hi: "यहाँ से बहुत सारे सवाल आ गए, इसलिए इसका जवाब नहीं दिया गया। आपका लिखा हुआ यहीं है।",
+    hinglish: "Yahan se bahut saare sawaal aa gaye, isliye iska jawab nahi diya gaya. Aapka likha hua yahin hai.",
+  },
+  errVerify: {
+    en: "I could not make sure that a person is asking, so I have not answered. Your question is still in the box.",
+    hi: "यह पक्का नहीं हो सका कि कोई इंसान पूछ रहा है, इसलिए जवाब नहीं दिया गया। आपका सवाल नीचे लिखा हुआ है।",
+    hinglish: "Ye pakka nahi ho saka ki koi insaan pooch raha hai, isliye jawab nahi diya gaya. Aapka sawaal neeche likha hua hai.",
+  },
+  checkWait: { en: "Making sure a person is asking. Your question then goes by itself.", hi: "देख रहे हैं कि कोई इंसान ही पूछ रहा है। फिर आपका सवाल अपने आप चला जाएगा।", hinglish: "Dekh rahe hain ki koi insaan hi pooch raha hai. Phir aapka sawaal apne aap chala jayega." },
+  checkTick: { en: "Please tick the small box below. Your question then goes by itself.", hi: "नीचे के छोटे डिब्बे पर निशान लगाइए। फिर आपका सवाल अपने आप चला जाएगा।", hinglish: "Neeche ke chhote dibbe par nishaan lagaiye. Phir aapka sawaal apne aap chala jayega." },
+  helpNoWait: { en: "If you need help now, you don’t have to wait.", hi: "अभी मदद चाहिए, तो रुकिए मत।", hinglish: "Abhi madad chahiye, to rukiye mat." },
+  helpUnread: { en: "Your message was not checked. If you need help now, it is one tap away.", hi: "आपका संदेश जाँचा नहीं गया। अभी मदद चाहिए, तो वह एक बार दबाने पर मिल जाएगी।", hinglish: "Aapka message check nahi hua. Abhi madad chahiye, to wo ek tap door hai." },
+  openHelp: { en: "Open the helplines", hi: "मदद के नंबर खोलिए", hinglish: "Madad ke number kholiye" },
+  againIn: { en: "You can ask again in {wait}.", hi: "आप {wait} बाद फिर पूछ सकते हैं।", hinglish: "Aap {wait} baad phir pooch sakte hain." },
+  aMinute: { en: "a minute", hi: "एक मिनट", hinglish: "ek minute" },
+  minutes: { en: "about {n} minutes", hi: "लगभग {n} मिनट", hinglish: "lagbhag {n} minute" },
+  hours: { en: "about {n} hours", hi: "लगभग {n} घंटे", hinglish: "lagbhag {n} ghante" },
   errNet: { en: "The answer did not reach your phone. Check the internet and try again. Your words are still here.", hi: "जवाब आपके फ़ोन तक नहीं पहुँचा। इंटरनेट देखकर फिर कोशिश कीजिए। आपका लिखा हुआ यहीं है।", hinglish: "Jawab aapke phone tak nahi pahuncha. Internet dekhkar phir koshish kijiye. Aapka likha hua yahin hai." },
   errSlow: { en: "This took too long, so we stopped waiting. Please try again. Your words are still here.", hi: "बहुत देर हो गई, इसलिए हमने इंतज़ार रोक दिया। कृपया फिर कोशिश कीजिए। आपका लिखा हुआ यहीं है।", hinglish: "Bahut der ho gayi, isliye humne wait karna band kar diya. Please phir koshish kijiye. Aapka likha hua yahin hai." },
   errOther: { en: "Something went wrong on our side, not yours. Please try again.", hi: "गड़बड़ी हमारी तरफ़ हुई है, आपकी तरफ़ नहीं। कृपया फिर कोशिश कीजिए।", hinglish: "Gadbadi hamari taraf hui hai, aapki taraf nahi. Please phir koshish kijiye." },

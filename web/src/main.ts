@@ -3,20 +3,22 @@
 import { readsHindi } from "../../src/shared/hindi-meanings.js";
 import { fitHistory } from "../../src/shared/history.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
-import { supportPanelFor } from "../../src/shared/support-view.js";
+import { helpLineFor, supportPanelFor } from "../../src/shared/support-view.js";
 import type { LangCode, VerseBundle } from "../../src/shared/types.js";
+import { credit, hang, ORDER, paintingFor, paintingOfDay, type PaintingName } from "./art.js";
 import { showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
 import { renderCardMaker } from "./card.js";
 import type { CopyKey } from "./copy.js";
 import { add, button, byId, el, reading, t, tag } from "./dom.js";
-import { renderLeaf } from "./leaf.js";
+import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
 import { showMore, type Settings } from "./more.js";
 import { renderSupport } from "./support.js";
+import { renderVerse } from "./verse.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
 /** The server sends a sign of life every 2 s while it works, so this much silence means the connection is lost. */
 const SILENCE_LIMIT_MS = 20_000;
-/** Language, text size, and light or dark. Never anything the reader typed. */
+/** Language, text size, painting, and dark or light. Never anything the reader typed. */
 const READING_KEY = "geeta_ai_reading_v1";
 
 interface LocalTurn {
@@ -30,11 +32,13 @@ const state = {
   busy: false,
   /** The question being answered. Clearing the chat drops it, and a dropped question may not touch the history. */
   pending: null as AbortController | null,
+  /** The last "Try again" button, until it is used or another question is sent. */
+  retry: null as HTMLElement | null,
   lastCorpusVersion: "synthetic-v1",
   lastLang: "en" as LangCode,
 };
 
-const settings: Settings = { lang: "hi", match: false, size: "m", look: "auto" };
+const settings: Settings = { lang: "hi", match: false, size: "m", look: "dark", art: "auto" };
 let chosen = false;
 
 /* ---------- Settings ---------- */
@@ -47,7 +51,8 @@ function loadSettings(): void {
       chosen = true;
     }
     if (saved.size === "l" || saved.size === "xl") settings.size = saved.size;
-    if (saved.look === "light" || saved.look === "dark") settings.look = saved.look;
+    if (saved.look === "light" || saved.look === "auto") settings.look = saved.look;
+    if (ORDER.includes(saved.art as PaintingName)) settings.art = saved.art!;
     settings.match = saved.match === true;
   } catch {
     // Storage is off or damaged: start from the defaults.
@@ -57,8 +62,10 @@ function loadSettings(): void {
 function applySettings(): void {
   const root = document.documentElement;
   root.dataset.size = settings.size;
-  if (settings.look === "auto") delete root.dataset.theme;
-  else root.dataset.theme = settings.look;
+  const light = settings.look === "light" || (settings.look === "auto" && window.matchMedia("(prefers-color-scheme: light)").matches);
+  if (light) root.dataset.theme = "light";
+  else delete root.dataset.theme;
+  root.dataset.art = settings.art === "auto" ? paintingOfDay(new Date()) : settings.art;
 
   reading.lang = settings.lang;
   root.lang = tag(settings.lang);
@@ -67,6 +74,10 @@ function applySettings(): void {
   });
   byId("send-word").textContent = t(state.busy ? "sending" : "send");
   byId<HTMLTextAreaElement>("chat-input").placeholder = t("askHint");
+  // One ready question, for someone who would rather tap than write. Tomorrow it is another one.
+  const pick = `pick${(new Date().getDate() % 4) + 1}` as CopyKey;
+  byId("example").dataset.pick = pick;
+  byId("example-words").textContent = t(pick);
 }
 
 function changeSettings(next: Partial<Settings>): void {
@@ -94,6 +105,7 @@ function go(place: string): void {
 
 const book: BookActions = {
   go,
+  turn: (place) => location.replace(`#${place}`),
   card: (ref) => go(`card-${ref.replace(".", "-")}`),
   ask: (ref) => {
     byId<HTMLTextAreaElement>("chat-input").value = t("askAboutText").replace("{ref}", ref);
@@ -102,13 +114,22 @@ const book: BookActions = {
   },
 };
 
-function show(view: View, stage: "start" | "talk" = "start"): void {
-  const changed = document.body.dataset.view !== view || document.body.dataset.stage !== stage;
-  document.body.dataset.view = view;
-  document.body.dataset.stage = stage;
+/** How much of a phone's screen the painting takes: all of it above the question, a band, or none. A computer always shows it. */
+type Frame = "full" | "band" | "none";
+
+function show(view: View, stage: "start" | "talk" = "start", frame: Frame = "none", step = 0): void {
+  const body = document.body.dataset;
+  const changed = body.view !== view || body.stage !== stage;
+  body.view = view;
+  body.stage = stage;
+  body.frame = frame;
   for (const v of VIEWS) byId(`view-${v}`).hidden = v !== view;
   byId("view-ask").dataset.stage = stage;
   byId("tabs").hidden = view === "language";
+  // The opening screen has the same words at its foot. Everywhere else, Back and Help stay at the top.
+  const opening = stage === "start" && (view === "ask" || view === "language");
+  byId("top").hidden = opening;
+  byId("back-btn").hidden = opening;
   document.querySelectorAll<HTMLAnchorElement>("#tabs a").forEach((a) => {
     const here = a.dataset.tab === (view === "card" ? "today" : view);
     if (here) a.setAttribute("aria-current", "page");
@@ -116,40 +137,40 @@ function show(view: View, stage: "start" | "talk" = "start"): void {
   });
   document.title = `${t(TITLES[view])} · Geeta AI`;
   if (changed) window.scrollTo(0, 0);
+
+  const painting = view === "language" && settings.art === "auto" ? "ocean" : paintingFor(step, settings.art);
+  hang(painting, stage === "talk");
+  credit(byId("art-credit"), painting, !opening);
 }
 
 function route(): void {
   const place = location.hash.slice(1) || (chosen ? "ask" : "language");
   const [name, a, b] = place.split("-");
-  const back = byId<HTMLButtonElement>("back-btn");
-  back.hidden = true;
   if (!chosen && name !== "language") {
     // A shared address still opens after the language question.
     pendingPlace = place;
-    return show("language");
+    return show("language", "start", "full");
   }
-  if (name === "language") return show("language");
+  if (name === "language") return show("language", "start", "full");
   if (name === "today") {
-    show("today");
-    return void showToday(byId("today-leaf"), book);
+    show("today", "start", "band", 1);
+    return void showToday(byId("today-verse"), book);
   }
   if (name === "read" || name === "topic") {
-    show("read");
+    show("read", "start", a === undefined && name === "read" ? "band" : "none", 2);
     const home = byId("read-body");
     byId("read-title").hidden = a !== undefined;
-    back.hidden = a === undefined;
     if (a !== undefined) window.scrollTo(0, 0);
     if (name === "topic") return void showTopic(home, Number(a), book);
     if (a !== undefined) return void showChapter(home, Number(a), Number(b ?? 1), book);
     return showContents(home, book);
   }
   if (name === "card" && a && b) {
-    show("card");
-    back.hidden = false;
+    show("card", "start", "none", 1);
     const home = byId("card-body");
     home.textContent = t("drawing");
     return void verseByRef(`${Number(a)}.${Number(b)}`)
-      .then((bundle) => renderCardMaker(home, bundle))
+      .then((bundle) => renderCardMaker(home, bundle, paintingFor(1, settings.art)))
       .catch(() => (home.textContent = t("loadFailed")));
   }
   if (name === "more") {
@@ -158,6 +179,10 @@ function route(): void {
       settings,
       change: (next) => {
         changeSettings(next);
+        if (next.art) {
+          hang(paintingFor(0, settings.art), false);
+          credit(byId("art-credit"), paintingFor(0, settings.art), true);
+        }
         // New words for the whole page; the reader stays where they were.
         if (next.lang) {
           route();
@@ -174,10 +199,9 @@ function route(): void {
     });
   }
   const talking = name === "talk" && byId("chat-feed").hasChildNodes();
-  back.hidden = !talking;
   byId("last-answer").hidden = !byId("chat-feed").hasChildNodes();
   byId("ask-label").textContent = t(talking ? "askMore" : "askField");
-  show("ask", talking ? "talk" : "start");
+  show("ask", talking ? "talk" : "start", talking ? "band" : "full");
 }
 let pendingPlace = "";
 
@@ -217,6 +241,7 @@ async function clearChat(): Promise<boolean> {
   // Drop the question being answered first, so that nothing it still brings can come back.
   state.pending?.abort();
   state.pending = null;
+  state.retry = null;
   state.busy = false;
   updateSendButton();
   state.history = [];
@@ -233,40 +258,8 @@ async function clearChat(): Promise<boolean> {
   if (toggle) toggle.checked = false;
   const res = await fetch("/api/session/clear", { method: "POST" }).catch(() => null);
   // The next session needs a human check that has not been used.
-  byId("turnstile-container").hidden = isLocalDevHost;
-  resetTurnstileWidget();
+  resetCheck();
   return res?.ok === true;
-}
-
-/* ---------- The bot check ---------- */
-
-let currentTurnstileToken: string | undefined;
-const isLocalDevHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-
-(window as unknown as Record<string, unknown>).onGeetaTurnstileSuccess = (token: string) => {
-  currentTurnstileToken = token;
-};
-(window as unknown as Record<string, unknown>).onGeetaTurnstileExpired = () => {
-  currentTurnstileToken = undefined;
-};
-
-function initTurnstileMode(): void {
-  byId("turnstile-container").hidden = isLocalDevHost;
-  byId("turnstile-local-wrap").hidden = !isLocalDevHost;
-}
-
-function getTurnstileToken(): string | undefined {
-  if (isLocalDevHost) return byId<HTMLInputElement>("turnstile-mock").checked ? "local-dev-turnstile-ok" : undefined;
-  if (currentTurnstileToken) return currentTurnstileToken;
-  return document.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')?.value || undefined;
-}
-
-function resetTurnstileWidget(): void {
-  currentTurnstileToken = undefined;
-  const ts = (window as unknown as { turnstile?: { reset?: () => void } }).turnstile;
-  if (!isLocalDevHost && ts?.reset) {
-    try { ts.reset(); } catch { /* ignore */ }
-  }
 }
 
 /* ---------- Asking ---------- */
@@ -298,6 +291,27 @@ const ERRORS: Record<string, CopyKey> = {
   RATE_LIMITED: "errRate",
   VERIFICATION_REQUIRED: "errVerify",
 };
+
+/** The line grows with the words on it. */
+function grow(input: HTMLTextAreaElement): void {
+  input.style.height = "auto";
+  input.style.height = `${input.scrollHeight}px`;
+}
+
+/** A limit can last a minute, the rest of the hour or the rest of the day. */
+function waitInWords(seconds: number): string {
+  if (seconds <= 60) return t("aMinute");
+  return seconds <= 5_400 ? t("minutes").replace("{n}", String(Math.ceil(seconds / 60))) : t("hours").replace("{n}", String(Math.ceil(seconds / 3_600)));
+}
+
+/** One calm line with the helplines a tap away. */
+function helpLine(words: CopyKey): HTMLElement {
+  const line = el("p", "note", `${t(words)} `);
+  const a = el("a", "", t("openHelp"));
+  a.href = "/support";
+  line.appendChild(a);
+  return line;
+}
 
 function appendFeedback(home: HTMLElement): void {
   const box = el("div", "asked");
@@ -332,7 +346,9 @@ function appendFeedback(home: HTMLElement): void {
 
 async function sendChatMessage(message: string): Promise<void> {
   const feed = byId("chat-feed");
-  const turnstileToken = getTurnstileToken();
+  // One question at a time. An old "Try again" would send it twice.
+  state.retry?.remove();
+  state.retry = null;
 
   const turn = el("article", "turn");
   const wait = el("p", "wait", t("searching"));
@@ -340,7 +356,7 @@ async function sendChatMessage(message: string): Promise<void> {
   add(turn, renderQuestion(message), wait);
   feed.appendChild(turn);
   go("talk");
-  turn.scrollIntoView({ block: "start" });
+  if (feed.children.length > 1) turn.scrollIntoView({ block: "start" });
 
   state.busy = true;
   updateSendButton();
@@ -350,8 +366,19 @@ async function sendChatMessage(message: string): Promise<void> {
     wait.remove();
     const input = byId<HTMLTextAreaElement>("chat-input");
     if (!input.value) input.value = message;
-    if (code === "VERIFICATION_REQUIRED") byId("turnstile-container").hidden = isLocalDevHost;
+    grow(input);
     note(t((code && ERRORS[code]) || fallback));
+  };
+  const offerRetry = (tidy: () => void) => {
+    const again = button("btn", t("tryAgain"), () => {
+      const input = byId<HTMLTextAreaElement>("chat-input");
+      if (state.busy) return;
+      if (input.value.trim() === message) input.value = "";
+      tidy();
+      void sendChatMessage(message);
+    });
+    state.retry = again;
+    turn.appendChild(again);
   };
 
   const request = new AbortController();
@@ -371,32 +398,67 @@ async function sendChatMessage(message: string): Promise<void> {
   heardFromServer();
 
   try {
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      signal: request.signal,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        v: 1,
-        message,
-        lang: settings.match ? "auto" : settings.lang,
-        history: fitHistory(state.history),
-        turnstile_token: turnstileToken,
-      }),
-    });
+    const post = (token: string | undefined) =>
+      fetch("/api/chat", {
+        method: "POST",
+        signal: request.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          v: 1,
+          message,
+          lang: settings.match ? "auto" : settings.lang,
+          history: fitHistory(state.history),
+          turnstile_token: token,
+        }),
+      });
 
+    // Sent at once, check or no check, so that a message about danger gets its helplines without waiting (ADR-028).
+    const token = checkToken();
+    let res = await post(token);
+    let passed: string | undefined;
+    if (await asksForCheck(res)) {
+      clearTimeout(silence);
+      wait.textContent = t("checkWait");
+      const help = helpLine("helpNoWait");
+      turn.appendChild(help);
+      passed = await passCheck(token, request.signal, () => {
+        wait.textContent = t("checkTick");
+        byId("turnstile-container").scrollIntoView?.({ block: "center" });
+      });
+      if (state.pending !== request) return;
+      help.remove();
+      // Once for each finished check. If the server still says no, the person decides what happens next.
+      if (passed) {
+        wait.textContent = t("searching");
+        heardFromServer();
+        res = await post(passed);
+      }
+    }
+
+    if (state.pending !== request) return;
     if (!res.ok) {
-      // A human check works once. After a refusal the next try needs a new one.
-      if (res.status === 403) resetTurnstileWidget();
       const errData = (await res.json().catch(() => null)) as {
         error?: { code?: string; message?: string; retry_after_s?: number };
         safety?: string;
         support?: { message?: string };
       } | null;
+      const code = errData?.error?.code;
       const panel = supportPanelFor("error", { ...errData });
       if (panel) {
         wait.remove();
         turn.appendChild(renderSupport(panel, errData?.error?.message));
-      } else failed(errData?.error?.code);
+      } else {
+        failed(code);
+        const later = errData?.error?.retry_after_s;
+        if (code === "VERIFICATION_REQUIRED") {
+          offerRetry(() => {
+            // A check that finished late is still good. One that was refused is not.
+            if (passed || !checkToken()) resetCheck();
+            turn.remove();
+          });
+        } else if (later) note(t("againIn").replace("{wait}", waitInWords(later)));
+      }
+      if (helpLineFor(code)) turn.appendChild(helpLine("helpUnread"));
       return;
     }
 
@@ -404,7 +466,6 @@ async function sendChatMessage(message: string): Promise<void> {
     if (!reader) return;
 
     let assistantSummary = "";
-    let firstLeaf = true;
     let aiCard: HTMLElement | null = null;
     let aiLabel = "";
     const parser = new GeetaSseParser({
@@ -429,11 +490,9 @@ async function sendChatMessage(message: string): Promise<void> {
             note(`${t("numbering")}: ${amb.requested}, ${amb.shown.scheme}. ${notes}`);
           }
           for (const b of bundles) {
-            if (firstLeaf) turn.appendChild(el("p", "colours", t("guide")));
-            firstLeaf = false;
-            const leaf = renderLeaf(b, { card: () => book.card(b.ref) });
-            leaf.classList.add("arrive");
-            turn.appendChild(leaf);
+            const verse = renderVerse(b, { card: () => book.card(b.ref) });
+            verse.classList.add("arrive");
+            turn.appendChild(verse);
           }
           turn.appendChild(wait);
         } else if (msg.event === "guidance") {
@@ -455,11 +514,7 @@ async function sendChatMessage(message: string): Promise<void> {
         } else if (msg.event === "done") {
           wait.remove();
           if (msg.data.outcome === "cards_only") note(t("cardsOnly"));
-          if (msg.data.outcome !== "support") {
-            appendFeedback(turn);
-            // Checked once, the session is known. The check comes back if the server asks for it again.
-            byId("turnstile-container").hidden = true;
-          }
+          if (msg.data.outcome !== "support") appendFeedback(turn);
         }
       },
       onInterrupted() {
@@ -504,7 +559,7 @@ function initApp(): void {
   // Until someone chooses, a Hindi phone reads Hindi and any other reads English behind the language question.
   if (!chosen) settings.lang = readsHindi("auto", navigator.language) ? "hi" : "en";
   applySettings();
-  initTurnstileMode();
+  initHumanCheck();
   openKeptChat();
 
   window.addEventListener("online", updateSendButton);
@@ -527,14 +582,9 @@ function initApp(): void {
     if (depth > 0) {
       depth--;
       history.back();
-    } else go(document.body.dataset.view === "read" ? "read" : "ask");
+    } else go(/^#(read-|topic)/.test(location.hash) ? "read" : "ask");
   });
   byId("last-answer").addEventListener("click", () => go("talk"));
-  byId("start-over").addEventListener("click", () => {
-    go("ask");
-    byId("chat-input").focus();
-  });
-
   const form = byId<HTMLFormElement>("chat-form");
   const input = byId<HTMLTextAreaElement>("chat-input");
   const count = byId("char-count");
@@ -554,11 +604,13 @@ function initApp(): void {
     count.hidden = left > 200;
     count.textContent = `${left} ${t("lettersLeft")}`;
   });
-  // On a phone the keyboard needs the room that the four places take.
-  if (window.matchMedia("(pointer: coarse)").matches) {
-    input.addEventListener("focus", () => document.body.classList.add("typing"));
-    input.addEventListener("blur", () => document.body.classList.remove("typing"));
-  }
+  input.addEventListener("input", () => grow(input));
+  // Enter sends, and Shift with Enter starts a new line.
+  input.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    form.requestSubmit();
+  });
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -567,6 +619,7 @@ function initApp(): void {
     if (!message) return complain("empty");
     if (message.length > 1500) return complain("tooLong");
     input.value = "";
+    input.style.height = "";
     count.hidden = true;
     input.blur();
     void sendChatMessage(message);

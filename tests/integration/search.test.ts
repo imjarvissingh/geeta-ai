@@ -1,7 +1,8 @@
 // Finding verses (audit of December 2026, findings 10 and 11; TRD-08, TRD-09).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runHybridRetrieval } from "../../src/retrieval/hybrid.js";
-import { makeApp } from "../support/app.js";
+import { routeRequest } from "../../src/worker/router.js";
+import { makeApp, ORIGIN } from "../support/app.js";
 import { openPage, settle } from "../support/page.js";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -51,8 +52,38 @@ describe("Verse Browser search", () => {
     expect(hits.every((r) => r.snippet && r.attribution)).toBe(true);
   });
 
+  it.each(["Gita 2.999", "19.1", "chapter 2 verse 999"])("finds nothing for %s, which does not exist", async (q) => {
+    expect(await search(q)).toEqual([]);
+  });
+
+  it("lists each verse once, however many of its texts match", async () => {
+    const refs = (await search("the self and action")).map((r) => r.ref);
+    expect(refs.length).toBeGreaterThan(1);
+    expect(new Set(refs).size).toBe(refs.length);
+  });
+
   it("still returns nothing for a word that is not there", async () => {
     expect(await search("zzqq")).toEqual([]);
+  });
+});
+
+describe("A verse in a named edition", () => {
+  const get = async (query: string) => {
+    const { deps } = await makeApp();
+    return routeRequest(new Request(`${ORIGIN}/api/verses/2/47${query}`), deps);
+  };
+
+  it("refuses an edition that does not exist, and keeps it out of the cache tag", async () => {
+    for (const edition of ["missing", '"', "%0A", ""]) {
+      const res = await get(`?edition=${edition}`);
+      expect(res.status, edition).toBe(400);
+      expect(res.headers.get("ETag")).toBeNull();
+    }
+  });
+
+  it("still gives the verse with a real edition or none", async () => {
+    expect((await get("?edition=synthetic-besant")).status).toBe(200);
+    expect((await get("")).status).toBe(200);
   });
 });
 
