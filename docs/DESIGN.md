@@ -58,7 +58,7 @@ One script (28 KB sent), one style sheet (4 KB), no library. A phone gets a pain
 
 - Contrast of text on every panel, dark and light: at least 6.4 to 1.
 - Automated tests of asking, the human check, waiting, failing, clearing, reading, helplines and the paintings (`tests/unit/page.test.ts`, `tests/unit/art.test.ts`), on a stand-in for a browser.
-- Every screen looked at in a real browser on a computer, in frames from 320 × 568 to 430 × 860, on a phone's shape turned sideways and at 1280 and 1500 wide, across Hindi, English and Hinglish, dark and light, and the largest text. The answers in those looks were samples, not the AI's.
+- Every screen except the search results looked at in a real browser on a computer, in frames from 320 × 568 to 430 × 860, on a phone's shape turned sideways and at 1280 and 1500 wide, across Hindi, English and Hinglish, dark and light, and the largest text, though not every screen in every mix. The answers in those looks were samples, not the AI's.
 
 ## Not checked
 
