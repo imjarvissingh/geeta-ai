@@ -82,9 +82,11 @@ export async function runHybridRetrieval(params: {
   skipSemantic?: boolean;
   /** Verses to prefer. If none of the best candidates passes, the ordinary ranking is returned unchanged. */
   prefer?: { accept: (b: VerseBundle) => boolean; limit: number };
+  /** Verses already chosen for this message, best first. The first one that `prefer` accepts is used, with no search. */
+  chosen?: string[];
   signal?: AbortSignal;
 }): Promise<HybridRetrievalResult> {
-  const { message, corpus, vectorIndex, ai, skipSemantic, prefer, signal } = params;
+  const { message, corpus, vectorIndex, ai, skipSemantic, prefer, chosen, signal } = params;
   const meta = await corpus.getMeta();
   if (!meta) throw new Error("CORPUS_UNAVAILABLE");
 
@@ -162,6 +164,14 @@ export async function runHybridRetrieval(params: {
       verseNotFound: false,
       corpusVersion: meta.corpus_version,
     };
+  }
+
+  for (const ref of chosen ?? []) {
+    const [chapter, verse] = ref.split(".").map(Number);
+    const found = (await corpus.resolveVerse(chapter!, verse!))?.primary;
+    if (found && (!prefer || prefer.accept(found))) {
+      return { parsedRef, bundles: [found], warnings, verseNotFound: false, corpusVersion: meta.corpus_version };
+    }
   }
 
   // 4. Hybrid search: FTS5 lexical + Knowledge Graph + Semantic Vectorize (with 1s timeout fallback)

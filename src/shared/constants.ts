@@ -31,6 +31,8 @@ export const STAGE_CEILINGS_MS = {
   embedding: 2_000,
   vector: 1_000,
   generation: 20_000,
+  voice_sorting: 4_000,
+  voice_generation: 9_000,
   validation: 8_000,
 } as const;
 
@@ -47,6 +49,7 @@ export const PROVISIONAL_RATES = {
   safetyMaxOutputTokens: 80,
   generationMaxOutputTokens: 600,
   validationMaxOutputTokens: 200,
+  sorterMaxOutputTokens: 60,
   safetyMargin: 1.0,
 } as const;
 
