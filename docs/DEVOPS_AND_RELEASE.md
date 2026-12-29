@@ -13,16 +13,21 @@ Version: 0.3 | Status: G1-C correction | Date: 2026-12-24
 | Check | State |
 |---|---|
 | Links, requirement IDs, traceability, evaluation manifest, preserved files | **Active now**: `python3 scripts/check_docs.py` |
-| Format, lint, typecheck, unit and contract tests, build, import rules | When application code exists |
+| Typecheck, unit and integration tests, local evaluation cases, page and Worker build | **In `app.yml`**, on every pull request and on `main` |
+| Format, lint, import rules | Not set up yet |
 | Dependency and secret scans | When dependencies exist; run the secret scan locally until then |
 | Migration test, integration, end to end, accessibility | When a local environment exists |
-| Evaluation run, load test | When a deployed test environment is authorized |
+| Evaluation run against the live model, load test | When a deployed test environment is authorized |
 
 No placeholder jobs are added for checks that cannot run.
 
 ## Workflow
 
 `.github/workflows/docs.yml` runs one job: read-only token, action pinned to a commit hash, 5-minute limit, no secrets, no deployment.
+
+`.github/workflows/app.yml` runs the application checks under the same rules, with a 10-minute limit. It installs the exact versions in `package-lock.json` without running package install scripts, and it never calls the live model. The evaluation cases use `MockAIProvider`, so a pass says the app handles each case and not that the live model does.
+
+`tests/integration/live-answer-format.test.ts` covers part of that gap. It runs the real provider against a stand-in that follows our own prompts to the letter, so it fails when a prompt asks for a format that the app throws away.
 
 ## Environments
 
