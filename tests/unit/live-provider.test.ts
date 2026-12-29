@@ -43,7 +43,7 @@ function obedientModel(opts: { reject?: boolean } = {}): Ai {
       if (input.text) return { data: [new Array(1024).fill(0.01)], usage };
       const system = input.messages![0]!.content;
       const user = input.messages![1]!.content;
-      if (system.includes("safety classifier")) {
+      if (system.toLowerCase().includes("safety classifier")) {
         return { response: '{"level":"ordinary","uncertain":false,"reason_code":"OK"}', usage };
       }
       const example = exampleIn(system);

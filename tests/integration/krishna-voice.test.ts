@@ -58,7 +58,7 @@ function scripted(segments: (ids: string[], system: string) => unknown[], seen: 
       const usage = { neurons: 1 };
       if (input.text) return { data: [new Array(1024).fill(0.01)], usage };
       const [system, user] = input.messages!.map((m) => m.content) as [string, string];
-      if (system.includes("safety classifier")) return { response: '{"level":"ordinary","uncertain":false,"reason_code":"OK"}', usage };
+      if (system.toLowerCase().includes("safety classifier")) return { response: '{"level":"ordinary","uncertain":false,"reason_code":"OK"}', usage };
       if (system.includes("grounding validator")) {
         const sent = (JSON.parse(user) as { segments: { segment_id: string }[] }).segments;
         return { response: { results: sent.map((s) => ({ segment_id: s.segment_id, accepted: true, verdict: "ACCEPTED", ...judge?.(user, model) })) }, usage };
