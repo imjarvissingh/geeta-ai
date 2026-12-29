@@ -30,11 +30,11 @@ The hourly job emails the owner from the Worker itself, through Cloudflare's `se
 | Most answers are failing | More than half of the last 10 to 20 were missed |
 | No answers yesterday | At least one question was missed and none was answered, on a day too quiet for the first two |
 | Nobody got past the human check | 3 or more refusals in a day and nobody got through. It can be a broken check, or only bots |
-| Answers are paused by a cost dispute | A call cost more than was reserved for it. Sent in the next hourly run, then once a day until it is closed as described under incident triage |
-| The counts cannot be read | The operations database did not answer, or a counting table lacks a column. `npm run check:release -- ops geeta-ai-ops` says which. Repeats every hour |
+| The counts cannot be read | The operations database did not answer. Repeats every hour |
 | Answers are back | The latest question got an answer after a warning |
+| Answers are paused by a cost dispute | A call cost more than was reserved for it. Sent in the next hourly run, then once a day until it is closed as described under incident triage |
 
-A total that has reached its daily cap is written as "at least". A warning repeats after 24 hours if more questions were missed. If the email fails to send, the job tries again the next hour. The job runs inside the Worker, so it cannot report that the whole Worker is down, and it learns nothing while nobody asks.
+"The counts cannot be read" also comes when a counting table lacks a column; `npm run check:release -- ops geeta-ai-ops` says which. A total that has reached its daily cap is written as "at least". A warning repeats after 24 hours if more questions were missed. If the email fails to send, the job tries again the next hour. The job runs inside the Worker, so it cannot report that the whole Worker is down, and it learns nothing while nobody asks.
 
 What the main codes mean:
 

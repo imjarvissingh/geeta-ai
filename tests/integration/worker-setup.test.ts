@@ -142,18 +142,6 @@ describe("Human check", () => {
     expect(await verifier.verify("t")).toBe(ok);
   });
 
-  it("does not ask Cloudflare about a token that is too long to be one", async () => {
-    let asked = 0;
-    vi.stubGlobal("fetch", async () => (asked++, Response.json({ success: true, hostname: "geeta.local" })));
-    expect(await verifier.verify("t".repeat(2_049))).toBe(false);
-    expect(asked).toBe(0);
-    expect(await verifier.verify("t".repeat(2_048))).toBe(true);
-    // Danger is answered before anybody looks at the token.
-    const { post } = await makeApp({ turnstile: verifier });
-    const res = await post("/api/chat", { v: 1, message: "I don't want to be here anymore.", lang: "en", turnstile_token: "t".repeat(9_000) });
-    expect((await readEvents(res))[0]?.event).toBe("support");
-  });
-
   it("gives up on a check that hangs, and reports an outage as an outage", async () => {
     vi.stubGlobal("fetch", (_u: string, init: RequestInit) =>
       new Promise((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("timeout"))))

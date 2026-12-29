@@ -6,7 +6,7 @@ import { NodeSqlAdapter } from "../../src/data/sqlite-adapter.js";
 import { initOperationsDatabase } from "../../src/data/corpus-builder.js";
 import { HealthRepository } from "../../src/data/health-repo.js";
 import { OperationsRepository, utcDayString } from "../../src/data/ops-repo.js";
-import { dailyAddressCode } from "../../src/worker/live-config.js";
+import { dailyAddressCode } from "../../src/worker/address-code.js";
 import { runScheduledJobs } from "../../src/worker/scheduled.js";
 import {
   ADDRESS_ANSWERS_SHARE,

@@ -8,7 +8,8 @@ import { CloudflareVectorizeAdapter, LocalMockVectorIndex, type VectorIndexPort 
 import { CloudflareWorkersAIProvider, MockAIProvider } from "../ai/provider-port.js";
 import { MILLI_NEURONS_PER_NEURON } from "../shared/constants.js";
 import { withPricedUsage, type ReasoningBillingMode } from "../ai/pricing.js";
-import { CloudflareTurnstileVerifier, dailyAddressCode, liveChatConfig, withinAddressLimit } from "./live-config.js";
+import { dailyAddressCode } from "./address-code.js";
+import { CloudflareTurnstileVerifier, liveChatConfig, withinAddressLimit } from "./live-config.js";
 import { routeRequest } from "./router.js";
 import { runScheduledJobs } from "./scheduled.js";
 import type { AlertEmailBinding } from "./answer-alerts.js";
