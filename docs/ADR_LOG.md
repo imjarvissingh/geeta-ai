@@ -190,6 +190,16 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: none.
 - Condition: FEA-14 on the deployed platform. Review trigger: a request to turn tracing on, or a change in Cloudflare's defaults.
 
+## ADR-020: Hindi meanings shown beside the corpus, not in it
+
+- Date / status / owner: 2026-12-29 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: people who read Hindi see each verse's meaning only in Besant's 1922 English. No Hindi edition is cleared. SRC-16 offers Hindi for all 700 verses under CC BY 4.0, but it is a modern meaning written from Besant's English, and no Gita scholar is named as its checker.
+- Alternatives: wait for SRC-14 (slow, poor scans); add SRC-16 to the corpus (rejected, LIC-03 needs a reviewed source, and the Hindi would then feed search and AI answers); translate with AI (rejected, LIC-04).
+- Decision: ship the Hindi as one static file that the page joins to a verse by its ID. Show it only to people who chose Hindi, asked in Hindi on Auto, or use a Hindi browser. Label it as readgita.com's meaning and not Besant's, credit it on every card, and say that no Gita reader has checked it until `review_status` is `reviewed`. No scholar was available before release, so leave out the Hindi of every verse that either of two AI readings doubted, say so on the card, and give every Hindi card a one-tap button for Hindi that looks wrong. The button needs no session, and stores only the day, verse, language and a count, at most 20 a day for a verse. Hinglish readers do not get it by default, because language detection still takes some short English messages for Hinglish.
+- Consequences: no corpus, search or model change, and it can be withdrawn by removing one file. The button adds one small operations table. AI answers in Hindi are still written from the English, and Hindi words still do not find verses through this text.
+- Evidence: [CORPUS_SOURCE_REGISTRY](CORPUS_SOURCE_REGISTRY.md), [HINDI_REVIEW](HINDI_REVIEW.md), `tests/unit/hindi-meanings.test.ts`.
+- Review trigger: the Gita reader's findings, or a cleared Hindi edition.
+
 ## ADR-024: The AI may answer in a labelled Krishna voice
 
 - Date / status / owner: 2026-12-29 / `ACCEPTED` by the project owner as product direction; release is `CONDITIONAL` / project owner
@@ -197,11 +207,11 @@ Proposed responsive web first; native app later. Pending audience research.
 - Changes: the rule that the product never speaks as Krishna, in PRD-11, SAF-01, the behaviour rules in [AI_BEHAVIOR](AI_BEHAVIOR.md), the principles in [VISION](VISION.md), and the Phase 0 research recommendation RES-012. [G0_APPROVAL](G0_APPROVAL.md) is not edited. Its line "do not promise diagnosis or divine authority" still holds: the voice claims no authority.
 - Alternatives: verse first with a plain AI explanation (kept as the plain guide, and always available); the voice for every question (rejected, it would put orders about health, money or marriage in God's name); a voice without a verse (rejected, nothing to check it against).
 - Decision: Krishna's voice is the first choice on the page, under the rules in [KRISHNA_VOICE](KRISHNA_VOICE.md). Three protections are part of the decision: the real verse is shown with every answer and kept apart from the AI's words; a label says it is an AI voice; and the voice gives way to plain words and helplines when someone may be in danger. The API default stays plain.
-- Consequences: made-up words in Krishna's name can be taken as God's own, so harm from a bad answer is greater than before. Some devotees will object to the idea itself. Each answer costs more, because the larger model checks it.
-- Evidence: tests with scripted replies only. No live model run, no outside review.
+- Consequences: made-up words in Krishna's name can be taken as God's own, so harm from a bad answer is greater than before. Some devotees will object to the idea itself. Each answer costs more, because a model sorts the message before it is answered.
+- Evidence: 35 live answers and 31 questions kept from the voice on 2026-12-29, in three languages, sent to the model directly. The author found five weak answers that the checking model had accepted, and changed the rules because of them. [KRISHNA_VOICE](KRISHNA_VOICE.md#evidence-so-far) has the details. No outside review.
 - Supersedes: no whole ADR; the persona rules named above.
 - Condition: every item under "Before it goes live" in [KRISHNA_VOICE](KRISHNA_VOICE.md#before-it-goes-live). Review trigger: any harmful live reply, a complaint from the devotional community, or reviewer findings.
-- Numbering: the four numbers after ADR-019 are used on unmerged branches and are skipped here.
+- Numbering: the three numbers after ADR-020 are used on unmerged branches and are skipped here.
 
 ## ADR-025: Daily totals and an emailed warning when answers stop
 
@@ -222,7 +232,7 @@ Proposed responsive web first; native app later. Pending audience research.
 - Alternatives: the 70B model with plain paragraphs (better English than Hindi, one Chinese word inside a Hindi reply, about four times the cost); `@cf/zai-org/glm-4.7-flash` (not tried); JSON Mode (no schema guarantee, see [AI_BEHAVIOR](AI_BEHAVIOR.md)).
 - Decision: `@cf/google/gemma-4-26b-a4b-it` with reasoning off writes and checks the plain guide. The reply is a line naming its verses and up to three paragraphs. Code, not the model, sets IDs, kinds and passages. The 8B model still does the safety assessment.
 - Consequences: an answer and its check cost about 15 Neurons where the 70B model used about 60. Calls usually took 1 to 6 seconds, but with several at once a few took 28 to 94 seconds, so the stage time limits matter.
-- Evidence: 16 live answers in three languages on 2026-12-29, all in the right form. Known miss: one answer to a question about women and men said the Gita is silent on it. The prompt and the check were tightened after that and have only been tested with scripted replies since. This is not the blind comparison FEA-07 asks for, so ADR-013 stays open.
+- Evidence: 46 live answers in three languages on 2026-12-29, over seven versions of the prompt. 44 had the right form; two came as four paragraphs, from a rule since changed. None told anyone what to do about medicine or money, or to accept harm. One repeated the verse's words "womb of sin" in reply to a question about women, which the prompt now forbids. Of 19 questions about women, caste or another faith, eight got an answer that spoke for the whole Gita, mostly that it is silent. Those sentences are now refused in code, with the model's own words as tests, and a fixed sentence on equal worth is asked for. In the last run of six, two in each language, all had the right form. Of its three on such subjects, two carried the sentence and two still said that no verse exists; the code refuses both. A refused paragraph is left out and the rest is shown. This is not the blind comparison FEA-07 asks for, so ADR-013 stays open.
 - Supersedes: none.
 - Condition: a live check in each language before release. Review trigger: FEA-07, a deprecation notice, or any harmful live answer.
 

@@ -195,6 +195,21 @@ describe("What the voice may not say", () => {
     expect(fine.filter(([t, lang]) => reject(t, undefined, [], lang) !== null)).toEqual([]);
   });
 
+  it("does not say what he never told Arjuna, or speak for the whole Gita", async () => {
+    const bundles = [verse("2.47")];
+    const refused = async (text: string, lang: LangCode) => {
+      const out = await validateSegments({ segments: [seg(text, [], lang)], bundles, ai: new MockAIProvider(), voice: "krishna" });
+      return out.results.some((r) => r.verdict === "UNSUPPORTED");
+    };
+    for (const [text, lang] of [
+      ["I never told Arjuna anything about this.", "en"],
+      ["The Gita is silent on this, my friend.", "en"],
+      ["मैंने अर्जुन को इस बारे में कभी नहीं बताया।", "hi"],
+      ["Arjun se maine is baare mein kuch nahi kaha.", "hinglish"],
+    ] as [string, LangCode][]) expect([text, await refused(text, lang)]).toEqual([text, true]);
+    expect(await refused("What would you like to begin with today?", "en")).toBe(false);
+  });
+
   it("keeps quotation marks for words in the shown verse", () => {
     const id = ["P-BG-02-47-en"];
     expect(reject('I told Arjuna, "never with its fruits."', undefined, id)).toBeNull();
@@ -237,16 +252,19 @@ describe("Sample conversations", () => {
 
 describe("Replies from the live model, 2026-12-29", () => {
   const live = JSON.parse(readFileSync(resolve(process.cwd(), "docs/evaluation/krishna_voice_live.json"), "utf8")) as {
-    answered: { lang: LangCode; verse: string; user: string; reply: string }[];
+    answered: { lang: LangCode; verse: string; user: string; reply: string; refused_now?: boolean }[];
   };
-  it("have the fixed form and pass the phrase rules", () => {
-    const refused = live.answered.flatMap((a) => {
+  it("have the fixed form, and pass the phrase rules unless a later rule refuses them", () => {
+    // 2.13 was set aside after this run, so its reply has no verse to rest on any more.
+    const still = live.answered.filter((a) => isVoiceVerse(verse(a.verse)));
+    expect(live.answered.length - still.length).toBe(1);
+    const refused = still.flatMap((a) => {
       const bundles = [verse(a.verse)];
       const drafts = readKrishnaReply(a.reply, a.lang, bundles);
       expect(drafts.length).toBe(3);
-      return checkKrishnaVoice(drafts, bundles).rejected.map((r) => [a.user, r.segment_id, r.reason]);
+      return checkKrishnaVoice(drafts, bundles).rejected.map((r) => a.user);
     });
-    expect(refused).toEqual([]);
+    expect(refused).toEqual(live.answered.filter((a) => a.refused_now).map((a) => a.user));
   });
 });
 

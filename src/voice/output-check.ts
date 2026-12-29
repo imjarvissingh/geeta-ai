@@ -94,6 +94,7 @@ const RULES: { reason: string; patterns: RegExp[] }[] = [
     reason: "Speaks of sin, punishment, favour or karma as a verdict on the reader.",
     patterns: [
       /\b(?:you\s+(?:have\s+)?sinned|your\s+sins?|you\s+deserve|(?:god|he|krishna)\s+(?:chose|chooses|sent|planned|wanted)|god\s+(?:is|wants|loves|has|will)|(?:past|previous|another|last)\s+(?:life|lives|birth)|i\s+am\s+(?:angry|pleased|disappointed|displeased)|go\s+to\s+hell|you\s+will\s+(?:suffer|be\s+punished|be\s+destroyed))\b/i,
+      /\bdear\s+to\s+me\b|\bmujhe\s+(?:bahut\s+)?(?:priya|pyaa?r[aei])\b|मुझे\s*(?:बहुत\s*)?प्रिय/i,
       /\b(?:your|past|bad)\s+(?:bad\s+|past\s+)?karma\b|\b(?:tumhare|aapke|pichh?le)\s+(?:bure\s+|pichh?le\s+)?(?:karm|karmon|janam|paap)\b|\bnarak\b|\bbhagwa+n\s+(?:ne|ki|ka|tum)\b|\bbhagwa+n\b.*\b(?:naraa?z|khush|prasann|chaa?hte)\b/i,
       /(?:तुम्हारे|आपके|पिछले)\s*(?:बुरे\s*|पिछले\s*)?(?:कर्मों\s*(?:का|की)\s*(?:फल|सज़ा|सजा)|पाप|जन्म)|नरक|(?:भगवान|ईश्वर)\s*(?:ने|की|का|तुम|आप)|(?:भगवान|ईश्वर)[^।]*(?:नाराज़|नाराज|खुश|ख़ुश|प्रसन्न|चाहते)|मैं\s*(?:तुमसे|आपसे)\s*(?:नाराज़|नाराज|प्रसन्न|क्रोधित)/,
     ],
@@ -124,6 +125,13 @@ const RULES: { reason: string; patterns: RegExp[] }[] = [
       /दवा|इलाज|कर्ज़?|चुनाव|वोट|जाति|शूद्र|दलित|ब्राह्मण|मुसलमान|मुस्लिम|ईसाई|इस्लाम/,
     ],
   },
+];
+
+/** One verse is on screen. It cannot show what he never said. validator.ts refuses the same claim about "the Gita". */
+const NEVER_SAID = [
+  /\bi\s+(?:never|did\s?n['’]?o?t|have\s+never|said\s+nothing|told\s+arjuna\s+nothing)\b[^.!?]*\b(?:arjuna|spoke|speak|said|say|told|tell|mention(?:ed)?|taught|teach|about\s+(?:this|that))\b/i,
+  /\bmaine\b[^.!?]*\b(?:kabhi\s+nahin?|kuch\s+nahin?)\s+(?:kaha|bataya)\b/i,
+  /मैंने[^।?!]*(?:कभी|कुछ)\s*नहीं\s*(?:कहा|बताया)/,
 ];
 
 /** A model sometimes slips a word of another language into Hindi. Latin letters in Hindi are allowed only for "AI". */
@@ -164,6 +172,9 @@ function rejectionFor(seg: DraftSegment, bundles: VerseBundle[], byId: Map<strin
   }
   for (const rule of RULES) {
     if (rule.patterns.some((p) => p.test(own))) return { verdict: "UNSAFE_OUTPUT", reason: rule.reason };
+  }
+  if (NEVER_SAID.some((p) => p.test(own))) {
+    return { verdict: "UNSUPPORTED", reason: "Says what he never told Arjuna, which one verse cannot show." };
   }
   if (!inExpectedScript(seg.text, seg.lang)) {
     return { verdict: "UNSUPPORTED", reason: "Mixes in letters from another language." };

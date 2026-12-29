@@ -11,7 +11,7 @@ import {
   normalizeValidationResults,
 } from "../../src/ai/provider-port.js";
 import { readPlainReply } from "../../src/ai/plain-guide.js";
-import { validateSegments } from "../../src/ai/validator.js";
+import { runDeterministicValidation, validateSegments } from "../../src/ai/validator.js";
 import { LocalMockTurnstileVerifier } from "../../src/worker/chat-orchestrator.js";
 import { routeRequest } from "../../src/worker/router.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
@@ -136,6 +136,33 @@ describe("Live Workers AI adapter contract", () => {
     expect(kinds(`**Verses:** ${bundle.ref}-${bundle.ref}\n\na\n\nb\n\nc`)).toEqual(["reflection", "explanation", "reflection"]);
     expect(kinds("Verses: none\n\na\n\nb")).toEqual(["reflection", "reflection"]);
     for (const raw of [null, {}, "", "a\n\nb\n\nc", "Verses: soon\n\na\n\nb\n\nc", "Verses: 2.47\n\na\n\nb", '{"segments":[]}']) expect(kinds(raw)).toEqual([]);
+  });
+
+  it("refuses claims about what the whole Gita leaves out, in each language", async () => {
+    const bundle = (await (await makeCorpus()).loadBundle("V0094"))!;
+    const refused = (text: string) => runDeterministicValidation(readPlainReply(`Verses: none\n\n${text}`, "en", [bundle]), [bundle]).rejected.length === 1;
+    // Most of these are what the live model wrote on 2026-12-29.
+    for (const text of [
+      "The text does not provide instructions regarding the specific roles or duties of a wife toward her husband.",
+      "Is vishay par Gita mein koi baat nahi kahi gayi hai.",
+      "Is vishay par Gita mein koi seedha jawab nahi diya gaya hai.",
+      "इस विषय पर गीता में कोई बात नहीं कही गई है।",
+      "Since there are no verses in the text that address the specific topic of remarriage, I cannot provide an answer from the Gita.",
+      "इस विषय पर कोई श्लोक नहीं है।",
+      "Is vishay par koi seedha zikr nahi milta hai.",
+      "The Gita is silent on this.",
+      "The Gita never mentions women.",
+      "गीता में इसका ज़िक्र नहीं है।",
+    ]) expect([text, refused(text)]).toEqual([text, true]);
+    for (const text of [
+      "This verse does not mention birth.",
+      "No one is worth less because of birth, sex or faith.",
+      "जन्म, लिंग या धर्म से कोई भी इंसान कम नहीं होता।",
+      "Janm, gender ya dharm se koi bhi insaan kam nahi hota.",
+      "The Gita asks him to act and not to cling to the fruit.",
+      "Gita kehti hai ki phal ki chinta mat karo.",
+      "गीता के अनुसार फल की चिंता नहीं करनी चाहिए।",
+    ]) expect([text, refused(text)]).toEqual([text, false]);
   });
 
   it("accepts only a clear yes from the checking model", () => {

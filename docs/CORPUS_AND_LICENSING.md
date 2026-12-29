@@ -65,6 +65,8 @@ A public repository and website are reachable worldwide. Minimum review: India (
 
 Until a Hindi edition is approved: show verified Sanskrit where available, ground guidance in approved English translations, and label Hindi and Hinglish explanations "AI-assisted explanation, not a published translation". In Hindi: "एआई की सहायता से तैयार व्याख्या, प्रकाशित अनुवाद नहीं".
 
+From SRC-16, Hindi readers also see a modern Hindi meaning on each verse card, credited and labelled as not Besant's translation. It sits outside the corpus (ADR-020), so the rules above for guidance and labels do not change.
+
 Research continues independently. SRC-14, Madhavrao Sapre's Hindi edition of Tilak's *Gita Rahasya*, is the strongest lead so far. It contains a verse-by-verse Hindi rendering. Tilak's commentary is modern, so using anything beyond the translation raises a scope question (OD-06).
 
 A scholar-reviewed open Hindi translation remains an option for later. It is not an approved task.

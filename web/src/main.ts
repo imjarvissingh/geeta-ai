@@ -9,8 +9,10 @@ import type {
   VerseBundle,
   VoiceId,
 } from "../../src/shared/types.js";
+import { readsHindi } from "../../src/shared/hindi-meanings.js";
+import { quoteNoteFor } from "../../src/shared/quoted-speech.js";
+import { hindiSlot, setHindiReader } from "./hindi.js";
 import { fitHistory } from "../../src/shared/history.js";
-import { verseSetAside } from "../../src/voice/verses.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
 /** The server sends a sign of life every 2 s while it works, so this much silence means the connection is lost. */
@@ -61,19 +63,21 @@ function saveLocalHistory(): void {
   }
 }
 
+/** Who speaks the verse, and whose words they are when the speaker is quoting someone. */
+function appendSpeaker(card: HTMLElement, verseId: string, speaker: string | null): void {
+  const quote = quoteNoteFor(verseId);
+  if (speaker) {
+    const own = speaker === "Krishna" && !quote;
+    card.appendChild(el("div", "verse-speaker", own ? "Krishna's own words to Arjuna, from the Gita" : `Speaker: ${speaker}`));
+  }
+  if (quote) card.appendChild(el("p", "quote-note", quote.en));
+}
+
 function renderVerseCard(bundle: VerseBundle): HTMLElement {
   const card = el("article", "verse-card");
-  card.appendChild(el("span", "badge-label", `Verified scripture · ${bundle.ref} (${bundle.scheme})`));
+  card.appendChild(el("span", "badge-label", `Scripture · ${bundle.ref} (${bundle.scheme})`));
 
-  if (bundle.speaker) {
-    const quoting = bundle.speaker === "Krishna" && verseSetAside(bundle) === "quoting_others";
-    const who = quoting
-      ? "Krishna is repeating what others say here. This is not his own advice."
-      : bundle.speaker === "Krishna"
-      ? "Krishna's own words to Arjuna, from the Gita"
-      : `Spoken by ${bundle.speaker}`;
-    card.appendChild(el("div", "verse-speaker", who));
-  }
+  appendSpeaker(card, bundle.verse_id, bundle.speaker);
   if (bundle.sanskrit) {
     const p = el("p", "verse-sanskrit devanagari", bundle.sanskrit.text);
     p.lang = "sa";
@@ -82,6 +86,7 @@ function renderVerseCard(bundle: VerseBundle): HTMLElement {
   if (bundle.transliteration) {
     card.appendChild(el("p", "verse-translit", bundle.transliteration.text));
   }
+  card.appendChild(hindiSlot(bundle.verse_id));
   for (const tr of bundle.translations) {
     const wrap = el("div", "verse-translation");
     wrap.appendChild(el("span", "badge-label", `Translation · ${tr.translator ?? tr.author} (${tr.edition_title})`));
@@ -236,6 +241,7 @@ async function sendChatMessage(message: string): Promise<void> {
   const feed = document.getElementById("chat-feed")!;
   const sendBtn = document.getElementById("send-btn") as HTMLButtonElement;
   const turnstileToken = getTurnstileToken();
+  if (readsHindi(state.lang, navigator.language, message)) setHindiReader(true);
 
   const userBubble = el("div", "turn-user", message);
   feed.appendChild(userBubble);
@@ -565,7 +571,9 @@ function initApp(): void {
   const langSelect = document.getElementById("lang-select") as unknown as HTMLSelectElement;
   langSelect.addEventListener("change", () => {
     state.lang = langSelect.value as RequestLang;
+    setHindiReader(readsHindi(state.lang, navigator.language));
   });
+  setHindiReader(readsHindi(state.lang, navigator.language));
 
   // Who answers: the Krishna voice or the plain guide. Kept in memory only, like the language choice.
   document.querySelectorAll<HTMLInputElement>('input[name="voice"]').forEach((radio) => {
@@ -681,7 +689,7 @@ function initApp(): void {
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as {
-        results?: { ref: string; scheme: string; snippet: string; attribution: string }[];
+        results?: { verse_id: string; speaker: string | null; ref: string; scheme: string; snippet: string; attribution: string }[];
       };
       searchResults.textContent = "";
       const hits = data.results ?? [];
@@ -692,6 +700,8 @@ function initApp(): void {
       for (const h of hits) {
         const card = el("article", "verse-card");
         card.appendChild(el("span", "badge-label", `${h.ref} (${h.scheme})`));
+        appendSpeaker(card, h.verse_id, h.speaker);
+        card.appendChild(hindiSlot(h.verse_id));
         card.appendChild(el("p", "", h.snippet));
         card.appendChild(el("p", "verse-meta", h.attribution));
         searchResults.appendChild(card);

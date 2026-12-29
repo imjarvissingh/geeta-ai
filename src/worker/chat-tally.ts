@@ -155,6 +155,7 @@ const VERDICTS = new Set([
 export function failureRoute(path: string): FailureRoute {
   if (path === "/api/chat") return "chat";
   if (path === "/api/verses/search") return "search";
+  if (path === "/api/verses/report") return "other";
   if (path.startsWith("/api/verses/")) return "verse";
   if (path.startsWith("/api/browse/")) return "browse";
   if (path === "/api/feedback") return "feedback";
