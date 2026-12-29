@@ -30,6 +30,7 @@ export interface FtsSearchHit {
   verse_id: string;
   ref: string;
   scheme: NumberingScheme;
+  speaker: string | null;
   snippet: string;
   attribution: string;
   score: number;
@@ -308,19 +309,21 @@ export class CorpusRepository {
       chapter: number;
       verse_no: number;
       scheme: NumberingScheme;
+      speaker: string | null;
       text: string;
       attribution: string;
       score: number;
     }>(
       `SELECT rc.rowid, rc.id AS chunk_id, rc.passage_id, pv.verse_id,
               m.chapter, m.verse_no, e.numbering_scheme AS scheme,
-              p.text, s.attribution, bm25(chunks_fts) AS score
+              v.speaker, p.text, s.attribution, bm25(chunks_fts) AS score
        FROM chunks_fts
        JOIN retrieval_chunks rc ON rc.rowid = chunks_fts.rowid
        JOIN passages p ON p.id = rc.passage_id
        JOIN editions e ON e.id = p.edition_id
        JOIN sources s ON s.id = e.source_id
        JOIN passage_verses pv ON pv.passage_id = p.id
+       JOIN verses v ON v.id = pv.verse_id
        JOIN edition_verse_mappings m ON m.verse_id = pv.verse_id AND m.edition_id = p.edition_id
        WHERE chunks_fts MATCH ?
        ORDER BY score ASC, rc.rowid ASC
@@ -334,6 +337,7 @@ export class CorpusRepository {
       verse_id: r.verse_id,
       ref: `${r.chapter}.${r.verse_no}`,
       scheme: r.scheme,
+      speaker: r.speaker,
       snippet: r.text.length > 220 ? r.text.slice(0, 217) + "..." : r.text,
       attribution: r.attribution,
       score: r.score,

@@ -70,11 +70,12 @@ export function addressKey(ip: string): string {
 }
 
 /** True when this address may go on. If the limiter is missing or fails, the session limits still hold. */
-export async function withinAddressLimit(request: Request, limiter?: RateLimit): Promise<boolean> {
+export async function withinAddressLimit(request: Request, limiter?: RateLimit, purpose?: string): Promise<boolean> {
   const ip = request.headers.get("CF-Connecting-IP");
   if (!limiter || !ip) return true;
   try {
-    return (await limiter.limit({ key: addressKey(ip) })).success;
+    const key = addressKey(ip);
+    return (await limiter.limit({ key: purpose ? `${purpose}:${key}` : key })).success;
   } catch {
     return true;
   }
