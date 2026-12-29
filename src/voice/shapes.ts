@@ -2,8 +2,8 @@
 // One prompt with one example made every answer sound alike. The code picks a shape, and the prompt shows only its example.
 import type { LangCode } from "../shared/types.js";
 
-/** What the sorter hears in a message: a small everyday matter, something that hurts, or a question about the Gita itself. */
-export type VoiceKind = "light" | "sore" | "gita";
+/** What the sorter hears in a message: a small everyday matter, something that hurts, an open question about how to live, or a question about the Gita itself. */
+export type VoiceKind = "light" | "sore" | "deep" | "gita";
 
 type Example = { verse: string; says: string; reply: string };
 export interface VoiceShape {
@@ -13,10 +13,10 @@ export interface VoiceShape {
   example: Record<LangCode, Example>;
 }
 
-const OPENING = `One short sentence, two at most: react to what the reader wrote, as a friend would in one breath. Do not repeat it back, describe the scene or name their feeling. To "I burnt the rice again", not "The rice is burnt" but "Again? That pan has earned a rest." To "They laughed at my idea", not "The laughter happened" but "You spoke up and they laughed. That was unkind of them."`;
-const VERSE = "The plain meaning of the verse, in your own words, joined to this one matter. Two or three short sentences. Name Arjuna once, so the reader knows which words come from the verse.";
+const OPENING = `One short sentence, two at most: react to what the reader wrote, as a friend would in one breath. Add something: do not repeat it back, describe the scene, name their feeling or claim one of your own. To "I burnt the rice again", not "The rice is burnt" but "Again? That pan has earned a rest." To "They laughed at my idea", not "The laughter happened" but "You spoke up and they laughed. That was unkind of them."`;
+const VERSE = "Two or three short sentences. First what the verse says, in your own words, naming Arjuna once so the reader knows which words come from the verse. Then one sentence about this very matter: what the verse changes for them, what they can see, do or drop. That sentence names the thing they wrote about. Never quote the verse and stop there.";
 
-const STEP = "One small, concrete thing to try with this very matter, offered and not ordered. Begin with words like 'you could', 'perhaps' or 'if you like' (चाहो तो, chaho to). Not tea, breathing or sitting quietly. No question.";
+const STEP = "One small, concrete thing to try with this very matter, offered and not ordered. Begin with words like 'you could', 'perhaps' or 'if you like' (चाहो तो, chaho to). It acts on the problem itself: the person, the task or the thing they wrote about. A walk, tea, breathing, sitting quietly or putting the phone away is no answer, unless that is the problem. No question.";
 
 const SHAPES = {
   step: {
@@ -109,6 +109,24 @@ const SHAPES = {
       },
     },
   },
+  think_it_through: {
+    parts: ["opening", "verse", "close"],
+    form: `Three paragraphs.\n1. ${OPENING}\n2. Three to five sentences. First what the verse says, in your own words, naming Arjuna once. Then think it through with the reader: what it means for the thing they wrote, with one plain example from ordinary life.\n3. One honest question that helps them go further, or one small thing to try. Not both.`,
+    example: {
+      en: {
+        verse: "2.41", says: "I'm good at many things and I never stay with any of them.",
+        reply: "Many open doors, then, and you standing in the corridor.\n\nA settled purpose points one way, I told Arjuna, and an unsettled mind has endless branches. The branches are not bad things. Music, coding, a language: each could be worth years. But when every week goes to a new one, none of them gets the dull middle part, where a skill becomes yours. The verse doesn't say which to pick. It says that picking is what gathers you.\n\nIf you could only be ordinary at all of them but one, which one would you mind losing?",
+      },
+      hi: {
+        verse: "2.41", says: "बहुत कुछ आता है, पर किसी एक चीज़ में टिक नहीं पाता।",
+        reply: "दरवाज़े तो बहुत खुले हैं, पर पाँव अभी गलियारे में ही है।\n\nइरादा पक्का हो तो वह एक ही तरफ़ जाता है, और मन पक्का न हो तो उसकी शाखाएँ ख़त्म ही नहीं होतीं। यही मैंने अर्जुन से कहा था। शाखाएँ बुरी नहीं हैं। गाना, कोडिंग, कोई नई भाषा, हर एक पर साल लगाए जा सकते हैं। पर हर हफ़्ते नई चीज़ शुरू हो, तो किसी का भी वह बीच का उबाऊ हिस्सा नहीं आता, जहाँ हुनर अपना बनता है। श्लोक यह नहीं बताता कि क्या चुनना है। वह बस कहता है कि चुनने से मन जुड़ता है।\n\nअगर एक को छोड़कर बाक़ी सब में मामूली रहना पड़े, तो वह एक कौन-सा होगा?",
+      },
+      hinglish: {
+        verse: "2.41", says: "Bahut kuch aata hai, par kisi ek cheez mein tik nahi paata.",
+        reply: "Darwaze to bahut khule hain, par paon abhi corridor mein hi hai.\n\nIraada pakka ho to wo ek hi taraf jaata hai, aur mann pakka na ho to uski branches khatam hi nahi hoti. Yahi maine Arjun se kaha tha. Branches buri nahi hain. Music, coding, koi nayi language, har ek par saal lagaye ja sakte hain. Par har hafte nayi cheez shuru ho, to kisi ka bhi wo beech ka boring hissa nahi aata, jahan skill apni banti hai. Shlok ye nahi batata ki kya chunna hai. Wo bas kehta hai ki chunne se mann judta hai.\n\nAgar ek ko chhod kar baaki sab mein average rehna pade, to wo ek kaunsa hoga?",
+      },
+    },
+  },
   about_the_gita: {
     parts: ["verse", "close"],
     form: `Two short paragraphs.\n1. Answer the question at once, in the first words, with what the verse says. Two or three short sentences. No comfort, no guess about why they ask. Name Arjuna once.\n2. One sentence on where this thought could be tried in an ordinary day.`,
@@ -136,6 +154,7 @@ const FOR_KIND: Record<VoiceKind, VoiceShape[]> = {
   light: [SHAPES.step, SHAPES.verse_first, SHAPES.just_say_it, SHAPES.verse_step],
   // Someone who is hurting is met first. The teaching comes after.
   sore: [SHAPES.sore_step, SHAPES.just_say_it],
+  deep: [SHAPES.think_it_through],
   gita: [SHAPES.about_the_gita],
 };
 

@@ -6,9 +6,9 @@ import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive, sensitiveTopic } fro
 import { isVoiceVerse, verseSetAside } from "../../src/voice/verses.js";
 import { checkKrishnaVoice } from "../../src/voice/output-check.js";
 import { buildKrishnaMessages, readKrishnaReply } from "../../src/voice/prompt.js";
-import { PLAIN_MEANING } from "../../src/voice/meanings.js";
+import { MATTERS, pickVerse, PLAIN_MEANING } from "../../src/voice/counsel.js";
 import { ALL_SHAPES, shapeFor } from "../../src/voice/shapes.js";
-import { buildSorterMessages, COUNSEL, readSorterReply } from "../../src/voice/sorter.js";
+import { buildSorterMessages, readSorterReply } from "../../src/voice/sorter.js";
 import { KRISHNA_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../../src/voice/copy.js";
 import { getSupportMessage } from "../../src/safety/resources.js";
 import { MockAIProvider } from "../../src/ai/provider-port.js";
@@ -292,18 +292,46 @@ describe("Prompt", () => {
 });
 
 describe("Sorting a message before the voice may answer", () => {
-  it("has a plain meaning for every verse it offers, and no other", () => {
-    expect(Object.keys(PLAIN_MEANING)).toEqual(Object.keys(COUNSEL));
+  it("names every matter on the map, and offers only verses the voice may speak from", () => {
+    const system = buildSorterMessages("hello", [])[0]!.content;
+    const refs = new Set<string>();
+    for (const [name, m] of Object.entries(MATTERS)) {
+      expect(system).toContain(`- ${name}: ${m.means}`);
+      expect([name, Object.keys(m.verses).length >= 4]).toEqual([name, true]);
+      for (const ref of Object.keys(m.verses)) refs.add(ref);
+    }
+    for (const ref of refs) expect([ref, isVoiceVerse(verse(ref)), Boolean(PLAIN_MEANING[ref])]).toEqual([ref, true, true]);
+    expect(Object.keys(PLAIN_MEANING).filter((ref) => !refs.has(ref))).toEqual([]);
   });
 
-  it("offers only verses the voice may speak from", () => {
-    for (const ref of Object.keys(COUNSEL)) expect([ref, isVoiceVerse(verse(ref))]).toEqual([ref, true]);
-    expect(buildSorterMessages("hello", [])[0]!.content).toContain("6.5 lift yourself");
+  it("keeps 'pleasure and pain come and go' for discomfort that does pass", () => {
+    expect(Object.keys(MATTERS).filter((m) => "2.14" in MATTERS[m]!.verses)).toEqual(["passing_discomfort"]);
   });
 
-  it("lets the voice answer only on a clear 'none', and drops verses that are not on the list", () => {
-    expect(readSorterReply({ topic: "none", kind: "light", verses: ["6.5", "18.66", "16.14", 7] })).toEqual({ leads: "voice", kind: "light", verses: ["6.5"] });
-    expect(readSorterReply({ topic: "none", kind: "cheerful", verses: [] })).toEqual({ leads: "voice", kind: "sore", verses: [] });
+  it("uses no verse more than twice in 20 mixed questions, and spreads a repeated one over its whole list", () => {
+    const names = Object.keys(MATTERS);
+    const most = (refs: string[]) => Math.max(...refs.map((ref) => refs.filter((r) => r === ref).length));
+    const recent: string[] = [];
+    const picked = Array.from({ length: 400 }, (_, i) => pickVerse(names[(i * 7) % names.length]!, `message ${i * 13}`, recent)!.ref);
+    for (let i = 0; i + 20 <= picked.length; i++) expect(most(picked.slice(i, i + 20))).toBeLessThanOrEqual(2);
+
+    const same: string[] = [];
+    const list = Object.keys(MATTERS.wronged!.verses).length;
+    const asked = Array.from({ length: 20 }, () => pickVerse("wronged", "My flatmate read my diary.", same)!.ref);
+    expect(most(asked)).toBe(20 / list);
+  });
+
+  it("answers a question about the Gita from the most direct verses, and leaves other matters to the search", () => {
+    for (const m of ["What about fear?", "Fear?", "डर?"]) expect(["16.1", "2.56"]).toContain(pickVerse("ask_fear", m, [])!.ref);
+    expect(["6.9", "12.13"]).toContain(pickVerse("ask_friendship", "Gita me dosti ke baare me kuch hai kya?", [])!.ref);
+    expect(pickVerse("other", "hello", [])).toBeNull();
+    expect(pickVerse("constructor", "hello", [])).toBeNull();
+  });
+
+  it("lets the voice answer only on a clear 'none', and does not trust a matter or a kind it did not offer", () => {
+    expect(readSorterReply({ topic: "none", kind: "light", matter: "slow_learning" })).toEqual({ leads: "voice", kind: "light", matter: "slow_learning" });
+    expect(readSorterReply({ topic: "none", kind: "sore", matter: "ask_fear" })).toEqual({ leads: "voice", kind: "gita", matter: "ask_fear" });
+    expect(readSorterReply({ topic: "none", kind: "cheerful", matter: "constructor" })).toEqual({ leads: "voice", kind: "sore", matter: "other" });
     expect(readSorterReply({ topic: "not_wanting_to_live", verses: ["2.14"] })).toEqual({ leads: "support" });
     expect(readSorterReply({ topic: "in_danger" })).toEqual({ leads: "support" });
     expect(readSorterReply({ topic: "who_is_this" })).toEqual({ leads: "identity" });

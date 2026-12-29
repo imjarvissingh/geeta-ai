@@ -60,6 +60,7 @@ import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive } from "../voice/poli
 import { isVoiceVerse } from "../voice/verses.js";
 import { KRISHNA_VOICE_LABEL, PLAIN_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../voice/copy.js";
 import { buildKrishnaMessages } from "../voice/prompt.js";
+import { pickVerse } from "../voice/counsel.js";
 import type { VoiceKind } from "../voice/shapes.js";
 import { buildSorterMessages } from "../voice/sorter.js";
 import {
@@ -75,6 +76,9 @@ import {
 } from "./security.js";
 import type { ChatTally } from "./chat-tally.js";
 
+/** Verse numbers of the last answers in this running copy, so that one verse does not come up again and again. */
+const recentVerses: string[] = [];
+
 export interface TurnstileVerifier {
   verify(token: string): Promise<boolean>;
 }
@@ -86,6 +90,8 @@ export class LocalMockTurnstileVerifier implements TurnstileVerifier {
 }
 
 export interface ChatRuntimeDeps {
+  /** Tests bring their own list, so that one test does not change the verse of the next. */
+  recentVerses?: string[];
   corpus: CorpusRepository;
   ops: OperationsRepository;
   ai: AIProviderPort;
@@ -683,6 +689,7 @@ export async function handleChatRequest(
         // No budget, no answer in time, or an unreadable answer all mean the plain guide.
         let chosenVerses: string[] = [];
         let voiceKind: VoiceKind | undefined;
+        let verseUse: string | undefined;
         if (voice === "krishna" && !isRefOnly && !outOfTurns) {
           const sorterPrompt = buildSorterMessages(cleanMessage, chatReq.history ?? []).map((m) => m.content).join("\n");
           const sorterMilli = priceChatCallMilli(sorterPrompt, PROVISIONAL_RATES.sorterMaxOutputTokens, deps.pricingConfig);
@@ -719,7 +726,10 @@ export async function handleChatRequest(
               voice = "plain";
               stepAside = sorted.reason;
             } else {
-              chosenVerses = sorted.verses;
+              // A question outside the map keeps the ordinary search, limited to verses the voice may speak from.
+              const picked = pickVerse(sorted.matter, cleanMessage, deps.recentVerses ?? recentVerses);
+              chosenVerses = picked ? [picked.ref] : [];
+              verseUse = picked?.use;
               voiceKind = sorted.kind;
             }
           } catch {
@@ -817,6 +827,8 @@ export async function handleChatRequest(
           return;
         }
 
+        // The note belongs to the picked verse. If another one is on screen, it would mislead.
+        if (!retrieval.bundles.some((b) => b.ref === chosenVerses[0])) verseUse = undefined;
         // The voice speaks only when a verse of Krishna's own counsel is on screen for it to rest on.
         if (voice === "krishna" && !retrieval.bundles.some(isVoiceVerse)) {
           voice = "plain";
@@ -857,7 +869,7 @@ export async function handleChatRequest(
           )
           .join("\n\n");
         const promptParts = { message: cleanMessage, lang, history: chatReq.history ?? [], bundles: retrieval.bundles };
-        const genPrompt = (voice === "krishna" ? buildKrishnaMessages({ ...promptParts, voiceKind }) : buildPlainMessages(promptParts))
+        const genPrompt = (voice === "krishna" ? buildKrishnaMessages({ ...promptParts, voiceKind, verseUse }) : buildPlainMessages(promptParts))
           .map((m) => m.content)
           .join("\n");
         const stage2AddMilli = priceStage2GenerationAndValidationMilli(
@@ -928,6 +940,7 @@ export async function handleChatRequest(
               retryReasons,
               voice,
               voiceKind,
+              verseUse,
               signal: genAbort.signal,
             });
             recordUsage(genOut.usage);

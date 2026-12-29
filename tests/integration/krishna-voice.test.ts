@@ -1,4 +1,5 @@
 // The Krishna voice through the whole answer flow, on the published 701 verses. Model replies are scripted, not real.
+import { pickVerse } from "../../src/voice/counsel.js";
 import { describe, it, expect } from "vitest";
 import { DatabaseSync } from "node:sqlite";
 import { NodeSqlAdapter } from "../../src/data/sqlite-adapter.js";
@@ -33,6 +34,7 @@ async function send(message: string, opts: Ask = {}) {
       ai,
       turnstile: new LocalMockTurnstileVerifier(),
       sessionSecret: "test-secret-key",
+      recentVerses: [],
       pricingConfig: { modelVersion: ai.modelVersion, reasoningBilling: "none" },
     }
   );
@@ -73,7 +75,7 @@ function scripted(script: Script): AIProviderPort {
       script.seen?.push({ model, system, user });
       if (system.startsWith("You sort messages")) {
         if (script.topic === "stall") return new Promise(() => {});
-        return { response: script.topic ?? { topic: "none", verses: ["2.47"] }, usage };
+        return { response: script.topic ?? { topic: "none", matter: "result_worry", kind: "sore" }, usage };
       }
       if (system.includes("You check short replies") || system.includes("grounding validator")) {
         const sent = (JSON.parse(user) as { segments: { segment_id: string; text: string }[] }).segments;
@@ -160,7 +162,10 @@ describe("Krishna voice, end to end", () => {
   it("shows one chosen verse and three short paragraphs from the live voice model", async () => {
     const seen: Script["seen"] = [];
     const e = await ask(QUESTION, { ai: scripted({ seen }) });
-    expect(shown(e).map((b) => b.ref)).toEqual(["2.47"]);
+    const { ref, use } = pickVerse("result_worry", QUESTION, [])!;
+    expect(shown(e).map((b) => b.ref)).toEqual([ref]);
+    // The writer gets the verse, its plain meaning and what it can change for this reader.
+    expect(seen.find((s) => s.system.includes("in the voice of Krishna"))!.user).toContain(`What it can change here: ${use}.`);
     expect(of(e, "guidance").map((g) => [g.voice, g.kind])).toEqual([["krishna", "reflection"], ["krishna", "explanation"], ["krishna", "reflection"]]);
     expect(new Set(seen.map((s) => s.model))).toEqual(new Set(["@cf/google/gemma-4-26b-a4b-it"]));
     expect(of(e, "done")[0]!.outcome).toBe("complete");

@@ -48,6 +48,7 @@ export interface AIProviderPort {
     retryReasons?: string[];
     voice?: VoiceId;
     voiceKind?: VoiceKind;
+    verseUse?: string;
     signal?: AbortSignal;
   }): Promise<GenerationOutput>;
 
@@ -165,7 +166,7 @@ export class MockAIProvider implements AIProviderPort {
   async sortForVoice(params: { message: string; signal?: AbortSignal }): Promise<{ sorted: SortedMessage; usage: ProviderUsage }> {
     if (params.signal?.aborted) throw new Error("ABORTED");
     // No verse named: the ordinary search chooses. Real sorting needs the live model.
-    return { sorted: { leads: "voice", kind: "light", verses: [] }, usage: this.makeUsage(900, 15, 9_000) };
+    return { sorted: { leads: "voice", kind: "light", matter: "other" }, usage: this.makeUsage(900, 15, 9_000) };
   }
 
   async generateGuidance(params: {
@@ -176,6 +177,7 @@ export class MockAIProvider implements AIProviderPort {
     retryReasons?: string[];
     voice?: VoiceId;
     voiceKind?: VoiceKind;
+    verseUse?: string;
     signal?: AbortSignal;
   }): Promise<GenerationOutput> {
     if (params.signal?.aborted) throw new Error("ABORTED");
@@ -595,6 +597,7 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
     retryReasons?: string[];
     voice?: VoiceId;
     voiceKind?: VoiceKind;
+    verseUse?: string;
     signal?: AbortSignal;
   }): Promise<GenerationOutput> {
     if (params.voice === "krishna") {

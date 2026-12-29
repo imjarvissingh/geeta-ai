@@ -2,7 +2,7 @@
 import { earlierMessages } from "../ai/history.js";
 import type { ChatHistoryItem, DraftSegment, LangCode, VerseBundle } from "../shared/types.js";
 import { quoteKey } from "../shared/quote-text.js";
-import { PLAIN_MEANING } from "./meanings.js";
+import { PLAIN_MEANING } from "./counsel.js";
 import { CLASSIC_SHAPE, shapeFor, type VoiceKind, type VoiceShape } from "./shapes.js";
 import { isVoiceVerse } from "./verses.js";
 
@@ -16,6 +16,7 @@ const LANGUAGE: Record<LangCode, string> = {
 const TONE: Record<VoiceKind, string> = {
   light: "This is a small everyday matter. Be light and a little playful. Do not treat it as suffering.",
   sore: "This hurts the reader. Be gentle and plain. No jokes. Ask them to turn to someone they trust only if they sound alone, afraid or in deep pain.",
+  deep: "This is a deeper question. Take it seriously and take a little more room. Plain words, no grand ones.",
   gita: "This is a question about the text. Answer it directly. The reader has not said that anything is wrong.",
 };
 
@@ -26,6 +27,8 @@ export function buildKrishnaMessages(params: {
   bundles: VerseBundle[];
   retryReasons?: string[];
   voiceKind?: VoiceKind;
+  /** What the chosen verse can change for someone with this matter. */
+  verseUse?: string;
 }): { role: "system" | "user"; content: string }[] {
   const kind = params.voiceKind ?? "sore";
   const shape = krishnaShape(params);
@@ -34,7 +37,7 @@ export function buildKrishnaMessages(params: {
   const example = shape.example[params.lang];
   const evidence = params.bundles
     .filter(isVoiceVerse)
-    .map((b) => `Verse ${b.ref}, spoken by Krishna to Arjuna:\n${b.translations.map((t) => t.text).join("\n")}${PLAIN_MEANING[b.ref] ? `\nIn plain words: ${PLAIN_MEANING[b.ref]}` : ""}`)
+    .map((b) => `Verse ${b.ref}, spoken by Krishna to Arjuna:\n${b.translations.map((t) => t.text).join("\n")}${PLAIN_MEANING[b.ref] ? `\nIn plain words: ${PLAIN_MEANING[b.ref]}` : ""}${params.verseUse ? `\nWhat it can change here: ${params.verseUse}.` : ""}`)
     .join("\n\n");
 
   const system = `You write short replies for Geeta AI in the voice of Krishna as he speaks to Arjuna in the Bhagavad Gita. It is a literary voice. The screen says it is an AI and shows the real verse beside your words.
@@ -63,7 +66,7 @@ TONE FOR THIS MESSAGE: ${TONE[kind]}
 
 FORM
 ${shape.form}
-${thoughtFirst ? "This time, begin the paragraph with the verse from the thought itself, and mention Arjuna later in it. Do not begin it with 'I told Arjuna'.\n" : ""}Put an empty line between paragraphs. No title, no numbers, no notes. 25 to 65 words in all. Only the paragraph with the verse speaks of the Gita, Arjuna or what the verse teaches.
+${thoughtFirst ? "This time, begin the paragraph with the verse from the thought itself, and mention Arjuna later in it. Do not begin it with 'I told Arjuna'.\n" : ""}Put an empty line between paragraphs. No title, no numbers, no notes. ${kind === "deep" ? "80 to 120" : "30 to 70"} words in all. Only the paragraph with the verse speaks of the Gita, Arjuna or what the verse teaches.
 
 EXAMPLE, for the length, the tone and the form. Do not reuse its sentences or its ideas.
 Verse ${example.verse}. The reader says: ${example.says}

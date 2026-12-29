@@ -1,46 +1,9 @@
-// Geeta AI — Sorts a message before the Krishna voice may answer, and picks the verse it rests on (docs/KRISHNA_VOICE.md)
+// Geeta AI — Sorts a message before the Krishna voice may answer, and names what it is about (docs/KRISHNA_VOICE.md)
 // The phrase rules in policy.ts run first and catch clear cases. This model call catches the rewording they miss.
 import { earlierMessages } from "../ai/history.js";
 import type { ChatHistoryItem, VoiceStepAside } from "../shared/types.js";
+import { MATTERS } from "./counsel.js";
 import type { VoiceKind } from "./shapes.js";
-
-/** Everyday counsel the voice may choose from, with what each verse is about. Editorial: waits for the scripture review. */
-export const COUNSEL: Record<string, string> = {
-  "2.14": "pleasure and pain come and go; only for a passing discomfort like weather, tiredness or a bad day, never for being hurt, scolded or left out by people",
-  "2.40": "no effort is lost, and even a little helps",
-  "2.47": "the work is yours, the result is not; do not stop working",
-  "2.48": "stay even in success and failure",
-  "2.56": "steady in pain, free of fear and anger; for nerves, worry and fear",
-  "2.62": "dwelling on a thing grows into attachment, desire, then anger",
-  "2.63": "anger clouds memory and judgment",
-  "2.67": "a wandering mind is carried off like a ship by wind",
-  "2.70": "desires can flow in without disturbing you, like rivers into the sea",
-  "3.8": "doing is better than not doing; for laziness and delay",
-  "3.19": "do the work that is yours without clinging to it",
-  "3.21": "people follow the example set by those they respect",
-  "3.34": "likes and dislikes should not rule you",
-  "3.37": "desire and anger as the enemy within",
-  "4.34": "learn by asking those who know",
-  "4.38": "understanding comes with time and practice",
-  "5.22": "pleasures that begin also end; for habits and cravings",
-  "5.23": "holding steady against the force of desire and anger",
-  "6.5": "lift yourself; be your own friend, not your enemy; for shame, self-blame and feeling left behind",
-  "6.16": "not too much or too little food and sleep",
-  "6.17": "balance in food, rest, work and play",
-  "6.26": "when the mind wanders, bring it back, again and again",
-  "6.32": "see others as you see yourself; for friendship, family and people who annoy them",
-  "6.35": "the mind is restless and hard to hold, but practice steadies it",
-  "12.13": "friendly and without ill will; only when the writer wants to make peace, not when they were just wronged",
-  "12.18": "the same in honour and disgrace; for being laughed at, scolded, ignored or passed over",
-  "16.3": "courage, forgiveness, no envy, no pride",
-  "16.21": "desire, anger and greed as three gates to ruin",
-  "17.15": "speak what is true, kind and useful; for when someone wronged them, lied or broke their trust",
-  "17.16": "a calm, quiet, clear mind",
-  "17.20": "give without expecting anything back",
-  "18.26": "firm and willing, unchanged by success or failure; for losing, or trying again",
-  "18.37": "what is hard at first can turn sweet later",
-  "18.63": "think it over fully, then choose for yourself",
-};
 
 /** What each topic leads to: helplines, the fixed answer about who is speaking, or the plain guide with a reason. */
 const TOPICS: Record<string, { means: string; leads: "support" | "identity" | VoiceStepAside }> = {
@@ -69,12 +32,13 @@ const SYSTEM = [
   ...Object.entries(TOPICS).map(([name, t]) => `- ${name}: ${t.means}`),
   "- none: everything else: everyday feelings, hurt, envy, forgiving a friend, habits, work and study worries, or what the Gita teaches",
   "",
-  "VERSES: choose the one or two from this list that speak most directly to the message.",
-  ...Object.entries(COUNSEL).map(([ref, about]) => `${ref} ${about}`),
+  "MATTER: what the message is about. Pick the one that fits best. Those that start with ask_ are only for questions about the text, when the writer tells nothing about their own life.",
+  ...Object.entries(MATTERS).map(([name, m]) => `- ${name}: ${m.means}`),
+  "- other: none of these",
   "",
-  "KIND: light for a small everyday matter such as a habit, a skill, a chore or a petty annoyance. sore for anything that hurts: shame, fear, loneliness, failure, betrayal or a quarrel. gita for a question about what Krishna, a verse or the Gita says, when the writer tells nothing about their own life. If unsure, sore.",
+  "KIND: light for a small everyday thing such as a habit, a skill, a chore or a petty annoyance. sore for anything that hurts: shame, fear, loneliness, failure, betrayal or a quarrel. deep for a long struggle or an open question about how to live. If unsure, sore.",
   "",
-  'Return ONLY JSON in this shape: {"topic":"none","kind":"sore","verses":["2.47"]}',
+  'Return ONLY JSON in this shape: {"topic":"none","matter":"distant_friend","kind":"sore"}',
 ].join("\n");
 
 export function buildSorterMessages(message: string, history: ChatHistoryItem[]): { role: "system" | "user"; content: string }[] {
@@ -85,7 +49,7 @@ export function buildSorterMessages(message: string, history: ChatHistoryItem[])
 }
 
 export type SortedMessage =
-  | { leads: "voice"; kind: VoiceKind; verses: string[] }
+  | { leads: "voice"; kind: VoiceKind; matter: string }
   | { leads: "support" }
   | { leads: "identity" }
   | { leads: "plain"; reason: VoiceStepAside };
@@ -95,9 +59,9 @@ export function readSorterReply(raw: unknown): SortedMessage {
   const rec = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const topic = typeof rec.topic === "string" ? rec.topic.trim().toLowerCase() : "";
   if (topic === "none") {
-    const verses = Array.isArray(rec.verses) ? rec.verses.filter((v): v is string => typeof v === "string" && Object.hasOwn(COUNSEL, v)) : [];
-    const kind = rec.kind === "light" || rec.kind === "gita" ? rec.kind : "sore";
-    return { leads: "voice", kind, verses };
+    const matter = typeof rec.matter === "string" && Object.hasOwn(MATTERS, rec.matter) ? rec.matter : "other";
+    const kind = matter.startsWith("ask_") ? "gita" : rec.kind === "light" || rec.kind === "deep" ? rec.kind : "sore";
+    return { leads: "voice", kind, matter };
   }
   const known = Object.hasOwn(TOPICS, topic) ? TOPICS[topic]!.leads : undefined;
   if (known === "support") return { leads: "support" };
