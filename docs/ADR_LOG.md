@@ -234,6 +234,17 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: the safety model named in ADR-026.
 - Condition: the critical cases on the live model, five runs each (EVL-03), before release. Review trigger: any change of model or prompt, a deprecation notice, or a missed case.
 
+## ADR-028: The question goes first, and a held check is not an alarm
+
+- Date / status / owner: 2026-12-29 / `PROPOSED`; accepted when the owner merges it / architecture with the safety reviewer
+- Context: on a test copy, an ordinary question sent from an iPhone reached the server before the human check had finished. The server refused it, and the page answered with the red "Message not assessed" panel and three helplines. The person had done nothing wrong, had to send the question again, and nothing recorded why it was refused.
+- Alternatives: hold the question in the page until the check is done (rejected, a message about danger would wait too); drop the check (rejected, bots would use up the day's AI); keep the panel for these refusals (rejected, it frightens people who asked something ordinary and wears out the panel for those who need it).
+- Decision: the page sends every question at once. If the server asks for the check, the page says so calmly, waits up to 15 seconds, or 2 minutes when a box must be ticked, and sends the question once more for each finished check. If the check fails, the question stays in the box beside a plain reason and a "Try again" button. `VERIFICATION_REQUIRED` and `RATE_LIMITED` show one line linking to the helplines instead of the panel. Every other cause of `SAFETY_UNAVAILABLE` keeps the panel.
+- Consequences: a first question usually costs two requests. The first uses no turn, no budget and no AI. An indirect hint of distress that the phrase rules miss is met with one quiet line while the check runs, not a panel; it is assessed as soon as the check passes. The page loads Cloudflare's script itself, after its own callbacks exist.
+- Evidence: Cloudflare's own counts for the refused question (the check was issued, no result came with the request); page tests for each way the check can end; a look at the waiting line and the danger case in a browser. A real answer after a tick on a phone is still to be seen.
+- Changes: how ADR-018 is shown on the page, for these two causes only. Its four states stand.
+- Condition: SFT-01 covers this wording. Review trigger: `CHECK_FAILED` rows that are not bots, or reviewer findings.
+
 ## ADR-029: A daily share for each address, kept as a code that lasts one day
 
 - Date / status / owner: 2026-12-29 / `CONDITIONAL`, proposed for the owner's review / operations
@@ -245,7 +256,6 @@ Proposed responsive web first; native app later. Pending audience research.
 - Evidence: `tests/integration/ai-spending.test.ts`. The numbers are a judgement and have not been measured on real visitors.
 - Supersedes: none.
 - Condition: the privacy notice says it. Review trigger: `refused_limit` rising in the daily totals, or a legal view on LR-01.
-- Numbering: the number before this one is used on an unmerged branch and is skipped here.
 
 ## Template
 

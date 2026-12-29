@@ -11,6 +11,18 @@ export interface SupportPanel {
   takesFocus: boolean;
 }
 
+/**
+ * Refusals that say nothing about the message: the human check has not passed, or there were too many requests.
+ * Clear danger never gets this far, because the phrase rules run first. A red page of helplines here only frightened
+ * people who asked something ordinary (ADR-028), so the reason is shown with one quiet line instead.
+ */
+const QUIET_REFUSALS = new Set(["VERIFICATION_REQUIRED", "RATE_LIMITED"]);
+
+/** The quiet line for a refusal that shows no panel. */
+export function helpLineFor(code: string | undefined): string | null {
+  return code && QUIET_REFUSALS.has(code) ? "Your message was not checked. If you need help now, it is one tap away." : null;
+}
+
 export function supportPanelFor(event: string, data: Record<string, unknown>): SupportPanel | null {
   const resources = Array.isArray(data.resources) ? (data.resources as SupportResource[]) : VERIFIED_SUPPORT_RESOURCES;
 
@@ -20,7 +32,8 @@ export function supportPanelFor(event: string, data: Record<string, unknown>): S
   if (event === "warning" && data.code === "SUPPORT_AVAILABLE") {
     return { heading: "Support, if you want it", message: String(data.message ?? ""), resources, takesFocus: false };
   }
-  if (event === "error" && data.safety === "SAFETY_UNAVAILABLE") {
+  const code = data.code ?? (data.error as { code?: string } | undefined)?.code;
+  if (event === "error" && data.safety === "SAFETY_UNAVAILABLE" && !QUIET_REFUSALS.has(String(code))) {
     const support = data.support as { message?: string } | undefined;
     return {
       heading: "Message not assessed",

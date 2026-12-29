@@ -41,7 +41,7 @@ Each `/api/chat` outcome says which of these applies. The policy is in [SAFETY_A
 | C. Assessment could not run | `SAFETY_UNAVAILABLE` | `error`, or the error body |
 | D. Browser offline | `OFFLINE` | Set by the client; no request is made |
 
-In state C, `code` gives the cause, such as `VERIFICATION_REQUIRED`, `RATE_LIMITED`, `BUSY` or `BUDGET_EXHAUSTED`, and `support` is `{ text_id, url: "/support" }`. The fixed text says the message was **not** assessed. `ASSESSED` means the check ran. It does not mean the person is safe.
+In state C, `code` gives the cause, such as `VERIFICATION_REQUIRED`, `RATE_LIMITED`, `BUSY` or `BUDGET_EXHAUSTED`, and `support` is `{ text_id, url: "/support" }`. The fixed text says the message was **not** assessed. The page shows the full helpline panel for every cause except `VERIFICATION_REQUIRED` and `RATE_LIMITED`, which get the plain reason and a link to the helplines (ADR-028). `ASSESSED` means the check ran. It does not mean the person is safe.
 
 ## POST /api/chat
 
@@ -56,9 +56,9 @@ In state C, `code` gives the cause, such as `VERIFICATION_REQUIRED`, `RATE_LIMIT
 | Caching | `Cache-Control: no-store` |
 | Privacy | Message and history exist in memory for the request only |
 | Deadline | 40 s for the whole request, shared by every stage; see [deadline](#shared-deadline) |
-| Idempotency | Not idempotent. The client never retries automatically; a retry is a user action and a new turn |
+| Idempotency | Not idempotent. The client never retries automatically; a retry is a user action and a new turn. One exception: after `VERIFICATION_REQUIRED` the page sends the same question once more when the human check has finished. The refused request used no turn and no budget |
 
-If deterministic signals find an acute risk, the support response is returned without Turnstile, session, rate or budget checks and without inference.
+If deterministic signals find an acute risk, the support response is returned without Turnstile, session, rate or budget checks and without inference. The page therefore sends every question at once, without waiting for the human check.
 
 ### Order of work
 

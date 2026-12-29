@@ -13,7 +13,7 @@ import { routeRequest } from "../../src/worker/router.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import { runDeterministicSafetyScreen } from "../../src/safety/deterministic.js";
 import { detectLanguage } from "../../src/shared/language.js";
-import { supportPanelFor } from "../../src/shared/support-view.js";
+import { helpLineFor, supportPanelFor } from "../../src/shared/support-view.js";
 import type { ParsedSseMessage, SupportResource } from "../../src/shared/types.js";
 
 class CountingProvider extends MockAIProvider {
@@ -110,6 +110,18 @@ describe("Support reaches the person", () => {
     const panel = supportPanelFor(error.event, error.data);
     expect(panel?.message).toContain("could not check this message");
     expect(phones(panel?.resources)).toEqual(["tel:14416", "tel:112", "tel:1098"]);
+  });
+
+  it.each(["VERIFICATION_REQUIRED", "RATE_LIMITED"])("shows no panel for %s, which says nothing about the message", (code) => {
+    expect(supportPanelFor("error", { error: { code }, safety: "SAFETY_UNAVAILABLE" })).toBeNull();
+    expect(helpLineFor(code)).toContain("not checked");
+  });
+
+  it("still shows the panel when the safety check itself could not run", () => {
+    for (const code of ["SAFETY_UNAVAILABLE", "UNAVAILABLE", "BUDGET_EXHAUSTED"]) {
+      expect(supportPanelFor("error", { error: { code }, safety: "SAFETY_UNAVAILABLE" })).not.toBeNull();
+      expect(helpLineFor(code)).toBeNull();
+    }
   });
 
   it("keeps an ordinary error an ordinary error", () => {
