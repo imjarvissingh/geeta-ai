@@ -37,6 +37,9 @@ What the main codes mean:
 | `DEADLINE` | Replies are too slow |
 | `BUDGET_EXHAUSTED` | The daily AI limit. It resets at 00:00 UTC |
 | `BUDGET_DISCREPANCY` | The ledger is locked. Follow the budget steps above |
+| `CHAT_NOT_CONFIGURED` | The deployed Worker lacks a secret, binding or model price |
+| `HUMAN_CHECK_DOWN` | Cloudflare Turnstile could not be reached |
+| `UNHANDLED` | An unexpected error. Reproduce it locally |
 | `LEXICAL_ONLY` | Search by meaning failed and word search was used. Answers still work |
 
 Read the totals (read-only):

@@ -253,7 +253,10 @@ export async function handleChatRequest(
       requestId,
       includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
     });
-  if (deps.chatConfigured === false) return unavailable();
+  if (deps.chatConfigured === false) {
+    deps.tally?.note("CHAT_NOT_CONFIGURED");
+    return unavailable();
+  }
 
   // Step 3: Address limit, Turnstile or session cookie, then session attempt & turn limits.
   if (deps.checkAddressLimit && !(await deps.checkAddressLimit(request))) {
@@ -303,6 +306,7 @@ export async function handleChatRequest(
     try {
       ok = await deps.turnstile.verify(chatReq.turnstile_token);
     } catch {
+      deps.tally?.note("HUMAN_CHECK_DOWN");
       return unavailable();
     }
     if (!ok) {
