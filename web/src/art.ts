@@ -147,8 +147,12 @@ export function place(name: PaintingName, near: boolean, frameWidth: number, fra
   const limit = near ? Math.max(frameWidth, 900) * (frameWidth > 600 ? 1.7 : 1) : Infinity;
   const width = Math.min(fill, limit, frameWidth / hold.wide, frameHeight / hold.high / p.tall);
   const height = width * p.tall;
-  const along = (frame: number, size: number, at: number) => Math.min(Math.max(frame / 2 - at * size, Math.min(0, frame - size)), Math.max(0, frame - size));
-  return { width, left: along(frameWidth, width, hold.x), top: height < frameHeight ? 0 : along(frameHeight, height, hold.y) };
+  const along = (frame: number, size: number, at: number) => Math.min(0, Math.max(frame - size, frame / 2 - at * size));
+  return {
+    width,
+    left: width < frameWidth ? (frameWidth - width) / 2 : along(frameWidth, width, hold.x),
+    top: height < frameHeight ? 0 : along(frameHeight, height, hold.y),
+  };
 }
 
 /** Chosen for a day by the phone's own date. */
