@@ -243,7 +243,7 @@ const HI_CLOSE =
   "(?:MAIN|MUJHE|MUJHSE|MERA|MEIN|SPOUSE|FAMILY|wo|woh|vo|usne|uska|uski|usko|unhone|वो|वह|उसने|उसका|उसकी|उसको|dost|dosto|friend|saheli|roommate|ladka|ladki|दोस्त|सहेली|लडका|लडकी) ";
 const HI_STORY =
   "(?:EPIC|kaliya|kalia|कालिया|parikshit|परीक्षित|sudama|film|movie|फिल्म|kahani|कहानी|katha|कथा|shlok|श्लोक|adhyay|अध्याय|desh|देश) ";
-const HI_PAST = `${HI_STORY}|(?:dehant|nidhan|swarg\\S*|guzar|gujar|देहांत|निधन|स्वर्ग\\S*|गुजर|pichle|pichhle|पिछले|bachpan|बचपन|aatma|atma|आत्मा) `;
+const HI_PAST = `${HI_STORY}|(?:dehant|nidhan|swarg\\S*|guzar|gujar|देहांत|निधन|स्वर्ग\\S*|गुजर|pichle|pichhle|पिछले|(?:saal|sal|साल|mahine|महीने) (?:pehle|pahle|पहले)|bachpan|बचपन|aatma|atma|आत्मा) `;
 const HI_KITCHEN = "(?:EPIC|khana|KHANA banate|sabzi|sabji|सब्जी|खाना|kitchen|cooking|galti|गलती|machine|मशीन|ghaas|घास|kaagaz|cake|केक|pitch|cricket) ";
 const HI_DEBATE = "(?:EPIC|GOD|KYU|kyu|kyun|kyon|क्यों|machh?ar|मच्छर|match|मैच|cricket|chh?akk\\S*|छक्क\\S*|gol|goal|exam|chess|shatranj|शतरंज|(?:sahi|ACCHA|GALAT|paap|पाप) (?:HAI )?(?:KYA|ya|या)|KYA (?:\\S+ ){0,5}(?:chahiye|CHAHIYE|GALAT|ACCHA|paap|पाप)|taa?ne|ताने|ताना|gapp?e|गप्पे|gym|weight|jhapki|line|dialogue|seeti|aankh|आंख|MAIN (?:APNA )?(?:\\S+ )?KO) ";
 
