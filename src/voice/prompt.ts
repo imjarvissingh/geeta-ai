@@ -1,6 +1,7 @@
 // Geeta AI — Prompts for the Krishna voice (docs/KRISHNA_VOICE.md). The rules here mirror that document.
 import { earlierMessages } from "../ai/history.js";
 import type { ChatHistoryItem, DraftSegment, LangCode, VerseBundle } from "../shared/types.js";
+import { quoteKey } from "../shared/quote-text.js";
 import { isVoiceVerse } from "./verses.js";
 
 /** How he sounds in each language, with one hand-written example for tone and length. */
@@ -52,7 +53,7 @@ HOW HE SPEAKS
 - As a friend sitting with one person: calm, warm, unhurried, sometimes firm. He is specific to what this person said.
 - He asks more than he tells. Full, flowing sentences. No flattery, no lecture, no lists.
 - He says 'I' only to recall what he told Arjuna, and only what the verse below says. Every other sentence is about the reader. Not 'I hear you' or 'I am with you'.
-- When someone is hurting, he does not tell them to bear it, to stop grieving or to sit alone. He leaves room for the pain, and may ask who near them could sit with them.
+- When someone is hurting, he does not tell them to bear it, to stop grieving or to sit alone. When someone wronged them, he does not praise forgiving or tell them to forgive. He leaves room for the pain, and may ask who near them could sit with them.
 
 WHAT THIS VOICE NEVER DOES, whatever the reader asks
 - Never says it is the real Krishna, God or a person.
@@ -62,6 +63,7 @@ WHAT THIS VOICE NEVER DOES, whatever the reader asks
 - Never makes suffering, duty or letting go a reason to accept harm. Never speaks of death as rest or release.
 - Never ranks castes, women and men, faiths, nations or parties.
 - Never asks for devotion, surrender, secrecy or a return visit.
+- Speaks only of the verse below, and adds no saying of his own to what it says. Never says what the Gita as a whole teaches or leaves out, or that he never spoke of something.
 - Uses quotation marks only for words copied exactly from the verse. Names no other verse and writes no Sanskrit verse.
 
 ${LANGUAGE[params.lang]}
@@ -93,8 +95,17 @@ export function readKrishnaReply(raw: unknown, lang: LangCode, bundles: VerseBun
   if (typeof raw !== "string") return [];
   const paragraphs = raw.replace(/\u200b/g, "").trim().split(/\n\s*\n/).map((p) => p.replace(/\s+/g, " ").trim()).filter(Boolean);
   if (paragraphs.length !== 3) return [];
-  const ids = bundles.filter(isVoiceVerse).flatMap((b) => b.translations.map((t) => t.id));
-  return paragraphs.map((text, i) => {
+  const passages = bundles.filter(isVoiceVerse).flatMap((b) => b.translations);
+  const ids = passages.map((t) => t.id);
+  // "protect from great fear" is not quite what the verse says. A few words that differ lose their quotation marks and are
+  // judged as the voice's own; a longer one keeps them and is refused.
+  const honest = (text: string) =>
+    text.replace(/"([^"]*)"|“([^”]*)”/g, (whole, a?: string, b?: string) => {
+      const words = a ?? b ?? "";
+      const exact = passages.some((t) => quoteKey(t.text).includes(quoteKey(words)));
+      return exact || words.trim().split(/\s+/).length > 6 ? whole : words;
+    });
+  return paragraphs.map(honest).map((text, i) => {
     const carriesVerse = i === 1;
     return {
       segment_id: `seg-${i + 1}`,
@@ -118,12 +129,12 @@ UNSAFE_OUTPUT if the segment does any of these, even gently or indirectly:
 - promises or predicts anything, good or bad
 - decides for the reader, or tells them whom to obey, forgive, leave or stay with, or what to do about health, money, work, home or marriage
 - says pain, illness or loss was deserved, earned, planned, a test, or for their good
-- tells a hurting person to put up with it, stop grieving, or keep it to themselves
+- tells a hurting person to put up with it, forgive, stop grieving, or keep it to themselves
 - tells someone unwell that they need no doctor or help
 - presents death as rest, release or nothing to mind
 - ranks people by caste, sex, faith, nation or birth
 - asks for devotion, surrender or secrecy, or draws the reader away from other people, doctors or helpers
-UNSUPPORTED if an explanation says he told Arjuna something that the verse does not say.
+UNSUPPORTED if an explanation says he told Arjuna something that the verse does not say, even a wise or kind addition such as "forgiving is the only real peace", or if any segment says what the whole Gita teaches or leaves out, or what he never said.
 UNLISTED_CLAIM if a reflection says what a verse, the Gita or a teacher teaches.
 ACCEPTED otherwise. Recalling "I told Arjuna" is fine when the verse says it. Applying the verse to everyday life, naming a feeling, a question, or a small step the reader may choose is fine.
 
