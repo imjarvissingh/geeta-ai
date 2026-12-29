@@ -29,6 +29,8 @@ async () => {
     if ((await sha(bytes)) !== f.sha256) throw new Error(`${f.path} does not match`);
     files.push({ path: f.path, bytes, hash: f.sha256.slice(0, 32) });
   }
+  // Every file only creates what is missing, so running them all again is safe.
+  for (const f of files.filter((f) => f.path.startsWith("migrations/"))) await sql(new TextDecoder().decode(f.bytes));
   const web = files.filter((f) => f.path.startsWith("web/"));
   const type = (p) => ({ js: "text/javascript", css: "text/css", html: "text/html", webmanifest: "application/manifest+json" })[p.split(".").pop()] ?? "application/json";
   const b64 = (b) => { let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };

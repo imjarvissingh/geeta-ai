@@ -1,5 +1,20 @@
 [
  {
+  "path": "migrations/0001_ops_schema.sql",
+  "size": 1688,
+  "sha256": "061713dad6bb361b01f8b12656ff6e184e39c4366477816dad0ffa57c825a187"
+ },
+ {
+  "path": "migrations/0002_daily_counts.sql",
+  "size": 1687,
+  "sha256": "5c8390c115e8bcacc31772d6c2514d245d12e9281f9c142c40122b273f4d51a7"
+ },
+ {
+  "path": "migrations/0003_hindi_reports.sql",
+  "size": 580,
+  "sha256": "0592c799329be346dbf7895299fd6174cb6e8110f118879680c1a51283397328"
+ },
+ {
   "path": "web/assets/main-BM-U5NH5.js",
   "size": 26251,
   "sha256": "8f3162e4945a32d00f91592bb51d8bb2651b366aa4be862b4883054b3a6fd908"

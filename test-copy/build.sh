@@ -3,13 +3,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ! git grep -nE "^(<<<<<<<|>>>>>>>) " || { echo "Unsettled clash"; exit 1; }
-npm run typecheck
-npm test
-npm run eval
-npm run check:docs
+checks=()
+for c in typecheck test eval check:docs; do npm run "$c" & checks+=($!); done
+for c in "${checks[@]}"; do wait "$c"; done
 rm -rf test-copy/built
 npx vite build -c test-copy/vite.config.ts
 npx esbuild test-copy/worker.ts --bundle --format=esm --target=es2022 --minify-syntax --minify-whitespace --outfile=test-copy/built/worker.js
+mkdir test-copy/built/migrations && cp migrations/ops/*.sql test-copy/built/migrations/
 sed -i 's/"name": "Geeta AI[^"]*"/"name": "Geeta AI (test version)"/; s/"short_name": "Geeta AI"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest
 node - <<'JS'
 const fs = require("fs"), path = require("path"), { createHash } = require("crypto");
