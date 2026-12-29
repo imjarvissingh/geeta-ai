@@ -17,6 +17,8 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - 2026-12-27, Production launch: created real Cloudflare Turnstile widget (`geeta-ai-prod`), updated CSP for `challenges.cloudflare.com` while preserving crisis-escalation Turnstile bypass (`ADR-018`), ingested verified public-domain Bhagavad Gita corpus (`SRC-15`: Ancient Sanskrit & Annie Wood Besant 4th ed., 1922 — 18 chapters, 701 verses, 1,402 passages) into remote D1 `geeta-ai-corpus` with rebuilt FTS5 and all 36 read-only triggers, generated and upserted 701 `@cf/baai/bge-m3` 1024-dim embeddings into Vectorize `geeta-corpus-v1-bge-m3`, enabled live Cloudflare Workers AI inference (`@cf/meta/llama-3.3-70b-instruct-fp8-fast` and `@cf/meta/llama-3.1-8b-instruct-fast`), and deployed live to `https://geeta-ai.voidjarvis.workers.dev/`. External legal/age-eligibility counsel and qualified scripture/safety review remain human sign-offs.
 
+- Not yet merged or deployed, daily counts and answer warnings: the app counts how each question ended, keeps fixed failure codes, and emails the owner when answers stop. Nothing typed is stored. Session rows are now deleted after 24 hours and feedback after 180 days, as [PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md) already promised. An unexpected error now returns a plain 503 with the support link. ADR-025.
+
 ## Maintenance
 
 Record user-visible changes, fixes, security updates and migrations by release. Link evidence and ADRs; never list planned work as shipped.

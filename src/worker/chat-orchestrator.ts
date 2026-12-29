@@ -49,6 +49,7 @@ import {
   type ModelPricingConfig,
 } from "../ai/pricing.js";
 import { validateSegments } from "../ai/validator.js";
+import type { ChatTally } from "./chat-tally.js";
 import {
   applySecurityHeaders,
   createSignedSession,
@@ -85,6 +86,8 @@ export interface ChatRuntimeDeps {
   heartbeatMs?: number;
   checkAddressLimit?: (request: Request) => boolean;
   logger?: LoggerSink;
+  /** Counts how the request ended. Never given the message or the answer (ADR-025). */
+  tally?: ChatTally;
   waitUntil?: (p: Promise<unknown>) => void;
   nowMs?: () => number;
 }
@@ -190,6 +193,7 @@ export async function handleChatRequest(
   stages.deterministic_safety = Date.now() - detStart;
 
   if (det.matched) {
+    deps.tally?.saw("support", { level: det.level });
     const supportCopy = getSupportMessage(det.level, lang);
     const enc = new TextEncoder();
     const body =
@@ -419,6 +423,7 @@ export async function handleChatRequest(
   const requestAbort = new AbortController();
   request.signal?.addEventListener("abort", () => requestAbort.abort(), { once: true });
 
+  if (deps.tally) deps.tally.streaming = true;
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let seq = 0;
@@ -449,6 +454,7 @@ export async function handleChatRequest(
               })
             )
           );
+          deps.tally?.saw(event, data);
         } catch {
           requestAbort.abort();
         }
@@ -547,6 +553,7 @@ export async function handleChatRequest(
           recordUsage(ctxSafety.usage);
         } catch (err) {
           allReportsReliable = false;
+          deps.tally?.noteProvider(err);
           if (err instanceof ProviderHttpError) providerErrorCode = err.code;
           finalErrorCode = "SAFETY_UNAVAILABLE";
           emit("error", {
@@ -585,6 +592,8 @@ export async function handleChatRequest(
         // Step 6: If step 4 used the safety pool, stop here unless reference-only
         if (usedPool === "safety" && !isRefOnly) {
           const code = guidedRefusalCode ?? "BUDGET_EXHAUSTED";
+          // The guided pool answers UNAVAILABLE only while a ledger discrepancy is open, and that needs a person.
+          deps.tally?.note(code === "UNAVAILABLE" ? "BUDGET_DISCREPANCY" : code);
           finalErrorCode = code;
           emit("error", {
             code,
@@ -726,6 +735,7 @@ export async function handleChatRequest(
         });
 
         if (!extended) {
+          deps.tally?.note("BUDGET_EXHAUSTED");
           emit("warning", {
             code: "GUIDANCE_UNAVAILABLE",
             message: "I could not write guidance this time due to budget limits.",
@@ -743,6 +753,7 @@ export async function handleChatRequest(
           SESSION_TURNS_PER_HOUR
         );
         if (!turnCheck.allowed) {
+          deps.tally?.note("TURN_LIMIT");
           emit("warning", {
             code: "GUIDANCE_UNAVAILABLE",
             message: "Hourly guidance turn limit reached.",
@@ -778,6 +789,7 @@ export async function handleChatRequest(
             recordUsage(genOut.usage);
           } catch (err) {
             allReportsReliable = false;
+            deps.tally?.noteProvider(err);
             if (err instanceof ProviderHttpError) {
               providerErrorCode = err.code;
               if (err.status === 410) return { ok: false as const, reason: "RETIRED_410" as const };
@@ -810,6 +822,7 @@ export async function handleChatRequest(
             };
           } catch (err) {
             allReportsReliable = false;
+            deps.tally?.noteProvider(err);
             if (err instanceof ProviderHttpError) providerErrorCode = err.code;
             return { ok: false as const, reason: "VALIDATOR_UNAVAILABLE" as const };
           } finally {
@@ -841,6 +854,7 @@ export async function handleChatRequest(
         }
 
         if (!attempt.ok) {
+          deps.tally?.note(attempt.reason);
           emit("warning", {
             code: "GUIDANCE_UNAVAILABLE",
             message: "I could not write guidance this time.",
@@ -853,6 +867,7 @@ export async function handleChatRequest(
         }
 
         if (attempt.accepted.length === 0) {
+          deps.tally?.noteRejected(attempt.reasons);
           emit("warning", {
             code: "GUIDANCE_WITHHELD",
             message: "Generated guidance did not pass verification checks and was withheld.",
@@ -878,6 +893,7 @@ export async function handleChatRequest(
           });
           guidanceSentCount++;
         }
+        deps.tally?.answered();
 
         const isPartial = attempt.accepted.length < attempt.totalGenerated;
         if (isPartial) {
@@ -916,6 +932,7 @@ export async function handleChatRequest(
       } finally {
         stopHeartbeat();
         await settleOnce();
+        await deps.tally?.finish(requestAbort.signal.aborted);
         logAllowListed(deps.logger, {
           route: "/api/chat",
           method: "POST",

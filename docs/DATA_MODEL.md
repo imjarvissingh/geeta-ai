@@ -9,7 +9,7 @@ Specification for SQLite on D1. This is not a migration and has not been applied
 | Database | Contents | Mutability |
 |---|---|---|
 | Corpus | Sources, verses, passages, concepts, search | Not changed after the build. One database per corpus version |
-| Operations | Budget ledger, session counters, feedback | Mutable, limited retention |
+| Operations | Budget ledger, session counters, feedback, daily totals | Mutable, limited retention |
 
 There are no conversation, message, account, owner or consent tables. This removes the v0.1 design (RES-005). SQLite has no row-level security and none is needed, because no per-user records are stored.
 
@@ -163,6 +163,8 @@ CREATE TABLE anonymous_feedback (
 CREATE INDEX idx_feedback_day ON anonymous_feedback(day_utc);
 ```
 
+`daily_counts`, `failure_counts` and `answer_health` are in `migrations/ops/0002_daily_counts.sql`; see [daily totals](#daily-totals-and-answer-health).
+
 ## Budget ledger
 
 What the ledger promises, and what it does not, is in [COST_MODEL](COST_MODEL.md#budget-controls). This section is its data contract (ADR-016).
@@ -230,6 +232,28 @@ WHERE id = :id AND (state IN ('RESERVED','INVOKED') OR :reported > COALESCE(repo
 
 `attempts` rises on every chat request that has a session, `turns` only when guidance is admitted. Both are conditional upserts that refuse at their limit, so parallel requests cannot pass it.
 
+### Daily totals and answer health
+
+Added by ADR-025. Each chat request adds one to `questions` and to the way it ended, or to a refusal. A helpline shown beside an answer counts in both.
+
+| Metric | Counts |
+|---|---|
+| `questions` | Messages that got past the checks at the door, and messages the instant screen caught |
+| `answered` | An AI explanation was shown, whole or in part |
+| `answers_rejected` | The checker turned down everything the AI wrote |
+| `failed` | An answer was due and an error stopped it |
+| `paused` | The daily AI limit was used up, or too many people asked at once |
+| `fixed_replies` | No AI answer was due: a verse lookup, a topic outside the Gita, "are you Krishna" |
+| `left_early` | The visitor closed the page first |
+| `helpline_shown` | Helplines were shown. The kind of concern is not stored |
+| `refused_check`, `refused_limit`, `refused_invalid` | Turned away by the human check, an hourly limit, or a malformed request. Not in `questions` |
+
+- **Failure reasons.** `failure_counts` adds up fixed codes by hour and route. Error text and model text are dropped. A provider error keeps only its number, as `CF_3040`.
+- **Answer health.** One row holds the last 20 results in order, `A` for answered and `N` for missed, and when the owner was last told.
+- **No free text.** `CHECK` constraints accept only listed names and code characters.
+- **Daily cap.** A total stops at 5,000 a day. Some requests are counted before the human check, so without a cap bots could use up the free database writes that the budget ledger needs.
+- **Counting never blocks a reply.** If a write fails, the visitor still gets the answer.
+
 ## Table notes
 
 Volumes are estimates for one Sanskrit text, two English translations and one commentary.
@@ -249,6 +273,9 @@ Volumes are estimates for one Sanskrit text, two English translations and one co
 | `budget_reservations` | Inference budget ledger | 1 per admitted turn | Sum by day and pool | 30 days after closing; unclosed rows kept |
 | `session_counters` | Attempts and turns per guest session | 1 per session-hour | Upsert by key | 24 hours |
 | `anonymous_feedback` | Fixed-choice feedback | Low | By day | 180 days, proposed |
+| `daily_counts` | Totals by day | Up to 11 a day | By day | 365 days |
+| `failure_counts` | Failure codes by hour | Low | Last day, by route | 30 days |
+| `answer_health` | Last 20 results and warning state | 1 | By id | Overwritten |
 
 Provenance is `source_id`, `rights_record_url`, `sha256` and `reviewed_by`. Foreign keys are declared and checked with `PRAGMA foreign_key_check` in the build.
 

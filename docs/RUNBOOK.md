@@ -11,6 +11,51 @@ If guidance stopped because of a budget discrepancy: compare the ledger with the
 
 For a personal data breach, start legal review at once. Rule 7 of the DPDP Rules 2025, expected in force about May 2027, requires notice without delay and details to the Board within 72 hours.
 
+## Answer warnings
+
+The hourly job emails the owner from the Worker itself, through Cloudflare's `send_email` binding. The email holds totals and codes, never a question (ADR-025).
+
+| Email | Sent when |
+|---|---|
+| Answers have stopped | The last 3 questions that needed an answer got none |
+| Most answers are failing | More than half of the last 10 to 20 were missed |
+| No answers yesterday | At least one question was missed and none was answered, on a day too quiet for the first two |
+| Nobody got past the human check | 3 or more refusals in a day and nobody got through. It can be a broken check, or only bots |
+| The counts cannot be read | The operations database did not answer. Repeats every hour |
+| Answers are back | The latest question got an answer after a warning |
+
+A warning repeats after 24 hours if more questions were missed. If the email fails to send, the job tries again the next hour. The job runs inside the Worker, so it cannot report that the whole Worker is down, and it learns nothing while nobody asks.
+
+What the main codes mean:
+
+| Code | First thing to check |
+|---|---|
+| `REJECTED_` and a verdict | The answer format or the checker changed. Compare the prompt with the validator |
+| `REJECTED_NOTHING_USABLE` | The model's reply could not be read as segments |
+| `SAFETY_UNAVAILABLE`, `PROVIDER_ERROR`, `VALIDATOR_UNAVAILABLE` | Workers AI status, then the `CF_` number in Cloudflare's error list |
+| `RETIRED_410` | The model was retired. Choose another |
+| `DEADLINE` | Replies are too slow |
+| `BUDGET_EXHAUSTED` | The daily AI limit. It resets at 00:00 UTC |
+| `BUDGET_DISCREPANCY` | The ledger is locked. Follow the budget steps above |
+| `LEXICAL_ONLY` | Search by meaning failed and word search was used. Answers still work |
+
+Read the totals (read-only):
+
+```sh
+npx wrangler d1 execute geeta-ai-ops --remote --command "SELECT day_utc, metric, n FROM daily_counts ORDER BY day_utc DESC, metric LIMIT 60"
+npx wrangler d1 execute geeta-ai-ops --remote --command "SELECT datetime(hour_start,'unixepoch') AS hour_utc, route, reason, provider_code, n FROM failure_counts ORDER BY hour_start DESC LIMIT 50"
+```
+
+Set up once, in this order:
+
+1. In Cloudflare, open Compute, Email Service, Email Routing, Destination Addresses. Add the owner's address, then open the email Cloudflare sends and select Verify email address.
+2. Apply `migrations/ops/0002_daily_counts.sql` to `geeta-ai-ops`.
+3. Store the same address as the Worker secret `ALERT_TO`. Do not write it in this repository.
+4. Deploy with the `ALERT_EMAIL` binding and `ALERT_FROM` from `wrangler.toml`.
+5. Ask one question, then check that `daily_counts` has a row and the next hourly log line says `answer_health`.
+
+Without step 1 or 3 the counts still work and the log says why no email went out.
+
 ## Recovery
 
 Verify known-good deployment and corpus, smoke-test, document affected users and applicable notification obligations with qualified review. Reopen only after corrective tests and approval.
