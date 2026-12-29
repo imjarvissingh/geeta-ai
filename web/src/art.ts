@@ -19,6 +19,8 @@ interface Painting {
   widths: number[];
   /** Height for a width of 1. */
   tall: number;
+  /** Where the scene inside the painted side borders starts and ends. */
+  scene: [number, number];
   /** Where Krishna himself is: left, top, right, bottom. The tests hold place() to it. */
   krishna: [number, number, number, number];
   /** On the opening screen and above a verse. */
@@ -27,6 +29,8 @@ interface Painting {
   near: Hold;
   /** The colour along its top edge, for the phone's own bar. */
   edge: string;
+  /** The colour of its side border, for what is left of a very low frame. */
+  wall: string;
   alt: Words;
   title: Words;
   /** Where and when. */
@@ -40,12 +44,14 @@ export const ORDER: PaintingName[] = ["mountain", "ocean", "flute", "storm"];
 
 export const PAINTINGS: Record<PaintingName, Painting> = {
   ocean: {
-    widths: [480, 780, 1170, 1510],
-    tall: 2080 / 1510,
-    krishna: [0.365, 0.044, 0.745, 0.262],
-    whole: { wide: 0.75, high: 0.54, x: 0.39, y: 0.27 },
-    near: { wide: 0.44, high: 0.26, x: 0.555, y: 0.155 },
+    widths: [696, 1130, 1695, 2188],
+    tall: 2080 / 2188,
+    scene: [0.153, 0.843],
+    krishna: [0.405, 0.044, 0.667, 0.262],
+    whole: { wide: 0.518, high: 0.54, x: 0.422, y: 0.27 },
+    near: { wide: 0.304, high: 0.26, x: 0.536, y: 0.155 },
     edge: "#4d4144",
+    wall: "#b8401f",
     alt: {
       en: "A banyan branch on a dark ocean. The child Krishna lies on the top leaf, and the sage Markandeya leans from a lower one.",
       hi: "गहरे सागर पर बरगद की एक टहनी। ऊपर के पत्ते पर बालकृष्ण लेटे हैं, नीचे के पत्ते पर ऋषि मार्कण्डेय।",
@@ -61,12 +67,14 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     page: "https://www.clevelandart.org/art/1967.241",
   },
   flute: {
-    widths: [480, 780, 1170, 1414],
-    tall: 2533 / 1414,
-    krishna: [0.365, 0.124, 0.753, 0.726],
-    whole: { wide: 0.45, high: 0.66, x: 0.56, y: 0.425 },
-    near: { wide: 0.45, high: 0.65, x: 0.56, y: 0.425 },
+    widths: [712, 1157, 1735, 2097],
+    tall: 2533 / 2097,
+    scene: [0.157, 0.832],
+    krishna: [0.403, 0.124, 0.665, 0.726],
+    whole: { wide: 0.303, high: 0.66, x: 0.535, y: 0.425 },
+    near: { wide: 0.303, high: 0.65, x: 0.535, y: 0.425 },
     edge: "#d34941",
+    wall: "#f1a404",
     alt: {
       en: "Krishna, deep blue on a red ground, plays the flute. A brown cow lifts its head to him.",
       hi: "लाल रंग के सामने गहरे नीले कृष्ण बाँसुरी बजा रहे हैं। एक भूरी गाय सिर उठाकर उन्हें देख रही है।",
@@ -84,10 +92,12 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
   storm: {
     widths: [480, 780, 1170, 1510],
     tall: 2500 / 2090,
-    krishna: [0.22, 0.322, 0.366, 0.762],
-    whole: { wide: 0.3, high: 0.5, x: 0.3, y: 0.542 },
-    near: { wide: 0.3, high: 0.48, x: 0.3, y: 0.542 },
+    scene: [0.000, 1.000],
+    krishna: [0.220, 0.322, 0.366, 0.762],
+    whole: { wide: 0.300, high: 0.5, x: 0.300, y: 0.542 },
+    near: { wide: 0.300, high: 0.48, x: 0.300, y: 0.542 },
     edge: "#4a4644",
+    wall: "#2b2a2a",
     alt: {
       en: "Under a black sky with lightning, Krishna leans on his staff and plays the flute. Cows gather round him and more swim the river.",
       hi: "बिजली वाले काले आसमान के नीचे कृष्ण लाठी से टिककर बाँसुरी बजा रहे हैं। गायें उन्हें घेरे हैं, और कई नदी तैरकर आ रही हैं।",
@@ -103,12 +113,14 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     page: "https://www.clevelandart.org/art/1989.339",
   },
   mountain: {
-    widths: [480, 780, 1170, 1510],
-    tall: 2991 / 2074,
-    krishna: [0.272, 0.268, 0.59, 0.828],
-    whole: { wide: 0.5, high: 0.75, x: 0.45, y: 0.48 },
-    near: { wide: 0.4, high: 0.6, x: 0.43, y: 0.548 },
+    widths: [533, 867, 1300, 1678],
+    tall: 2991 / 2305,
+    scene: [0.055, 0.955],
+    krishna: [0.300, 0.268, 0.586, 0.828],
+    whole: { wide: 0.450, high: 0.75, x: 0.460, y: 0.48 },
+    near: { wide: 0.360, high: 0.6, x: 0.442, y: 0.548 },
     edge: "#3a3b3b",
+    wall: "#18292c",
     alt: {
       en: "Krishna holds a whole mountain up on one finger. Villagers and cows shelter under it, and Indra rides a white elephant in the storm above.",
       hi: "कृष्ण ने एक उँगली पर पूरा पर्वत उठा रखा है। गाँव के लोग और गायें उसके नीचे हैं, और ऊपर तूफ़ान में इन्द्र सफ़ेद हाथी पर हैं।",
@@ -136,23 +148,24 @@ export function paintingFor(step: number, kept: PaintingName | "auto"): Painting
 
 /**
  * Where a painting goes in a frame of this size: its width, and how far its corner is from the frame's.
- * It fills the frame if it can. It is never so large that what has to stay in view would be cut, so in a low frame
- * it can be narrower than the frame, and the painting's own colour fills the sides.
+ * The scene fills the frame if it can. It is never so large that what has to stay in view would be cut. So in a low frame
+ * the painting's own border shows at the sides, and beyond that the border's colour goes on.
  */
 export function place(name: PaintingName, near: boolean, frameWidth: number, frameHeight: number): { width: number; left: number; top: number } {
   const p = PAINTINGS[name];
   const hold = near ? p.near : p.whole;
-  const fill = near ? Infinity : Math.max(frameWidth, frameHeight / p.tall);
+  const [start, end] = p.scene;
+  const fill = near ? Infinity : Math.max(frameWidth / (end - start), frameHeight / p.tall);
   // On a computer the painting is large already, so it comes closer by less.
-  const limit = near ? Math.max(frameWidth, 900) * (frameWidth > 600 ? 1.7 : 1) : Infinity;
+  const limit = near && frameWidth > 600 ? (frameWidth * 1.7) / (end - start) : Infinity;
   const width = Math.min(fill, limit, frameWidth / hold.wide, frameHeight / hold.high / p.tall);
   const height = width * p.tall;
-  const along = (frame: number, size: number, at: number) => Math.min(0, Math.max(frame - size, frame / 2 - at * size));
-  return {
-    width,
-    left: width < frameWidth ? (frameWidth - width) / 2 : along(frameWidth, width, hold.x),
-    top: height < frameHeight ? 0 : along(frameHeight, height, hold.y),
-  };
+  const held = frameWidth / 2 - hold.x * width;
+  const between = (at: number, a: number, b: number) => Math.min(b, Math.max(a, at));
+  let left = (frameWidth - width) / 2;
+  if (width * (end - start) >= frameWidth) left = between(held, frameWidth - end * width, -start * width);
+  else if (width >= frameWidth) left = between(frameWidth / 2 - ((start + end) / 2) * width, frameWidth - width, 0);
+  return { width, left, top: height < frameHeight ? 0 : between(frameHeight / 2 - hold.y * height, frameHeight - height, 0) };
 }
 
 /** Chosen for a day by the phone's own date. */
@@ -193,7 +206,7 @@ function settle(h: Hung, home: HTMLElement): void {
   if (!h.asked) {
     h.source.srcset = files(h.name, "avif");
     h.img.srcset = files(h.name, "webp");
-    h.img.src = `/art/${h.name}-780.webp`;
+    h.img.src = `/art/${h.name}-${PAINTINGS[h.name].widths[1]}.webp`;
   }
   h.asked = h.at.width;
 }
@@ -202,6 +215,7 @@ function settle(h: Hung, home: HTMLElement): void {
 export function hang(name: PaintingName, near: boolean): void {
   const home = byId("art");
   document.documentElement.dataset.hung = name;
+  home.style.background = PAINTINGS[name].wall;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PAINTINGS[name].edge);
   const old = hung;
   const from = old?.at;
@@ -248,6 +262,6 @@ export function credit(home: HTMLElement, name: PaintingName, whole: boolean): v
   if (whole) home.appendChild(el("p", "tale", p.tale[reading.lang]));
   const line = el("p", "cred");
   if (whole) add(line, `${p.title[reading.lang]}, `);
-  add(line, `${p.from[reading.lang]}${reading.lang === "hi" ? "। " : ". "}`, link(p.page, MUSEUM));
+  add(line, `${p.from[reading.lang]} · `, link(p.page, MUSEUM));
   home.appendChild(line);
 }

@@ -419,12 +419,16 @@ async function sendChatMessage(message: string): Promise<void> {
     if (await asksForCheck(res)) {
       clearTimeout(silence);
       wait.textContent = t("checkWait");
+      const check = byId("turnstile-container");
       const help = helpLine("helpNoWait");
       turn.appendChild(help);
       passed = await passCheck(token, request.signal, () => {
         wait.textContent = t("checkTick");
-        byId("turnstile-container").scrollIntoView?.({ block: "center" });
+        // Until now the box was out of sight, because nobody had asked anything yet.
+        check.classList.add("wanted");
+        check.scrollIntoView({ block: "nearest" });
       });
+      check.classList.remove("wanted");
       if (state.pending !== request) return;
       help.remove();
       // Once for each finished check. If the server still says no, the person decides what happens next.

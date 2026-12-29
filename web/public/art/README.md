@@ -9,6 +9,6 @@ All four belong to The Cleveland Museum of Art, whose own page for each one says
 | `storm-*` | Krishna summoning the cows, 1989.339 | Pahari kingdoms, c. 1780–90 | https://www.clevelandart.org/art/1989.339 |
 | `mountain-*` | Krishna Lifting Mount Govardhan, 2001.45 | Kangra, c. 1780–90 | https://www.clevelandart.org/art/2001.45 |
 
-`scripts/build-art.py` crops the museum's full-size files inside their painted borders and saves them smaller. Nothing in a painting is redrawn or recoloured, and none is made by AI. The app's icons are a crop of the first one. The number in a file name is its width.
+`scripts/build-art.py` crops the museum's full-size files and saves them smaller. The painted borders at the sides are kept, for low screens. Nothing in a painting is redrawn or recoloured, and none is made by AI. The app's icons are a crop of the first one. The number in a file name is its width.
 
 Phones keep these files. When one changes, give `CACHE_NAME` in `web/public/sw.js` a new number.

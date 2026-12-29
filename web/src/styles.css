@@ -13,10 +13,10 @@
   unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
 @font-face { font-family: Tiro; src: url("/fonts/tiro-verse.woff2") format("woff2"); font-display: swap; }
 
-/* Each painting lends its own colours. --wall is what shows beside it when it is narrower than its frame. */
+/* Each painting lends its own colours. */
 :root {
   color-scheme: dark;
-  --panel: #30272a; --tap: #c3cd86; --soft: #cbc4c1; --wall: #30272a; --tap-on-light: #4c5a17;
+  --panel: #30272a; --tap: #c3cd86; --soft: #cbc4c1; --tap-on-light: #4c5a17;
   --ink: #f1efec;
   --danger: #ffb4a6;
   --read: Anek, "Noto Sans Devanagari", system-ui, sans-serif;
@@ -24,9 +24,9 @@
   --gutter: max(1.3rem, 5vw);
   --out: cubic-bezier(.2, .8, .2, 1);
 }
-[data-hung="flute"] { --panel: #1e3142; --tap: #f7b23b; --soft: #c3cbd2; --wall: #d34941; --tap-on-light: #8f3a10; }
-[data-hung="storm"] { --panel: #2b2a2a; --tap: #efb3a4; --soft: #c9c6c2; --wall: #2b2a2a; --tap-on-light: #8a3f2b; }
-[data-hung="mountain"] { --panel: #18292c; --tap: #f3cd4a; --soft: #c0cac9; --wall: #18292c; --tap-on-light: #1f5a50; }
+[data-hung="flute"] { --panel: #1e3142; --tap: #f7b23b; --soft: #c3cbd2; --tap-on-light: #8f3a10; }
+[data-hung="storm"] { --panel: #2b2a2a; --tap: #efb3a4; --soft: #c9c6c2; --tap-on-light: #8a3f2b; }
+[data-hung="mountain"] { --panel: #18292c; --tap: #f3cd4a; --soft: #c0cac9; --tap-on-light: #1f5a50; }
 [data-theme="light"] {
   color-scheme: light;
   --panel: #f1efec; --ink: #28292b; --soft: #5a5456; --tap: var(--tap-on-light); --danger: #9b1c10;
@@ -65,7 +65,7 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .skip-link:focus { left: 0; }
 
 /* The painting. art.ts places it so that Krishna is whole; this is only its frame. */
-.art { position: relative; flex: none; overflow: hidden; background: var(--wall); }
+.art { position: relative; flex: none; overflow: hidden; background: var(--panel); }
 .art picture { position: absolute; transform-origin: 0 0; }
 .art img { display: block; width: 100%; height: 100%; }
 [data-frame="full"] .art { flex: 1 1 0; min-height: max(38vh, 14rem); min-height: max(38svh, 14rem); }
@@ -117,7 +117,9 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .example { display: block; min-height: 48px; padding: .55rem 0 .3rem; font-size: 1.05rem; line-height: 1.4; text-decoration: underline; text-decoration-color: var(--tap); text-underline-offset: .32em; }
 .example [data-t] { color: var(--soft); }
 .field-error { margin-top: .7rem; font-weight: 600; color: var(--danger); }
-.bot-check:not(:empty) { overflow: hidden; }
+/* Cloudflare's box may be ready before anyone asks. It stays out of sight until a question waits for it (main.ts). */
+.bot-check:not(.wanted) { height: 0; overflow: hidden; visibility: hidden; }
+.bot-check.wanted { margin: 1rem 0; scroll-margin-bottom: 1.5rem; }
 .ai-line { margin-top: .3rem; line-height: 1.4; }
 
 /* The places, in words, in the same order everywhere */
@@ -208,7 +210,7 @@ details > * + * + * { margin-top: .6rem; }
 .pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.8rem; }
 
 /* Card */
-.card-shot { display: block; width: min(100%, 22rem); aspect-ratio: 4 / 5; margin: .9rem 0; background: var(--wall); }
+.card-shot { display: block; width: min(100%, 22rem); aspect-ratio: 4 / 5; margin: .9rem 0; background: var(--panel); }
 .art-choices { display: flex; gap: .7rem; margin: .5rem 0 .6rem; }
 .art-choice { flex: 0 1 5rem; height: 6.4rem; }
 .art-choice img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
@@ -237,7 +239,10 @@ details > * + * + * { margin-top: .6rem; }
 
 /* A computer, or a phone on its side: the painting hangs on the left all the time and the words are on the right. */
 @media (min-width: 60rem), (min-width: 36rem) and (orientation: landscape) and (max-height: 34rem) {
-  body { display: grid; grid-template-columns: 46vw minmax(0, 1fr); }
+  body { display: grid; grid-template: auto 1fr / 46vw minmax(0, 1fr); }
+  body > * { grid-column: 1 / -1; }
+  body > .art { grid-area: 2 / 1; }
+  body > .sheet { grid-area: 2 / 2; }
   body .art, [data-frame] .art { display: block; position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; }
   [data-frame] .sheet { min-height: 100vh; min-height: 100svh; padding: 0 clamp(1.5rem, 5vw, 6rem) 2.5rem; }
   .sheet > * { max-width: 38rem; }
