@@ -54,6 +54,16 @@ index_name = "geeta-corpus-v1-bge-m3"
 [ai]
 binding = "AI"
 
+# At most 60 chat messages a minute from one address (API_CONTRACT.md, Counters). Approximate, and nothing is stored by us.
+# Messages the instant screen recognises get helplines before this limit is looked at.
+[[ratelimits]]
+name = "ADDRESS_LIMITER"
+namespace_id = "4701"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
 [triggers]
 # Hourly abandoned reservation settlement; daily ledger reconciliation & 30-day cleanup
 crons = ["0 * * * *", "15 0 * * *"]
