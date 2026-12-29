@@ -219,7 +219,9 @@ details > * + * + * { margin-top: .6rem; }
 /* Settings */
 .set { margin-top: 2.2rem; }
 .set legend, .set h2 { font-size: 1.35rem; font-weight: 600; margin-bottom: .2rem; }
+.set legend { padding: 0; }
 .set > p { margin-top: .6rem; }
+.art-small { flex: none; width: 3.4rem; height: 3.4rem; object-fit: cover; object-position: 50% 35%; }
 .choice { display: flex; align-items: center; gap: .8rem; min-height: 48px; padding: .3rem 0; line-height: 1.4; cursor: pointer; }
 .choice input { flex: none; width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--tap); }
 .one-art .tale { color: var(--ink); }
