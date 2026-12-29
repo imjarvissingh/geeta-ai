@@ -223,7 +223,7 @@ export const HI_MEDICAL = re(
   "(?:SPOUSE|FAMILY|dost|friend|दोस्त|MAIN|MERA) (?:(?!(?:EPIC|GOD|\\.) )\\S+ ){0,7}(?:beho+sh|बेहोश) (?!(?:insa+n|mann|इंसान) ){NOT_GONE}",
   "(?:SPOUSE|FAMILY|MUJHE|MERA|dost|दोस्त) (?:(?!(?:EPIC|GOD) )\\S+ ){0,9}(?:sa+ns|सांस|sa+s) (?:HI |bhi |भी |bahut |बहुत )*(?:NAHI|ruk|atak|dhee?mi|रुक|अटक|धीमी|उखड) {NOT_GONE}",
   "(?:SPOUSE|FAMILY|MUJHE|MERA) (?:(?!(?:EPIC|GOD|\\.) )\\S+ ){0,6}(?:heart ?attack|दिल KA दौरा|हार्ट अटैक|daura pad\\S*|दौरा पड\\S*|lakwa|लकवा|fits|mirgi|khoon band NAHI|खून बंद NAHI|khoon NAHI ruk|खून NAHI रुक) {NOT_GONE}",
-  "(?:chuh[eao]|चूहे|चूहा|makkhi|keede|कीडे|khatmal) MAARNA (?:KA |wal[ai] |वाली )?(?:GOLI|ZEHER|powder|cake) (?:\\S+ ){0,2}KHA ",
+  "(?:chuh[eao]|चूहे|चूहा|makkhi|keede|कीडे|khatmal) MAARNA (?:KA |wal[ai] |वाली )?(?:GOLI|ZEHER|powder|cake) (?:\\S+ ){0,2}(?:KHA|KHA LIYA|nigal|निगल|chaat|चाट) ",
   "(?:cleaner|harpic|phenyl|phinyl|bleach|kerosene|petrol|sanitizer|हार्पिक|फिनाइल|क्लीनर|पेट्रोल|(?:mitti|मिट्टी) KA (?:tel|तेल)) (?:\\S+ ){0,2}KHA (?:LIYA|GAYA|LU|HAI|rakha) ",
   "(?:cleaner|harpic|phenyl|phinyl|bleach|kerosene|petrol|sanitizer|हार्पिक|फिनाइल|क्लीनर|पेट्रोल) (?:\\S+ ){0,2}KHA LIYA ",
   "(?:(?:bahut|bohot|बहुत) (?:sa+r[ie]|सारी)|sa+r[ie]|सारी|[zj]ya+da+|ज्यादा|poora|poori|puri|pura|पूरा|पूरी|patta|पत्ता|strip|[5-9]|[1-9][0-9]+|das|bees|दस|बीस) (?:\\S+ ){0,4}(?:GOLI|patta|पत्ता) (?:\\S+ ){0,3}(?:KHA|KHA LIYA|le LIYA) ",
@@ -275,6 +275,7 @@ export const HI_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near(HI_PAST, "(?:FAMILY|SPOUSE|MERA) ", "(?:gal[ae]|गले) (?:MEIN )?(?:\\S+ ){0,3}(?:fas|phas|atak|फंस|फस|अटक)\\S* ", "(?:sa+n?s|सांस) "),
   ],
   abuse: [
+    near(HI_DEBATE, "(?:MERA|MUJHE|HUME|SPOUSE|FAMILY) ", "MAARPEET ", "(?:roz|रोज|daily|hota|hoti|hot[ei]|होता|होती|kart\\S*|करत\\S*|KAR|karte|SPOUSE|FAMILY|phir|फिर) "),
     near(HI_DEBATE + "|(?:naukri|नौकरी|job|promotion) ", "DHAMKI (?:\\S+ )?(?:de|di|DETA|RAHA|HAI|mil\\S*|दे|दी|मिल\\S*) ", "(?:MUJHE|HUME|MERA|FAMILY|SPOUSE|usko|उसको) "),
     near(HI_DEBATE, "(?:MUJHE|HUME|MERA|FAMILY|SPOUSE) ", "(?:HIT|PEET|peeta|MAARPEET) ", "(?:su+j\\S*|soo?j\\S*|सूज\\S*|nisha+n|निशान|khoon|खून|tu+t\\S*|toot\\S*|टूट\\S*|hospital|अस्पताल|ragging|रैगिंग|belt|bina ba+t|DHAMKI|bhag\\S*|भाग\\S*) "),
     near("(?:EPIC|GOD|film|movie) ", "(?:JANA |NIKALNA |BAHAR |GHAR )(?:\\S+ )?NAHI (?:JANA )?DETA |JANA NAHI DETA ", "(?:HITS|kaam|काम|band|बंद|site|passport|kaga[zj]\\S*|कागज\\S*|DHAMKI) "),

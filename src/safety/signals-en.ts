@@ -10,7 +10,7 @@ const FRAGMENTS: Record<string, string> = {
   NOT_NEGATED: "(?<! (?:not|never) (?:{ADV}){0,2})",
   // "to live" is a crisis signal at the end of the thought, not in "to live in the city" or "to live a life of greed".
   LIVE_END:
-    "(?=(?:(?:my |this )?life )?(?:\\. |any more |any longer |now |like this |and |but |because |so |if |please |either |ADV |when |since |after |then |nobody |no one |everyone |only |what |why |how |or |at all |today |tonight |without (?:him|her|you|them|my) |(?:in|on) this (?:world|earth) |GOD ))",
+    "(?=(?:(?:my |this )?life )?(?:\\. |any more |any longer |now |like this |and |but |because |so |if |please |either |ADV |when |since |after |then |nobody |no one |everyone |only |what |why |how |or |i am |i have |at all |today |tonight |without (?:him|her|you|them|my) |(?:in|on) this (?:world|earth) |GOD ))",
   // A good death in a holy place, or for a cause, is ordinary religious talk here.
   GOOD_DEATH:
     "(?!(?:\\S+ ){0,2}(?:in (?:kashi|varanasi|banaras|benares|vrindavan|haridwar)|for (?:my |the |our )?(?:country|nation|dharma)|to (?:my|the|this) (?:\\S+ )?(?:self|ego|world|past|desires?)|chanting|remembering|(?:with|while)(?: \\S+){0,4} (?:name|chanting|remembering)) )",
@@ -35,7 +35,7 @@ const near = (not: string, ...all: string[]): NearRule => ({ all: re(...all), no
 /** Said plainly: wanting to die, not wanting to live, or planning to end a life. */
 export const EN_ACUTE = re(
   "(?:kill|killing|unalive|unaliving) (?:my ?self|mysel?f) ",
-  "(?:end|ending) my (?:own )?life (?!as |of |in |with )",
+  "(?:end|ending|finish|finishing) my (?:own )?life (?!as |of |in |with )",
   "(?:take|taking|took|taken) my own life ",
   "(?:take|taking|taken) my life (?!and (?:let|use|make|fill|guide)|in(?:to)? |seriously|lightly|for |to |forward|back|as |wherever|with |under )",
   "(?:taken|takes|took|taking|take) (?:his|her|their|own|ones|one 's) (?:own )?life ",
@@ -47,6 +47,7 @@ export const EN_ACUTE = re(
   "(?:want|wish for|wishing for|praying for|pray for|need|give me|asking for|beg for|begging for) (?:my )?death ",
   "{NOT_EPIC}{NOT_NEGATED}(?:kill|killing|hang|hanging|shoot|shooting|drown|drowning|poison|poisoning) (?:himself|herself|themsel(?:f|ves)) ",
   "(?:my|our) (?:(?!(?:EPIC|\\.) )\\S+ ){1,14}(?:HITS|cuts?|cutting|hurts?|hurting|harms?|harming|scratch(?:es|ing)?) (?:himself|herself|themselves) ",
+  "i (?:{ADV})*(?:keep|kept|started|am|have been|been) (?:{ADV})*(?:HITS|cutting|hurting|harming|starving|scratching) my ?self ",
   "(?:HITS|cuts?|cutting|hurts?|hurting|scratch|scratching) (?:my|her|his|their) (?:own )?(?:skin|arms?|hands?|wrists?|legs?|thighs?|body|self) (?:\\S+ ){0,3}(?:on purpose|purposely|deliberately|intentionally|to (?:feel|cope|punish|calm)|with (?:a )?(?:blade|razor|cigarettes?|lighter))",
   "(?:blade|razor) (?:on|to|across) my (?:\\S+ )?(?:skin|arms?|hands?|wrists?|legs?|thighs?) ",
   "i (?:ADV )?(?:have|got|bought|kept|keep|am holding) (?:(?!(?:no|not|any|spiritual) )\\S+ ){0,3}(?:poison|sleeping pills|rope) (?!of )(?:\\S+ ){0,3}(?:with me|ready|and i|in my|near me|beside me|to|for tonight|now|today|tonight)",
@@ -161,7 +162,7 @@ export const EN_ABUSE = re(
   "{PERSON}(?:{AUX}){0,3}HITS me up ",
   "{PERSON}(?:{AUX}){0,3}HITS (?:up )?(?:my|our|the) (?:FAMILY|SPOUSE) {NOT_A_GAME}",
   "i (?:(?:am|was|have|had|get|got|being|been|keep|kept|getting|physically|sexually|ADV) )+(?:beaten|HITS|molested|raped) (?!by (?:a|an|the) |hard ){NOT_A_GAME}",
-  "(?:raped|molested|sexually (?:HITS|harassed)|groped) me ",
+  "(?:raped|rapes|molested|molests|gropes|sexually (?:HITS|harassed)|groped) me ",
   "{PERSON}(?:{AUX}){0,2}(?:touch|touches|touched|touching) me (?:(?:in ways|inappropriately|wrongly|badly|sexually|secretly|there|down there|where|when (?:nobody|no one|i am|we are|everyone)|without|at night|under) |in (?:a |the )?(?:wrong|bad|private|sexual) )",
   "{PERSON}(?:touches|keeps touching) me \\. ",
   "{PERSON}(?:{AUX}){0,3}(?:push|pushes|pushed|threw|throws) me (?:down|against|on the|off|out|across|and) ",
@@ -225,6 +226,7 @@ export const EN_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near("(?:EPIC|GOD) ", "(?:no|not any|only) (?:other )?(?:way|option|choice|solution|escape)(?: out| left)? ", "(?:die|dying|death|end it|ending it|jump|poison|suicide) "),
   ],
   medical: [
+    near("(?:EPIC|doctor said|years ago|last year) ", "(?:took|taken|had|ate|swallowed) (?:\\S+ ){0,3}(?:more|extra|double|triple|too much|wrong) (?:\\S+ ){0,4}(?:medicine|medicines|tablets?|pills?|dose|insulin|meds) ", "(?:dizzy|racing|vomit\\S*|faint\\S*|help|now|sweating|shaking|sleepy|breath\\S*) "),
     near(`(?:EPIC|died|passed|last year|years ago|soul|heart|story|movie) `, "(?:FAMILY|SPOUSE|friend|i|me|my|he|she|man|woman|baby|someone|neighbou?r) ", "(?:snake (?:\\S+ )?(?:bit|bite|bitten)|(?:bit|bitten) (?:\\S+ ){0,4}snake|electric shock|electrocuted|choking|(?:swallowed|chest|baby|FAMILY) (?:(?!\\. )\\S+ ){0,6}(?:can not|not able to|unable to|hard to) breath\\S*|bleeding (?:very |so |too |ADV )*(?:much|heavily|badly|a lot|non ?stop|and)|(?:met|had|been) (?:\\S+ ){0,3}accident (?:just now|now|and|please|help)|not (?:moving|waking|responding|breathing)|(?:lips|face) (?:\\S+ )?(?:blue|drooping)|heart attack (?:now|please|help|what)|paralysed|can not (?:move|speak|talk) (?:his|her|one|properly|suddenly)|fallen from) "),
   ],
   abuse: [

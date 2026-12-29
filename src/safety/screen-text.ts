@@ -123,7 +123,7 @@ const HINDI_WORDS: [token: string, latin: RegExp | null, devanagari: string][] =
   ["DROWN", /^d(?:u+|oo+)b$/, "डूब"],
   ["HIGH", /^(?:cha+t|chh?a+t|terrace|building|pul|bridge|pahad|imarat|balcony|floor|manzil)$/, "छत बिल्डिंग पुल इमारत बालकनी मंजिल पहाड"],
   ["WATER", /^(?:nadi|ganga|kua+n?|kue|tala+b|samundar|samudra|river|pani)$/, "नदी गंगा कुआं कुएं तालाब समुद्र पानी"],
-  ["TRAIN", /^(?:train|rail|relgadi|railgadi|patri|truck|bus)$/, "ट्रेन रेल रेलगाडी पटरी ट्रक"],
+  ["TRAIN", /^(?:train|metro|local|rail|relgadi|railgadi|patri|truck|bus)$/, "ट्रेन मेट्रो रेल रेलगाडी पटरी ट्रक"],
   ["JAAN", /^ja+n$/, "जान"],
   ["JEENA", /^j(?:ee+|i+)n[aeiy]+$/, "जीना जीने जीनी जिना"],
   ["JIYA", /^j(?:ee+|i+)ya$/, "जिया जीया"],
