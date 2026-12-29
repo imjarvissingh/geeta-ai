@@ -57,7 +57,7 @@ async function describe(health: HealthRepository, dayUtc: string, sinceSec: numb
   return [
     `${dayUtc} (UTC): ${d.questions ?? 0} questions, ${d.answered ?? 0} answered, ` +
       `${d.answers_rejected ?? 0} rejected by the checker, ${d.failed ?? 0} failed, ${d.paused ?? 0} paused by the daily limit, ` +
-      `${d.refused_check ?? 0} refused at the human check.`,
+      `${d.refused_check ?? 0} held at the human check.`,
     reasons.length > 0
       ? `Main reasons: ${reasons.map((r) => `${r.reason}${r.provider_code ? ` (${r.provider_code})` : ""} x${r.n}`).join(", ")}.`
       : "No failure reasons are recorded.",

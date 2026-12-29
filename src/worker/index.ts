@@ -57,7 +57,7 @@ export default {
 
     const turnstile = live
       ? new CloudflareTurnstileVerifier(live.turnstileSecret, new URL(request.url).hostname)
-      : { verify: async () => false };
+      : { verify: async () => ({ ok: false as const, code: "NOT_SET_UP" }) };
 
     const guidedCapMilli =
       Number(env.GUIDED_POOL_DAILY_NEURONS ?? "8000") * MILLI_NEURONS_PER_NEURON;

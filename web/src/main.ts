@@ -2,7 +2,7 @@
 // Renders all corpus and AI text strictly via textContent (never innerHTML) to satisfy SEC-01.
 import { MAX_HISTORY_ITEM_CHARS } from "../../src/shared/constants.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
-import { supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
+import { helpLineFor, supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
 import type {
   ConceptNode,
   LangCode,
@@ -13,6 +13,7 @@ import { readsHindi } from "../../src/shared/hindi-meanings.js";
 import { quoteNoteFor } from "../../src/shared/quoted-speech.js";
 import { hindiSlot, setHindiReader } from "./hindi.js";
 import { fitHistory } from "../../src/shared/history.js";
+import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
 /** The server sends a sign of life every 2 s while it works, so this much silence means the connection is lost. */
@@ -30,6 +31,8 @@ const state = {
   busy: false,
   /** The question being answered. Clearing the chat drops it, and a dropped question may not touch the history. */
   pending: null as AbortController | null,
+  /** The last "Try again" button, until it is used or another question is sent. */
+  retry: null as HTMLElement | null,
   lastCorpusVersion: "synthetic-v1",
   lastLang: "en" as LangCode,
 };
@@ -186,53 +189,50 @@ function appendFeedbackControls(container: HTMLElement, lang: LangCode, corpusVe
 }
 
 
-let currentTurnstileToken: string | undefined;
-const isLocalDevHost =
-  typeof window !== "undefined" &&
-  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+const inMinutes = (seconds: number) => (seconds <= 60 ? "a minute" : `about ${Math.ceil(seconds / 60)} minutes`);
 
-(window as unknown as Record<string, unknown>).onGeetaTurnstileSuccess = (token: string) => {
-  currentTurnstileToken = token;
-};
-(window as unknown as Record<string, unknown>).onGeetaTurnstileExpired = () => {
-  currentTurnstileToken = undefined;
-};
-
-function initTurnstileMode(): void {
-  const widgetWrap = document.getElementById("turnstile-container");
-  const localWrap = document.getElementById("turnstile-local-wrap");
-  if (isLocalDevHost) {
-    if (widgetWrap) widgetWrap.hidden = true;
-    if (localWrap) localWrap.hidden = false;
-  } else {
-    if (widgetWrap) widgetWrap.hidden = false;
-    if (localWrap) localWrap.hidden = true;
-  }
+/** One calm line with the helplines a tap away. */
+function helpLine(text: string): HTMLElement {
+  const line = el("p", "verse-meta", `${text} `);
+  const a = el("a", "", "Open the helplines");
+  a.href = "/support";
+  line.appendChild(a);
+  return line;
 }
 
-function getTurnstileToken(): string | undefined {
-  if (isLocalDevHost) {
-    const turnstileBox = document.getElementById("turnstile-mock") as HTMLInputElement | null;
-    return turnstileBox?.checked ? "local-dev-turnstile-ok" : undefined;
-  }
-  if (currentTurnstileToken) return currentTurnstileToken;
-  const hiddenInput = document.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]');
-  return hiddenInput?.value || undefined;
+/** A question that was not answered goes back into the box, unless the person has started another one. */
+function keepQuestion(message: string): void {
+  const input = document.getElementById("chat-input") as HTMLTextAreaElement;
+  if (input.value) return;
+  input.value = message;
+  document.getElementById("char-count")!.textContent = `${message.length} / 1500`;
 }
 
-function resetTurnstileWidget(): void {
-  currentTurnstileToken = undefined;
-  const ts = (window as unknown as { turnstile?: { reset?: () => void } }).turnstile;
-  if (!isLocalDevHost && ts?.reset) {
-    try { ts.reset(); } catch { /* ignore */ }
-  }
+function offerRetry(home: HTMLElement, message: string, why: string, tidy: () => void): void {
+  keepQuestion(message);
+  const box = el("div", "warning-box", why);
+  const again = el("button", "btn-secondary", "Try again");
+  again.type = "button";
+  again.addEventListener("click", () => {
+    const input = document.getElementById("chat-input") as HTMLTextAreaElement;
+    if (state.busy) return;
+    if (input.value.trim() === message) input.value = "";
+    tidy();
+    void sendChatMessage(message);
+  });
+  state.retry = again;
+  home.appendChild(box);
+  home.appendChild(again);
 }
 
 async function sendChatMessage(message: string): Promise<void> {
   const feed = document.getElementById("chat-feed")!;
   const sendBtn = document.getElementById("send-btn") as HTMLButtonElement;
-  const turnstileToken = getTurnstileToken();
   if (readsHindi(state.lang, navigator.language, message)) setHindiReader(true);
+
+  // One question at a time. An old "Try again" would send it twice.
+  state.retry?.remove();
+  state.retry = null;
 
   const userBubble = el("div", "turn-user", message);
   feed.appendChild(userBubble);
@@ -263,22 +263,45 @@ async function sendChatMessage(message: string): Promise<void> {
   heardFromServer();
 
   try {
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      signal: request.signal,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        v: 1,
-        message,
-        lang: state.lang,
-        history: state.history.slice(-6),
-        turnstile_token: turnstileToken,
-      }),
-    });
+    const post = (token: string | undefined) =>
+      fetch("/api/chat", {
+        method: "POST",
+        signal: request.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          v: 1,
+          message,
+          lang: state.lang,
+          history: state.history.slice(-6),
+          turnstile_token: token,
+        }),
+      });
 
+    // Sent at once, check or no check, so that a message about danger gets its helplines without waiting.
+    const token = checkToken();
+    let res = await post(token);
+    let passed: string | undefined;
+    if (await asksForCheck(res)) {
+      clearTimeout(silence);
+      statusLine.textContent = "Making sure a person is asking. Your question then goes by itself.";
+      const help = helpLine("If you need help now, you don't have to wait.");
+      assistantWrap.appendChild(help);
+      passed = await passCheck(token, request.signal, () => {
+        statusLine.textContent = "Please tick the small box below. Your question then goes by itself.";
+        document.getElementById("turnstile-container")!.scrollIntoView?.({ block: "center" });
+      });
+      if (state.pending !== request) return;
+      help.remove();
+      // Once for each finished check. If the server still says no, the person decides what happens next.
+      if (passed) {
+        statusLine.textContent = "Looking for relevant verses...";
+        heardFromServer();
+        res = await post(passed);
+      }
+    }
+
+    if (state.pending !== request) return;
     if (!res.ok) {
-      // A human check works once. After a refusal the next try needs a new one.
-      if (res.status === 403) resetTurnstileWidget();
       statusLine.remove();
       const errData = (await res.json().catch(() => null)) as {
         error?: { code?: string; message?: string; retry_after_s?: number };
@@ -289,9 +312,20 @@ async function sendChatMessage(message: string): Promise<void> {
       const panel = supportPanelFor("error", { ...errData });
       if (panel) {
         assistantWrap.appendChild(renderSupportPanel(panel, `Cause: ${errMsg}`));
+      } else if (errData?.error?.code === "VERIFICATION_REQUIRED") {
+        offerRetry(assistantWrap, message, "I could not make sure that a person is asking, so I have not answered. Your question is still in the box.", () => {
+          // A check that finished late is still good. One that was refused is not.
+          if (passed || !checkToken()) resetCheck();
+          userBubble.remove();
+          assistantWrap.remove();
+        });
       } else {
-        assistantWrap.appendChild(el("div", "warning-box", errMsg));
+        const wait = errData?.error?.retry_after_s;
+        assistantWrap.appendChild(el("div", "warning-box", wait ? `${errMsg} You can ask again in ${inMinutes(wait)}.` : errMsg));
+        keepQuestion(message);
       }
+      const quiet = helpLineFor(errData?.error?.code);
+      if (quiet) assistantWrap.appendChild(helpLine(quiet));
       return;
     }
 
@@ -378,9 +412,12 @@ async function sendChatMessage(message: string): Promise<void> {
     state.history = fitHistory(state.history);
     saveLocalHistory();
   } catch {
+    // Dropped by "Clear": nothing of it may come back, not even into the box.
+    if (state.pending !== request) return;
     statusLine.remove();
     const why = tooSlow ? "This took too long, so I stopped waiting. Please try again" : "Could not reach Geeta AI. Check your connection";
     assistantWrap.appendChild(el("div", "warning-box", `${why} or open /support.`));
+    keepQuestion(message);
   } finally {
     clearTimeout(silence);
     if (state.pending === request) {
@@ -495,6 +532,7 @@ function initApp(): void {
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   }
 
+  initHumanCheck();
   window.addEventListener("online", updateOnlineState);
   window.addEventListener("offline", updateOnlineState);
   updateOnlineState();
@@ -579,7 +617,7 @@ function initApp(): void {
       ? "Cleared this chat, any history saved in this browser, and the session cookie."
       : "Cleared this chat and any history saved in this browser. The session cookie could not be removed. It holds no messages and ends within an hour.";
     // The next session needs a human check that has not been used.
-    resetTurnstileWidget();
+    resetCheck();
   });
 
   // Starter prompt chips
@@ -604,6 +642,7 @@ function initApp(): void {
   const chatForm = document.getElementById("chat-form") as unknown as HTMLFormElement;
   chatForm.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (state.busy) return;
     const msg = chatInput.value.trim();
     if (!msg) {
       chatError.textContent = "Please enter a question or verse reference.";

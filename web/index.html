@@ -92,7 +92,7 @@
           <p id="chat-error" class="field-error" role="alert" hidden></p>
           <div class="composer-actions">
             <div id="turnstile-container" class="turnstile-widget">
-              <div class="cf-turnstile" data-sitekey="0x4AAAAAAHEMfN7IaocXER2W" data-callback="onGeetaTurnstileSuccess" data-expired-callback="onGeetaTurnstileExpired" data-error-callback="onGeetaTurnstileExpired"></div>
+              <div class="cf-turnstile" data-sitekey="0x4AAAAAAHEMfN7IaocXER2W" data-callback="onGeetaTurnstileSuccess" data-expired-callback="onGeetaTurnstileExpired" data-error-callback="onGeetaTurnstileFailed" data-unsupported-callback="onGeetaTurnstileFailed" data-before-interactive-callback="onGeetaTurnstileTick"></div>
             </div>
             <label id="turnstile-local-wrap" class="toggle-label small" hidden>
               <input type="checkbox" id="turnstile-mock" checked />

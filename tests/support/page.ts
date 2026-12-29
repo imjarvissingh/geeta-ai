@@ -102,11 +102,14 @@ export async function openPage(fetchImpl: Fetch) {
   await import("../../web/src/main.js");
   ready();
 
+  /** What Cloudflare's widget tells the page. */
+  const tell = (name: string, ...args: unknown[]) =>
+    (globalThis as unknown as { window: Record<string, (...a: unknown[]) => void> }).window[`onGeetaTurnstile${name}`]!(...args);
   const ask = (text: string) => {
     byIdOrNew("chat-input").value = text;
     byIdOrNew("chat-form").fire("submit");
   };
-  return { $: byIdOrNew, tabs, storage, resets, ask };
+  return { $: byIdOrNew, tabs, storage, resets, ask, tell };
 }
 
 /** Let everything that is ready to run, run. */

@@ -61,6 +61,12 @@ export class ChatTally {
     this.provider = providerCode(err);
   }
 
+  /** The visitor's human check was sent and turned down. Keeps Cloudflare's fixed word for why. */
+  noteCheckFailed(code: string): void {
+    this.reason = "CHECK_FAILED";
+    this.provider = code;
+  }
+
   /** The checker turned the whole answer down. Keeps only its fixed verdict word. */
   noteRejected(verdicts: string[]): void {
     const first = verdicts[0]?.match(/^[A-Z_]+/)?.[0] ?? "NOTHING_USABLE";
@@ -79,7 +85,10 @@ export class ChatTally {
   /** Record a reply that was sent whole: a refusal, an error, or the instant helpline screen. */
   finishWhole(status: number, code: string | undefined): Promise<void> {
     if (status === 200) return this.finish(false);
-    if (code === "VERIFICATION_REQUIRED") return this.record({ metrics: ["refused_check"] });
+    if (code === "VERIFICATION_REQUIRED") {
+      const failure = this.reason ? { route: "chat" as const, reason: this.reason, providerCode: this.provider } : undefined;
+      return this.record({ metrics: ["refused_check"], failure });
+    }
     if (code === "RATE_LIMITED") return this.record({ metrics: ["refused_limit"] });
     if (status < 500) return this.record({ metrics: ["refused_invalid"] });
     this.note(code ?? "UNAVAILABLE");
