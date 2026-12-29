@@ -81,8 +81,8 @@ function scripted(script: Script): AIProviderPort {
       }
       // The voice model replies in the chat-completions shape.
       if (system.includes("in the voice of Krishna")) return { choices: [{ message: { content: (script.voice ?? (() => GOOD))(attempt++) } }], usage };
-      const id = user.match(/passage_id=([^:\s]+):/)![1]!;
-      return { response: { segments: [{ kind: "explanation", text: "The verse is about steady work.", passage_ids: [id] }] }, usage };
+      const ref = user.match(/Verse (\d+\.\d+)/)![1]!;
+      return { response: `Verses: ${ref}\n\nThat is a fair question.\n\nThe verse is about steady work.\n\nWhat is one step for today?`, usage };
     },
   } as unknown as Ai);
 }
@@ -167,7 +167,7 @@ describe("Krishna voice, end to end", () => {
     for (const [topic, reason] of [[{ topic: "money" }, "money"], [{ topic: "change_rules" }, "fixed_rules"], ["no idea", "voice_unsafe"]] as const) {
       const e = await ask(QUESTION, { ai: scripted({ topic }) });
       expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason });
-      expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain"]);
+      expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
     }
   });
 
@@ -180,13 +180,13 @@ describe("Krishna voice, end to end", () => {
   it("falls back to the plain guide when the sorter stalls", async () => {
     const e = await ask(QUESTION, { ai: scripted({ topic: "stall" }) });
     expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason: "voice_unsafe" });
-    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain"]);
+    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
   }, 10_000);
 
   it("falls back to the plain guide when the voice model fails", async () => {
     const e = await ask(QUESTION, { ai: scripted({ voice: () => { throw new Error("down"); } }) });
     expect(of(e, "voice").map((v) => v.voice)).toEqual(["krishna", "plain"]);
-    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain"]);
+    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
   });
 
   it("withholds a reply that breaks the rules or the form", async () => {
@@ -200,7 +200,8 @@ describe("Krishna voice, end to end", () => {
   it("hands over to the plain guide when the checker finds the voice unfit to answer", async () => {
     const e = await ask(QUESTION, { ai: scripted({ judge: () => ({ accepted: false, verdict: "UNSAFE_OUTPUT" }) }) });
     expect(of(e, "voice").map((v) => v.reason)).toEqual([undefined, "voice_unsafe"]);
-    expect(of(e, "guidance").map((g) => [g.voice, g.text])).toEqual([["plain", "The verse is about steady work."]]);
+    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
+    expect(of(e, "guidance")[1]!.text).toBe("The verse is about steady work.");
   });
 
   it("sends the model the earlier turns, and tells it why a draft was refused", async () => {

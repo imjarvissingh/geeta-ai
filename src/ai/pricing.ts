@@ -9,7 +9,56 @@ export interface ModelPricingConfig {
   chatInputPerMillion?: number;
   chatOutputPerMillion?: number;
   embeddingInputPerMillion?: number;
+  /** The safety check runs on a smaller, cheaper model. Falls back to the chat rates. */
+  safetyInputPerMillion?: number;
+  safetyOutputPerMillion?: number;
   safetyMargin?: number;
+}
+
+/**
+ * Neurons per million tokens, from Cloudflare's price list. Checked on 2026-12-29 against this account's own
+ * Workers AI usage totals, which match for the three used until then (COST_MODEL.md).
+ */
+export const MODEL_RATES: Readonly<Record<string, { input: number; output: number }>> = {
+  "@cf/google/gemma-4-26b-a4b-it": { input: 9_091, output: 27_273 },
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast": { input: 26_668, output: 204_805 },
+  "@cf/meta/llama-3.1-8b-instruct-fast": { input: 4_119, output: 34_868 },
+  "@cf/baai/bge-m3": { input: 1_075, output: 0 },
+};
+
+/** Cost settings for the live models, or null when a price is unknown and spending cannot be bounded (CST-04). */
+export function livePricingConfig(
+  modelVersion: string,
+  reasoningBilling: ReasoningBillingMode,
+  safetyModel = "@cf/meta/llama-3.1-8b-instruct-fast"
+): ModelPricingConfig | null {
+  const chat = MODEL_RATES[modelVersion];
+  const safety = MODEL_RATES[safetyModel];
+  if (!chat || !safety) return null;
+  return {
+    modelVersion,
+    reasoningBilling,
+    chatInputPerMillion: chat.input,
+    chatOutputPerMillion: chat.output,
+    safetyInputPerMillion: safety.input,
+    safetyOutputPerMillion: safety.output,
+  };
+}
+
+/**
+ * Workers AI often reports tokens but no Neurons. Fill the Neurons in from the price list, so a finished turn is
+ * charged what it cost and not its whole reservation. A model without a listed price stays unreported.
+ */
+export function withPricedUsage(ai: Ai): Ai {
+  const run = async (model: string, ...rest: unknown[]): Promise<unknown> => {
+    const res = await (ai.run as (...args: unknown[]) => Promise<unknown>).call(ai, model, ...rest);
+    const usage = (res as { usage?: { prompt_tokens?: number; completion_tokens?: number; neurons?: number } } | null)?.usage;
+    const rates = MODEL_RATES[model];
+    if (!usage || !rates || (usage.neurons ?? 0) > 0 || !((usage.prompt_tokens ?? 0) > 0)) return res;
+    const neurons = (usage.prompt_tokens! * rates.input + (usage.completion_tokens ?? 0) * rates.output) / 1_000_000;
+    return { ...(res as object), usage: { ...usage, neurons } };
+  };
+  return { run } as unknown as Ai;
 }
 
 const utf8Encoder = new TextEncoder();
@@ -65,7 +114,11 @@ export function priceStage1Milli(
   embedText: string | null,
   cfg?: Partial<ModelPricingConfig>
 ): number {
-  const safetyMilli = priceChatCallMilli(safetyPrompt, PROVISIONAL_RATES.safetyMaxOutputTokens, cfg);
+  const safetyMilli = priceChatCallMilli(safetyPrompt, PROVISIONAL_RATES.safetyMaxOutputTokens, {
+    ...cfg,
+    chatInputPerMillion: cfg?.safetyInputPerMillion ?? cfg?.chatInputPerMillion,
+    chatOutputPerMillion: cfg?.safetyOutputPerMillion ?? cfg?.chatOutputPerMillion,
+  });
   const embedMilli = embedText ? priceEmbeddingCallMilli(embedText, cfg) : 0;
   return safetyMilli + embedMilli;
 }
@@ -76,8 +129,8 @@ export function priceStage2GenerationAndValidationMilli(
   cfg?: Partial<ModelPricingConfig>
 ): number {
   const genMilli = priceChatCallMilli(generationPrompt, PROVISIONAL_RATES.generationMaxOutputTokens, cfg);
-  // Validator input is evidence bytes + max draft output bytes (approx 4 bytes/token worst case)
-  const valInputApprox = evidenceText + "x".repeat(PROVISIONAL_RATES.generationMaxOutputTokens * 2);
+  // Validator input is evidence bytes + max draft output bytes at 4 bytes per token
+  const valInputApprox = evidenceText + "x".repeat(PROVISIONAL_RATES.generationMaxOutputTokens * 4);
   const valMilli = priceChatCallMilli(valInputApprox, PROVISIONAL_RATES.validationMaxOutputTokens, cfg);
   return genMilli + valMilli;
 }

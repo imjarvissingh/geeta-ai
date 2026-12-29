@@ -1,13 +1,15 @@
 // Geeta AI — Main Worker HTTP Router (API_CONTRACT.md v1)
-import { CONTRACT_VERSION } from "../shared/constants.js";
-import { utcDayString } from "../data/ops-repo.js";
+import { CONTRACT_VERSION, SESSION_FEEDBACK_PER_HOUR } from "../shared/constants.js";
+import { currentHourWindowStart, utcDayString } from "../data/ops-repo.js";
 import { isModelCostBoundable } from "../ai/pricing.js";
+import { searchVerses } from "../retrieval/verse-search.js";
 import {
   applySecurityHeaders,
   checkJsonContentType,
   checkSameOrigin,
   clearSessionCookieHeader,
   generateRequestId,
+  hashSessionId,
   jsonErrorResponse,
   logAllowListed,
   readBoundedRawBody,
@@ -16,12 +18,46 @@ import {
   verifySessionCookie,
 } from "./security.js";
 import { handleChatRequest, type ChatRuntimeDeps } from "./chat-orchestrator.js";
+import { ChatTally, failureRoute } from "./chat-tally.js";
+import type { HealthRepository } from "../data/health-repo.js";
 
 export interface RouterDeps extends ChatRuntimeDeps {
   serveStatic?: (request: Request) => Promise<Response | null>;
+  /** Daily totals and failure codes (ADR-025). Left out, nothing is counted. */
+  health?: HealthRepository;
 }
 
+/** Route the request, then count how it ended. An unexpected error becomes a plain 503 and a code. */
+
 export async function routeRequest(request: Request, deps: RouterDeps): Promise<Response> {
+  const path = new URL(request.url).pathname;
+  const tally = deps.health ? new ChatTally(deps.health, deps.nowMs ?? Date.now, deps.waitUntil) : undefined;
+  let res: Response;
+  let code: string | undefined;
+  try {
+    res = await handleRoute(request, tally ? { ...deps, tally } : deps);
+    // Error bodies are ours and hold a fixed code. Nothing else is read.
+    if (tally && res.status >= 400 && path.startsWith("/api/")) {
+      code = ((await res.clone().json().catch(() => null)) as { error?: { code?: string } } | null)?.error?.code;
+    }
+  } catch {
+    code = "UNHANDLED";
+    res = jsonErrorResponse({
+      status: 503,
+      code: "UNAVAILABLE",
+      message: "Service is temporarily unavailable.",
+      requestId: generateRequestId(),
+      ...(path === "/api/chat" ? { includeChatSafety: { safety: "SAFETY_UNAVAILABLE" as const } } : {}),
+    });
+  }
+  if (tally && !tally.streaming) {
+    if (path === "/api/chat" && request.method === "POST") await tally.finishWhole(res.status, code);
+    else if (res.status >= 500) await tally.otherFailure(failureRoute(path), code ?? "UNAVAILABLE");
+  }
+  return res;
+}
+
+async function handleRoute(request: Request, deps: RouterDeps): Promise<Response> {
   const requestId = generateRequestId();
   const url = new URL(request.url);
   const path = url.pathname;
@@ -66,7 +102,7 @@ export async function routeRequest(request: Request, deps: RouterDeps): Promise<
       JSON.stringify({
         v: CONTRACT_VERSION,
         status: corpusOk ? "ok" : "degraded",
-        chat: corpusOk && boundable.ok ? "available" : "paused",
+        chat: corpusOk && boundable.ok && deps.chatConfigured !== false ? "available" : "paused",
       }),
       { status: 200, headers }
     );
@@ -139,7 +175,7 @@ export async function routeRequest(request: Request, deps: RouterDeps): Promise<
     try {
       const meta = await deps.corpus.getMeta();
       if (!meta) throw new Error("NO_CORPUS");
-      const hits = await deps.corpus.searchFts(val.value.q, val.value.limit ?? 10, "or");
+      const hits = await searchVerses(deps.corpus, val.value.q, val.value.limit ?? 10);
       const headers = new Headers({ "Content-Type": "application/json; charset=utf-8" });
       applySecurityHeaders(headers, requestId, "no-store");
       logAllowListed(deps.logger, {
@@ -267,7 +303,29 @@ export async function routeRequest(request: Request, deps: RouterDeps): Promise<
       });
     }
     try {
-      await deps.ops.recordFeedback(utcDayString((deps.nowMs ?? Date.now)()), val.value);
+      // Counted beside the chat attempts, under a key of its own, so feedback never uses up a question.
+      const windowStart = currentHourWindowStart(nowSec);
+      const count = await deps.ops.recordSessionAttempt(
+        `feedback:${await hashSessionId(sid)}`,
+        windowStart,
+        SESSION_FEEDBACK_PER_HOUR
+      );
+      if (!count.allowed) {
+        return jsonErrorResponse({
+          status: 429,
+          code: "RATE_LIMITED",
+          message: "Feedback limit reached for this hour.",
+          retry_after_s: Math.max(1, windowStart + 3600 - nowSec),
+          requestId,
+        });
+      }
+      // The versions come from the server. The ones a page sends can be old or made up, so they are only checked for shape.
+      const meta = await deps.corpus.getMeta();
+      await deps.ops.recordFeedback(utcDayString((deps.nowMs ?? Date.now)()), {
+        ...val.value,
+        corpus_version: meta?.corpus_version ?? "unknown",
+        model_version: deps.pricingConfig.modelVersion,
+      });
       const headers = new Headers();
       applySecurityHeaders(headers, requestId, "no-store");
       return new Response(null, { status: 204, headers });

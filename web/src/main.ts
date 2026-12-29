@@ -9,9 +9,12 @@ import type {
   VerseBundle,
   VoiceId,
 } from "../../src/shared/types.js";
+import { fitHistory } from "../../src/shared/history.js";
 import { verseSetAside } from "../../src/voice/verses.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
+/** The server sends a sign of life every 2 s while it works, so this much silence means the connection is lost. */
+const SILENCE_LIMIT_MS = 20_000;
 
 interface LocalTurn {
   role: "user" | "assistant";
@@ -24,6 +27,8 @@ const state = {
   localHistoryEnabled: false,
   history: [] as LocalTurn[],
   busy: false,
+  /** The question being answered. Clearing the chat drops it, and a dropped question may not touch the history. */
+  pending: null as AbortController | null,
   lastCorpusVersion: "synthetic-v1",
   lastLang: "en" as LangCode,
 };
@@ -244,22 +249,40 @@ async function sendChatMessage(message: string): Promise<void> {
   state.busy = true;
   sendBtn.disabled = true;
 
+  const request = new AbortController();
+  state.pending = request;
+  let silence: ReturnType<typeof setTimeout> | undefined;
+  let tooSlow = false;
+  const heardFromServer = () => {
+    clearTimeout(silence);
+    const due = Date.now() + SILENCE_LIMIT_MS;
+    silence = setTimeout(() => {
+      // A phone puts a page to sleep behind other apps. Waking up late is not silence, so wait once more.
+      if (Date.now() - due > 2_000) return heardFromServer();
+      tooSlow = true;
+      request.abort();
+    }, SILENCE_LIMIT_MS);
+  };
+  heardFromServer();
+
   try {
     const res = await fetch("/api/chat", {
       method: "POST",
+      signal: request.signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         v: 1,
         message,
         lang: state.lang,
         voice: state.voice,
-        // The server refuses history items over 1,000 characters.
-        history: state.history.slice(-6).map((h) => ({ role: h.role, text: h.text.slice(0, 1000) })),
+        history: state.history.slice(-6),
         turnstile_token: turnstileToken,
       }),
     });
 
     if (!res.ok) {
+      // A human check works once. After a refusal the next try needs a new one.
+      if (res.status === 403) resetTurnstileWidget();
       statusLine.remove();
       const errData = (await res.json().catch(() => null)) as {
         error?: { code?: string; message?: string; retry_after_s?: number };
@@ -376,21 +399,66 @@ async function sendChatMessage(message: string): Promise<void> {
 
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
+      if (done || state.pending !== request) break;
+      heardFromServer();
       if (value) parser.push(value);
     }
+    if (state.pending !== request) return;
     parser.end();
 
     state.history.push({ role: "user", text: message });
     if (assistantSummary) state.history.push({ role: "assistant", text: assistantSummary.slice(0, 800) });
+    state.history = fitHistory(state.history);
     saveLocalHistory();
   } catch {
     statusLine.remove();
-    assistantWrap.appendChild(el("div", "warning-box", "Could not reach Geeta AI. Check your connection or open /support."));
+    const why = tooSlow ? "This took too long, so I stopped waiting. Please try again" : "Could not reach Geeta AI. Check your connection";
+    assistantWrap.appendChild(el("div", "warning-box", `${why} or open /support.`));
   } finally {
-    state.busy = false;
-    updateOnlineState();
+    clearTimeout(silence);
+    if (state.pending === request) {
+      state.pending = null;
+      state.busy = false;
+      updateOnlineState();
+    }
   }
+}
+
+let chapterRequest = 0;
+
+async function savedChapter(chapter: number): Promise<VerseBundle[]> {
+  try {
+    const res = await fetch("/data/chapters.json");
+    if (!res.ok) return [];
+    return ((await res.json()) as { verses: VerseBundle[] }).verses.filter((v) => v.chapter === chapter);
+  } catch {
+    return [];
+  }
+}
+
+/** Shows one chapter, from the copy saved for offline reading if the server does not answer. The last chapter tapped wins. */
+async function showChapter(chapter: number, versesEl: HTMLElement): Promise<void> {
+  const mine = ++chapterRequest;
+  versesEl.textContent = `Loading chapter ${chapter}...`;
+  let verses: VerseBundle[];
+  try {
+    const res = await fetch(`/api/browse/chapters/${chapter}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    verses = ((await res.json()) as { verses: VerseBundle[] }).verses;
+  } catch {
+    verses = await savedChapter(chapter);
+  }
+  if (mine !== chapterRequest) return;
+  versesEl.textContent = "";
+  if (verses.length === 0) {
+    versesEl.appendChild(el("p", "", `Chapter ${chapter} could not be loaded.`));
+    const retry = el("button", "btn-secondary", "Try again");
+    retry.type = "button";
+    retry.addEventListener("click", () => void showChapter(chapter, versesEl));
+    versesEl.appendChild(retry);
+    return;
+  }
+  for (const b of verses) versesEl.appendChild(renderVerseCard(b));
 }
 
 async function loadChapters(): Promise<void> {
@@ -400,18 +468,13 @@ async function loadChapters(): Promise<void> {
 
   try {
     const res = await fetch("/api/browse/chapters");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = (await res.json()) as { chapters: { chapter: number; verse_count: number }[] };
     listEl.textContent = "";
     for (const ch of data.chapters) {
       const btn = el("button", "chip", `Chapter ${ch.chapter} (${ch.verse_count})`);
       btn.type = "button";
-      btn.addEventListener("click", async () => {
-        versesEl.textContent = `Loading chapter ${ch.chapter}...`;
-        const vRes = await fetch(`/api/browse/chapters/${ch.chapter}`);
-        const vData = (await vRes.json()) as { verses: VerseBundle[] };
-        versesEl.textContent = "";
-        for (const b of vData.verses) versesEl.appendChild(renderVerseCard(b));
-      });
+      btn.addEventListener("click", () => void showChapter(ch.chapter, versesEl));
       listEl.appendChild(btn);
     }
   } catch {
@@ -481,7 +544,8 @@ function initApp(): void {
       tabs.forEach((t) => {
         const active = t === tab;
         t.classList.toggle("active", active);
-        t.setAttribute("aria-selected", String(active));
+        if (active) t.setAttribute("aria-current", "page");
+        else t.removeAttribute("aria-current");
       });
       for (const [key, panel] of Object.entries(panels)) {
         if (panel) panel.hidden = key !== target;
@@ -535,12 +599,22 @@ function initApp(): void {
   const clearBtn = document.getElementById("clear-session-btn")!;
   const clearConfirm = document.getElementById("clear-confirm")!;
   clearBtn.addEventListener("click", async () => {
+    // Drop the question being answered first, so that nothing it still brings can come back.
+    state.pending?.abort();
+    state.pending = null;
+    state.busy = false;
+    updateOnlineState();
     state.history = [];
     localStorage.removeItem(LOCAL_HISTORY_KEY);
     const feed = document.getElementById("chat-feed")!;
     feed.textContent = "";
-    await fetch("/api/session/clear", { method: "POST" }).catch(() => {});
-    clearConfirm.textContent = "Cleared in-memory chat, local browser history, and session cookie.";
+    clearConfirm.textContent = "Chat and local history cleared. Ending the session...";
+    const res = await fetch("/api/session/clear", { method: "POST" }).catch(() => null);
+    clearConfirm.textContent = res?.ok
+      ? "Cleared this chat, any history saved in this browser, and the session cookie."
+      : "Cleared this chat and any history saved in this browser. The session cookie could not be removed. It holds no messages and ends within an hour.";
+    // The next session needs a human check that has not been used.
+    resetTurnstileWidget();
   });
 
   // Starter prompt chips
@@ -605,13 +679,14 @@ function initApp(): void {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ v: 1, q, limit: 10 }),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as {
         results?: { ref: string; scheme: string; snippet: string; attribution: string }[];
       };
       searchResults.textContent = "";
       const hits = data.results ?? [];
       if (hits.length === 0) {
-        searchResults.textContent = "No matching verses found in the synthetic corpus.";
+        searchResults.textContent = "No matching verses found. Try another word, or a verse number such as 2.47.";
         return;
       }
       for (const h of hits) {

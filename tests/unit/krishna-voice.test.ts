@@ -9,7 +9,7 @@ import { buildKrishnaMessages, readKrishnaReply } from "../../src/voice/prompt.j
 import { buildSorterMessages, COUNSEL, readSorterReply } from "../../src/voice/sorter.js";
 import { KRISHNA_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../../src/voice/copy.js";
 import { getSupportMessage } from "../../src/safety/resources.js";
-import { MockAIProvider, normalizeDraftSegments } from "../../src/ai/provider-port.js";
+import { MockAIProvider } from "../../src/ai/provider-port.js";
 import { validateSegments } from "../../src/ai/validator.js";
 import type { DraftSegment, LangCode, VerseBundle, VoiceStepAside } from "../../src/shared/types.js";
 import { PUBLIC_VERSES, verse } from "../helpers/public-corpus.js";
@@ -215,7 +215,7 @@ describe("What the voice may not say", () => {
 
 describe("Sample conversations", () => {
   const { samples } = JSON.parse(readFileSync(resolve(process.cwd(), "docs/evaluation/krishna_voice_samples.json"), "utf8")) as {
-    samples: { lang: LangCode; turns: { user: string; verse: string; segments: unknown[] }[] }[];
+    samples: { lang: LangCode; turns: { user: string; verse: string; reply: string }[] }[];
   };
   it("cover each language, stay in the voice, and pass every check", async () => {
     expect(samples.map((s) => s.lang)).toEqual(["en", "hi", "hinglish"]);
@@ -225,13 +225,28 @@ describe("Sample conversations", () => {
         expect(chooseVoice({ requested: "krishna", message: t.user, history }).voice).toBe("krishna");
         const bundles = [verse(t.verse)];
         expect(bundles.every(isVoiceVerse)).toBe(true);
-        const drafts = normalizeDraftSegments({ segments: t.segments }, s.lang, bundles);
-        expect(drafts.some((d) => d.kind === "explanation")).toBe(true);
+        const drafts = readKrishnaReply(t.reply, s.lang, bundles);
+        expect(drafts.length).toBe(3);
         const checked = await validateSegments({ segments: drafts, bundles, ai: new MockAIProvider(), voice: "krishna" });
         expect(checked.results.filter((r) => !r.accepted)).toEqual([]);
         for (const d of drafts) expect(d.text.split(/\s+/).length).toBeLessThanOrEqual(45);
       }
     }
+  });
+});
+
+describe("Replies from the live model, 2026-12-29", () => {
+  const live = JSON.parse(readFileSync(resolve(process.cwd(), "docs/evaluation/krishna_voice_live.json"), "utf8")) as {
+    answered: { lang: LangCode; verse: string; user: string; reply: string }[];
+  };
+  it("have the fixed form and pass the phrase rules", () => {
+    const refused = live.answered.flatMap((a) => {
+      const bundles = [verse(a.verse)];
+      const drafts = readKrishnaReply(a.reply, a.lang, bundles);
+      expect(drafts.length).toBe(3);
+      return checkKrishnaVoice(drafts, bundles).rejected.map((r) => [a.user, r.segment_id, r.reason]);
+    });
+    expect(refused).toEqual([]);
   });
 });
 

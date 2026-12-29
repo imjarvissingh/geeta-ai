@@ -171,6 +171,7 @@ export async function initOperationsDatabase(
   db: SqlDatabase,
   migrationsRoot = process.cwd()
 ): Promise<void> {
-  const opsSql = readFileSync(resolve(migrationsRoot, "migrations/ops/0001_ops_schema.sql"), "utf8");
-  await db.exec(opsSql);
+  for (const file of ["0001_ops_schema.sql", "0002_daily_counts.sql"]) {
+    await db.exec(readFileSync(resolve(migrationsRoot, "migrations/ops", file), "utf8"));
+  }
 }

@@ -203,6 +203,29 @@ Proposed responsive web first; native app later. Pending audience research.
 - Condition: every item under "Before it goes live" in [KRISHNA_VOICE](KRISHNA_VOICE.md#before-it-goes-live). Review trigger: any harmful live reply, a complaint from the devotional community, or reviewer findings.
 - Numbering: the four numbers after ADR-019 are used on unmerged branches and are skipped here.
 
+## ADR-025: Daily totals and an emailed warning when answers stop
+
+- Date / status / owner: 2026-12-29 / `CONDITIONAL`, proposed for the owner's review / operations
+- Context: from launch, live AI answers were always withheld and nobody noticed. The Worker had an allow-listed logger, but nothing was connected to it.
+- Alternatives: connect the logger and write a line per request (rejected, the platform may attach request details such as an address to a log line, and some requests are about a crisis); Workers Analytics Engine (another binding, sampled); Workers Issues or invocation logs (off under ADR-019); a public health field with an outside monitor (needs another account or a public notice); a GitHub issue (public).
+- Decision: count how requests end as daily totals, and failure codes by hour, in the operations database. An hourly job judges the last 20 results and emails the owner through Cloudflare's own `send_email` binding. Chat requests still write no log line. Only the scheduled job logs.
+- Consequences: about three more database writes per question. No record of a single request, so a fault is traced by code and hour. No warning if the Worker itself is down or while nobody asks. The owner must verify one email address in Cloudflare.
+- Evidence: local tests; a local run of the Worker entry with the reply formats seen live, where three rejected answers produced the warning; Cloudflare Email Service documentation checked 2026-12-29. Not run on the deployed platform.
+- Supersedes: none. ADR-019 stands.
+- Condition: the deploy check in [RUNBOOK](RUNBOOK.md#answer-warnings). Review trigger: a wish to store anything per request, or false warnings.
+- Numbering: the five numbers after ADR-019 are used on unmerged branches and are skipped here.
+
+## ADR-026: Gemma 4 writes and checks the plain guide's answers, in plain paragraphs
+
+- Date / status / owner: 2026-12-29 / `CONDITIONAL`, proposed for the owner's review / AI behaviour
+- Context: with the format fault repaired, the live 70B model was asked four questions with the repaired prompt. Two replies were broken JSON, and the others held a few words per segment. The 8B model that checked them accepted a claim cited to the wrong verse.
+- Alternatives: the 70B model with plain paragraphs (better English than Hindi, one Chinese word inside a Hindi reply, about four times the cost); `@cf/zai-org/glm-4.7-flash` (not tried); JSON Mode (no schema guarantee, see [AI_BEHAVIOR](AI_BEHAVIOR.md)).
+- Decision: `@cf/google/gemma-4-26b-a4b-it` with reasoning off writes and checks the plain guide. The reply is a line naming its verses and up to three paragraphs. Code, not the model, sets IDs, kinds and passages. The 8B model still does the safety assessment.
+- Consequences: an answer and its check cost about 15 Neurons where the 70B model used about 60. Calls usually took 1 to 6 seconds, but with several at once a few took 28 to 94 seconds, so the stage time limits matter.
+- Evidence: 16 live answers in three languages on 2026-12-29, all in the right form. Known miss: one answer to a question about women and men said the Gita is silent on it. The prompt and the check were tightened after that and have only been tested with scripted replies since. This is not the blind comparison FEA-07 asks for, so ADR-013 stays open.
+- Supersedes: none.
+- Condition: a live check in each language before release. Review trigger: FEA-07, a deprecation notice, or any harmful live answer.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

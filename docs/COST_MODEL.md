@@ -39,6 +39,21 @@ Rates for `@cf/google/gemma-4-26b-a4b-it`: 9,091 in, 27,273 out. For `@cf/baai/b
 
 Devanagari may use far more tokens per word than English, and reasoning tokens count as output.
 
+### Live models
+
+The example rates above are not the live ones. The live models cost more, and the ledger uses these rates since the December 2026 audit (`MODEL_RATES` in `src/ai/pricing.ts`). A model that is not listed there keeps chat off (CST-04).
+
+| Model | Used for | Neurons per million tokens, in / out |
+|---|---|---|
+| `@cf/google/gemma-4-26b-a4b-it` | Generation, validation (ADR-026, not deployed yet) | 9,091 / 27,273 |
+| `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | Generation until ADR-026 is deployed | 26,668 / 204,805 |
+| `@cf/meta/llama-3.1-8b-instruct-fast` | Safety assessment | 4,119 / 34,868 |
+| `@cf/baai/bge-m3` | Embedding | 1,075 / none |
+
+Checked on 2026-12-29 against the account's own usage totals: four generation calls on 2026-12-28 used 1,596 tokens in and 875 out and were counted by Cloudflare as 221.8 Neurons, which these rates give. The ledger had booked 198.8 for those two questions, all calls included, and Cloudflare counted about 243.
+
+Workers AI often reports tokens without Neurons. The Worker then works the Neurons out from the table, so a finished turn is charged what it cost and not its whole reservation. A chat call that reports nothing still costs its whole reservation, and an embedding call that reports nothing costs its bound. Validation is reserved at the larger model's rate, because a voice may use that model for it.
+
 ## Reservation size
 
 There is no fixed reservation. The former 200 Neurons per turn was called a worst case and was not: a legal request was priced at 413 (FEAF-006), and the experiment's own estimate never looked at the prompt it was reserving for (G1R-004).
