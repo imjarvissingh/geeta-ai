@@ -90,6 +90,13 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
     } catch {
       corpusOk = false;
     }
+    let opsOk = true;
+    let answering = false;
+    try {
+      answering = await deps.ops.canAnswer();
+    } catch {
+      opsOk = false;
+    }
 
     const headers = new Headers({ "Content-Type": "application/json; charset=utf-8" });
     applySecurityHeaders(headers, requestId, "no-store");
@@ -102,8 +109,8 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
     return new Response(
       JSON.stringify({
         v: CONTRACT_VERSION,
-        status: corpusOk ? "ok" : "degraded",
-        chat: corpusOk && boundable.ok && deps.chatConfigured !== false ? "available" : "paused",
+        status: corpusOk && opsOk ? "ok" : "degraded",
+        chat: corpusOk && answering && boundable.ok && deps.chatConfigured !== false ? "available" : "paused",
       }),
       { status: 200, headers }
     );
@@ -223,6 +230,9 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
       });
     }
     const raw = await readBoundedRawBody(request);
+    if (!raw.ok && raw.code === "PAYLOAD_TOO_LARGE") {
+      return jsonErrorResponse({ status: 413, code: raw.code, message: "Invalid report.", requestId });
+    }
     let body: unknown;
     try {
       body = raw.ok ? JSON.parse(raw.text) : undefined;
@@ -265,6 +275,10 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
     try {
       const meta = await deps.corpus.getMeta();
       if (!meta) throw new Error("NO_CORPUS");
+      // The edition goes into the cache tag, so only a real one may get that far.
+      if (edition !== undefined && !(await deps.corpus.hasEdition(edition))) {
+        return jsonErrorResponse({ status: 400, code: "INVALID_INPUT", message: "No such edition.", requestId });
+      }
       const resolved = await deps.corpus.resolveVerse(ch, vs, edition);
       if (!resolved) {
         return jsonErrorResponse({

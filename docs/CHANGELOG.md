@@ -29,6 +29,12 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - 2026-12-29, unreleased, go-live fixes. The helpline page and every other page now carry the security headers when Cloudflare serves them itself, and `/support` also works when the Worker serves it. A chapter opens with three database reads and not several for each verse. Opening a chapter clears old search results above it. 13 typing mistakes in the Sanskrit and 7 leftover verse numbers in the English are corrected, see [SANSKRIT_CHECK](SANSKRIT_CHECK.md). The live database still has the old text until the steps in [GO_LIVE](GO_LIVE.md) are carried out. Not deployed.
 
+- 2026-12-29, unreleased, from the backend review of December 2026: what the day's AI is spent on. When a visitor leaves, nothing more is started, reserved or counted, wherever the work had got to. One address can no longer use up the day by starting new sessions (ADR-029). A cost dispute still stops answers, but the page no longer promises 05:30, the owner gets an email, and an answer already under way cannot reserve more. Not deployed.
+
+- 2026-12-29, unreleased, from the same review: checks before a release. `npm run check:release` compares a Cloudflare database with this repository, row by row for the verses, and tries the search index. The health page notices a broken operations database. The hourly job deletes old rows only once `OLD_ROW_DELETION_ENABLED` is turned on, so a release can be checked before anything is lost. Not deployed.
+
+- 2026-12-29, unreleased, from the same review: smaller faults. A verse number that does not exist no longer brings up other verses, and an unknown edition is refused. A database that does not answer is given up on after 5 seconds. A second safety call is charged at its highest price and no longer guessed. Ledger rows that need no person are closed by the hourly job. A Hindi report that is too long says so. Not deployed.
+
 ## Maintenance
 
 Record user-visible changes, fixes, security updates and migrations by release. Link evidence and ADRs; never list planned work as shipped.

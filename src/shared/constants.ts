@@ -19,6 +19,12 @@ export const SESSION_ATTEMPTS_PER_HOUR = 30;
 export const SESSION_TURNS_PER_HOUR = 10;
 export const ADDRESS_REQUESTS_PER_MINUTE = 60; // enforced by the ADDRESS_LIMITER binding in wrangler.toml
 export const SESSION_FEEDBACK_PER_HOUR = 30;
+// One address in one UTC day (ADR-029). The day's budget is a few hundred answers for everyone together.
+/** Answers, or messages, after which an address may use only the first half of the day's budget. */
+export const ADDRESS_ANSWERS_SHARE = 20;
+export const ADDRESS_MESSAGES_SHARE = 60;
+/** After this many, messages from the address get helplines and verses but no AI call. */
+export const ADDRESS_MESSAGES_PER_DAY = 300;
 
 // Shared deadline & stage ceilings in ms (API_CONTRACT.md)
 export const TOTAL_REQUEST_DEADLINE_MS = 40_000;

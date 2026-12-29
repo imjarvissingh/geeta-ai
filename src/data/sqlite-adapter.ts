@@ -12,25 +12,44 @@ export interface SqlDatabase {
   exec(sql: string): Promise<void>;
 }
 
-/** Adapter wrapping Cloudflare D1Database binding. */
+/** How long a visitor's request waits for one statement. The page gives up after 20 seconds without a sign of life. */
+export const D1_STATEMENT_LIMIT_MS = 5_000;
+
+/**
+ * Adapter wrapping Cloudflare D1Database binding. D1 has no time limit of its own to set, so a stalled database would hold
+ * a request open past the deadline it is promised (TRD-04). This stops the waiting. The statement may still finish, so
+ * the outcome of a write is then unknown and it is never repeated here.
+ */
 export class D1SqlAdapter implements SqlDatabase {
-  constructor(private readonly db: D1Database) {}
+  constructor(private readonly db: D1Database, private readonly limitMs = D1_STATEMENT_LIMIT_MS) {}
+
+  private async inTime<T>(work: Promise<T>): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("DATABASE_TIMEOUT")), this.limitMs);
+    });
+    try {
+      return await Promise.race([work, late]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   async all<T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> {
     const stmt = this.db.prepare(sql).bind(...params);
-    const res = await stmt.all<T>();
+    const res = await this.inTime(stmt.all<T>());
     return res.results ?? [];
   }
 
   async first<T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T | null> {
     const stmt = this.db.prepare(sql).bind(...params);
-    const row = await stmt.first<T>();
+    const row = await this.inTime(stmt.first<T>());
     return row ?? null;
   }
 
   async run(sql: string, params: unknown[] = []): Promise<SqlRunResult> {
     const stmt = this.db.prepare(sql).bind(...params);
-    const res = await stmt.run();
+    const res = await this.inTime(stmt.run());
     return { changes: res.meta?.changes ?? 0 };
   }
 

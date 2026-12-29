@@ -529,10 +529,8 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
       () => this.runChat(SAFETY_MODEL, { messages: buildSafetyMessages(params.message, params.history), max_tokens: 30, temperature: 0 }),
       params.signal
     );
-    // A call that lost the race is billed too. It had the same input, so count the winner's cost once for each.
-    const usage: ProviderUsage = { ...value.usage };
-    if (usage.neurons_milli !== undefined) usage.neurons_milli *= calls;
-    return { ...readSafetyReply(extractJsonObject(value.text)), usage };
+    // A call that lost the race may be billed too, and nobody saw its report. The caller charges the most it can have cost.
+    return { ...readSafetyReply(extractJsonObject(value.text)), usage: value.usage, unreportedCalls: calls - 1 };
   }
 
   async embed(text: string): Promise<EmbeddingOutput> {
