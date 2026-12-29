@@ -25,6 +25,7 @@ Landing with identity and limits, then chat, verified verse cards, validated gui
 ## Response order
 
 1. Verse cards from the corpus: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme.
+   For people who read Hindi, a modern Hindi meaning comes before the English translation, with its own label, credit and review note (ADR-020).
 2. AI-assisted explanation, labelled.
 3. One or two reflections or small next steps the user may take or leave.
 4. Limits or uncertainty, when present.

@@ -1,6 +1,8 @@
 // Geeta AI — Accessible Editorial Web UI / PWA (UX_SPEC.md, SEC-01, PRV-04, PRV-05)
 // Renders all corpus and AI text strictly via textContent (never innerHTML) to satisfy SEC-01.
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
+import { readsHindi } from "../../src/shared/hindi-meanings.js";
+import { hindiSlot, setHindiReader } from "./hindi.js";
 import type {
   ConceptNode,
   LangCode,
@@ -68,6 +70,7 @@ function renderVerseCard(bundle: VerseBundle): HTMLElement {
   if (bundle.transliteration) {
     card.appendChild(el("p", "verse-translit", bundle.transliteration.text));
   }
+  card.appendChild(hindiSlot(bundle.verse_id));
   for (const tr of bundle.translations) {
     const wrap = el("div", "verse-translation");
     wrap.appendChild(el("span", "badge-label", `Translation · ${tr.translator ?? tr.author} (${tr.edition_title})`));
@@ -222,6 +225,7 @@ async function sendChatMessage(message: string): Promise<void> {
   const feed = document.getElementById("chat-feed")!;
   const sendBtn = document.getElementById("send-btn") as HTMLButtonElement;
   const turnstileToken = getTurnstileToken();
+  if (readsHindi(state.lang, navigator.language, message)) setHindiReader(true);
 
   const userBubble = el("div", "turn-user", message);
   feed.appendChild(userBubble);
@@ -477,7 +481,9 @@ function initApp(): void {
   const langSelect = document.getElementById("lang-select") as unknown as HTMLSelectElement;
   langSelect.addEventListener("change", () => {
     state.lang = langSelect.value as RequestLang;
+    setHindiReader(readsHindi(state.lang, navigator.language));
   });
+  setHindiReader(readsHindi(state.lang, navigator.language));
 
   // Theme toggle
   const themeBtn = document.getElementById("theme-toggle") as HTMLButtonElement;
@@ -574,7 +580,7 @@ function initApp(): void {
         body: JSON.stringify({ v: 1, q, limit: 10 }),
       });
       const data = (await res.json()) as {
-        results?: { ref: string; scheme: string; snippet: string; attribution: string }[];
+        results?: { verse_id: string; ref: string; scheme: string; snippet: string; attribution: string }[];
       };
       searchResults.textContent = "";
       const hits = data.results ?? [];
@@ -585,6 +591,7 @@ function initApp(): void {
       for (const h of hits) {
         const card = el("article", "verse-card");
         card.appendChild(el("span", "badge-label", `${h.ref} (${h.scheme})`));
+        card.appendChild(hindiSlot(h.verse_id));
         card.appendChild(el("p", "", h.snippet));
         card.appendChild(el("p", "verse-meta", h.attribution));
         searchResults.appendChild(card);

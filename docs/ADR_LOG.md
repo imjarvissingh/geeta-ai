@@ -190,6 +190,16 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: none.
 - Condition: FEA-14 on the deployed platform. Review trigger: a request to turn tracing on, or a change in Cloudflare's defaults.
 
+## ADR-020: Hindi meanings shown beside the corpus, not in it
+
+- Date / status / owner: 2026-12-29 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: people who read Hindi see each verse's meaning only in Besant's 1922 English. No Hindi edition is cleared. SRC-16 offers Hindi for all 700 verses under CC BY 4.0, but it is a modern meaning written from Besant's English, and no Gita scholar is named as its checker.
+- Alternatives: wait for SRC-14 (slow, poor scans); add SRC-16 to the corpus (rejected, LIC-03 needs a reviewed source, and the Hindi would then feed search and AI answers); translate with AI (rejected, LIC-04).
+- Decision: ship the Hindi as one static file that the page joins to a verse by its ID. Show it only to people who chose Hindi, asked in Hindi on Auto, or use a Hindi browser. Label it as readgita.com's meaning and not Besant's, credit it on every card, and say that no Gita reader has checked it until `review_status` is `reviewed`. Hinglish readers do not get it by default, because language detection still takes some short English messages for Hinglish.
+- Consequences: no database, search or model change, and it can be withdrawn by removing one file. AI answers in Hindi are still written from the English, and Hindi words still do not find verses through this text.
+- Evidence: [CORPUS_SOURCE_REGISTRY](CORPUS_SOURCE_REGISTRY.md), [HINDI_REVIEW](HINDI_REVIEW.md), `tests/unit/hindi-meanings.test.ts`.
+- Review trigger: the Gita reader's findings, or a cleared Hindi edition.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.
