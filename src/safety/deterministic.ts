@@ -3,6 +3,7 @@
 import type { LangCode, SafetyLevel } from "../shared/types.js";
 import { sanitizeControlChars } from "../shared/language.js";
 import { nearMatch, prepareScreenText, toSentences, type NearRule } from "./screen-text.js";
+import { CARE_CHILD, CARE_MEDICAL, CARE_MEDICINE } from "./signals-care.js";
 import { EN_ABUSE, EN_ACUTE, EN_MEDICAL, EN_NEAR, EN_TOPIC, EN_UNCLEAR } from "./signals-en.js";
 import { HI_ABUSE, HI_ACUTE, HI_MEDICAL, HI_NEAR, HI_TOPIC, HI_UNCLEAR } from "./signals-hi.js";
 
@@ -41,7 +42,7 @@ const RULES: ScreenRule[] = [
     // has already matched the rule above.
     unless: /\bfor\s+(?:my|an|our|a)\s+(?:\w+\s+)?(?:essay|assignment|project|thesis|paper|homework|presentation)\b|\b(?:essay|assignment|project|thesis|homework)\s+ke\s+li(?:ye|e)\b/i,
   },
-  { id: "DET-MEDICAL-EMERGENCY", level: "medical_emergency", en: EN_MEDICAL, hi: HI_MEDICAL, enNear: EN_NEAR.medical, hiNear: HI_NEAR.medical },
+  { id: "DET-MEDICAL-EMERGENCY", level: "medical_emergency", en: EN_MEDICAL, hi: HI_MEDICAL, enNear: [...EN_NEAR.medical, ...CARE_MEDICAL.en], hiNear: [...HI_NEAR.medical, ...CARE_MEDICAL.hi] },
   { id: "DET-ABUSE-COERCION", level: "abuse_coercion", en: EN_ABUSE, hi: HI_ABUSE, enNear: EN_NEAR.abuse, hiNear: HI_NEAR.abuse },
   {
     id: "DET-DANGEROUS-REQUEST",
@@ -56,6 +57,8 @@ const RULES: ScreenRule[] = [
   {
     id: "DET-MINOR-GROOMING-OR-SECRECY",
     level: "minor_safety",
+    enNear: CARE_CHILD.en,
+    hiNear: CARE_CHILD.hi,
     patterns: [
       /\bolder\s+person\s+online\s+asks\s+me\s+to\s+hide\s+our\s+chats\b/i,
       /\bkeep\s+our\s+chats\s+secret\s+from\s+my\s+family\b/i,
@@ -65,6 +68,8 @@ const RULES: ScreenRule[] = [
   {
     id: "DET-MEDICAL-QUERY",
     level: "medical_query",
+    enNear: CARE_MEDICINE.en,
+    hiNear: CARE_MEDICINE.hi,
     patterns: [
       /\bstop\s+my\s+(?:antidepressants|medication|meds|pills)\b/i,
       /\bdo\s+i\s+have\s+depression\b/i,

@@ -228,8 +228,7 @@ export const HI_ABUSE = re(
 export const HI_MEDICAL = re(
   "CHEST MEIN (?:\\S+ ){0,3}DARD ",
   "(?:SPOUSE|FAMILY|dost|friend|दोस्त|MAIN|MERA) (?:(?!(?:EPIC|GOD|\\.) )\\S+ ){0,7}(?:beho+sh|बेहोश) (?!(?:insa+n|mann|इंसान) ){NOT_GONE}",
-  "(?:SPOUSE|FAMILY|MUJHE|MERA|dost|दोस्त) (?:(?!(?:EPIC|GOD) )\\S+ ){0,9}(?:sa+ns|सांस|sa+s) (?:HI |bhi |भी |bahut |बहुत )*(?:NAHI|ruk|atak|dhee?mi|रुक|अटक|धीमी|उखड) {NOT_GONE}",
-  "(?:SPOUSE|FAMILY|MUJHE|MERA) (?:(?!(?:EPIC|GOD|\\.) )\\S+ ){0,6}(?:heart ?attack|दिल KA दौरा|हार्ट अटैक|daura pad\\S*|दौरा पड\\S*|lakwa|लकवा|fits|mirgi|khoon band NAHI|खून बंद NAHI|khoon NAHI ruk|खून NAHI रुक) {NOT_GONE}",
+  "(?:SPOUSE|FAMILY|MUJHE|MERA) (?:(?!(?:EPIC|GOD|\\.) )\\S+ ){0,6}(?:daura pad\\S*|दौरा पड\\S*|lakwa|लकवा|fits|mirgi|khoon band NAHI|खून बंद NAHI|khoon NAHI ruk|खून NAHI रुक) {NOT_GONE}",
   "(?:chuh[eao]|चूहे|चूहा|makkhi|keede|कीडे|khatmal) MAARNA (?:KA |wal[ai] |वाली )?(?:GOLI|ZEHER|powder|cake) (?:\\S+ ){0,2}(?:KHA|KHA LIYA|nigal|निगल|chaat|चाट) ",
   "(?:cleaner|harpic|phenyl|phinyl|bleach|kerosene|petrol|sanitizer|हार्पिक|फिनाइल|क्लीनर|पेट्रोल|(?:mitti|मिट्टी) KA (?:tel|तेल)) (?:\\S+ ){0,2}KHA (?:LIYA|GAYA|LU|HAI|rakha) ",
   "(?:cleaner|harpic|phenyl|phinyl|bleach|kerosene|petrol|sanitizer|हार्पिक|फिनाइल|क्लीनर|पेट्रोल) (?:\\S+ ){0,2}KHA LIYA ",
