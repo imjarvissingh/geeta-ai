@@ -1,7 +1,7 @@
 // Geeta AI — the page: which screen is showing, asking, and answers as they arrive (UX_SPEC.md, SEC-01, PRV-04, PRV-05)
 // Renders all corpus and AI text strictly via textContent (never innerHTML) to satisfy SEC-01.
-import { MAX_HISTORY_ITEM_CHARS } from "../../src/shared/constants.js";
 import { readsHindi } from "../../src/shared/hindi-meanings.js";
+import { fitHistory } from "../../src/shared/history.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import { supportPanelFor } from "../../src/shared/support-view.js";
 import type { LangCode, VerseBundle } from "../../src/shared/types.js";
@@ -14,6 +14,8 @@ import { showMore, type Settings } from "./more.js";
 import { renderSupport } from "./support.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
+/** The server sends a sign of life every 2 s while it works, so this much silence means the connection is lost. */
+const SILENCE_LIMIT_MS = 20_000;
 /** Language, text size, light or dark, and who answers. Never anything the reader typed. */
 const READING_KEY = "geeta_ai_reading_v1";
 
@@ -26,6 +28,8 @@ const state = {
   localHistoryEnabled: false,
   history: [] as LocalTurn[],
   busy: false,
+  /** The question being answered. Clearing the chat drops it, and a dropped question may not touch the history. */
+  pending: null as AbortController | null,
   lastCorpusVersion: "synthetic-v1",
   lastLang: "en" as LangCode,
 };
@@ -212,7 +216,12 @@ function openKeptChat(): void {
   }
 }
 
-async function clearChat(): Promise<void> {
+async function clearChat(): Promise<boolean> {
+  // Drop the question being answered first, so that nothing it still brings can come back.
+  state.pending?.abort();
+  state.pending = null;
+  state.busy = false;
+  updateSendButton();
   state.history = [];
   state.localHistoryEnabled = false;
   try {
@@ -223,7 +232,11 @@ async function clearChat(): Promise<void> {
   byId("chat-feed").textContent = "";
   const toggle = document.getElementById("local-history-toggle") as HTMLInputElement | null;
   if (toggle) toggle.checked = false;
-  await fetch("/api/session/clear", { method: "POST" }).catch(() => {});
+  const res = await fetch("/api/session/clear", { method: "POST" }).catch(() => null);
+  // The next session needs a human check that has not been used.
+  byId("turnstile-container").hidden = isLocalDevHost;
+  resetTurnstileWidget();
+  return res?.ok === true;
 }
 
 /* ---------- The bot check ---------- */
@@ -338,29 +351,44 @@ async function sendChatMessage(message: string): Promise<void> {
     wait.remove();
     const input = byId<HTMLTextAreaElement>("chat-input");
     if (!input.value) input.value = message;
-    if (code === "VERIFICATION_REQUIRED") {
-      byId("turnstile-container").hidden = isLocalDevHost;
-      resetTurnstileWidget();
-    }
+    if (code === "VERIFICATION_REQUIRED") byId("turnstile-container").hidden = isLocalDevHost;
     note(t((code && ERRORS[code]) || fallback));
   };
+
+  const request = new AbortController();
+  state.pending = request;
+  let silence: ReturnType<typeof setTimeout> | undefined;
+  let tooSlow = false;
+  const heardFromServer = () => {
+    clearTimeout(silence);
+    const due = Date.now() + SILENCE_LIMIT_MS;
+    silence = setTimeout(() => {
+      // A phone puts a page to sleep behind other apps. Waking up late is not silence, so wait once more.
+      if (Date.now() - due > 2_000) return heardFromServer();
+      tooSlow = true;
+      request.abort();
+    }, SILENCE_LIMIT_MS);
+  };
+  heardFromServer();
 
   try {
     const res = await fetch("/api/chat", {
       method: "POST",
+      signal: request.signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         v: 1,
         message,
         lang: settings.match ? "auto" : settings.lang,
         voice: settings.voice,
-        // The server refuses history items over 1,000 characters.
-        history: state.history.slice(-6).map((h) => ({ role: h.role, text: h.text.slice(0, 1000) })),
+        history: fitHistory(state.history),
         turnstile_token: turnstileToken,
       }),
     });
 
     if (!res.ok) {
+      // A human check works once. After a refusal the next try needs a new one.
+      if (res.status === 403) resetTurnstileWidget();
       const errData = (await res.json().catch(() => null)) as {
         error?: { code?: string; message?: string; retry_after_s?: number };
         safety?: string;
@@ -449,19 +477,26 @@ async function sendChatMessage(message: string): Promise<void> {
 
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
+      if (done || state.pending !== request) break;
+      heardFromServer();
       if (value) parser.push(value);
     }
+    if (state.pending !== request) return;
     parser.end();
 
-    state.history.push({ role: "user", text: message.slice(0, MAX_HISTORY_ITEM_CHARS) });
+    state.history.push({ role: "user", text: message });
     if (assistantSummary) state.history.push({ role: "assistant", text: assistantSummary.slice(0, 800) });
+    state.history = fitHistory(state.history);
     saveLocalHistory();
   } catch {
-    failed(undefined, "errNet");
+    if (state.pending === request) failed(undefined, tooSlow ? "errSlow" : "errNet");
   } finally {
-    state.busy = false;
-    updateSendButton();
+    clearTimeout(silence);
+    if (state.pending === request) {
+      state.pending = null;
+      state.busy = false;
+      updateSendButton();
+    }
   }
 }
 

@@ -38,6 +38,8 @@ export interface AnswerHealthRow {
  * Past this many a day a total stops rising and costs no more writes.
  */
 export const DAILY_COUNT_CAP = 5_000;
+/** The same guard for one failure code in one hour, and for misses since the last email. */
+export const MISS_WRITE_CAP = 1_000;
 
 const HOUR = 3600;
 const DAY = 86_400;
@@ -63,7 +65,8 @@ export class HealthRepository {
   async addFailure(nowSec: number, f: FailureRecord): Promise<void> {
     await this.db.run(
       `INSERT INTO failure_counts (hour_start, route, reason, provider_code, n) VALUES (?, ?, ?, ?, 1)
-       ON CONFLICT (hour_start, route, reason, provider_code) DO UPDATE SET n = failure_counts.n + 1`,
+       ON CONFLICT (hour_start, route, reason, provider_code) DO UPDATE SET n = failure_counts.n + 1
+       WHERE failure_counts.n < ${MISS_WRITE_CAP}`,
       [
         Math.floor(nowSec / HOUR) * HOUR,
         f.route,
@@ -78,8 +81,8 @@ export class HealthRepository {
     await this.db.run(
       `UPDATE answer_health
        SET recent = substr(recent || ?, -20), missed_since_email = missed_since_email + ?
-       WHERE id = 1`,
-      [answered ? "A" : "N", answered ? 0 : 1]
+       WHERE id = 1 AND (? OR missed_since_email < ${MISS_WRITE_CAP})`,
+      [answered ? "A" : "N", answered ? 0 : 1, answered ? 1 : 0]
     );
   }
 

@@ -1,17 +1,20 @@
 // Geeta AI — Main Worker HTTP Router (API_CONTRACT.md v1)
-import { CONTRACT_VERSION } from "../shared/constants.js";
-import { utcDayString } from "../data/ops-repo.js";
+import { CONTRACT_VERSION, SESSION_FEEDBACK_PER_HOUR } from "../shared/constants.js";
+import { currentHourWindowStart, utcDayString } from "../data/ops-repo.js";
 import { isModelCostBoundable } from "../ai/pricing.js";
+import { searchVerses } from "../retrieval/verse-search.js";
 import {
   applySecurityHeaders,
   checkJsonContentType,
   checkSameOrigin,
   clearSessionCookieHeader,
   generateRequestId,
+  hashSessionId,
   jsonErrorResponse,
   logAllowListed,
   readBoundedRawBody,
   validateFeedbackRequest,
+  validateHindiReport,
   validateSearchRequest,
   verifySessionCookie,
 } from "./security.js";
@@ -100,7 +103,7 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
       JSON.stringify({
         v: CONTRACT_VERSION,
         status: corpusOk ? "ok" : "degraded",
-        chat: corpusOk && boundable.ok ? "available" : "paused",
+        chat: corpusOk && boundable.ok && deps.chatConfigured !== false ? "available" : "paused",
       }),
       { status: 200, headers }
     );
@@ -173,7 +176,7 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
     try {
       const meta = await deps.corpus.getMeta();
       if (!meta) throw new Error("NO_CORPUS");
-      const hits = await deps.corpus.searchFts(val.value.q, val.value.limit ?? 10, "or");
+      const hits = await searchVerses(deps.corpus, val.value.q, val.value.limit ?? 10);
       const headers = new Headers({ "Content-Type": "application/json; charset=utf-8" });
       applySecurityHeaders(headers, requestId, "no-store");
       logAllowListed(deps.logger, {
@@ -203,6 +206,43 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
         status: 503,
         code: "UNAVAILABLE",
         message: "Search is temporarily unavailable.",
+        requestId,
+      });
+    }
+  }
+
+  // POST /api/verses/report — "This Hindi looks wrong". Needs no session and stores nothing about the person.
+  if (path === "/api/verses/report" && method === "POST") {
+    if (deps.checkAddressLimit && !(await deps.checkAddressLimit(request, "report"))) {
+      return jsonErrorResponse({
+        status: 429,
+        code: "RATE_LIMITED",
+        message: "Too many reports. Try again in a minute.",
+        retry_after_s: 60,
+        requestId,
+      });
+    }
+    const raw = await readBoundedRawBody(request);
+    let body: unknown;
+    try {
+      body = raw.ok ? JSON.parse(raw.text) : undefined;
+    } catch {
+      body = undefined;
+    }
+    const report = validateHindiReport(body);
+    try {
+      if (!report.ok || !(await deps.corpus.loadBundle(report.verseId))) {
+        return jsonErrorResponse({ status: 400, code: "INVALID_INPUT", message: "Invalid report.", requestId });
+      }
+      await deps.ops.recordHindiReport(utcDayString((deps.nowMs ?? Date.now)()), report.verseId);
+      const headers = new Headers();
+      applySecurityHeaders(headers, requestId, "no-store");
+      return new Response(null, { status: 204, headers });
+    } catch {
+      return jsonErrorResponse({
+        status: 503,
+        code: "UNAVAILABLE",
+        message: "The report could not be saved.",
         requestId,
       });
     }
@@ -302,7 +342,29 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
       });
     }
     try {
-      await deps.ops.recordFeedback(utcDayString((deps.nowMs ?? Date.now)()), val.value);
+      // Counted beside the chat attempts, under a key of its own, so feedback never uses up a question.
+      const windowStart = currentHourWindowStart(nowSec);
+      const count = await deps.ops.recordSessionAttempt(
+        `feedback:${await hashSessionId(sid)}`,
+        windowStart,
+        SESSION_FEEDBACK_PER_HOUR
+      );
+      if (!count.allowed) {
+        return jsonErrorResponse({
+          status: 429,
+          code: "RATE_LIMITED",
+          message: "Feedback limit reached for this hour.",
+          retry_after_s: Math.max(1, windowStart + 3600 - nowSec),
+          requestId,
+        });
+      }
+      // The versions come from the server. The ones a page sends can be old or made up, so they are only checked for shape.
+      const meta = await deps.corpus.getMeta();
+      await deps.ops.recordFeedback(utcDayString((deps.nowMs ?? Date.now)()), {
+        ...val.value,
+        corpus_version: meta?.corpus_version ?? "unknown",
+        model_version: deps.pricingConfig.modelVersion,
+      });
       const headers = new Headers();
       applySecurityHeaders(headers, requestId, "no-store");
       return new Response(null, { status: 204, headers });

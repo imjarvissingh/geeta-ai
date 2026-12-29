@@ -79,7 +79,7 @@ export const COPY = {
   yes: { en: "Yes", hi: "हाँ", hinglish: "Haan" },
   no: { en: "Not really", hi: "ख़ास नहीं", hinglish: "Khaas nahi" },
   thanks: { en: "Thank you. Only your yes or no was sent.", hi: "धन्यवाद। सिर्फ़ आपका हाँ या ना भेजा गया।", hinglish: "Dhanyavaad. Sirf aapka haan ya na bheja gaya." },
-  feedbackFailed: { en: "That could not be sent. Nothing is wrong on your side.", hi: "यह भेजा नहीं जा सका। आपकी कोई ग़लती नहीं है।", hinglish: "Ye bheja nahi ja saka. Aapki koi galti nahi hai." },
+  feedbackFailed: { en: "That could not be sent. Nothing is wrong on your side.", hi: "यह भेजा नहीं जा सका। आपकी कोई गलती नहीं है।", hinglish: "Ye bheja nahi ja saka. Aapki koi galti nahi hai." },
   cardsOnly: {
     en: "The AI could not write an answer this time. The verse above is from the Gita.",
     hi: "इस बार AI जवाब नहीं लिख सका। ऊपर का श्लोक गीता का है।",
@@ -181,6 +181,11 @@ export const COPY = {
     hi: "हो गया। बातचीत, इस फ़ोन में रखी बातें और यह सत्र मिटा दिए गए।",
     hinglish: "Ho gaya. Baatcheet, is phone me rakhi baatein aur ye session mita diye gaye.",
   },
+  clearedHere: {
+    en: "The chat and anything kept on this phone are erased. The session could not be ended just now. It holds none of your words and ends by itself within an hour.",
+    hi: "बातचीत और इस फ़ोन में रखी बातें मिटा दी गईं। सत्र अभी बंद नहीं हो सका। उसमें आपका लिखा कुछ नहीं है, और वह एक घंटे में अपने आप ख़त्म हो जाएगा।",
+    hinglish: "Baatcheet aur is phone me rakhi baatein mita di gayi. Session abhi band nahi ho saka. Usme aapka likha kuch nahi hai, aur wo ek ghante me apne aap khatam ho jayega.",
+  },
   privacy: { en: "Your privacy", hi: "आपकी निजता", hinglish: "Aapki privacy" },
   privacy1: {
     en: "No sign-in. We don’t store your chat on our servers.",
@@ -193,9 +198,9 @@ export const COPY = {
     hinglish: "Jawab dene ke liye aapka message Cloudflare se guzarta hai, jo ye app aur AI chalata hai. Har website ki tarah use connection ki aam jaankari dikhti hai.",
   },
   privacy3: {
-    en: "We keep daily totals, like how many questions were asked and how often helplines were shown, and error codes. Never what you typed or who you are.",
-    hi: "हम रोज़ की गिनती रखते हैं, जैसे कितने सवाल पूछे गए और कितनी बार मदद के नंबर दिखाए गए, और गड़बड़ी के कोड। आपने क्या लिखा या आप कौन हैं, यह कभी नहीं।",
-    hinglish: "Hum roz ki ginti rakhte hain, jaise kitne sawaal pooche gaye aur kitni baar madad ke number dikhaye gaye, aur error code. Aapne kya likha ya aap kaun hain, ye kabhi nahi.",
+    en: "We keep daily totals, like how many questions were asked and how often helplines were shown, and error codes. If you tell us a verse’s Hindi looks wrong, we count the verse and the day. Never what you typed or who you are.",
+    hi: "हम रोज़ की गिनती रखते हैं, जैसे कितने सवाल पूछे गए और कितनी बार मदद के नंबर दिखाए गए, और गड़बड़ी के कोड। अगर आप बताएँ कि किसी श्लोक की हिन्दी गलत लगती है, तो हम उस श्लोक और दिन की गिनती रखते हैं। आपने क्या लिखा या आप कौन हैं, यह कभी नहीं।",
+    hinglish: "Hum roz ki ginti rakhte hain, jaise kitne sawaal pooche gaye aur kitni baar madad ke number dikhaye gaye, aur error code. Agar aap batayein ki kisi shlok ki Hindi galat lagti hai, to hum us shlok aur din ki ginti rakhte hain. Aapne kya likha ya aap kaun hain, ye kabhi nahi.",
   },
   privacy4: {
     en: "Please don’t write phone numbers, medical records or other people’s details.",
@@ -247,6 +252,7 @@ export const COPY = {
   errRate: { en: "That was a lot of questions quickly. Wait a minute, then ask again.", hi: "बहुत जल्दी-जल्दी सवाल आ गए। एक मिनट रुकिए, फिर पूछिए।", hinglish: "Bahut jaldi jaldi sawaal aa gaye. Ek minute rukiye, phir poochiye." },
   errVerify: { en: "Wait for the small check below to show a tick, then tap the blue button again. Your words are still here.", hi: "नीचे की छोटी जाँच में सही का निशान आने दीजिए, फिर नीला बटन दबाइए। आपका लिखा हुआ यहीं है।", hinglish: "Neeche ki chhoti jaanch me sahi ka nishaan aane dijiye, phir neela button dabaiye. Aapka likha hua yahin hai." },
   errNet: { en: "The answer did not reach your phone. Check the internet and try again. Your words are still here.", hi: "जवाब आपके फ़ोन तक नहीं पहुँचा। इंटरनेट देखकर फिर कोशिश कीजिए। आपका लिखा हुआ यहीं है।", hinglish: "Jawab aapke phone tak nahi pahuncha. Internet dekhkar phir koshish kijiye. Aapka likha hua yahin hai." },
+  errSlow: { en: "This took too long, so we stopped waiting. Please try again. Your words are still here.", hi: "बहुत देर हो गई, इसलिए हमने इंतज़ार रोक दिया। कृपया फिर कोशिश कीजिए। आपका लिखा हुआ यहीं है।", hinglish: "Bahut der ho gayi, isliye humne wait karna band kar diya. Please phir koshish kijiye. Aapka likha hua yahin hai." },
   errOther: { en: "Something went wrong on our side, not yours. Please try again.", hi: "गड़बड़ी हमारी तरफ़ हुई है, आपकी तरफ़ नहीं। कृपया फिर कोशिश कीजिए।", hinglish: "Gadbadi hamari taraf hui hai, aapki taraf nahi. Please phir koshish kijiye." },
   botCheck: { en: "A quick check that you are a person", hi: "एक छोटी जाँच कि आप इंसान हैं", hinglish: "Ek chhoti jaanch ki aap insaan hain" },
 } satisfies Record<string, Words>;

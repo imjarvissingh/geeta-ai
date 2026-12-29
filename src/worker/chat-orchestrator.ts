@@ -44,8 +44,10 @@ import {
 import type { VectorIndexPort } from "../retrieval/vector-port.js";
 import { runHybridRetrieval } from "../retrieval/hybrid.js";
 import { ProviderHttpError, type AIProviderPort } from "../ai/provider-port.js";
+import { withTimeLimits } from "../ai/time-limit.js";
 import {
   isModelCostBoundable,
+  priceEmbeddingCallMilli,
   priceStage1Milli,
   priceStage2GenerationAndValidationMilli,
   type ModelPricingConfig,
@@ -92,7 +94,10 @@ export interface ChatRuntimeDeps {
   safetyCapMilli?: number;
   deadlineMs?: number;
   heartbeatMs?: number;
-  checkAddressLimit?: (request: Request) => boolean;
+  /** A purpose has a count of its own, so using one thing never uses up another. Chat has none. */
+  checkAddressLimit?: (request: Request, purpose?: string) => boolean | Promise<boolean>;
+  /** False when the deployed Worker lacks a secret or binding. The instant helpline screen still runs. */
+  chatConfigured?: boolean;
   logger?: LoggerSink;
   /** Counts how the request ended. Never given the message or the answer (ADR-025). */
   tally?: ChatTally;
@@ -120,8 +125,9 @@ function makeAbortWithTimeout(ms: number, parent?: AbortSignal): {
 export async function handleChatRequest(
   request: Request,
   requestId: string,
-  deps: ChatRuntimeDeps
+  givenDeps: ChatRuntimeDeps
 ): Promise<Response> {
+  const deps: ChatRuntimeDeps = { ...givenDeps, ai: withTimeLimits(givenDeps.ai) };
   const startedAt = (deps.nowMs ?? Date.now)();
   const stages: Record<string, number> = {};
   const deadlineMs = deps.deadlineMs ?? TOTAL_REQUEST_DEADLINE_MS;
@@ -237,8 +243,21 @@ export async function handleChatRequest(
     return new Response(body, { status: 200, headers });
   }
 
+  const unavailable = () =>
+    jsonErrorResponse({
+      status: 503,
+      code: "UNAVAILABLE",
+      message: "Service is temporarily unavailable.",
+      requestId,
+      includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
+    });
+  if (deps.chatConfigured === false) {
+    deps.tally?.note("CHAT_NOT_CONFIGURED");
+    return unavailable();
+  }
+
   // Step 3: Address limit, Turnstile or session cookie, then session attempt & turn limits.
-  if (deps.checkAddressLimit && !deps.checkAddressLimit(request)) {
+  if (deps.checkAddressLimit && !(await deps.checkAddressLimit(request))) {
     logAllowListed(deps.logger, {
       route: "/api/chat",
       method: "POST",
@@ -281,7 +300,13 @@ export async function handleChatRequest(
         includeChatSafety: { safety: "SAFETY_UNAVAILABLE", lang },
       });
     }
-    const ok = await deps.turnstile.verify(chatReq.turnstile_token);
+    let ok: boolean;
+    try {
+      ok = await deps.turnstile.verify(chatReq.turnstile_token);
+    } catch {
+      deps.tally?.note("HUMAN_CHECK_DOWN");
+      return unavailable();
+    }
     if (!ok) {
       logAllowListed(deps.logger, {
         route: "/api/chat",
@@ -352,7 +377,9 @@ export async function handleChatRequest(
   const parsedRefPre = parseVerseReference(cleanMessage);
   const isRefOnly = parsedRefPre.kind === "exact" && parsedRefPre.isReferenceOnly;
   const safetyPrompt = cleanMessage + "\n" + (chatReq.history ?? []).map((h) => h.text).join("\n");
-  const stage1GuidedMilli = priceStage1Milli(safetyPrompt, isRefOnly ? null : cleanMessage, deps.pricingConfig);
+  // With no turns left this hour, the message is still checked for danger and gets verse cards, but no other AI call.
+  const outOfTurns = attemptCheck.turns >= SESSION_TURNS_PER_HOUR;
+  const stage1GuidedMilli = priceStage1Milli(safetyPrompt, isRefOnly || outOfTurns ? null : cleanMessage, deps.pricingConfig);
   const stage1SafetyOnlyMilli = priceStage1Milli(safetyPrompt, null, deps.pricingConfig);
 
   const dayUtc = utcDayString(startedAt);
@@ -656,13 +683,15 @@ export async function handleChatRequest(
           retrieval = await runHybridRetrieval({
             message: cleanMessage,
             corpus: deps.corpus,
-            vectorIndex: deps.vectorIndex,
+            vectorIndex: outOfTurns ? undefined : deps.vectorIndex,
             ai: deps.ai,
             skipSemantic: isRefOnly || usedPool === "safety",
             prefer: voice === "krishna" ? { accept: isVoiceVerse, limit: 2 } : undefined,
             signal: requestAbort.signal,
           });
-          if (retrieval.embeddingUsage) recordUsage(retrieval.embeddingUsage);
+          if (retrieval.embeddingUsage?.reliable) recordUsage(retrieval.embeddingUsage);
+          // Tried, but no usable report came back: charge the most it can have cost.
+          else if (retrieval.embeddingTried) totalReportedMilli += priceEmbeddingCallMilli(cleanMessage, deps.pricingConfig);
         } catch {
           finalErrorCode = "UNAVAILABLE";
           emit("error", {
@@ -789,7 +818,8 @@ export async function handleChatRequest(
         const curRow = await deps.ops.getReservation(reservationId);
         const newTotalMilli = (curRow?.reserved ?? stage1GuidedMilli) + stage2AddMilli;
 
-        const extended = await deps.ops.extend({
+        // With no turns left nothing will be generated, so nothing more is reserved. The turn count below refuses it.
+        const extended = outOfTurns || await deps.ops.extend({
           id: reservationId,
           newTotalMilli,
           capMilli: guidedCapMilli,

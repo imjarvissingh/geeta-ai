@@ -26,7 +26,7 @@ export interface HindiMeaningsFile {
   /** Changes to "reviewed" only when a named Gita reader has signed docs/HINDI_REVIEW.md. */
   review_status: "pending" | "reviewed";
   unmatched: { verse_id: string; reason: string }[];
-  /** Verses whose Hindi looks wrong. Their text is left out until a Gita reader settles it. */
+  /** Verses whose Hindi was doubted. Their text is left out until a Gita reader settles it. */
   withheld: { verse_id: string; source_ref: string; reason: string }[];
   meanings: HindiMeaningEntry[];
 }
@@ -39,9 +39,9 @@ export interface HindiMeaningView {
 
 export const HINDI_LABEL = "हिन्दी अर्थ · आज की भाषा में";
 const NOT_BESANT = "यह readgita.com का आज की हिन्दी में लिखा अर्थ है, एनी बेसेंट का अनुवाद नहीं।";
-const NOT_REVIEWED = "Geeta AI के लिए गीता के किसी जानकार ने अभी इसकी जाँच नहीं की है।";
+const NOT_REVIEWED = "इसकी जाँच अभी किसी विद्वान ने नहीं की है। इसमें गलती हो सकती है।";
 const NO_MEANING = "इस श्लोक का हिन्दी अर्थ अभी उपलब्ध नहीं है।";
-const WITHHELD = "इस श्लोक का हिन्दी अर्थ अभी जाँच में है, इसलिए यहाँ नहीं दिखाया गया है।";
+const WITHHELD = "इस श्लोक के हिन्दी अर्थ पर हमें पूरा भरोसा नहीं है, इसलिए उसे यहाँ नहीं दिखाया गया है।";
 
 /** What to show for one verse, or null when the file says nothing about it. */
 export function hindiMeaningFor(file: HindiMeaningsFile, verseId: string): HindiMeaningView | null {

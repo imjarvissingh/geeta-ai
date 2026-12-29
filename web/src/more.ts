@@ -16,7 +16,8 @@ export interface MoreActions {
   change: (next: Partial<Settings>) => void;
   keepsHistory: () => boolean;
   keepHistory: (on: boolean) => void;
-  clear: () => Promise<void>;
+  /** Resolves to whether the server ended the session too. */
+  clear: () => Promise<boolean>;
 }
 
 function choices<T extends string>(title: CopyKey, name: string, options: [T, string, string?][], now: T, pick: (value: T) => void): HTMLFieldSetElement {
@@ -70,7 +71,7 @@ export function showMore(home: HTMLElement, act: MoreActions): void {
   add(privacy, tick(t("keep"), "local-history-toggle", act.keepsHistory(), act.keepHistory), el("p", "small", t("keepNote")));
   const done = el("p", "small");
   done.setAttribute("role", "status");
-  const clear = button("btn", t("clear"), () => void act.clear().then(() => (done.textContent = t("cleared"))));
+  const clear = button("btn", t("clear"), () => void act.clear().then((ended) => (done.textContent = t(ended ? "cleared" : "clearedHere"))));
   clear.id = "clear-session-btn";
   add(privacy, clear, done);
 

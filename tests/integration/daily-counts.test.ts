@@ -4,7 +4,7 @@ import { NodeSqlAdapter } from "../../src/data/sqlite-adapter.js";
 import { buildCorpusDatabase, initOperationsDatabase } from "../../src/data/corpus-builder.js";
 import { CorpusRepository } from "../../src/data/corpus-repo.js";
 import { OperationsRepository, utcDayString } from "../../src/data/ops-repo.js";
-import { DAILY_COUNT_CAP, HealthRepository } from "../../src/data/health-repo.js";
+import { DAILY_COUNT_CAP, HealthRepository, MISS_WRITE_CAP } from "../../src/data/health-repo.js";
 import { LocalMockVectorIndex } from "../../src/retrieval/vector-port.js";
 import { MockAIProvider } from "../../src/ai/provider-port.js";
 import { LocalMockTurnstileVerifier } from "../../src/worker/chat-orchestrator.js";
@@ -82,6 +82,26 @@ describe("Daily counts and failure reasons (PRV-01, ADR-025)", () => {
     expect(s.day).toEqual({ questions: 1, failed: 1 });
     expect(s.failures).toEqual([{ route: "chat", reason, provider_code, n: 1 }]);
     expect(s.recent).toBe("N");
+  });
+
+  it.each([
+    ["the Worker is not fully set up", { chatConfigured: false }, "CHAT_NOT_CONFIGURED"],
+    ["the human check cannot be reached", { turnstile: { verify: async () => { throw new Error(CANARY); } } }, "HUMAN_CHECK_DOWN"],
+  ])("names the cause when %s", async (_name, over, reason) => {
+    const h = await harness(over);
+    expect((await h.ask()).status).toBe(503);
+    const s = await h.state();
+    expect(s.failures).toEqual([{ route: "chat", reason, provider_code: "", n: 1 }]);
+    expect(s.recent).toBe("N");
+  });
+
+  it("calls a model that never replies a timeout", async () => {
+    const h = await harness({ deadlineMs: 12_300 + 1_000 });
+    h.ai.generateGuidance = () => new Promise(() => {});
+    const real = globalThis.setTimeout;
+    globalThis.setTimeout = ((fn: () => void, ms?: number) => real(fn, ms && ms > 11_000 ? 20 : ms)) as typeof setTimeout;
+    try { await h.ask(); } finally { globalThis.setTimeout = real; }
+    expect((await h.state()).failures).toEqual([{ route: "chat", reason: "PROVIDER_ERROR", provider_code: "TIMEOUT", n: 1 }]);
   });
 
   it("keeps only the number from a Workers AI error, never its text", async () => {
@@ -171,9 +191,8 @@ describe("Daily counts and failure reasons (PRV-01, ADR-025)", () => {
   });
 
   it("turns an unexpected error into a 503 with the support link and a code", async () => {
-    const h = await harness({
-      turnstile: { verify: async () => { throw new Error(CANARY); } },
-    });
+    const h = await harness();
+    Object.defineProperty(h.deps.pricingConfig, "modelVersion", { get() { throw new Error(CANARY); } });
     const r = await h.ask();
     expect(r.status).toBe(503);
     expect(JSON.parse(r.body)).toMatchObject({ safety: "SAFETY_UNAVAILABLE", support: { url: "/support" } });
@@ -202,6 +221,15 @@ describe("Daily counts and failure reasons (PRV-01, ADR-025)", () => {
     await h.opsDb.run("INSERT INTO daily_counts VALUES (?, 'refused_check', ?)", [utcDayString(), DAILY_COUNT_CAP]);
     await h.ask(QUESTION, {});
     expect((await h.state()).day.refused_check).toBe(DAILY_COUNT_CAP);
+  });
+
+  it("stops writing misses at a cap too, until the next email resets it", async () => {
+    const h = await harness();
+    await h.opsDb.run("UPDATE answer_health SET recent = 'A', missed_since_email = ?", [MISS_WRITE_CAP]);
+    await h.health.addAnswerResult(false);
+    expect((await h.health.getAnswerHealth()).recent).toBe("A");
+    await h.health.addAnswerResult(true);
+    expect((await h.health.getAnswerHealth()).recent).toBe("AA");
   });
 
   it("stores nothing that was typed, and no session, in any table it adds", async () => {

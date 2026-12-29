@@ -1,14 +1,14 @@
 # Hindi meanings: what a Gita reader should check
 
-Status: waiting for a reader | Date: 2026-12-29 | Source: SRC-16 in [CORPUS_SOURCE_REGISTRY](CORPUS_SOURCE_REGISTRY.md)
+Status: not checked by any scholar | Date: 2026-12-29 | Source: SRC-16 in [CORPUS_SOURCE_REGISTRY](CORPUS_SOURCE_REGISTRY.md)
 
-The source has a Hindi meaning for 700 of the app's 701 verses. The app shows 689 and hides the 11 listed first. Two AI assistants each read all 700 beside the Sanskrit and Besant's English, and this is their one merged list, most serious first. The second flagged 78 verses, and all 78 are here. AI reading only finds places to look at. It approves nothing. The answers have to come from a person who knows the Gita and reads Sanskrit and Hindi.
+The source has a Hindi meaning for 700 of the app's 701 verses. The app shows 594 and hides 106, which are every verse in parts 1 to 5 below. No scholar was available to check them, so only verses that nobody doubted are shown. Two AI assistants each read all 700 beside the Sanskrit and Besant's English, and this is their one merged list, most serious first. The second flagged 78 verses, and all 78 are here. AI reading only finds places to look at. It approves nothing. The answers have to come from a person who knows the Gita and reads Sanskrit and Hindi.
 
-Verse numbers are the usual 700-verse numbers, which the app shows first. If time is short, do parts 1 to 3.
+Verse numbers are the usual 700-verse numbers, which the app shows first. If time is short, do parts 1 to 3. For a hidden verse, the card says that we are not sure of its Hindi, and still shows the Sanskrit and Besant's English.
 
-## 1. Hidden: the meaning looks wrong
+## 1. The meaning looks wrong
 
-A verse is hidden when its Hindi gets the sense wrong, drops a word that carries meaning, or adds one, outside brackets, that the Sanskrit does not have. The card then says the Hindi is being checked, and still shows the Sanskrit and Besant's English.
+The Hindi gets the sense wrong, drops a word that carries meaning, or adds one, outside brackets, that the Sanskrit does not have.
 
 | Verse | Hindi in the source | What to settle |
 |---|---|---|
@@ -41,6 +41,7 @@ The Hindi here is mostly close to the Sanskrit. The question is how it lands whe
 | 2.34, 3.35, 8.5 to 8.13 | "अपयश मृत्यु से भी बुरा", dying in one's own dharma, and leaving the body. A person in distress may read these alone. |
 | 11.18, 14.27 | "सनातन धर्म" for "शाश्वत धर्म" is also a group's name today. |
 | 16.19, 16.20, 17.10 | Harsh words about groups of people. |
+| 16.13 to 16.15 | Read alone, "मैं ही ईश्वर हूँ" sounds like Krishna's claim. He is quoting an arrogant person, and the card now says so. Is that note enough? |
 
 ## 3. One decision each: schools read these differently
 
@@ -71,11 +72,25 @@ The Hindi has picked a reading. Choose one rule for the first two rows, so that 
 | 12.15 | "ईर्ष्या" for "अमर्ष", which is nearer to anger or impatience. |
 | 17.8 | "बल, शक्ति" for "सत्त्व, बल". |
 | 18.14 | "दैव" is not explained. |
+| 18.24 | "खिंचाव" can be read as attraction; "बहुलायासम्" is great effort. |
+| 18.73 | "(होश)" explains "स्मृति" as coming to one's senses, not as remembering. |
 | 18.53 | "बल" to be given up reads as strength; here it is force. |
 
-## 5. Style only
+## 5. Stiff, meaning right
 
-The sense holds, but the Hindi is stiff or unusual: 1.36 (आततायी), 3.28, 5.9 and 14.23 (बरत रहे हैं), 8.15, 10.34 (स्त्री-वाचक गुणों में), 11.25, 11.31 and 11.45 (प्रसन्न होइए for प्रसीद), 11.44 (सह लीजिए), 17.24, 18.16 (अप्रशिक्षित बुद्धि), 18.24 (खिंचाव), 18.55 (कितना हूँ) and 18.73 (होश).
+An AI assistant compared these again with the Sanskrit and found that the sense holds, but the Hindi is stiff or unusual. They are hidden like the rest, and can be the first to come back.
+
+| Verses | What is stiff |
+|---|---|
+| 1.36 | आततायी |
+| 3.28, 5.9, 14.23 | बरत रहे हैं |
+| 8.15 | अस्थायी पुनर्जन्म को नहीं पाते |
+| 10.34 | स्त्री-वाचक गुणों में |
+| 11.25, 11.31, 11.45 | प्रसन्न होइए, for "प्रसीद" |
+| 11.44 | आप मुझे सह लीजिए |
+| 17.24 | ब्रह्म की बात करने वालों के |
+| 18.16 | अप्रशिक्षित बुद्धि |
+| 18.55 | मैं कितना हूँ और कौन हूँ |
 
 ## 6. Draft notes to approve or drop
 
@@ -102,10 +117,14 @@ The app names the speaker. Where that speaker is quoting someone else, the card 
 - 34 meanings stop in the middle of a sentence, because the sentence runs on into the next verse: 1.20, 1.21, 1.27, 1.28, 1.38, 5.27, 6.20 to 6.22, 6.24, 8.9, 8.12, 10.4, 10.12, 11.26, 11.41, 12.3, 12.6, 12.13, 12.18, 13.5, 13.7 to 13.10, 14.22 to 14.24, 15.3, 16.1, 16.2, 18.36, 18.51 and 18.52. They read as unfinished on a card shown alone.
 - 7.29 rightly has "बुढ़ापे और मृत्यु" (old age and death) where Besant prints "birth and death", so the two differ on the same card.
 
+## Reports from readers
+
+Each Hindi card has a button, "यह हिन्दी गलत लगती है". The app keeps only the day, the verse, the language and a count, in `hindi_reports`. A report is a hint and not a finding: look at the most reported verses first, and treat them like part 4.
+
 ## How to finish the check
 
 1. The reader goes through the lists above, then at least one verse in ten of the rest.
 2. A wrong verse is reported to the source as well. A changed text must be marked as changed, because the licence asks for that.
-3. A hidden verse comes back only when its answer is recorded here. Then take it out of `WITHHELD` in `scripts/build-hindi-meanings.ts`.
+3. A hidden verse comes back only when its answer is recorded here. Then take it out of parts 1 to 5 and out of `WITHHELD` in `scripts/build-hindi-meanings.ts`. A test keeps the two the same.
 4. Record the reader's name, date and findings here, with their agreement.
 5. Only then set `review_status` to `reviewed` in `scripts/build-hindi-meanings.ts` and build the file again. The "not checked" note then goes away.

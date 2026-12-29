@@ -81,10 +81,14 @@ Steps 1 and 2 use no inference, database or session. After `citations` has been 
 
 | Counter | Counts | Limit | Purpose |
 |---|---|---|---|
-| Address | Every request that passes step 2 | Rate-limit binding, approximate | Abuse prevention |
+| Address | Every chat request that passes step 2. An IPv6 /64 counts as one address | 60 per minute, rate-limit binding, approximate | Abuse prevention |
 | Session attempts | Every chat request with a session, including refused ones | 30 per hour, provisional | Stops endless retries |
 | Session turns | Guidance admitted at step 8 | 10 per hour | The visitor's guidance allowance |
 | Budget ledger | Neurons | [COST_MODEL](COST_MODEL.md#budget-controls) | Spending |
+
+When a session has no turns left, the message still gets the contextual assessment and verse cards. Nothing is embedded, generated or reserved beyond the assessment.
+
+If the deployed Worker lacks a secret, the AI binding or a price for its model, every chat request that passes step 2 gets `UNAVAILABLE` in state C. No development value is used in its place.
 
 A refusal for verification, capacity, budget or an unavailable assessment never uses a turn, and neither does a support reply or a reference-only message (G1R-003). A turn admitted at step 8 counts even if generation then fails.
 
@@ -165,7 +169,7 @@ Offline browsing uses static chapter files, not this route.
 
 | Aspect | Rule |
 |---|---|
-| Purpose | Keyword and reference search without inference |
+| Purpose | Keyword and reference search without inference. A verse number gives that verse. If no word matches, topic names in English, Hindi and Hinglish are tried |
 | Request | JSON body `{ v: 1, q, limit? }`; `q` up to 200 characters, `limit` up to 20 |
 | Response | `{ v, corpus_version, results: [{ verse_id, ref, scheme, speaker, snippet, attribution }] }` |
 | Errors | `INVALID_INPUT`, `RATE_LIMITED`, `UNAVAILABLE` |
@@ -174,6 +178,18 @@ Offline browsing uses static chapter files, not this route.
 | Old route | `GET /api/verses/search` does not exist and returns 404. It is never redirected, because a redirect would keep the text in a URL. The page has no GET search form |
 | Idempotency, timeout | Reads only, safe to repeat; 2 s |
 
+## POST /api/verses/report
+
+| Aspect | Rule |
+|---|---|
+| Purpose | One tap to say that a verse's Hindi looks wrong (ADR-020) |
+| Request | `{ v: 1, verse_id, lang: "hi" }` |
+| Response | `204` |
+| Validation | The verse must exist. No free text, and unknown fields are refused |
+| Guest, limits | No session. The address limit, counted apart from chat. A verse counts at most 20 reports a day; more still get `204` |
+| Errors | `INVALID_INPUT`, `RATE_LIMITED`, `UNAVAILABLE` when the report could not be saved |
+| Caching, idempotency, timeout | `no-store`; duplicates accepted; 2 s |
+
 ## POST /api/feedback
 
 | Aspect | Rule |
@@ -181,8 +197,9 @@ Offline browsing uses static chapter files, not this route.
 | Purpose | Fixed-choice quality signal |
 | Request | `{ v: 1, rating, reason?, lang, corpus_version, model_version }` |
 | Response | `204` |
+| Versions | `corpus_version` and `model_version` are checked for shape and ignored. The server records its own |
 | Validation | Enumerated values only. No free text and no request ID, so a row cannot be tied to a message |
-| Guest, limits | Valid session cookie; address limit |
+| Guest, limits | Valid session cookie; 30 per session-hour, then `RATE_LIMITED` |
 | Caching, idempotency, timeout | `no-store`; duplicates accepted; 2 s |
 
 ## GET /api/health
