@@ -18,7 +18,7 @@
           <span class="brand-mark" aria-hidden="true">॥</span>
           <div>
             <h1 class="brand-title">Geeta AI</h1>
-            <p class="brand-sub" id="brand-subtitle">AI guide · Not a deity, guru, therapist, or emergency service</p>
+            <p class="brand-sub" id="brand-subtitle">AI guide · Not Lord Krishna, a guru, therapist, or emergency service</p>
           </div>
         </div>
         <div class="header-controls">
@@ -50,7 +50,7 @@
         <aside class="notice-card" aria-label="Identity and privacy notice">
           <h2 id="intro-heading">What Geeta AI is — and is not</h2>
           <p id="intro-body">
-            Geeta AI is an AI guide for exploring the Bhagavad Gita and traditional commentaries. Every verse and commentary card comes from reviewed records, never from the model. AI explanations are labelled and checked before display.
+            Ask about your life or the Gita, and Geeta AI answers in a voice modelled on how Krishna speaks to Arjuna. An AI writes that voice, and it is always labelled. Krishna's real words are on the verse cards, which come from a published text and never from the AI. You can choose the plain guide instead.
           </p>
           <p class="privacy-summary" id="privacy-summary">
             <strong>Privacy:</strong> No sign-in and no chat history stored on project servers. Messages are processed briefly in memory by the Worker and the inference provider, and standard network metadata exists. Do not type personal details such as phone numbers or medical records.
@@ -64,6 +64,14 @@
           </div>
           <p id="clear-confirm" class="status-note" role="status" aria-live="polite"></p>
         </aside>
+
+        <fieldset class="voice-choice">
+          <legend>Who answers</legend>
+          <label class="toggle-label"><input type="radio" name="voice" value="krishna" checked /> <span>Krishna's voice, written by AI</span></label>
+          <label class="toggle-label"><input type="radio" name="voice" value="plain" /> <span>Plain guide</span></label>
+          <p class="voice-note">This is an AI voice based on the Gita, not Lord Krishna. It steps aside for decisions about health, money, leaving or staying, and when someone may be in danger.</p>
+          <p class="voice-note" lang="hi">यह गीता पर आधारित AI की आवाज़ है, स्वयं श्रीकृष्ण नहीं।</p>
+        </fieldset>
 
         <div class="starter-prompts" aria-label="Starter prompts">
           <span class="starter-label">Try asking:</span>

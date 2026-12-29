@@ -25,6 +25,7 @@ import type {
   RequestLang,
   SafetyState,
   VerseSearchRequest,
+  VoiceId,
 } from "../shared/types.js";
 import { makeNotAssessedSupportLink, makeStandardSupportLink } from "../safety/resources.js";
 
@@ -136,7 +137,7 @@ export function validateChatRequest(raw: unknown): { ok: true; value: ChatReques
     return { ok: false, reason: "Request body must be a JSON object." };
   }
   const obj = raw as Record<string, unknown>;
-  const allowed = new Set(["v", "message", "lang", "history", "turnstile_token"]);
+  const allowed = new Set(["v", "message", "lang", "voice", "history", "turnstile_token"]);
   if (hasUnknownKeys(obj, allowed)) {
     return { ok: false, reason: "Unknown field in request." };
   }
@@ -153,6 +154,12 @@ export function validateChatRequest(raw: unknown): { ok: true; value: ChatReques
   const lang = (obj.lang ?? "auto") as RequestLang;
   if (typeof lang !== "string" || !ALLOWED_LANGS.has(lang)) {
     return { ok: false, reason: "Invalid language option." };
+  }
+
+  // Older pages send no voice and keep the plain guide.
+  const voice = (obj.voice ?? "plain") as VoiceId;
+  if (voice !== "krishna" && voice !== "plain") {
+    return { ok: false, reason: "Invalid voice option." };
   }
 
   let history: ChatHistoryItem[] = [];
@@ -189,6 +196,7 @@ export function validateChatRequest(raw: unknown): { ok: true; value: ChatReques
       v: 1,
       message: obj.message,
       lang,
+      voice,
       history,
       turnstile_token: obj.turnstile_token as string | undefined,
     },

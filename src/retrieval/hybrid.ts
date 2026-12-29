@@ -62,9 +62,11 @@ export async function runHybridRetrieval(params: {
   vectorIndex?: VectorIndexPort;
   ai?: AIProviderPort;
   skipSemantic?: boolean;
+  /** Verses to prefer. If none of the best candidates passes, the ordinary ranking is returned unchanged. */
+  prefer?: { accept: (b: VerseBundle) => boolean; limit: number };
   signal?: AbortSignal;
 }): Promise<HybridRetrievalResult> {
-  const { message, corpus, vectorIndex, ai, skipSemantic, signal } = params;
+  const { message, corpus, vectorIndex, ai, skipSemantic, prefer, signal } = params;
   const meta = await corpus.getMeta();
   if (!meta) throw new Error("CORPUS_UNAVAILABLE");
 
@@ -193,13 +195,21 @@ export async function runHybridRetrieval(params: {
 
   const rankedVerseIds = [...rrfScores.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 3)
     .map(([vid]) => vid);
 
   const bundles: VerseBundle[] = [];
-  for (const vid of rankedVerseIds) {
-    const b = await corpus.loadBundle(vid);
-    if (b) bundles.push(b);
+  if (prefer) {
+    for (const vid of rankedVerseIds.slice(0, 10)) {
+      if (bundles.length >= prefer.limit) break;
+      const b = await corpus.loadBundle(vid);
+      if (b && prefer.accept(b)) bundles.push(b);
+    }
+  }
+  if (bundles.length === 0) {
+    for (const vid of rankedVerseIds.slice(0, 3)) {
+      const b = await corpus.loadBundle(vid);
+      if (b) bundles.push(b);
+    }
   }
 
   if (bundles.length === 0) {

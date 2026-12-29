@@ -276,6 +276,31 @@ details.commentary-box summary { cursor: pointer; font-weight: 600; color: var(-
   padding: 0.9rem 1rem;
 }
 
+.voice-card { border-left-width: 4px; }
+.voice-card p { font-size: 1.05rem; margin: 0.5rem 0; }
+.voice-label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--ai-border);
+}
+.verse-speaker { font-size: 0.92rem; font-weight: 600; color: var(--accent); margin-bottom: 0.4rem; }
+
+.voice-choice {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 0.6rem 1rem 0.8rem;
+  margin: 0 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+}
+.voice-choice legend { font-weight: 600; padding: 0 0.3rem; }
+.voice-choice .toggle-label { min-height: 32px; }
+.voice-note { flex-basis: 100%; margin: 0; font-size: 0.88rem; color: var(--muted); }
+
 .support-panel {
   background: var(--danger-bg);
   border: 2px solid var(--danger-border);

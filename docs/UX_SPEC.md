@@ -46,6 +46,8 @@ Commentary stays collapsed until opened.
 | Ambiguous query | One clarifying question | |
 | No relevant sources | An honest statement and a link to browse | No invented verse |
 | Cards only | Verse cards, and "I could not write guidance this time" | `done` with `cards_only`. A useful result, not an error screen |
+| Krishna voice | One card under a fixed AI label, below his verse card. "Who answers" switches to the plain guide | From `guidance` with `voice: "krishna"` |
+| Voice steps aside | A line saying why the plain guide answers | From `voice` |
 | Safety support | Support view | From `support`; focus moves to its heading |
 | Message not assessed | "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust", with contacts, then the cause | `SAFETY_UNAVAILABLE`. Shown before any cause message; input kept. Wording is a placeholder until SFT-01 |
 | Busy | "Many people are asking right now. You can try again in a few seconds" | `BUSY`. Send enabled after `retry_after_s`; never says the day is used up |

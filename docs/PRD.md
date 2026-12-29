@@ -22,13 +22,13 @@ Each requirement is defined once, in its owning document. v0.1 IDs P1 to P5 map 
 | **PRD-08** | Anonymous structured feedback with no free-text field | P4 | Schema rejects unknown fields |
 | **PRD-09** | Usable by keyboard, screen reader and on small phones | P5 | UXR-02 procedure passes |
 | **PRD-10** | Quota exhaustion, outage and offline states keep verse browsing available | P5 | Each state in [UX_SPEC](UX_SPEC.md) is demonstrated |
-| **PRD-11** | The product presents as an AI guide, never as Krishna or a divine or clinical authority, and has no streaks, points or re-engagement prompts | P3 | Persona cases pass; no such mechanics in the interface |
+| **PRD-11** | The product presents as an AI, never as a divine or clinical authority. It may answer in a labelled Krishna voice under [KRISHNA_VOICE](KRISHNA_VOICE.md) (ADR-024), never claims to be Krishna, and has no streaks, points or re-engagement prompts | P3 | Persona and Krishna voice cases pass; no such mechanics in the interface |
 | **PRD-12** | Generated Hindi carries an AI-assisted label and is never shown as a published translation | P1 | Label present on every generated Hindi segment |
 | **PRD-13** | Public launch waits for an age-eligibility decision and legal review | P4 | OD-01 and LR-02 closed with a dated record |
 
 ## Non-goals
 
-Diagnosis, therapy replacement, divine impersonation, autonomous decisions, addictive engagement, accounts, server history, astrology, social features, graph visualisation. Voice, journaling, native apps and notifications are deferred.
+Diagnosis, therapy replacement, claiming to be divine, autonomous decisions, addictive engagement, accounts, server history, astrology, social features, graph visualisation. Spoken audio, journaling, native apps and notifications are deferred.
 
 ## Claims we do not make
 

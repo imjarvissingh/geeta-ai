@@ -9,7 +9,7 @@ export interface SseParseCallbacks {
 }
 
 const KNOWN_EVENTS = new Set([
-  "status", "citations", "guidance", "support", "warning", "error", "done",
+  "status", "voice", "citations", "guidance", "support", "warning", "error", "done",
 ]);
 
 /**
