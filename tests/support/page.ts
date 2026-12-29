@@ -60,8 +60,9 @@ export class FakeElement {
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
 /** Loads the page script fresh. `fetch` answers its requests. */
-export async function openPage(fetchImpl: Fetch) {
+export async function openPage(fetchImpl: Fetch, opts: { widget?: boolean } = {}) {
   const byId = new Map<string, FakeElement>();
+  const body = new FakeElement("body");
   const byIdOrNew = (id: string) => {
     if (!byId.has(id)) byId.set(id, new FakeElement("div"));
     return byId.get(id)!;
@@ -75,7 +76,8 @@ export async function openPage(fetchImpl: Fetch) {
   const resets = { count: 0 };
   let ready = () => {};
   const document = {
-    getElementById: byIdOrNew,
+    body,
+    getElementById: (id: string) => (id === "turnstile-script" ? null : byIdOrNew(id)),
     createElement: (tag: string) => new FakeElement(tag),
     createTextNode: (text: string) => Object.assign(new FakeElement("#text"), { textContent: text }),
     querySelector: () => null,
@@ -89,7 +91,7 @@ export async function openPage(fetchImpl: Fetch) {
   vi.stubGlobal("window", {
     location: { hostname: "geeta.example" },
     addEventListener: () => {},
-    turnstile: { reset: () => resets.count++ },
+    turnstile: opts.widget === false ? undefined : { reset: () => resets.count++ },
   });
   vi.stubGlobal("navigator", { onLine: true, language: "en" });
   vi.stubGlobal("localStorage", {
@@ -109,7 +111,7 @@ export async function openPage(fetchImpl: Fetch) {
     byIdOrNew("chat-input").value = text;
     byIdOrNew("chat-form").fire("submit");
   };
-  return { $: byIdOrNew, tabs, storage, resets, ask, tell };
+  return { $: byIdOrNew, body, tabs, storage, resets, ask, tell };
 }
 
 /** Let everything that is ready to run, run. */

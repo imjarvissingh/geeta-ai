@@ -249,12 +249,14 @@ describe("Human check", () => {
     expect(page.$("chat-input").value).toBe("How do I stay calm?");
   });
 
-  it("names callbacks that the widget in index.html really calls", async () => {
-    await openPage(async () => new Response(null));
+  it("loads Cloudflare's script only after its callbacks exist, because it looks them up when it draws the widget", async () => {
+    const page = await openPage(async () => new Response(null), { widget: false });
     const html = readFileSync("web/index.html", "utf8");
+    expect(html).not.toContain("api.js");
     const names = [...html.matchAll(/data-[a-z-]*callback="(\w+)"/g)].map((m) => m[1]!);
     expect(names).toHaveLength(5);
     for (const n of names) expect(typeof (window as unknown as Record<string, unknown>)[n]).toBe("function");
+    expect(page.body.all("script")).toHaveLength(1);
   });
 });
 
