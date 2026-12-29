@@ -15,19 +15,24 @@
   "sha256": "0592c799329be346dbf7895299fd6174cb6e8110f118879680c1a51283397328"
  },
  {
-  "path": "web/assets/main-BM-U5NH5.js",
-  "size": 26251,
-  "sha256": "8f3162e4945a32d00f91592bb51d8bb2651b366aa4be862b4883054b3a6fd908"
+  "path": "web/_headers",
+  "size": 654,
+  "sha256": "a00cf11e55097d6f3846731ed9226bb7f88d7ba4d0683743e833540ace093120"
  },
  {
-  "path": "web/assets/styles-CEsz6YYc.css",
-  "size": 8114,
-  "sha256": "6ed4b02b5a30e728401950a766e1f82971cc39203b3c6acd487ec43c785e0d9b"
+  "path": "web/assets/main-C8_WypQP.js",
+  "size": 65816,
+  "sha256": "e082bfb6934acd9f182bacea2685e957848903a935865861a1d326d09a645334"
+ },
+ {
+  "path": "web/assets/styles-BD3_ms9x.css",
+  "size": 16238,
+  "sha256": "617f40758db5f870b22a1ce8c58880311710bc9824e079b1bebd80a5857ca23f"
  },
  {
   "path": "web/data/chapters.json",
-  "size": 1138570,
-  "sha256": "4221287d6a97b04b76f5ff5d14b13ad6b00695d46b57a77b931d9c44e5f636ea"
+  "size": 1138541,
+  "sha256": "6fb1f1464d830c836e286cf0b906df4219bbaaa3d567aee102c7d4c3e9bbfb97"
  },
  {
   "path": "web/data/hindi-meanings.json",
@@ -35,28 +40,93 @@
   "sha256": "1609cbce633a7edc4b8a3af47109646b3d12fd3855445b2e07a6a8677d051b1d"
  },
  {
+  "path": "web/fonts/jaini-latin.woff2.b64",
+  "size": 14200,
+  "sha256": "a0e23aaf8ce63a197ca6148eaa0301f5b7f11feb59a8035adbd6f29b8f97cbb2"
+ },
+ {
+  "path": "web/fonts/jaini-OFL.txt",
+  "size": 4382,
+  "sha256": "5f716b45b3d7c1e206a6a40da96208f151c1fcd33d7de578b88124d1ae341ec3"
+ },
+ {
+  "path": "web/fonts/jaini-page.woff2.b64",
+  "size": 6584,
+  "sha256": "274ec1f606c2d96d37e0e44d60faafe86cb593ba7faaf94faaa1d9d246b99027"
+ },
+ {
+  "path": "web/fonts/jaini-verse.woff2.b64",
+  "size": 50320,
+  "sha256": "d200ef93a34a4ddaeaa20b1806d733b42b164e5da86a5a70008603fffadf6405"
+ },
+ {
+  "path": "web/fonts/mukta-devanagari-400.woff2.b64",
+  "size": 127504,
+  "sha256": "58883f861c7792f915e49b25ed9b7cd222b651eaefbadc4c5b9b2989d1cad5ea"
+ },
+ {
+  "path": "web/fonts/mukta-devanagari-600.woff2.b64",
+  "size": 132040,
+  "sha256": "259a495d070201ae4e89633cc5706b61e04d6852e267b2adfd7efcc1104c537d"
+ },
+ {
+  "path": "web/fonts/mukta-latin-400.woff2.b64",
+  "size": 27944,
+  "sha256": "fa4ce782ebcaf98f3a016a06ceaa329d485b24b1b93a33432fad097414ed2b31"
+ },
+ {
+  "path": "web/fonts/mukta-latin-600.woff2.b64",
+  "size": 28828,
+  "sha256": "a5496f81841283355aa43f8062e6fc3754849b4affeb08b77ed9c8aed68f6b2f"
+ },
+ {
+  "path": "web/fonts/mukta-OFL.txt",
+  "size": 4367,
+  "sha256": "2ee5e8e47cd7d08f60bb9555f72b25912c9e81b13f5bc9a0551ddf943da6ca98"
+ },
+ {
+  "path": "web/fonts/tiro-OFL.txt",
+  "size": 4387,
+  "sha256": "2ed6051706542c5d6d96480318152b17900bb6d4dbadb11d7d5d6464d8b3e0dd"
+ },
+ {
+  "path": "web/fonts/tiro-verse.woff2.b64",
+  "size": 43824,
+  "sha256": "2a99da5169fbd87132a084890b47cca13fc08ee83515ddc39ef40ad6b3e4e2c4"
+ },
+ {
+  "path": "web/icon.svg",
+  "size": 266,
+  "sha256": "30af411d770ab6a4e47d159bb1b4ea2f2f11f806e98d9d3b67ced9a70e4384c0"
+ },
+ {
   "path": "web/index.html",
-  "size": 9568,
-  "sha256": "0df3c0e26b8e97746ec020730cc45ceeba012691d368472ef2e35d7701bc3eaf"
+  "size": 18523,
+  "sha256": "bd60acfce7dc1ac71238cb69190b8efd63b1b8751650c3532dd614b5b51761dc"
  },
  {
   "path": "web/manifest.webmanifest",
-  "size": 278,
-  "sha256": "1adba6a88567a864824cadd5f947d55fb309b9a96531c31f31c31676a3fef6bb"
+  "size": 377,
+  "sha256": "266cf85abda879864e8f7b135a3a4c6995eb0f5aa4f706976581d8c5cca6f6e3"
+ },
+ {
+  "path": "web/settle.js",
+  "size": 576,
+  "sha256": "4eda0fdac2fbff8e465fbd2195b6b035fdb6e69738e84d6b1e663be19fd9fce3"
  },
  {
   "path": "web/support.html",
-  "size": 4000,
-  "sha256": "3876b6466902d6aa9f04aee9b6cf5597b82f1b3976bf65214105577afc1fdb19"
+  "size": 3560,
+  "sha256": "31042acfbfadc7b814651a49e1951a2844a9b1035602adfa65a8f8dd50b04697"
  },
  {
   "path": "web/sw.js",
-  "size": 2657,
-  "sha256": "ffdafeae59c7b805499cf40488a144b846d39a3d560590a8b48f86f8d33c5b5b"
+  "size": 3403,
+  "sha256": "d018062b50a8325fbec28266354c1c2389dbcc27d4db7ecbcb486b358c6e5d99"
  },
  {
   "path": "worker.js",
-  "size": 244611,
-  "sha256": "1b49b6599a58f6619ba9dc44588e1567773acbad0d0a0799664139ac8cbd4bfb"
+  "size": 358055,
+  "sha256": "41f5bbbfb84c2946d875014198217407721809b46c7cc88d79afee5f40ede444"
  }
 ]
