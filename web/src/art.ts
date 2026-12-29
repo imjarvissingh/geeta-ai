@@ -67,12 +67,12 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     page: "https://www.clevelandart.org/art/1967.241",
   },
   flute: {
-    widths: [712, 1157, 1735, 2097],
-    tall: 2533 / 2097,
-    scene: [0.157, 0.832],
-    krishna: [0.403, 0.124, 0.665, 0.726],
-    whole: { wide: 0.303, high: 0.66, x: 0.535, y: 0.425 },
-    near: { wide: 0.303, high: 0.65, x: 0.535, y: 0.425 },
+    widths: [704, 1144, 1716, 2074],
+    tall: 2533 / 2074,
+    scene: [0.159, 0.841],
+    krishna: [0.407, 0.124, 0.673, 0.726],
+    whole: { wide: 0.307, high: 0.66, x: 0.541, y: 0.425 },
+    near: { wide: 0.307, high: 0.65, x: 0.541, y: 0.425 },
     edge: "#d34941",
     wall: "#f1a404",
     alt: {
@@ -153,12 +153,15 @@ export function paintingFor(step: number, kept: PaintingName | "auto"): Painting
  */
 export function place(name: PaintingName, near: boolean, frameWidth: number, frameHeight: number): { width: number; left: number; top: number } {
   const p = PAINTINGS[name];
-  const hold = near ? p.near : p.whole;
   const [start, end] = p.scene;
+  const widest = (h: Hold) => Math.min(frameWidth / h.wide, frameHeight / h.high / p.tall);
+  // In a low frame the wider view would leave bars at the sides, so it moves in, though never past the closer view.
+  const low = !near && widest(p.whole) < frameWidth;
+  const hold = near || low ? p.near : p.whole;
   const fill = near ? Infinity : Math.max(frameWidth / (end - start), frameHeight / p.tall);
   // On a computer the painting is large already, so it comes closer by less.
   const limit = near && frameWidth > 600 ? (frameWidth * 1.7) / (end - start) : Infinity;
-  const width = Math.min(fill, limit, frameWidth / hold.wide, frameHeight / hold.high / p.tall);
+  const width = Math.min(fill, limit, low ? frameWidth : Infinity, widest(hold));
   const height = width * p.tall;
   const held = frameWidth / 2 - hold.x * width;
   const between = (at: number, a: number, b: number) => Math.min(b, Math.max(a, at));

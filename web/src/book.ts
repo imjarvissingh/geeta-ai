@@ -1,6 +1,6 @@
 // Geeta AI — reading the Gita: chapters, one verse at a time, topics and search.
 import type { ConceptNode, VerseBundle } from "../../src/shared/types.js";
-import { CHAPTERS, DAILY_REFS } from "./copy.js";
+import { CHAPTERS, DAILY_REFS, TOPICS } from "./copy.js";
 import { add, button, el, reading, t, tag } from "./dom.js";
 import { renderVerse } from "./verse.js";
 
@@ -15,6 +15,7 @@ export interface BookActions {
 const chapters = new Map<number, Promise<VerseBundle[]>>();
 let wholeBook: Promise<VerseBundle[]> | null = null;
 let topics: Promise<ConceptNode[]> | null = null;
+const topicName = (c: ConceptNode) => TOPICS[c.id]?.[reading.lang] ?? ((reading.lang === "hi" && c.label_hi) || c.label_en);
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -79,7 +80,7 @@ export async function showToday(home: HTMLElement, act: BookActions, step = 0): 
     const more = el("div", "links");
     add(
       more,
-      button("btn btn-main", t("makeCard"), () => act.card(ref)),
+      button("btn", t("makeCard"), () => act.card(ref)),
       button("btn", t("another"), () => void showToday(home, act, 1).then(() => window.scrollTo(0, 0)))
     );
     page.appendChild(more);
@@ -150,9 +151,7 @@ export function showContents(home: HTMLElement, act: BookActions): void {
     .then((all) =>
       all.forEach((c, i) => {
         if (c.verses.length === 0) return;
-        const words = el("span", "", (reading.lang === "hi" && c.label_hi) || c.label_en);
-        words.lang = reading.lang === "hi" && c.label_hi ? "hi" : "en";
-        list.appendChild(row([words], () => act.go(`topic-${i}`)));
+        list.appendChild(row([el("span", "", topicName(c))], () => act.go(`topic-${i}`)));
       })
     )
     // Topics are an extra way in. Without them the chapters still work, so the heading just goes.
@@ -191,7 +190,7 @@ export async function showTopic(home: HTMLElement, index: number, act: BookActio
     const verses = await Promise.all(topic.verses.map((v) => verseByRef(v.ref)));
     if (mine !== opened) return;
     home.textContent = "";
-    const title = el("h2", "section-title", (reading.lang === "hi" && topic.label_hi) || topic.label_en);
+    const title = el("h2", "section-title", topicName(topic));
     home.appendChild(title);
     for (const b of verses) home.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
   } catch {

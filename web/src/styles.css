@@ -266,5 +266,6 @@ details > * + * + * { margin-top: .6rem; }
 .support-page h1 span { display: block; }
 .support-page h1 span + span { font-size: 1.3rem; }
 .support-page > p { margin-top: .8rem; }
+.support-page > h1 ~ p:not(.calls ~ p) { margin-top: .2rem; }
 .support-page .calls { margin-block: 1.2rem; }
 .support-page .source { font-size: .84rem; color: var(--soft); padding-bottom: .5rem; }

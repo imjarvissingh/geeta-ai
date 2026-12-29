@@ -25,44 +25,44 @@
   "sha256": "6a61af76b2513e5ba57d1da9925f2926bc11da328a5e71d24a71dad90570856a"
  },
  {
-  "path": "web/art/flute-1157.avif.b64",
-  "size": 129304,
-  "sha256": "4b6c6821c3067ad5d74bfca8e7b31178ed727653eae56f5b4e7b408558c8dc7d"
+  "path": "web/art/flute-1144.avif.b64",
+  "size": 127380,
+  "sha256": "37150009285ae56174db3656037ff8160f334968d3533140d4c90a96c8c3a1cb"
  },
  {
-  "path": "web/art/flute-1157.webp.b64",
-  "size": 123076,
-  "sha256": "36f8944cfd8c5bd4a5c4654a8a4a2dfa535a6a2cf36f7f8b45cd2eab66736e15"
+  "path": "web/art/flute-1144.webp.b64",
+  "size": 123552,
+  "sha256": "6e0c9faade143cd5fe7eaca011f0ebd743569717345761652a96352953faf748"
  },
  {
-  "path": "web/art/flute-1735.avif.b64",
-  "size": 292532,
-  "sha256": "c3c408ec3fd4f9ed381ea63837a67e1c402738b8536fc96eab5125a4f6b09ec5"
+  "path": "web/art/flute-1716.avif.b64",
+  "size": 290236,
+  "sha256": "da1e5b11814c3c5f31e14e988548f3f033a077d22eb4954d15ddf765d72ae83d"
  },
  {
-  "path": "web/art/flute-1735.webp.b64",
-  "size": 279456,
-  "sha256": "26828013cc451bc5eb129ebb26104c23f7a2e08c2bac82d43de9e4f5dd0a5ced"
+  "path": "web/art/flute-1716.webp.b64",
+  "size": 276776,
+  "sha256": "0b7f05259d43e4523b341f623bf4d1bb44bbf5413de11ca45913e5bb584bb29f"
  },
  {
-  "path": "web/art/flute-2097.avif.b64",
-  "size": 450788,
-  "sha256": "bb8a4dea76c9889e911b6094d7efd8d8d280d9951a9ae88645d6a95317e3c5d3"
+  "path": "web/art/flute-2074.avif.b64",
+  "size": 446808,
+  "sha256": "a0f9f80f74a52e500ae1ff55a3e6f03c7ddfc3f60ab76b3d4339b95d55b8a19a"
  },
  {
-  "path": "web/art/flute-2097.webp.b64",
-  "size": 445232,
-  "sha256": "6383fff0da592a05c4c34cd3fad9368b219b0d0923617914c6acd41c7af7225b"
+  "path": "web/art/flute-2074.webp.b64",
+  "size": 443560,
+  "sha256": "4138c6d273a5425f58357719fcfaa397a0b791878cd079a35d61b9fae409f96e"
  },
  {
-  "path": "web/art/flute-712.avif.b64",
-  "size": 53672,
-  "sha256": "8dc80a56c3b4fccc998c51b7e042e079d205dad165420d403e4141e6f9f340ba"
+  "path": "web/art/flute-704.avif.b64",
+  "size": 53092,
+  "sha256": "13c53b4a5baf4efbb7c1c6930118e4434efd01daf960da8f51f506c457ef2b51"
  },
  {
-  "path": "web/art/flute-712.webp.b64",
-  "size": 50872,
-  "sha256": "b0c0b685157675a80d1bc5bb3af93ac170ab0a59c02f8aed23fe5c084f9200bc"
+  "path": "web/art/flute-704.webp.b64",
+  "size": 50392,
+  "sha256": "f6a1a5ec3ff425667193ddeddfa05a2f404e378631b25b425f22671f2f19df97"
  },
  {
   "path": "web/art/mountain-1300.avif.b64",
@@ -185,14 +185,14 @@
   "sha256": "e0cdb2127470e563d0fad42d8014a9e7e882eaf926caee6ab2694e5b24fd94f7"
  },
  {
-  "path": "web/assets/main-Dw3brrpZ.js",
-  "size": 77887,
-  "sha256": "18624042eee762c88fa35b24be91665cbe91ac65dc624c35993e926c23bcc836"
+  "path": "web/assets/main-DVUkUP_d.js",
+  "size": 79322,
+  "sha256": "0d549e0bf20ad917f87eb44d35aec46584d9e780d8e713ddc60c17b191d5a738"
  },
  {
-  "path": "web/assets/styles-Dpx9HoKz.css",
-  "size": 12064,
-  "sha256": "7d4f43880164e51e801da8c4ae3fcf4185ced9b4d92eb227f7f53de4705dbb4c"
+  "path": "web/assets/styles-DeI7VaYC.css",
+  "size": 12114,
+  "sha256": "bdec30271a806b6aed3e1980d4ddd87f1c07b0d4e0e1c4f31e6712b0b6d701de"
  },
  {
   "path": "web/data/chapters.json",
@@ -257,7 +257,7 @@
  {
   "path": "web/index.html",
   "size": 7108,
-  "sha256": "0b91ad98115766f817eb41aa911e1b3053ce587257c2c4e50b9384042cf39dce"
+  "sha256": "c741ab569dd8fadc01cee0bfe12e78750b7216b95792f4ceabd4c5034a109684"
  },
  {
   "path": "web/manifest.webmanifest",
@@ -272,7 +272,7 @@
  {
   "path": "web/support.html",
   "size": 3610,
-  "sha256": "0f06216d58f2dfb27ac5c95216ee74b95e34a4b44cafaba461ce59534ec28d77"
+  "sha256": "e20ba32c0fe2baedbf7e2dfac574129ac5d4196c654a5a81ed95c5c5e5c0bd69"
  },
  {
   "path": "web/sw.js",
