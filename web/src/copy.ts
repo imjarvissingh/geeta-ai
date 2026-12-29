@@ -1,0 +1,295 @@
+// Geeta AI — every word the page itself says, in the three languages it speaks (UXR-07).
+// Verses, translations and helpline facts are data and live elsewhere. AI text never comes from here.
+import type { LangCode } from "../../src/shared/types.js";
+
+type Words = Record<LangCode, string>;
+
+export const COPY = {
+  // Shell
+  help: { en: "Get help", hi: "मदद", hinglish: "Madad" },
+  navAsk: { en: "Ask", hi: "पूछें", hinglish: "Poochein" },
+  navToday: { en: "Today", hi: "आज", hinglish: "Aaj" },
+  navRead: { en: "Read", hi: "पढ़ें", hinglish: "Padhein" },
+  navMore: { en: "More", hi: "और", hinglish: "Aur" },
+  back: { en: "Back", hi: "वापस", hinglish: "Wapas" },
+  offline: {
+    en: "You are offline. You can still read the Gita and see the helplines. Asking needs the internet.",
+    hi: "इंटरनेट नहीं है। आप गीता पढ़ सकते हैं और मदद के नंबर देख सकते हैं। पूछने के लिए इंटरनेट चाहिए।",
+    hinglish: "Internet nahi hai. Aap Gita padh sakte hain aur madad ke number dekh sakte hain. Poochne ke liye internet chahiye.",
+  },
+
+  // Ask
+  askTitle: { en: "What’s on your mind?", hi: "मन में क्या है?", hinglish: "Mann me kya hai?" },
+  askSub: {
+    en: "Tell Krishna, in your own words.",
+    hi: "कृष्ण से कहिए, अपने शब्दों में।",
+    hinglish: "Krishna se kahiye, apne shabdon me.",
+  },
+  askSubPlain: {
+    en: "Ask in your own words.",
+    hi: "अपने शब्दों में पूछिए।",
+    hinglish: "Apne shabdon me poochiye.",
+  },
+  askField: { en: "Your question", hi: "आपका सवाल", hinglish: "Aapka sawaal" },
+  askHint: { en: "Write here", hi: "यहाँ लिखिए", hinglish: "Yahan likhiye" },
+  send: { en: "Ask Krishna", hi: "कृष्ण से पूछिए", hinglish: "Krishna se poochiye" },
+  sendPlain: { en: "Ask", hi: "पूछिए", hinglish: "Poochiye" },
+  sending: { en: "Asking…", hi: "पूछ रहे हैं…", hinglish: "Pooch rahe hain…" },
+  aiLine: {
+    en: "An AI writes the answers from the Gita. It is not Krishna himself.",
+    hi: "जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं।",
+    hinglish: "Jawab AI likhta hai, Gita ke aadhar par. Ye swayam Shri Krishna nahi hain.",
+  },
+  noFear: {
+    en: "You can’t break anything here. No sign-in, no payment.",
+    hi: "यहाँ कुछ बिगड़ेगा नहीं। न लॉगिन, न पैसे।",
+    hinglish: "Yahan kuch bigdega nahi. Na login, na paise.",
+  },
+  orPick: { en: "Or tap one of these", hi: "या इनमें से एक दबाइए", hinglish: "Ya inme se ek dabaiye" },
+  pick1: { en: "I get angry over small things", hi: "छोटी-छोटी बात पर गुस्सा आ जाता है", hinglish: "Chhoti chhoti baat par gussa aa jata hai" },
+  pick2: { en: "I keep worrying about results", hi: "नतीजे की चिंता लगी रहती है", hinglish: "Result ki tension lagi rehti hai" },
+  pick3: { en: "I can’t decide what to do", hi: "समझ नहीं आता, क्या करूँ", hinglish: "Samajh nahi aata, kya karun" },
+  pick4: { en: "My mind won’t settle", hi: "मन एक जगह टिकता नहीं", hinglish: "Mann ek jagah tikta nahi" },
+  lastAnswer: { en: "See your last answer", hi: "पिछला जवाब देखिए", hinglish: "Pichhla jawab dekhiye" },
+  askMore: { en: "Ask something more", hi: "कुछ और पूछिए", hinglish: "Kuch aur poochiye" },
+  startOver: { en: "Start again", hi: "नए सिरे से शुरू करें", hinglish: "Naye sire se shuru karein" },
+  youAsked: { en: "You asked", hi: "आपने पूछा", hinglish: "Aapne poocha" },
+  empty: {
+    en: "Write a few words first, then tap the blue button.",
+    hi: "पहले दो-चार शब्द लिखिए, फिर नीला बटन दबाइए।",
+    hinglish: "Pehle do-chaar shabd likhiye, phir neela button dabaiye.",
+  },
+  tooLong: {
+    en: "That is too long. Please keep it under 1,500 letters.",
+    hi: "यह बहुत लंबा है। कृपया 1,500 अक्षरों से कम में लिखिए।",
+    hinglish: "Ye bahut lamba hai. Please 1,500 letters se kam me likhiye.",
+  },
+  lettersLeft: { en: "letters left", hi: "अक्षर बचे हैं", hinglish: "letters bache hain" },
+
+  // Waiting
+  searching: { en: "Looking in the Gita…", hi: "गीता में खोज रहे हैं…", hinglish: "Gita me khoj rahe hain…" },
+  reflecting: { en: "Writing the answer…", hi: "जवाब लिखा जा रहा है…", hinglish: "Jawab likha ja raha hai…" },
+  checking: { en: "Checking it against the verse…", hi: "श्लोक से मिलाकर देख रहे हैं…", hinglish: "Shlok se milakar dekh rahe hain…" },
+
+  // Answer
+  guide: { en: "Yellow is the Gita. White is the AI.", hi: "पीला पन्ना गीता है। सफ़ेद पन्ना AI है।", hinglish: "Peela panna Gita hai. Safed panna AI hai." },
+  aiExplains: { en: "Written by AI", hi: "AI का लिखा हुआ", hinglish: "AI ka likha hua" },
+  makeCard: { en: "Make a card to share", hi: "भेजने के लिए कार्ड बनाइए", hinglish: "Bhejne ke liye card banaiye" },
+  helped: { en: "Did this help?", hi: "क्या इससे मदद मिली?", hinglish: "Kya isse madad mili?" },
+  yes: { en: "Yes", hi: "हाँ", hinglish: "Haan" },
+  no: { en: "Not really", hi: "ख़ास नहीं", hinglish: "Khaas nahi" },
+  thanks: { en: "Thank you. Only your yes or no was sent.", hi: "धन्यवाद। सिर्फ़ आपका हाँ या ना भेजा गया।", hinglish: "Dhanyavaad. Sirf aapka haan ya na bheja gaya." },
+  feedbackFailed: { en: "That could not be sent. Nothing is wrong on your side.", hi: "यह भेजा नहीं जा सका। आपकी कोई ग़लती नहीं है।", hinglish: "Ye bheja nahi ja saka. Aapki koi galti nahi hai." },
+  cardsOnly: {
+    en: "The AI could not write an answer this time. The verse above is from the Gita.",
+    hi: "इस बार AI जवाब नहीं लिख सका। ऊपर का श्लोक गीता का है।",
+    hinglish: "Is baar AI jawab nahi likh saka. Upar ka shlok Gita ka hai.",
+  },
+
+  // Verse leaf
+  krishnaSays: { en: "Krishna’s words to Arjuna", hi: "अर्जुन से श्रीकृष्ण के वचन", hinglish: "Arjun se Shri Krishna ke vachan" },
+  krishnaQuotes: {
+    en: "Krishna is repeating what others say here. This is not his own advice.",
+    hi: "यहाँ श्रीकृष्ण दूसरों की कही बात दोहरा रहे हैं। यह उनकी अपनी सीख नहीं है।",
+    hinglish: "Yahan Shri Krishna doosron ki kahi baat dohra rahe hain. Ye unki apni seekh nahi hai.",
+  },
+  spokenBy: { en: "Spoken by", hi: "वक्ता:", hinglish: "Vakta:" },
+  gita: { en: "Gita", hi: "गीता", hinglish: "Gita" },
+  englishBy: { en: "English by", hi: "अंग्रेज़ी अनुवाद:", hinglish: "English anuvaad:" },
+  seeEnglish: { en: "English translation", hi: "अंग्रेज़ी अनुवाद", hinglish: "English anuvaad" },
+  seeHindi: { en: "Hindi meaning", hi: "हिन्दी अर्थ", hinglish: "Hindi arth" },
+  numbering: { en: "About the number", hi: "श्लोक संख्या के बारे में", hinglish: "Shlok number ke baare me" },
+  commentary: { en: "What teachers have said", hi: "आचार्यों ने क्या कहा", hinglish: "Aacharyon ne kya kaha" },
+
+  // Today
+  todayTitle: { en: "Today’s verse", hi: "आज का श्लोक", hinglish: "Aaj ka shlok" },
+  another: { en: "Show another verse", hi: "दूसरा श्लोक दिखाइए", hinglish: "Doosra shlok dikhaiye" },
+  askAbout: { en: "Ask about this verse", hi: "इस श्लोक के बारे में पूछिए", hinglish: "Is shlok ke baare me poochiye" },
+  askAboutText: { en: "What does verse {ref} mean for daily life?", hi: "श्लोक {ref} का रोज़ के जीवन में क्या अर्थ है?", hinglish: "Shlok {ref} ka roz ki zindagi me kya matlab hai?" },
+
+  // Card
+  cardTitle: { en: "Your card", hi: "आपका कार्ड", hinglish: "Aapka card" },
+  cardColour: { en: "Pick a colour", hi: "रंग चुनिए", hinglish: "Rang chuniye" },
+  haldi: { en: "Yellow", hi: "पीला", hinglish: "Peela" },
+  neel: { en: "Blue", hi: "नीला", hinglish: "Neela" },
+  laal: { en: "Red", hi: "लाल", hinglish: "Laal" },
+  share: { en: "Send this card", hi: "कार्ड भेजिए", hinglish: "Card bhejiye" },
+  save: { en: "Save to phone", hi: "फ़ोन में रखिए", hinglish: "Phone me save kijiye" },
+  holdToSave: { en: "Press and hold the card to save it.", hi: "कार्ड को दबाकर रखिए, फिर उसे सेव कीजिए।", hinglish: "Card ko dabakar rakhiye, phir use save kijiye." },
+  cardOnlyGita: {
+    en: "Cards carry only the Gita’s own verse, never the AI’s words.",
+    hi: "कार्ड पर सिर्फ़ गीता का श्लोक आता है, AI के शब्द कभी नहीं।",
+    hinglish: "Card par sirf Gita ka shlok aata hai, AI ke shabd kabhi nahi.",
+  },
+  drawing: { en: "Making your card…", hi: "कार्ड बन रहा है…", hinglish: "Card ban raha hai…" },
+
+  // Read
+  readTitle: { en: "Read the Gita", hi: "गीता पढ़ें", hinglish: "Gita padhein" },
+  readSub: { en: "18 chapters. Tap one to open it.", hi: "18 अध्याय। खोलने के लिए एक दबाइए।", hinglish: "18 adhyay. Kholne ke liye ek dabaiye." },
+  find: { en: "Find a word", hi: "कोई शब्द खोजिए", hinglish: "Koi shabd khojiye" },
+  findHint: { en: "anger, peace, 2.47", hi: "शान्ति, कर्म, 2.47", hinglish: "anger, peace, 2.47" },
+  findNote: {
+    en: "Searches the Sanskrit and the English.",
+    hi: "खोज अभी संस्कृत और अंग्रेज़ी में होती है, हिन्दी अर्थ में नहीं।",
+    hinglish: "Khoj abhi Sanskrit aur English me hoti hai.",
+  },
+  findGo: { en: "Find", hi: "खोजिए", hinglish: "Khojiye" },
+  finding: { en: "Looking…", hi: "खोज रहे हैं…", hinglish: "Khoj rahe hain…" },
+  found: { en: "verses found", hi: "श्लोक मिले", hinglish: "shlok mile" },
+  notFound: { en: "No verse has that word. Try another one.", hi: "यह शब्द किसी श्लोक में नहीं मिला। दूसरा शब्द लिखकर देखिए।", hinglish: "Ye shabd kisi shlok me nahi mila. Doosra shabd likhkar dekhiye." },
+  topics: { en: "By topic", hi: "विषय के अनुसार", hinglish: "Vishay ke hisaab se" },
+  chapter: { en: "Chapter", hi: "अध्याय", hinglish: "Adhyay" },
+  verse: { en: "Verse", hi: "श्लोक", hinglish: "Shlok" },
+  verses: { en: "verses", hi: "श्लोक", hinglish: "shlok" },
+  of: { en: "of", hi: "/", hinglish: "/" },
+  goTo: { en: "Go to verse", hi: "श्लोक चुनिए", hinglish: "Shlok chuniye" },
+  prev: { en: "Previous", hi: "पिछला", hinglish: "Pichhla" },
+  next: { en: "Next", hi: "अगला", hinglish: "Agla" },
+  loading: { en: "Opening…", hi: "खुल रहा है…", hinglish: "Khul raha hai…" },
+  loadFailed: { en: "This could not open. Check the internet, then tap again.", hi: "यह खुल नहीं सका। इंटरनेट देखिए, फिर दोबारा दबाइए।", hinglish: "Ye khul nahi saka. Internet dekhiye, phir dobara dabaiye." },
+  tryAgain: { en: "Try again", hi: "दोबारा कोशिश करें", hinglish: "Dobara koshish karein" },
+
+  // More
+  moreTitle: { en: "Settings and facts", hi: "सेटिंग और जानकारी", hinglish: "Setting aur jaankari" },
+  language: { en: "Language", hi: "भाषा", hinglish: "Bhasha" },
+  matchMe: { en: "Answer in the language I write in", hi: "मैं जिस भाषा में लिखूँ, उसी में जवाब दें", hinglish: "Jis bhasha me likhun, usi me jawab dein" },
+  textSize: { en: "Text size", hi: "अक्षर कितने बड़े", hinglish: "Akshar kitne bade" },
+  sizeM: { en: "Normal", hi: "सामान्य", hinglish: "Normal" },
+  sizeL: { en: "Big", hi: "बड़े", hinglish: "Bade" },
+  sizeXl: { en: "Very big", hi: "बहुत बड़े", hinglish: "Bahut bade" },
+  look: { en: "Screen", hi: "स्क्रीन", hinglish: "Screen" },
+  lookAuto: { en: "Same as phone", hi: "फ़ोन जैसी", hinglish: "Phone jaisi" },
+  lookLight: { en: "Light", hi: "उजली", hinglish: "Ujli" },
+  lookDark: { en: "Dark", hi: "गहरी", hinglish: "Gehri" },
+  who: { en: "Who answers", hi: "जवाब कौन दे", hinglish: "Jawab kaun de" },
+  whoKrishna: { en: "Krishna’s voice, written by AI", hi: "कृष्ण की आवाज़, AI की लिखी", hinglish: "Krishna ki awaaz, AI ki likhi" },
+  whoPlain: { en: "A plain AI guide", hi: "सीधा AI गाइड", hinglish: "Seedha AI guide" },
+  whoNote: {
+    en: "The voice steps aside for decisions about health, money, and leaving or staying, and when someone may be in danger.",
+    hi: "सेहत, पैसे, या किसी रिश्ते में रहने-छोड़ने के फ़ैसलों पर, और जब कोई ख़तरे में हो, तब यह आवाज़ हट जाती है।",
+    hinglish: "Sehat, paise, ya rishte me rehne-chhodne ke faislon par, aur jab koi khatre me ho, tab ye awaaz hat jaati hai.",
+  },
+  keep: { en: "Keep my chat on this phone", hi: "मेरी बातचीत इस फ़ोन में रखें", hinglish: "Meri baatcheet is phone me rakhein" },
+  keepNote: {
+    en: "Off unless you turn it on. Anyone who uses this phone could read it.",
+    hi: "जब तक आप चालू न करें, यह बंद है। इस फ़ोन को चलाने वाला कोई भी इसे पढ़ सकता है।",
+    hinglish: "Jab tak aap chalu na karein, ye band hai. Is phone ko chalane wala koi bhi ise padh sakta hai.",
+  },
+  clear: { en: "Erase my chat", hi: "मेरी बातचीत मिटाइए", hinglish: "Meri baatcheet mitaiye" },
+  cleared: {
+    en: "Done. The chat, anything kept on this phone and the session are erased.",
+    hi: "हो गया। बातचीत, इस फ़ोन में रखी बातें और यह सत्र मिटा दिए गए।",
+    hinglish: "Ho gaya. Baatcheet, is phone me rakhi baatein aur ye session mita diye gaye.",
+  },
+  privacy: { en: "Your privacy", hi: "आपकी निजता", hinglish: "Aapki privacy" },
+  privacy1: {
+    en: "No sign-in. We don’t store your chat on our servers.",
+    hi: "लॉगिन नहीं। आपकी बातचीत हमारे सर्वर पर नहीं रखी जाती।",
+    hinglish: "Login nahi. Aapki baatcheet hamare server par nahi rakhi jaati.",
+  },
+  privacy2: {
+    en: "To answer, your message passes through Cloudflare, which runs this app and the AI. Like any website, it sees standard connection details.",
+    hi: "जवाब देने के लिए आपका संदेश Cloudflare से गुज़रता है, जो यह ऐप और AI चलाता है। हर वेबसाइट की तरह उसे कनेक्शन की सामान्य जानकारी दिखती है।",
+    hinglish: "Jawab dene ke liye aapka message Cloudflare se guzarta hai, jo ye app aur AI chalata hai. Har website ki tarah use connection ki aam jaankari dikhti hai.",
+  },
+  privacy3: {
+    en: "We keep daily totals, like how many questions were asked and how often helplines were shown, and error codes. Never what you typed or who you are.",
+    hi: "हम रोज़ की गिनती रखते हैं, जैसे कितने सवाल पूछे गए और कितनी बार मदद के नंबर दिखाए गए, और गड़बड़ी के कोड। आपने क्या लिखा या आप कौन हैं, यह कभी नहीं।",
+    hinglish: "Hum roz ki ginti rakhte hain, jaise kitne sawaal pooche gaye aur kitni baar madad ke number dikhaye gaye, aur error code. Aapne kya likha ya aap kaun hain, ye kabhi nahi.",
+  },
+  privacy4: {
+    en: "Please don’t write phone numbers, medical records or other people’s details.",
+    hi: "कृपया फ़ोन नंबर, इलाज के काग़ज़ या दूसरों की निजी बातें न लिखें।",
+    hinglish: "Please phone number, medical records ya doosron ki niji baatein na likhein.",
+  },
+  about: { en: "What this is", hi: "यह क्या है", hinglish: "Ye kya hai" },
+  about1: {
+    en: "Geeta AI is a computer program, not Lord Krishna, a guru, a doctor or an emergency service. Nobody watches the chats.",
+    hi: "Geeta AI एक कंप्यूटर प्रोग्राम है। यह श्रीकृष्ण, गुरु, डॉक्टर या आपातकालीन सेवा नहीं है। बातचीत को कोई देख नहीं रहा होता।",
+    hinglish: "Geeta AI ek computer program hai. Ye Shri Krishna, guru, doctor ya emergency service nahi hai. Baatcheet ko koi dekh nahi raha hota.",
+  },
+  about2: {
+    en: "Verses come from a published book, never from the AI. A Gita scholar has not yet checked this app.",
+    hi: "श्लोक छपी हुई किताब से आते हैं, AI से कभी नहीं। गीता के किसी विद्वान ने अभी इस ऐप की जाँच नहीं की है।",
+    hinglish: "Shlok chhapi hui kitaab se aate hain, AI se kabhi nahi. Gita ke kisi vidvaan ne abhi is app ki jaanch nahi ki hai.",
+  },
+  credits: { en: "Thanks to", hi: "आभार", hinglish: "Aabhaar" },
+  creditEnglish: {
+    en: "English and Sanskrit: Annie Besant, The Bhagavad-Gita, 4th edition, 1922. Public domain.",
+    hi: "अंग्रेज़ी और संस्कृत: एनी बेसेंट, The Bhagavad-Gita, चौथा संस्करण, 1922। कॉपीराइट से मुक्त।",
+    hinglish: "English aur Sanskrit: Annie Besant, The Bhagavad-Gita, 4th edition, 1922. Public domain.",
+  },
+  creditHindi: {
+    en: "Hindi meanings: readgita.com, by Ankita Sharma, under CC BY 4.0. A Gita scholar has not yet checked them for this app.",
+    hi: "हिन्दी अर्थ: readgita.com, अंकिता शर्मा, CC BY 4.0। इस ऐप के लिए गीता के किसी विद्वान ने अभी इनकी जाँच नहीं की है।",
+    hinglish: "Hindi arth: readgita.com, Ankita Sharma, CC BY 4.0. Is app ke liye Gita ke kisi vidvaan ne abhi inki jaanch nahi ki hai.",
+  },
+  creditType: {
+    en: "Lettering: Jaini, drawn by Ek Type from a Kalpasutra manuscript of 1503. Reading type: Mukta by Ek Type and Tiro Devanagari Sanskrit by Tiro Typeworks. Open Font Licence.",
+    hi: "अक्षर: Jaini, जिसे Ek Type ने 1503 की कल्पसूत्र पांडुलिपि देखकर बनाया। पढ़ने के अक्षर: Ek Type का Mukta और Tiro Typeworks का Tiro Devanagari Sanskrit। Open Font Licence।",
+    hinglish: "Akshar: Jaini, jise Ek Type ne 1503 ki Kalpasutra pandulipi dekhkar banaya. Padhne ke akshar: Ek Type ka Mukta aur Tiro Typeworks ka Tiro Devanagari Sanskrit. Open Font Licence.",
+  },
+
+  // Support
+  supportHeading: { en: "People you can call now", hi: "अभी इन्हें फ़ोन कर सकते हैं", hinglish: "Abhi inhe phone kar sakte hain" },
+  supportSoft: { en: "If you want to talk to someone", hi: "अगर किसी से बात करनी हो", hinglish: "Agar kisi se baat karni ho" },
+  notChecked: { en: "Your message was not checked", hi: "आपका संदेश जाँचा नहीं जा सका", hinglish: "Aapka message check nahi ho saka" },
+  whoIsThis: { en: "Who is answering you", hi: "जवाब कौन दे रहा है", hinglish: "Jawab kaun de raha hai" },
+  call: { en: "Call", hi: "फ़ोन करें", hinglish: "Call karein" },
+  telemanas: { en: "Tele-MANAS: someone to talk to, day and night, free (India)", hi: "टेली-मानस: मन की बात कहने के लिए, दिन-रात, मुफ़्त (भारत)", hinglish: "Tele-MANAS: mann ki baat kehne ke liye, din-raat, free (India)" },
+  erss: { en: "Police, ambulance, fire (India)", hi: "पुलिस, एम्बुलेंस, दमकल (भारत)", hinglish: "Police, ambulance, fire (India)" },
+  child: { en: "Child Helpline, for anyone under 18 (India)", hi: "चाइल्ड हेल्पलाइन, 18 से कम उम्र के लिए (भारत)", hinglish: "Child Helpline, 18 se kam umar ke liye (India)" },
+  outside: { en: "Outside India, call your local emergency number.", hi: "भारत से बाहर हों, तो वहाँ के आपातकालीन नंबर पर फ़ोन करें।", hinglish: "India ke bahar hon, to wahan ke emergency number par call karein." },
+
+  // Trouble
+  errBusy: { en: "Many people are asking right now. Your words are still here. Try again in a few seconds.", hi: "अभी बहुत लोग पूछ रहे हैं। आपका लिखा हुआ यहीं है। कुछ सेकंड बाद फिर दबाइए।", hinglish: "Abhi bahut log pooch rahe hain. Aapka likha hua yahin hai. Kuch second baad phir dabaiye." },
+  errBudget: { en: "Today’s free answers are used up. They start again at 5:30 in the morning, India time. You can still read the Gita.", hi: "आज के मुफ़्त जवाब पूरे हो गए। भारत में सुबह 5:30 बजे फिर शुरू होंगे। तब तक आप गीता पढ़ सकते हैं।", hinglish: "Aaj ke free jawab poore ho gaye. India me subah 5:30 baje phir shuru honge. Tab tak aap Gita padh sakte hain." },
+  errRate: { en: "That was a lot of questions quickly. Wait a minute, then ask again.", hi: "बहुत जल्दी-जल्दी सवाल आ गए। एक मिनट रुकिए, फिर पूछिए।", hinglish: "Bahut jaldi jaldi sawaal aa gaye. Ek minute rukiye, phir poochiye." },
+  errVerify: { en: "Wait for the small check below to show a tick, then tap the blue button again. Your words are still here.", hi: "नीचे की छोटी जाँच में सही का निशान आने दीजिए, फिर नीला बटन दबाइए। आपका लिखा हुआ यहीं है।", hinglish: "Neeche ki chhoti jaanch me sahi ka nishaan aane dijiye, phir neela button dabaiye. Aapka likha hua yahin hai." },
+  errNet: { en: "The answer did not reach your phone. Check the internet and try again. Your words are still here.", hi: "जवाब आपके फ़ोन तक नहीं पहुँचा। इंटरनेट देखकर फिर कोशिश कीजिए। आपका लिखा हुआ यहीं है।", hinglish: "Jawab aapke phone tak nahi pahuncha. Internet dekhkar phir koshish kijiye. Aapka likha hua yahin hai." },
+  errOther: { en: "Something went wrong on our side, not yours. Please try again.", hi: "गड़बड़ी हमारी तरफ़ हुई है, आपकी तरफ़ नहीं। कृपया फिर कोशिश कीजिए।", hinglish: "Gadbadi hamari taraf hui hai, aapki taraf nahi. Please phir koshish kijiye." },
+  botCheck: { en: "A quick check that you are a person", hi: "एक छोटी जाँच कि आप इंसान हैं", hinglish: "Ek chhoti jaanch ki aap insaan hain" },
+} satisfies Record<string, Words>;
+
+export type CopyKey = keyof typeof COPY;
+
+export function say(key: CopyKey, lang: LangCode): string {
+  return COPY[key][lang];
+}
+
+/** The speakers of the Gita, as each language writes them. */
+export const SPEAKERS: Record<string, Words> = {
+  Krishna: { en: "Krishna", hi: "श्रीकृष्ण", hinglish: "Shri Krishna" },
+  Arjuna: { en: "Arjuna", hi: "अर्जुन", hinglish: "Arjun" },
+  Sanjaya: { en: "Sanjaya", hi: "संजय", hinglish: "Sanjay" },
+  Dhritarashtra: { en: "Dhritarashtra", hi: "धृतराष्ट्र", hinglish: "Dhritarashtra" },
+};
+
+/** Traditional chapter names, with what each chapter is about in plain words. */
+export const CHAPTERS: { name: string; about: Words }[] = [
+  { name: "अर्जुनविषादयोग", about: { en: "Arjuna’s sorrow", hi: "अर्जुन का दुख", hinglish: "Arjun ka dukh" } },
+  { name: "सांख्ययोग", about: { en: "What does not die", hi: "जो मरता नहीं", hinglish: "Jo marta nahi" } },
+  { name: "कर्मयोग", about: { en: "Doing your work", hi: "अपना काम करना", hinglish: "Apna kaam karna" } },
+  { name: "ज्ञानकर्मसंन्यासयोग", about: { en: "Knowing and doing", hi: "जानना और करना", hinglish: "Jaanna aur karna" } },
+  { name: "कर्मसंन्यासयोग", about: { en: "Letting go inside", hi: "भीतर से छोड़ना", hinglish: "Bheetar se chhodna" } },
+  { name: "आत्मसंयमयोग", about: { en: "Steadying the mind", hi: "मन को थामना", hinglish: "Mann ko thaamna" } },
+  { name: "ज्ञानविज्ञानयोग", about: { en: "Knowing the divine", hi: "ईश्वर को जानना", hinglish: "Ishwar ko jaanna" } },
+  { name: "अक्षरब्रह्मयोग", about: { en: "What lasts for ever", hi: "जो सदा रहता है", hinglish: "Jo sada rehta hai" } },
+  { name: "राजविद्याराजगुह्ययोग", about: { en: "The great secret", hi: "सबसे बड़ा रहस्य", hinglish: "Sabse bada rahasya" } },
+  { name: "विभूतियोग", about: { en: "The divine in everything", hi: "हर चीज़ में ईश्वर", hinglish: "Har cheez me Ishwar" } },
+  { name: "विश्वरूपदर्शनयोग", about: { en: "The vast form", hi: "विराट रूप", hinglish: "Viraat roop" } },
+  { name: "भक्तियोग", about: { en: "Love and devotion", hi: "प्रेम और भक्ति", hinglish: "Prem aur bhakti" } },
+  { name: "क्षेत्रक्षेत्रज्ञविभागयोग", about: { en: "The body and the one who knows it", hi: "शरीर और उसे जानने वाला", hinglish: "Shareer aur use jaanne wala" } },
+  { name: "गुणत्रयविभागयोग", about: { en: "The three qualities", hi: "तीन गुण", hinglish: "Teen gun" } },
+  { name: "पुरुषोत्तमयोग", about: { en: "The highest person", hi: "सबसे ऊँचा पुरुष", hinglish: "Sabse ooncha purush" } },
+  { name: "दैवासुरसम्पद्विभागयोग", about: { en: "Good and harmful natures", hi: "भले और बुरे स्वभाव", hinglish: "Bhale aur bure swabhav" } },
+  { name: "श्रद्धात्रयविभागयोग", about: { en: "Three kinds of faith", hi: "तीन तरह की श्रद्धा", hinglish: "Teen tarah ki shraddha" } },
+  { name: "मोक्षसंन्यासयोग", about: { en: "Freedom", hi: "मुक्ति", hinglish: "Mukti" } },
+];
+
+/** Verses chosen for "today": Krishna's own, kind to read alone, none about war, birth, blame or bearing harm. */
+export const DAILY_REFS = [
+  "2.47", "6.26", "2.70", "4.38", "6.5", "9.26", "2.48", "6.19", "3.21",
+  "2.40", "6.32", "17.15", "3.8", "10.20", "2.56", "6.35", "4.39", "2.66",
+  "6.17", "9.29", "5.21", "6.40", "9.22", "18.63",
+];
