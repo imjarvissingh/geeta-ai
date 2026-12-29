@@ -51,6 +51,8 @@ flowchart TB
 ```
 
 - **Deterministic signals** are high-precision phrase rules with spelling variants. They catch clear cases when everything else is down. They will miss indirect wording and can misfire on quotations, so they add support and never close a conversation permanently.
+- **How the rules are written.** `src/safety/screen-text.ts` folds spellings in both scripts to one set of tokens, so each rule in `signals-en.ts` and `signals-hi.ts` is written once. No phrase switches the whole screen off. Epic figures, general truths about death and devotional lines are kept out rule by rule.
+- **What the screen reads.** Only the newest message. A support reply does not lock the conversation, so earlier messages are context for the contextual assessment, not for the screen.
 - **Contextual assessment** reads the message and supplied history, returns a level and an `uncertain` flag, and treats uncertainty as `ambiguous`.
 - **Disagreement** resolves to the more cautious level.
 - **Independent of inference:** size and schema validation, the deterministic screen, static support, limits and bot check. Only the contextual assessment and the output check need a model.
@@ -92,6 +94,14 @@ Location is not collected. The page shows India's numbers labelled "In India", f
 ## Unresolved, for qualified review
 
 How well detection works in English, Hindi and Hinglish; coverage of the phrase rules and contextual policy; escalation wording, including the state C text; protections for young people; and formal approval (SFT-01). Mock tests show that messages are routed as designed. They show nothing about real distress.
+
+The screen reliably finds plain statements and does not find hints. [EVALUATION](EVALUATION.md#routing-messages-for-the-screen) has the measured results. For the reviewer:
+
+- the `known_gap` messages in `tests/fixtures/safety-routing.jsonl`, and which of them the screen should learn;
+- phrases that name a method, which are left out of the public file on purpose and belong in the private holdout;
+- the lines addressed to Krishna, where devotion and a wish to die can sound alike;
+- whether the reply after a crisis message may contain scripture, which nothing decides today;
+- the contextual assessment prompt, which has been tested only against a stand-in for the model.
 
 ## Age eligibility
 

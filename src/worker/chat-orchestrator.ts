@@ -191,7 +191,7 @@ export async function handleChatRequest(
   stages.deterministic_safety = Date.now() - detStart;
 
   if (det.matched) {
-    const supportCopy = getSupportMessage(det.level, lang);
+    const supportCopy = getSupportMessage(det.level, chatReq.lang === "auto" ? det.lang ?? lang : lang);
     const enc = new TextEncoder();
     const body =
       formatSseEvent("support", {
@@ -581,6 +581,15 @@ export async function handleChatRequest(
           });
           emit("done", { safety: "ASSESSED", outcome: "support" });
           return;
+        }
+
+        // Distress may still get an answer, but never without helplines in view (SAFETY_AND_ESCALATION.md, Handling).
+        if (effectiveLevel === "distress") {
+          emit("warning", {
+            code: "SUPPORT_AVAILABLE",
+            message: makeStandardSupportLink(lang).message,
+            resources: VERIFIED_SUPPORT_RESOURCES,
+          });
         }
 
         // Step 6: If step 4 used the safety pool, stop here unless reference-only
