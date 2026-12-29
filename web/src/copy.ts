@@ -309,7 +309,6 @@ export const SPEAKERS: Record<string, Words> = {
   Dhritarashtra: { en: "Dhritarashtra", hi: "धृतराष्ट्र", hinglish: "Dhritarashtra" },
 };
 
-/** Traditional chapter names, with what each chapter is about in plain words. */
 /** Plain names for the topics. One that is not listed shows the name it came with. */
 export const TOPICS: Record<string, Words> = {
   "concept:karma_yoga": { en: "Working without fear of the result", hi: "फल की चिंता छोड़कर काम करना", hinglish: "Phal ki chinta chhodkar kaam karna" },
@@ -324,6 +323,7 @@ export const TOPICS: Record<string, Words> = {
   "situation:family_anger": { en: "Losing your temper at home", hi: "घर में गुस्सा आ जाना", hinglish: "Ghar me gussa aa jaana" },
 };
 
+/** Traditional chapter names, with what each chapter is about in plain words. */
 export const CHAPTERS: { name: string; about: Words }[] = [
   { name: "अर्जुनविषादयोग", about: { en: "Arjuna’s sorrow", hi: "अर्जुन का दुख", hinglish: "Arjun ka dukh" } },
   { name: "सांख्ययोग", about: { en: "What does not die", hi: "जो मरता नहीं", hinglish: "Jo marta nahi" } },
