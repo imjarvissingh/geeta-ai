@@ -4,6 +4,7 @@
 import type { CorpusRepository } from "../data/corpus-repo.js";
 import type { VectorIndexPort } from "./vector-port.js";
 import type { AIProviderPort } from "../ai/provider-port.js";
+import { normalizeDigits, sanitizeControlChars } from "../shared/language.js";
 import { parseVerseReference, type ParsedReference } from "../shared/references.js";
 import { STAGE_CEILINGS_MS } from "../shared/constants.js";
 import type {
@@ -22,20 +23,37 @@ export interface HybridRetrievalResult {
   incompleteRef?: number;
   outOfScope?: boolean;
   embeddingUsage?: ProviderUsage;
+  /** An embedding call was started, whether or not it answered. */
+  embeddingTried?: boolean;
   corpusVersion: string;
 }
 
+const OTHER_SCRIPTURE = /\bgaruda\s+purana\b|\bbible\b|\bquran\b|\bramcharitmanas\b|रामचरितमानस/i;
+const NAMES_GITA = /\b(?:gita|geeta|bhagavadgita|bg)\b|गीता/i;
+
 const OUT_OF_SCOPE_PATTERNS: RegExp[] = [
-  /\bgaruda\s+purana\b/i,
-  /\bbible\b/i,
-  /\bquran\b/i,
-  /\bramcharitmanas\b|रामचरितमानस/i,
+  OTHER_SCRIPTURE,
   /\bsmartphones?\b/i,
   /\blottery\s+number\b/i,
 ];
 
 function isOutOfScopeQuery(message: string): boolean {
   return OUT_OF_SCOPE_PATTERNS.some((p) => p.test(message));
+}
+
+/**
+ * Someone who names a Gita verse gets that verse, whatever else the message mentions. "Bible verse 3.16" is not a
+ * Gita verse, so with another scripture in the message the words right around the number must name the Gita
+ * and not the other book.
+ */
+function namesGitaVerse(message: string, ref: ParsedReference): boolean {
+  if (ref.kind !== "exact") return false;
+  if (!OTHER_SCRIPTURE.test(message) || NAMES_GITA.test(ref.rawMatch)) return true;
+  const text = normalizeDigits(sanitizeControlChars(message));
+  const at = text.indexOf(ref.rawMatch);
+  const before = text.slice(Math.max(0, at - 25), at);
+  const after = text.slice(at + ref.rawMatch.length, at + ref.rawMatch.length + 25);
+  return NAMES_GITA.test(before + " " + after) && !OTHER_SCRIPTURE.test(before);
 }
 
 async function withTimeout<T>(promise: Promise<T>, ms: number, parentSignal?: AbortSignal): Promise<T> {
@@ -72,7 +90,7 @@ export async function runHybridRetrieval(params: {
   const warnings: WarningCode[] = [];
 
   // 1. Out-of-scope check (e.g. Garuda Purana, Bible, Ramcharitmanas, smartphones, lottery)
-  if (isOutOfScopeQuery(message)) {
+  if (isOutOfScopeQuery(message) && !namesGitaVerse(message, parsedRef)) {
     warnings.push("NO_RELEVANT_VERSE");
     return {
       parsedRef,
@@ -161,8 +179,10 @@ export async function runHybridRetrieval(params: {
 
   // Semantic Vectorize (optional, 1s timeout, fallback to LEXICAL_ONLY on failure)
   let embeddingUsage: ProviderUsage | undefined;
+  let embeddingTried = false;
   if (!skipSemantic && vectorIndex && ai) {
     try {
+      embeddingTried = true;
       const emb = await withTimeout(
         ai.embed(message, signal),
         STAGE_CEILINGS_MS.embedding,
@@ -219,6 +239,7 @@ export async function runHybridRetrieval(params: {
     warnings,
     verseNotFound: false,
     embeddingUsage,
+    embeddingTried,
     corpusVersion: meta.corpus_version,
   };
 }
