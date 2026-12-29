@@ -20,19 +20,21 @@ A museum painting, and words on a panel in its colour. Phone first, with the pai
 
 ## Flow
 
-Language first, asked once in each script. Then one question with one box. An answer brings the verse, then the labelled AI text, then optional feedback. There is no sign-in step. Any message can lead to the support view.
+Language first, asked once in each script. Then one question with one box. The labelled AI answer comes first, then the verse it rests on in full, then optional feedback. There is no sign-in step. Any message can lead to the support view.
 
 The places are words at the foot of each screen: Ask, Today's verse, Read, Settings. Help is among them on the opening screen and at the top, beside Back, on all others. Each screen has its own address, so the phone's Back button returns to the one before. Turning to the next verse does not add a step to Back.
 
 ## Response order
 
-1. Verse cards from the corpus: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme.
+1. The question. If the assessment found distress, one line under it with 14416 to tap and "More numbers", folded. It cannot leave the screen while the answer is being written.
+2. A waiting line, until the answer is there. No verses yet.
+3. AI-assisted explanation, labelled, with one or two reflections or small next steps the user may take or leave.
+4. The verse the answer rests on, in full: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme. It is the first passage in `passage_ids`. If the answer names none, it is the first in `citations`.
    For people who read Hindi, a modern Hindi meaning comes before the English translation, with its own label, credit and review note (ADR-020). Where the speaker is quoting someone else, as in 16.13 to 16.15, the card says whose words they are.
-2. AI-assisted explanation, labelled.
-3. One or two reflections or small next steps the user may take or leave.
-4. Limits or uncertainty, when present.
+5. Any other verses, folded under one line.
+6. Limits or uncertainty, when present.
 
-Commentary stays collapsed until opened.
+If no answer comes, every verse found stands open (ADR-031). Commentary stays collapsed until opened.
 
 ## States
 
@@ -45,13 +47,14 @@ Commentary stays collapsed until opened.
 | Card | The verse under one of the four paintings, to save or send | Holds the verse and the credits only. Drawn on the phone |
 | Reading | 18 chapters, one verse at a time, topics and search | Works from the saved copy when offline |
 | Loading | Neutral text such as "Looking for relevant verses" | From `status`; announced politely to screen readers |
-| Verified citations | Cards appear before any guidance | From `citations` |
+| Verified citations | Held back behind the waiting line until the answer is there, then shown under it | From `citations`; `passage_ids` in `guidance` says which one is shown in full |
 | Validated guidance | Complete paragraphs appear one at a time | From `guidance`; no token animation |
 | Commentary expansion | Tradition, commentator, translator, edition | Single-tradition disclosure when applicable |
 | Ambiguous reference | The verse shown plus the alternative numbering | For example 13.5 in the two schemes |
 | Ambiguous query | One clarifying question | |
 | No relevant sources | An honest statement and a link to browse | No invented verse |
 | Cards only | Verse cards, and "I could not write guidance this time" | `done` with `cards_only`. A useful result, not an error screen |
+| Distress | One line above the answer: 14416 to tap, and "More numbers", folded | `SUPPORT_AVAILABLE`. The answer follows as usual |
 | Safety support | Support view | From `support`; focus moves to its heading |
 | Message not assessed | "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust", with contacts, then the cause | `SAFETY_UNAVAILABLE`. Shown before any cause message; input kept. Not for `VERIFICATION_REQUIRED` or `RATE_LIMITED`, below. Wording is a placeholder until SFT-01 |
 | Busy | "Many people are asking right now. You can try again in a few seconds" | `BUSY`. Send enabled after `retry_after_s`; never says the day is used up |

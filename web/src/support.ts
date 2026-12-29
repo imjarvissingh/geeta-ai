@@ -11,9 +11,48 @@ const PLAIN_NAMES: Record<string, CopyKey> = {
 
 const HEADINGS: Record<string, CopyKey> = {
   "Who is answering you": "whoIsThis",
-  "Support, if you want it": "supportSoft",
   "Message not assessed": "notChecked",
 };
+
+/** One number to tap, whole, and what it is for. */
+function call(href: string, number: string, about: HTMLElement): HTMLElement {
+  const li = el("li");
+  const a = el("a", "call");
+  a.href = href;
+  add(a, el("b", "", number), about, el("i", "", t("call")));
+  li.appendChild(a);
+  return li;
+}
+
+/**
+ * When someone sounds low but not in danger: one calm line above the answer, with one number to call. The others are a
+ * tap away. The answer is what they came for, so this never fills the screen.
+ */
+export function renderSoftHelp(view: SupportPanel): HTMLElement {
+  const box = el("section", "soft-help");
+  box.setAttribute("aria-label", t("supportSoft"));
+  const first = view.resources.find((r) => r.id === "in-tele-manas") ?? view.resources.find((r) => r.tel_href);
+  const main = first?.tel_href?.replace("tel:", "") ?? "";
+  const [before, after] = t("softHelp").split("{n}") as [string, string];
+  const line = el("p");
+  const number = el("a", "", main);
+  number.href = `tel:${main}`;
+  add(line, before, number, after);
+
+  const more = el("details");
+  const calls = el("ul", "calls");
+  for (const other of first?.contact.split(" or ").filter((n) => n !== main) ?? []) {
+    calls.appendChild(call(`tel:${other.replace(/\D/g, "")}`, other, el("span", "", t("telemanasSecond"))));
+  }
+  for (const r of view.resources) {
+    if (r === first || !r.tel_href) continue;
+    const name = PLAIN_NAMES[r.id];
+    calls.appendChild(call(r.tel_href, r.tel_href.replace("tel:", ""), el("span", "", name ? t(name) : r.name)));
+  }
+  add(more, el("summary", "", t("moreNumbers")), calls, el("p", "outside", t("outside")));
+  add(box, line, more);
+  return box;
+}
 
 export function renderSupport(view: SupportPanel, cause?: string): HTMLElement {
   const panel = el("section", "support");
@@ -32,16 +71,11 @@ export function renderSupport(view: SupportPanel, cause?: string): HTMLElement {
       elsewhere = true;
       continue;
     }
-    const li = el("li");
-    const a = el("a", "call");
-    a.href = r.tel_href;
     const name = PLAIN_NAMES[r.id];
     const number = r.tel_href.replace("tel:", "");
     const about = el("span", "", name ? t(name) : r.name);
     for (const other of r.contact.split(" or ").filter((n) => n !== number)) add(about, " · ", el("span", "whole", other));
-    add(a, el("b", "", number), about, el("i", "", t("call")));
-    li.appendChild(a);
-    calls.appendChild(li);
+    calls.appendChild(call(r.tel_href, number, about));
   }
   panel.appendChild(calls);
   if (view.numbersFirst) panel.appendChild(words);
