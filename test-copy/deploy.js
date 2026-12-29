@@ -1,5 +1,5 @@
 // Runs in Cloudflare's own API console tool, not in Node. Finds everything by its test name and touches nothing else.
-// Step 1: STEP = "open", COMMIT = the pushed commit. Then open the copy's /load address once in a browser.
+// Step 1: STEP = "open", COMMIT = the pushed commit. Then open the copy's /load address in a browser, and each address it names, until it says "Collected".
 // Step 2: STEP = "publish", FILES_SHA256 = sha256 of test-copy/built/files.json on your own computer.
 async () => {
   const STEP = "open", COMMIT = "", FILES_SHA256 = "";
@@ -37,7 +37,7 @@ async () => {
   for (const f of files.filter((f) => f.path.startsWith("migrations/"))) await sql(new TextDecoder().decode(f.bytes));
   const web = files.filter((f) => f.path.startsWith("web/") && f.path !== "web/_headers");
   const pageHeaders = new TextDecoder().decode(files.find((f) => f.path === "web/_headers").bytes);
-  const type = (p) => ({ js: "text/javascript", css: "text/css", html: "text/html", webmanifest: "application/manifest+json", woff2: "font/woff2", svg: "image/svg+xml", txt: "text/plain" })[p.split(".").pop()] ?? "application/json";
+  const type = (p) => ({ js: "text/javascript", css: "text/css", html: "text/html", webmanifest: "application/manifest+json", woff2: "font/woff2", svg: "image/svg+xml", png: "image/png", avif: "image/avif", webp: "image/webp", txt: "text/plain" })[p.split(".").pop()] ?? "application/json";
   const b64 = (b) => { let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
   const session = await api("POST", `${S}/assets-upload-session`, { body: { manifest: Object.fromEntries(web.map((f) => [f.path.slice(3), { hash: f.hash, size: f.bytes.length }])) } });
   let jwt = session.jwt;

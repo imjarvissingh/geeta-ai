@@ -2,10 +2,12 @@
 import type { ConceptNode, VerseBundle } from "../../src/shared/types.js";
 import { CHAPTERS, DAILY_REFS } from "./copy.js";
 import { add, button, el, reading, t, tag } from "./dom.js";
-import { renderLeaf } from "./leaf.js";
+import { renderVerse } from "./verse.js";
 
 export interface BookActions {
   go: (place: string) => void;
+  /** Turns a page in the same place, so that Back leaves the book and does not walk through every verse read. */
+  turn: (place: string) => void;
   card: (ref: string) => void;
   ask: (ref: string) => void;
 }
@@ -72,17 +74,17 @@ export async function showToday(home: HTMLElement, act: BookActions, step = 0): 
   if (!home.hasChildNodes()) home.appendChild(el("p", "", t("loading")));
   try {
     const bundle = await verseByRef(ref);
-    const leaf = renderLeaf(bundle, { ask: () => act.ask(ref) });
-    leaf.classList.add("arrive");
-    const more = el("div", "stack");
+    const page = renderVerse(bundle, { ask: () => act.ask(ref) });
+    page.classList.add("arrive");
+    const more = el("div", "links");
     add(
       more,
       button("btn btn-main", t("makeCard"), () => act.card(ref)),
       button("btn", t("another"), () => void showToday(home, act, 1).then(() => window.scrollTo(0, 0)))
     );
-    leaf.appendChild(more);
+    page.appendChild(more);
     home.textContent = "";
-    home.appendChild(leaf);
+    home.appendChild(page);
   } catch {
     failed(home, () => void showToday(home, act));
   }
@@ -173,7 +175,7 @@ async function search(q: string, results: HTMLElement, act: BookActions): Promis
     const found = await Promise.all(hits.map((h) => verseByRef(h.ref)));
     results.textContent = "";
     results.appendChild(el("p", "note", found.length ? `${found.length} ${t("found")}` : t("notFound")));
-    for (const b of found) results.appendChild(renderLeaf(b, { card: () => act.card(b.ref) }));
+    for (const b of found) results.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
   } catch {
     results.textContent = t("loadFailed");
   }
@@ -191,7 +193,7 @@ export async function showTopic(home: HTMLElement, index: number, act: BookActio
     home.textContent = "";
     const title = el("h2", "section-title", (reading.lang === "hi" && topic.label_hi) || topic.label_en);
     home.appendChild(title);
-    for (const b of verses) home.appendChild(renderLeaf(b, { card: () => act.card(b.ref) }));
+    for (const b of verses) home.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
   } catch {
     topics = null;
     if (mine === opened) failed(home, () => void showTopic(home, index, act));
@@ -225,24 +227,24 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
       o.selected = v === bundle;
       pick.appendChild(o);
     }
-    pick.addEventListener("change", () => act.go(`read-${chapter}-${pick.value}`));
+    pick.addEventListener("change", () => act.turn(`read-${chapter}-${pick.value}`));
     add(where, names, pick);
 
-    const leaf = renderLeaf(bundle, { card: () => act.card(bundle.ref), ask: () => act.ask(bundle.ref) });
-    leaf.classList.add("arrive");
+    const page = renderVerse(bundle, { card: () => act.card(bundle.ref), ask: () => act.ask(bundle.ref) });
+    page.classList.add("arrive");
     const pager = el("div", "pager");
     const before = verses[at - 1];
     const after = verses[at + 1];
     add(
       pager,
-      before ? button("btn", `← ${t("prev")}`, () => act.go(`read-${chapter}-${before.verse_no}`)) : el("span"),
+      before ? button("btn", `← ${t("prev")}`, () => act.turn(`read-${chapter}-${before.verse_no}`)) : el("span"),
       after
-        ? button("btn btn-main", `${t("next")} →`, () => act.go(`read-${chapter}-${after.verse_no}`))
+        ? button("btn btn-main", `${t("next")} →`, () => act.turn(`read-${chapter}-${after.verse_no}`))
         : chapter < 18
-        ? button("btn btn-main", `${t("chapter")} ${chapter + 1} →`, () => act.go(`read-${chapter + 1}`))
+        ? button("btn btn-main", `${t("chapter")} ${chapter + 1} →`, () => act.turn(`read-${chapter + 1}`))
         : el("span")
     );
-    add(home, where, leaf, pager);
+    add(home, where, page, pager);
   } catch {
     if (mine === opened) failed(home, () => void showChapter(home, chapter, verse, act));
   }

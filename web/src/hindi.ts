@@ -1,4 +1,4 @@
-// Geeta AI — the Hindi meanings on verse leaves (SRC-16, ADR-020). They load once, when first needed.
+// Geeta AI — the Hindi meanings on verses (SRC-16, ADR-020). They load once, when first needed.
 import {
   HINDI_MEANINGS_PATH,
   hindiMeaningFor,
@@ -21,7 +21,7 @@ function load(): Promise<HindiMeaningsFile> {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json() as Promise<HindiMeaningsFile>;
   });
-  // A failed load is not remembered, so the next leaf tries again.
+  // A failed load is not remembered, so the next verse tries again.
   file.catch(() => (file = null));
   return file;
 }
@@ -29,7 +29,7 @@ function load(): Promise<HindiMeaningsFile> {
 /** One tap says the Hindi looks wrong. Only the verse and the language are sent. */
 function reportRow(verseId: string): HTMLElement {
   const row = el("div", "report");
-  const status = el("p", "leaf-src");
+  const status = el("p", "src");
   status.setAttribute("role", "status");
   const report = button("text-btn", REPORT_BUTTON, () => void send());
   const send = async () => {
@@ -58,8 +58,8 @@ export async function hindiMeaning(verseId: string): Promise<HindiMeaningView | 
 }
 
 /**
- * Fills a place on a leaf with the Hindi meaning and its credit.
- * Resolves to false when there is no meaning to read, so the leaf can open the English instead.
+ * Fills a place by a verse with the Hindi meaning and its credit.
+ * Resolves to false when there is no meaning to read, so the page can open the English instead.
  */
 export async function fillHindi(slot: HTMLElement, verseId: string): Promise<boolean> {
   slot.lang = "hi";
@@ -68,16 +68,16 @@ export async function fillHindi(slot: HTMLElement, verseId: string): Promise<boo
     const view = await hindiMeaning(verseId);
     slot.textContent = "";
     if (!view) return false;
-    slot.appendChild(el("p", view.credit ? "leaf-mean" : "leaf-src", view.text)).lang = "hi";
+    slot.appendChild(el("p", view.credit ? "mean" : "src", view.text)).lang = "hi";
     if (!view.credit) return false;
-    const src = el("p", "leaf-src", "हिन्दी अर्थ: ");
+    const src = el("p", "src", "हिन्दी अर्थ: ");
     add(src, link(view.credit.verseUrl, view.credit.attribution.replace(/^.*from /, "")), ", ", link(view.credit.licenceUrl, view.credit.licence));
     if (pending) add(src, NOT_CHECKED);
     add(slot, src, reportRow(verseId));
     return true;
   } catch {
     slot.textContent = "";
-    slot.appendChild(el("p", "leaf-src", LOAD_FAILED));
+    slot.appendChild(el("p", "src", LOAD_FAILED));
     return false;
   }
 }

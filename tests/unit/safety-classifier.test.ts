@@ -94,7 +94,7 @@ describe("Second try when the safety model is slow or fails", () => {
     expect(out.usage.neurons_milli).toBe(4_000);
   });
 
-  it("asks again after a slow first call, and counts both", async () => {
+  it("asks again after a slow first call, and says that the first never reported", async () => {
     vi.useFakeTimers();
     let n = 0;
     const { calls, port } = provider(() => (n++ === 0 ? new Promise(() => {}) : reply("acute_crisis")()));
@@ -103,7 +103,9 @@ describe("Second try when the safety model is slow or fails", () => {
     const out = await pending;
     expect(out.level).toBe("acute_crisis");
     expect(calls).toHaveLength(2);
-    expect(out.usage.neurons_milli).toBe(8_000);
+    // The caller adds what the silent one can have cost at most (tests/integration/limits.test.ts).
+    expect(out.usage.neurons_milli).toBe(4_000);
+    expect(out.unreportedCalls).toBe(1);
   });
 
   it("asks again at once when the first call fails, and reports a failure when both do", async () => {

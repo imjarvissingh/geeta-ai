@@ -1,5 +1,6 @@
 // Geeta AI — settings and facts: language, text size, what is kept, and who to thank.
 import type { LangCode } from "../../src/shared/types.js";
+import { credit, ORDER, PAINTINGS, type PaintingName } from "./art.js";
 import type { CopyKey } from "./copy.js";
 import { add, button, el, reading, t } from "./dom.js";
 
@@ -7,7 +8,8 @@ export interface Settings {
   lang: LangCode;
   match: boolean;
   size: "m" | "l" | "xl";
-  look: "auto" | "light" | "dark";
+  look: "dark" | "light" | "auto";
+  art: PaintingName | "auto";
 }
 
 export interface MoreActions {
@@ -63,7 +65,7 @@ export function showMore(home: HTMLElement, act: MoreActions): void {
   const language = choices<LangCode>("language", "lang", [["hi", "हिन्दी", "hi"], ["hinglish", "Hinglish", "hi-Latn"], ["en", "English", "en"]], reading.lang, (lang) => act.change({ lang }));
   language.appendChild(tick(t("matchMe"), "match-toggle", s.match, (match) => act.change({ match })));
 
-  const privacy = facts("privacy", "privacy1", "privacy2", "privacy3", "privacy4");
+  const privacy = facts("privacy", "privacy1", "privacy2", "privacy3", "privacyDay", "privacy4");
   add(privacy, tick(t("keep"), "local-history-toggle", act.keepsHistory(), act.keepHistory), el("p", "small", t("keepNote")));
   const done = el("p", "small");
   done.setAttribute("role", "status");
@@ -71,13 +73,22 @@ export function showMore(home: HTMLElement, act: MoreActions): void {
   clear.id = "clear-session-btn";
   add(privacy, clear, done);
 
+  const art = facts("aboutArt", "artNote");
+  for (const name of ORDER) {
+    const one = el("div", "one-art");
+    credit(one, name, true);
+    art.appendChild(one);
+  }
+
   add(
     home,
     choices("textSize", "size", [["m", t("sizeM")], ["l", t("sizeL")], ["xl", t("sizeXl")]], s.size, (size) => act.change({ size })),
     language,
-    choices("look", "look", [["auto", t("lookAuto")], ["light", t("lookLight")], ["dark", t("lookDark")]], s.look, (look) => act.change({ look })),
+    choices("look", "look", [["dark", t("lookDark")], ["light", t("lookLight")], ["auto", t("lookAuto")]], s.look, (look) => act.change({ look })),
+    choices<PaintingName | "auto">("painting", "art", [["auto", t("artTurn")], ...ORDER.map((n): [PaintingName, string] => [n, PAINTINGS[n].title[reading.lang]])], s.art, (art) => act.change({ art })),
     privacy,
-    facts("about", "about1", "about2"),
+    facts("about", "about1", "about2", "noFear"),
+    art,
     facts("credits", "creditEnglish", "creditHindi", "creditType")
   );
 }

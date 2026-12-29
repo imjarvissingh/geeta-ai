@@ -233,13 +233,15 @@ WHERE id = :id AND (state IN ('RESERVED','INVOKED') OR :reported > COALESCE(repo
 - **Kept lower reports.** When a turn was charged its reservation and a reliable report then comes in lower, `used` keeps the larger charge and `reported` records the real figure.
 - **Cap.** The cap is configuration, passed as a parameter. No constraint ties `used` to it, so an overage is always recordable.
 - **Abandoned rows.** An hourly job settles rows still open after 5 minutes as `SETTLED_UNCONFIRMED` with `used = reserved`. It never releases them, and neither does a restart.
-- **Closing.** A daily job marks `SETTLED_CONFIRMED` rows without a discrepancy `RECONCILED` once their day has been over for 24 hours. Discrepancies and unconfirmed rows are closed only by a maintainer, who compares them with the provider's total and records the reason in the runbook log.
-- **Retention.** Only `RECONCILED` rows older than 30 days are deleted. Open, unconfirmed and disputed rows are kept however old they are. Growth stays bounded: the cap limits rows per day, a discrepancy stops guidance, and any unclosed row older than 30 days raises an alert. If LR-01 requires a longer period, only this window changes.
+- **Closing.** The hourly job marks `SETTLED_CONFIRMED` rows without a discrepancy `RECONCILED` once their day has been over for 24 hours. Discrepancies and unconfirmed rows are closed only by a maintainer, who compares them with the provider's total and records the reason in the runbook log. Closing sets `settled_at` to that moment, so the 30 days below count from the closing.
+- **Retention.** Only `RECONCILED` rows older than 30 days are deleted. Open, unconfirmed and disputed rows are kept however old they are. Growth stays bounded: the cap limits rows per day, a discrepancy stops guidance, and the hourly log counts unclosed rows older than 30 days as `ledger_overdue`. If LR-01 requires a longer period, only this window changes.
 - **Privacy.** Rows hold amounts, times and a random ID. No text, session, address or request ID.
 
 ### Session counters
 
 `attempts` rises on every chat request that has a session, `turns` only when guidance is admitted. Both are conditional upserts that refuse at their limit, so parallel requests cannot pass it.
+
+The same table holds a day's counts for each address (ADR-029). The key is `day:` and a keyed code made from the address and the UTC day, `window_start` is the start of that day, and the two columns count messages and answers. A separate job deletes these rows once the day is over.
 
 ### Daily totals and answer health
 
@@ -255,7 +257,7 @@ Added by ADR-025. Each chat request adds one to `questions` and to the way it en
 | `fixed_replies` | No AI answer was due: a verse lookup, a topic outside the Gita, "are you Krishna" |
 | `left_early` | The visitor closed the page first |
 | `helpline_shown` | Helplines were shown. The kind of concern is not stored |
-| `refused_check`, `refused_limit`, `refused_invalid` | Turned away by the human check, an hourly limit, or a malformed request. Not in `questions` |
+| `refused_check`, `refused_limit`, `refused_invalid` | Held at the human check, or turned away by an hourly limit or as a malformed request. Not in `questions`. One question can add to `refused_check` and then, once the check has passed, to `questions` |
 
 - **Failure reasons.** `failure_counts` adds up fixed codes by hour and route. Error text and model text are dropped. A provider error keeps only its number, as `CF_3040`.
 - **Answer health.** One row holds the last 20 results in order, `A` for answered and `N` for missed, and when the owner was last told.
@@ -280,7 +282,7 @@ Volumes are estimates for one Sanskrit text, two English translations and one co
 | `verse_concept_edges`, `situation_concept_edges` | Reviewed graph edges | 600, 150 | By concept | Life of version |
 | `retrieval_chunks`, `chunks_fts` | Normalised search copy | 3,500 | Full-text match | Life of version |
 | `budget_reservations` | Inference budget ledger | 1 per admitted turn | Sum by day and pool | 30 days after closing; unclosed rows kept |
-| `session_counters` | Attempts and turns per guest session | 1 per session-hour | Upsert by key | 24 hours |
+| `session_counters` | Attempts and turns per guest session, and per address code for one day | 1 per session-hour, 1 per address-day | Upsert by key | 24 hours |
 | `anonymous_feedback` | Fixed-choice feedback | Low | By day | 180 days, proposed |
 | `hindi_reports` | Verse whose Hindi was reported, with a count | Low | By day and verse | Until the verse is settled |
 | `daily_counts` | Totals by day | Up to 11 a day | By day | 365 days |
@@ -338,6 +340,8 @@ Resolution of a reference such as "13.5":
 INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild');
 INSERT INTO chunks_fts(chunks_fts, rank) VALUES('integrity-check', 1);
 ```
+
+  The ingest script and `npm run check:release` run this comparison. They also check what the schema cannot refuse, such as a missing ID, a printed number in the wrong chapter or a digest that does not match its text, before the triggers lock the rows.
 
 The lexical query:
 

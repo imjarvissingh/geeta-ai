@@ -159,7 +159,7 @@ describe("Human check", () => {
     page.tell("Success", "bad again");
     await settle();
     expect(sent).toHaveLength(2);
-    expect(feed()).toContain("We could not make sure that a person is asking");
+    expect(feed()).toContain("I could not make sure that a person is asking");
     expect(feed()).toContain("Open the helplines");
     expect(feed()).not.toContain("Tele-MANAS");
     expect(page.$("chat-input").value).toBe("How do I stay calm?");
@@ -176,9 +176,9 @@ describe("Human check", () => {
     await settle();
     end(page);
     await settle();
-    expect(feed()).toContain("We could not make sure that a person is asking");
+    expect(feed()).toContain("I could not make sure that a person is asking");
     expect(page.$("chat-input").value).toBe("How do I stay calm?");
-    expect(page.busy()).toBe(false);
+    expect(page.$("send-btn").disabled).toBe(false);
     const again = retry()[0]!;
     again.fire("click");
     again.fire("click");
@@ -198,13 +198,11 @@ describe("Human check", () => {
     page.ask("How do I stay calm?");
     await settle();
     expect(feed()).toContain("Please tick the small box");
-    expect(page.$("bot-check-words").textContent).toContain("Please tick");
     vi.advanceTimersByTime(60_000);
     await settle();
     page.tell("Success", "t1");
     await settle();
     expect(sent).toHaveLength(2);
-    expect(page.$("bot-check-words").textContent).toBe("A quick check that you are a person");
     expect(feed()).toContain("Act, and let go.");
   });
 
@@ -240,14 +238,23 @@ describe("Human check", () => {
     page.ask("How do I stay calm?");
     await settle();
     const feed = page.$("chat-feed").textContent;
-    expect(feed).toContain("Wait a minute, then ask again");
+    expect(feed).toContain("You can ask again in about 25 minutes");
     expect(feed).toContain("Open the helplines");
     expect(feed).not.toContain("Tele-MANAS");
     expect(page.$("chat-input").value).toBe("How do I stay calm?");
   });
 
+  it("gives a wait for the next day in hours", async () => {
+    const page = await openPage(async () =>
+      Response.json({ error: { code: "RATE_LIMITED", message: "Too many messages from this network today.", retry_after_s: 79_000 }, safety: "SAFETY_UNAVAILABLE" }, { status: 429 })
+    );
+    page.ask("How do I stay calm?");
+    await settle();
+    expect(page.$("chat-feed").textContent).toContain("You can ask again in about 22 hours");
+  });
+
   it("loads Cloudflare's script only after its callbacks exist, because it looks them up when it draws the widget", async () => {
-    const page = await openPage(async () => new Response(null), undefined, { widget: false });
+    const page = await openPage(async () => new Response(null), { widget: false });
     const html = readFileSync("web/index.html", "utf8");
     expect(html).not.toContain("api.js");
     const names = [...html.matchAll(/data-[a-z-]*callback="(\w+)"/g)].map((m) => m[1]!);
@@ -360,7 +367,7 @@ describe("Finding the way", () => {
   });
 
   it("asks for the language first, once, and then opens the place a shared address named", async () => {
-    const page = await openPage(async () => Response.json({ verses: [] }), {});
+    const page = await openPage(async () => Response.json({ verses: [] }), { saved: {} });
     page.location.hash = "more";
     expect(page.$("view-language").hidden).toBe(false);
     expect(page.$("view-more").hidden).toBe(true);

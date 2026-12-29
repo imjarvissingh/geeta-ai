@@ -12,7 +12,7 @@ interface TestEnv extends WorkerEnv {
 const REPO = "https://raw.githubusercontent.com/imjarvissingh/geeta-ai/";
 
 /** Copies the built files of one fixed commit of this public repository into the test operations database. */
-async function collect(env: TestEnv, commit: string): Promise<Response> {
+async function collect(env: TestEnv, commit: string, from: number): Promise<Response> {
   const get = async (path: string): Promise<string> => {
     const res = await fetch(`${REPO}${commit}/test-copy/built/${path}`);
     if (!res.ok) throw new Error(`${path}: ${res.status}`);
@@ -22,8 +22,11 @@ async function collect(env: TestEnv, commit: string): Promise<Response> {
   };
   await env.OPS_DB.prepare("CREATE TABLE IF NOT EXISTS _files (path TEXT PRIMARY KEY, body TEXT NOT NULL)").run();
   const list = JSON.parse(await get("files.json")) as { path: string }[];
-  for (const { path } of list) await get(path);
-  return new Response(`Collected ${list.length} files.`, { headers: { "Cache-Control": "no-store" } });
+  // The free plan allows 50 fetches in one go, so a long list takes several visits: /load, /load?from=20, and so on.
+  const some = list.slice(from, from + 20);
+  for (const { path } of some) await get(path);
+  const next = from + some.length;
+  return new Response(next < list.length ? `Next: /load?from=${next}` : `Collected ${list.length} files.`, { headers: { "Cache-Control": "no-store" } });
 }
 
 export default {
@@ -31,7 +34,7 @@ export default {
     const path = new URL(request.url).pathname;
     const res =
       path === "/load" && env.LOAD_COMMIT
-        ? await collect(env, env.LOAD_COMMIT)
+        ? await collect(env, env.LOAD_COMMIT, Number(new URL(request.url).searchParams.get("from") ?? "0"))
         : path === "/api/chat" && env.TEST_CHAT !== "on"
         ? jsonErrorResponse({
             status: 503,

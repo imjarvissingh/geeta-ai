@@ -9,6 +9,8 @@ import type {
 } from "../shared/types.js";
 
 const HINDI_REPORTS_PER_VERSE_DAY = 20;
+/** Daily address codes sit in session_counters beside the hourly session rows, under keys that start with this. */
+const ADDRESS_PREFIX = "day:";
 
 export function utcDayString(nowMs = Date.now()): string {
   return new Date(nowMs).toISOString().slice(0, 10);
@@ -104,6 +106,7 @@ export class OperationsRepository {
 
   /**
    * Extend an existing reservation to newTotalMilli (idempotent total, not increment).
+   * An open dispute stops new guided spending here too, not only in reserve().
    */
   async extend(params: {
     id: string;
@@ -119,7 +122,9 @@ export class OperationsRepository {
        SET reserved = ?
        WHERE id = ? AND state IN ('RESERVED','INVOKED') AND reserved < ?
          AND (SELECT COALESCE(SUM(CASE WHEN state IN ('RESERVED','INVOKED') THEN reserved ELSE used END), 0)
-              FROM budget_reservations WHERE day_utc = ? AND pool = ?) - reserved + ? <= ?`,
+              FROM budget_reservations WHERE day_utc = ? AND pool = ?) - reserved + ? <= ?
+         AND NOT (pool = 'guided' AND EXISTS (
+           SELECT 1 FROM budget_reservations WHERE discrepancy = 1 AND state <> 'RECONCILED'))`,
       [
         params.newTotalMilli,
         params.id,
@@ -215,17 +220,101 @@ export class OperationsRepository {
     return res.changes;
   }
 
-  async reconcile(id: string): Promise<boolean> {
+  /** Close one row after a person has looked at it. Its 30 days start now, however old the row is. */
+  async reconcile(id: string, nowSec = Math.floor(Date.now() / 1000)): Promise<boolean> {
     const res = await this.db.run(
-      "UPDATE budget_reservations SET state = 'RECONCILED' WHERE id = ? AND state IN ('SETTLED_CONFIRMED','SETTLED_UNCONFIRMED')",
-      [id]
+      `UPDATE budget_reservations SET state = 'RECONCILED', settled_at = ?
+       WHERE id = ? AND state IN ('SETTLED_CONFIRMED','SETTLED_UNCONFIRMED')`,
+      [nowSec, id]
     );
     return res.changes === 1;
+  }
+
+  /**
+   * Close the rows that need no person: the provider reported their cost and it fitted. Waits until their day has been
+   * over for 24 hours, in case a report comes late. Rows without a report, and disputes, stay open (DATA_MODEL.md).
+   */
+  async closeConfirmed(nowSec: number): Promise<number> {
+    const res = await this.db.run(
+      `UPDATE budget_reservations SET state = 'RECONCILED', settled_at = ?
+       WHERE state = 'SETTLED_CONFIRMED' AND discrepancy = 0 AND day_utc < ?`,
+      [nowSec, utcDayString((nowSec - 86_400) * 1000)]
+    );
+    return res.changes;
+  }
+
+  /** Rows that nobody has closed 30 days after they were settled. */
+  async countOverdue(nowSec: number): Promise<number> {
+    const row = await this.db.first<{ n: number }>(
+      "SELECT COUNT(*) AS n FROM budget_reservations WHERE state <> 'RECONCILED' AND settled_at <= ?",
+      [nowSec - 30 * 86_400]
+    );
+    return row?.n ?? 0;
   }
 
   async cleanupOldReconciled(cutoffSec: number): Promise<number> {
     const res = await this.db.run(
       "DELETE FROM budget_reservations WHERE state = 'RECONCILED' AND settled_at IS NOT NULL AND settled_at <= ?",
+      [cutoffSec]
+    );
+    return res.changes;
+  }
+
+  /**
+   * Whether chat can reserve and count, for the public health answer. Throws when a table that chat writes to is missing.
+   * An open dispute stops answers although every table is there.
+   */
+  async canAnswer(): Promise<boolean> {
+    const row = await this.db.first<{ disputed: number }>(
+      `SELECT EXISTS (SELECT 1 FROM budget_reservations WHERE discrepancy = 1 AND state <> 'RECONCILED') AS disputed,
+              (SELECT attempts + turns FROM session_counters LIMIT 1) AS counted`
+    );
+    if (!row) throw new Error("NO_OPS_DATABASE");
+    return row.disputed === 0;
+  }
+
+  /** What the deletions below would remove now. Lets a person look before the first one. */
+  async countOldRows(p: { ledgerSec: number; sessionSec: number; feedbackDay: string }): Promise<{ ledger: number; sessions: number; feedback: number }> {
+    const row = await this.db.first<{ ledger: number; sessions: number; feedback: number }>(
+      `SELECT (SELECT COUNT(*) FROM budget_reservations WHERE state = 'RECONCILED' AND settled_at <= ?) AS ledger,
+              (SELECT COUNT(*) FROM session_counters WHERE window_start <= ?) AS sessions,
+              (SELECT COUNT(*) FROM anonymous_feedback WHERE day_utc < ?) AS feedback`,
+      [p.ledgerSec, p.sessionSec, p.feedbackDay]
+    );
+    return { ledger: row?.ledger ?? 0, sessions: row?.sessions ?? 0, feedback: row?.feedback ?? 0 };
+  }
+
+  /** Calls that cost more than was reserved for them and wait for a person. */
+  async openDisputes(): Promise<{ count: number; newestAt: number }> {
+    const row = await this.db.first<{ count: number; newest: number | null }>(
+      "SELECT COUNT(*) AS count, MAX(settled_at) AS newest FROM budget_reservations WHERE discrepancy = 1 AND state <> 'RECONCILED'"
+    );
+    return { count: row?.count ?? 0, newestAt: row?.newest ?? 0 };
+  }
+
+  /** One more message today from the address behind this keyed code. Returns the day's counts, this one included. */
+  async countAddressMessage(code: string, dayStart: number): Promise<{ messages: number; answers: number }> {
+    const row = await this.db.first<{ attempts: number; turns: number }>(
+      `INSERT INTO session_counters (session_hash, window_start, attempts, turns) VALUES (?, ?, 1, 0)
+       ON CONFLICT (session_hash, window_start) DO UPDATE SET attempts = attempts + 1
+       RETURNING attempts, turns`,
+      [ADDRESS_PREFIX + code, dayStart]
+    );
+    if (!row) throw new Error("NO_ADDRESS_COUNT");
+    return { messages: row.attempts, answers: row.turns };
+  }
+
+  async countAddressAnswer(code: string, dayStart: number): Promise<void> {
+    await this.db.run("UPDATE session_counters SET turns = turns + 1 WHERE session_hash = ? AND window_start = ?", [
+      ADDRESS_PREFIX + code,
+      dayStart,
+    ]);
+  }
+
+  /** The codes are useless after their day, and this deletes them. The range keeps the search inside the primary key. */
+  async deleteOldAddressCodes(cutoffSec: number): Promise<number> {
+    const res = await this.db.run(
+      "DELETE FROM session_counters WHERE session_hash >= 'day:' AND session_hash < 'day;' AND window_start <= ?",
       [cutoffSec]
     );
     return res.changes;
