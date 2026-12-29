@@ -74,7 +74,7 @@ main:focus, h1:focus, h2:focus { outline: none; }
 [data-frame="full"] .art { flex: 1 1 0; min-height: max(38vh, 14rem); min-height: max(38svh, 14rem); }
 [data-frame="band"] .art { position: sticky; top: 0; height: 44vh; height: 44svh; }
 /* During an answer a low screen, or large text, gives some of the painting's room to the words, so the answer is seen when it comes. */
-[data-stage="talk"][data-frame="band"] .art { height: clamp(30svh, 100svh - 22.5rem, 44svh); }
+[data-stage="talk"][data-frame="band"] .art { height: clamp(30svh, 100svh - 24rem, 44svh); }
 [data-frame="none"] .art { display: none; }
 
 /* The panel. Under a band it slides up over the painting as you read. */
@@ -158,7 +158,7 @@ body:not([data-view="ask"][data-stage="start"]) .tabs { margin-top: 2.6rem; }
 .ai-label { color: var(--soft); }
 .ai p:not(.ai-label) { margin-top: .7rem; font-size: 1.16rem; text-wrap: pretty; }
 .asked { margin-top: 1.6rem; display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.6rem; }
-.asked .small { flex: 1 0 100%; }
+.asked > p { flex: 1 0 100%; }
 .asked .small:empty { display: none; }
 
 /* A verse */
