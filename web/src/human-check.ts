@@ -9,6 +9,8 @@ export const CHECK_LIMIT_MS = 15_000;
 /** How long a person has to tick the box, if Cloudflare shows one. */
 export const TICK_LIMIT_MS = 120_000;
 
+const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+
 const page = window as unknown as Record<string, unknown> & { turnstile?: { reset?: () => void } };
 const isLocalDevHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
 
@@ -36,38 +38,41 @@ page.onGeetaTurnstileTick = () => {
   waiting?.tick();
 };
 
+/** Cloudflare looks the callbacks up by name when it draws the widget, so its script may only come after them. */
+function loadWidget(): void {
+  if (isLocalDevHost || page.turnstile || document.getElementById("turnstile-script")) return;
+  const script = document.createElement("script");
+  script.id = "turnstile-script";
+  script.src = SCRIPT;
+  script.async = true;
+  script.onerror = () => script.remove();
+  document.body.appendChild(script);
+}
+
 export function initHumanCheck(): void {
   document.getElementById("turnstile-container")!.hidden = isLocalDevHost;
   document.getElementById("turnstile-local-wrap")!.hidden = !isLocalDevHost;
+  loadWidget();
 }
 
 export function checkToken(): string | undefined {
   if (isLocalDevHost) {
     return (document.getElementById("turnstile-mock") as HTMLInputElement).checked ? "local-dev-turnstile-ok" : undefined;
   }
-  return token ?? (document.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')?.value || undefined);
+  return token;
 }
 
 /** Starts a new check. Each one works once. */
 export function resetCheck(): void {
   lost();
   wantsTick = false;
-  if (isLocalDevHost) return;
-  if (page.turnstile?.reset) {
-    try {
-      page.turnstile.reset();
-    } catch {
-      // The widget is not on the page yet. It starts by itself.
-    }
-    return;
+  try {
+    // Without a widget yet, for example on a weak connection, ask for its script once more.
+    if (page.turnstile?.reset) page.turnstile.reset();
+    else loadWidget();
+  } catch {
+    // Not drawn yet. It starts by itself.
   }
-  // The script never arrived, for example on a weak connection. Ask for it once more.
-  const old = document.querySelector<HTMLScriptElement>('script[src*="/turnstile/"]');
-  if (!old) return;
-  const again = document.createElement("script");
-  again.src = old.src;
-  again.async = true;
-  old.replaceWith(again);
 }
 
 /** True when the server wants the check before it goes on. */

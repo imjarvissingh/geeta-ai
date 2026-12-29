@@ -197,16 +197,14 @@ describe("Human check", () => {
     page.tell("Tick");
     page.ask("How do I stay calm?");
     await settle();
-    expect(page.$("chat-error").textContent).toContain("Please tick the small box");
-    expect(page.location.hash).toBe("#ask");
-    expect(page.$("chat-input").value).toBe("How do I stay calm?");
+    expect(feed()).toContain("Please tick the small box");
+    expect(page.$("bot-check-words").textContent).toContain("Please tick");
     vi.advanceTimersByTime(60_000);
     await settle();
     page.tell("Success", "t1");
     await settle();
     expect(sent).toHaveLength(2);
-    expect(page.location.hash).toBe("#talk");
-    expect(page.$("chat-input").value).toBe("");
+    expect(page.$("bot-check-words").textContent).toBe("A quick check that you are a person");
     expect(feed()).toContain("Act, and let go.");
   });
 
@@ -248,12 +246,14 @@ describe("Human check", () => {
     expect(page.$("chat-input").value).toBe("How do I stay calm?");
   });
 
-  it("names callbacks that the widget in index.html really calls", async () => {
-    await openPage(async () => new Response(null));
+  it("loads Cloudflare's script only after its callbacks exist, because it looks them up when it draws the widget", async () => {
+    const page = await openPage(async () => new Response(null), undefined, { widget: false });
     const html = readFileSync("web/index.html", "utf8");
+    expect(html).not.toContain("api.js");
     const names = [...html.matchAll(/data-[a-z-]*callback="(\w+)"/g)].map((m) => m[1]!);
     expect(names).toHaveLength(5);
     for (const n of names) expect(typeof (window as unknown as Record<string, unknown>)[n]).toBe("function");
+    expect(page.body.all("script")).toHaveLength(1);
   });
 });
 

@@ -377,25 +377,18 @@ async function sendChatMessage(message: string): Promise<void> {
       wait.textContent = t("checkRuns");
       const help = helpLine("helpNoWait");
       turn.appendChild(help);
-      const input = byId<HTMLTextAreaElement>("chat-input");
-      const tickNote = byId("chat-error");
-      let ticking = false;
       passed = await passCheck(token, request.signal, () => {
-        // The box to tick stands beside the question field, so go there and show the question in it.
-        ticking = true;
-        input.value = message;
-        tickNote.textContent = t("tickBox");
-        tickNote.hidden = false;
-        go("ask");
+        // The box to tick stands under the question field, on this same screen.
+        wait.textContent = t("tickBox");
+        byId("bot-check-words").textContent = t("tickBox");
         byId("turnstile-container").scrollIntoView({ block: "center" });
       });
-      if (ticking) tickNote.hidden = true;
+      byId("bot-check-words").textContent = t("botCheck");
       if (state.pending !== request) return;
       help.remove();
-      if (ticking) go("talk");
       // Once for each finished check. If the server still says no, the person decides what happens next.
       if (passed) {
-        if (ticking) input.value = "";
+        turn.scrollIntoView({ block: "start" });
         wait.textContent = t("searching");
         heardFromServer();
         res = await post(passed);

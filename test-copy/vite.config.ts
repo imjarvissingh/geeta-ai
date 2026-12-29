@@ -30,7 +30,6 @@ const testPage: Plugin = {
       out = swap(out, /<title>/, "<title>TEST · ");
       if (!ctx.path.endsWith("index.html")) return out;
       if (chatOn) return swap(out, /data-sitekey="[^"]+"/, `data-sitekey="${siteKey}"`);
-      out = swap(out, /<script src="https:\/\/challenges\.cloudflare\.com[^>]*><\/script>/, "");
       out = swap(out, /<div class="cf-turnstile"[^>]*><\/div>/, "");
       return swap(out, '<div id="chat-feed"', `${chatNote}<div id="chat-feed"`);
     },

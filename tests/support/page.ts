@@ -85,7 +85,7 @@ const HTML = readFileSync("web/index.html", "utf8");
  * Loads the page script fresh, for someone who already chose English unless `saved` says otherwise.
  * `fetch` answers its requests. The IDs come from web/index.html, so a missing one fails here too.
  */
-export async function openPage(fetchImpl: Fetch, saved: Record<string, string> = { geeta_ai_reading_v1: '{"lang":"en"}' }) {
+export async function openPage(fetchImpl: Fetch, saved: Record<string, string> = { geeta_ai_reading_v1: '{"lang":"en"}' }, opts: { widget?: boolean } = {}) {
   const fixed = new Map([...HTML.matchAll(/\sid="([^"]+)"/g)].map((m) => [m[1]!, new FakeElement("div")] as const));
   const lookUp = (id: string): FakeElement | null => {
     if (fixed.has(id)) return fixed.get(id)!;
@@ -118,9 +118,10 @@ export async function openPage(fetchImpl: Fetch, saved: Record<string, string> =
       onWindow.get("hashchange")?.();
     },
   };
+  const body = new FakeElement("body");
   vi.stubGlobal("document", {
     title: "",
-    body: new FakeElement("body"),
+    body,
     documentElement: new FakeElement("html"),
     getElementById: lookUp,
     createElement: (tag: string) => new FakeElement(tag),
@@ -135,7 +136,7 @@ export async function openPage(fetchImpl: Fetch, saved: Record<string, string> =
     addEventListener: (type: string, fn: () => void) => onWindow.set(type, fn),
     matchMedia: () => ({ matches: false }),
     scrollTo: () => {},
-    turnstile: { reset: () => resets.count++ },
+    turnstile: opts.widget === false ? undefined : { reset: () => resets.count++ },
   });
   vi.stubGlobal("navigator", { onLine: true, language: "en" });
   vi.stubGlobal("localStorage", {
@@ -170,7 +171,7 @@ export async function openPage(fetchImpl: Fetch, saved: Record<string, string> =
     await settle();
   };
   const busy = () => $("send-btn").getAttribute("aria-busy") === "true";
-  return { $, tabs, tiles: groups[".lang-tile"]!, storage, resets, location, ask, go, clear, busy, tell };
+  return { $, tabs, tiles: groups[".lang-tile"]!, storage, resets, location, ask, go, clear, busy, tell, body };
 }
 
 /** Let everything that is ready to run, run. */
