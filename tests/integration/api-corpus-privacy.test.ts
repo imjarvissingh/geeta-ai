@@ -71,6 +71,7 @@ describe("Corpus Integrity, Read-Only Enforcement & FTS5 Negation", () => {
     // English negation preserved
     const enWithNot = await corpus.searchFts("not promise guaranteed success", 10, "and");
     expect(enWithNot.some((h) => h.verse_id === "V0094")).toBe(true);
+    expect(enWithNot.find((h) => h.verse_id === "V0094")!.speaker).toBe("Krishna");
 
     // Hindi negation preserved
     const hiWithNahi = await corpus.searchFts("फल नहीं मिलता है", 10, "and");
