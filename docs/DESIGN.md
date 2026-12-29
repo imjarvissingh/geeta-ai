@@ -39,10 +39,14 @@ A verse for today, the same for everyone, and a card to send to family. The card
 
 ## What must not change without a new decision
 
-1. The AI label stays at the top of each answer in Krishna's voice.
+1. The AI label stays at the top of each AI answer.
 2. A real verse with its source comes before any answer.
 3. Helplines are one tap from every screen, and take over the answer in danger. No verse and no share button go in there.
 4. The credit and the "no scholar has checked this yet" note stay on every Hindi meaning.
+
+## If the AI later speaks as Krishna
+
+The owner has chosen that direction, and it is a separate draft. The page then says "Ask Krishna", settings offer who answers, and his label sits where the AI label sits now. The colours do not change: his real words stay on yellow, and the AI's words in his voice stay on white.
 
 ## Weight
 
@@ -54,6 +58,8 @@ One script, one style sheet, no library. The page draws before the typefaces arr
 - Automated tests of asking, waiting, failing, clearing, reading and helplines (`tests/unit/page.test.ts`), on a stand-in for a browser.
 - Pictures of the screens at 390 and 320 pixels wide, with the largest text, from a print renderer.
 
+- The main screens in a real browser on the test copy, 500 pixels wide, dark, in English and Hindi. It showed four faults, now fixed: the page jumped down after the language choice, the first screen was too tall, a faint hint in the search box, and loose lines in the helpline heading.
+
 ## Not checked
 
-A real phone, a real browser, a screen reader, slow internet, and any reader over 60 or under 25. [UX_SPEC](UX_SPEC.md) lists the full accessibility procedure, which is still to be run.
+A real phone, a screen reader, slow internet, and any reader over 60 or under 25. [UX_SPEC](UX_SPEC.md) lists the full accessibility procedure, which is still to be run.

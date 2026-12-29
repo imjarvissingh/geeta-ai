@@ -190,18 +190,6 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: none.
 - Condition: FEA-14 on the deployed platform. Review trigger: a request to turn tracing on, or a change in Cloudflare's defaults.
 
-## ADR-024: The AI may answer in a labelled Krishna voice
-
-- Date / status / owner: 2026-12-29 / `ACCEPTED` by the project owner as product direction; release is `CONDITIONAL` / project owner
-- Context: the owner wants people to feel they are getting answers from Lord Krishna. Shown a design with his verse first and a separate AI explanation, and one where the AI talks as Krishna, the owner chose "AI talks as Krishna".
-- Changes: the rule that the product never speaks as Krishna, in PRD-11, SAF-01, the behaviour rules in [AI_BEHAVIOR](AI_BEHAVIOR.md), the principles in [VISION](VISION.md), and the Phase 0 research recommendation RES-012. [G0_APPROVAL](G0_APPROVAL.md) is not edited. Its line "do not promise diagnosis or divine authority" still holds: the voice claims no authority.
-- Alternatives: verse first with a plain AI explanation (kept as the plain guide, and always available); the voice for every question (rejected, it would put orders about health, money or marriage in God's name); a voice without a verse (rejected, nothing to check it against).
-- Decision: Krishna's voice is the first choice on the page, under the rules in [KRISHNA_VOICE](KRISHNA_VOICE.md). Three protections are part of the decision: the real verse is shown with every answer and kept apart from the AI's words; a label says it is an AI voice; and the voice gives way to plain words and helplines when someone may be in danger. The API default stays plain.
-- Consequences: made-up words in Krishna's name can be taken as God's own, so harm from a bad answer is greater than before. Some devotees will object to the idea itself. Each answer costs more, because the larger model checks it.
-- Evidence: tests with scripted replies only. No live model run, no outside review.
-- Supersedes: no whole ADR; the persona rules named above.
-- Condition: every item under "Before it goes live" in [KRISHNA_VOICE](KRISHNA_VOICE.md#before-it-goes-live). Review trigger: any harmful live reply, a complaint from the devotional community, or reviewer findings.
-- Numbering: the four numbers after ADR-019 are used on unmerged branches and are skipped here.
 ## ADR-020: Hindi meanings shown beside the corpus, not in it
 
 - Date / status / owner: 2026-12-29 / `PROPOSED`; accepted when the owner merges it / project owner
@@ -242,18 +230,19 @@ Proposed responsive web first; native app later. Pending audience research.
 - Alternatives: the 8B model with a fuller prompt (measured below); the voice draft's sorting prompt (three times longer, and it does not separate medical, abuse and child cases); Llama Guard 3 (not tried, and dearer).
 - Decision: `@cf/google/gemma-4-26b-a4b-it` with reasoning off picks one of nine levels. If no reply has come after 1.5 seconds, or the call fails, it is asked once more and the first answer counts. The 4-second limit stays. No answer in time, or an unreadable one, shows every helpline and no AI answer.
 - Consequences: a check costs about 4 Neurons instead of 2, twice that when the second try is used. The reservation covers both calls.
-- Evidence: 210 messages neither the prompt nor its author had seen, in [EVALUATION](EVALUATION.md#the-ai-safety-check). SFT-01 stays open.
+- Evidence: 210 messages neither the prompt nor its author had seen, in [EVALUATION](EVALUATION.md#the-ai-safety-check), and the [critical cases](EVALUATION.md#critical-cases-five-runs-each-2026-12-29), after which the prompt named three more groups. SFT-01 stays open.
 - Supersedes: the safety model named in ADR-026.
 - Condition: the critical cases on the live model, five runs each (EVL-03), before release. Review trigger: any change of model or prompt, a deprecation notice, or a missed case.
+
 ## ADR-028: One look for young and old, taken from manuscripts
 
 - Date / status / owner: 2026-12-29 / `PROPOSED`; accepted when the owner merges it / project owner
 - Context: the owner asked for a page that does not look made by AI, that Gen Z returns to and a 60-year-old uses without fear. The first page showed notices, settings, starters and the chat all at once, in English.
 - Alternatives: a repaint of the old page (rejected, the crowding was the problem); a dark devotional theme with pictures of Krishna (rejected, it would use AI or unlicensed images of a deity); streaks and rewards as in other Gita apps (rejected, UXR-06).
 - Decision: the direction in [DESIGN](DESIGN.md). The language is asked first. One question on the first screen, and four places after that. Verses only ever appear on a yellow leaf, and AI text never does. A verse for the day and a card to share are the reasons to return.
-- Consequences: language, text size, light or dark, and who answers are now kept in the browser (`geeta_ai_reading_v1`), so that nobody has to choose twice. That record never holds anything typed. The page's own words are now ours in three languages and need a fluent reader. Typefaces add about 100 to 320 KB on a first visit, depending on the language and screens opened.
+- Consequences: language, text size, and light or dark are now kept in the browser (`geeta_ai_reading_v1`), so that nobody has to choose twice. That record never holds anything typed. The page's own words are now ours in three languages and need a fluent reader. Typefaces add about 100 to 320 KB on a first visit, depending on the language and screens opened.
 - Evidence: [DESIGN](DESIGN.md#checked-so-far). No real phone and no outside reader yet.
-- Supersedes: the direction paragraph of [UX_SPEC](UX_SPEC.md) v0.3, and the line in [KRISHNA_VOICE](KRISHNA_VOICE.md) that kept the voice choice in memory only.
+- Supersedes: the direction paragraph of [UX_SPEC](UX_SPEC.md) v0.3.
 - Review trigger: findings from readers over 60, or a complaint about the picture.
 
 ## Template

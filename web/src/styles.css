@@ -210,7 +210,7 @@ body[data-view="language"] .view-language { flex: 1; }
 /* The yellow runs to both edges on wide screens too. */
 .ask-open::before { content: ""; position: absolute; inset: 0 -100vw; background: inherit; z-index: -1; }
 .view-ask { position: relative; z-index: 0; }
-.ask-open .big { font-size: 3.1rem; }
+.ask-open .big { font-size: 2.8rem; }
 .ask-sub { font-size: 1.15rem; }
 .field { display: block; width: calc(100% + var(--gutter) * 2); max-width: none; margin: -.4rem calc(var(--gutter) * -1) 0; overflow: visible; }
 @media (min-width: 46rem) { .field { width: 100%; margin-inline: 0; } }
@@ -231,7 +231,7 @@ body[data-view="language"] .view-language { flex: 1; }
   background: var(--page); color: var(--text); border: 2px solid var(--text); border-radius: 4px;
   font-size: 1.12rem; line-height: 1.5;
 }
-.ask-form textarea::placeholder { color: var(--soft); opacity: 1; }
+::placeholder { color: var(--soft); opacity: 1; }
 .ai-line { font-size: .92rem; }
 .field-error { font-weight: 600; padding: .6rem .8rem; border: 2px solid var(--help); border-radius: 4px; }
 .bot-check { display: grid; gap: .3rem; min-height: 5.8rem; }
@@ -381,7 +381,7 @@ body.typing .tabs { display: none; }
 /* Helplines page (support.html): works with no script and no connection */
 .support-page { max-width: 44rem; margin: 0 auto; padding: 1rem var(--gutter) 2rem; }
 .support-page h1 { font-family: var(--display); font-weight: 400; font-size: 2.6rem; line-height: 1.3; }
-.support-page h1 span { display: block; }
+.support-page h1 span { display: block; line-height: inherit; }
 .support-page h1 span + span { font-size: 1.7rem; }
 .support-page > p { margin-top: .8rem; }
 .support-page .calls { border-bottom: 1px solid var(--line); margin-block: 1.2rem; }

@@ -80,13 +80,9 @@ export async function runHybridRetrieval(params: {
   vectorIndex?: VectorIndexPort;
   ai?: AIProviderPort;
   skipSemantic?: boolean;
-  /** Verses to prefer. If none of the best candidates passes, the ordinary ranking is returned unchanged. */
-  prefer?: { accept: (b: VerseBundle) => boolean; limit: number };
-  /** Verses already chosen for this message, best first. The first one that `prefer` accepts is used, with no search. */
-  chosen?: string[];
   signal?: AbortSignal;
 }): Promise<HybridRetrievalResult> {
-  const { message, corpus, vectorIndex, ai, skipSemantic, prefer, chosen, signal } = params;
+  const { message, corpus, vectorIndex, ai, skipSemantic, signal } = params;
   const meta = await corpus.getMeta();
   if (!meta) throw new Error("CORPUS_UNAVAILABLE");
 
@@ -166,14 +162,6 @@ export async function runHybridRetrieval(params: {
     };
   }
 
-  for (const ref of chosen ?? []) {
-    const [chapter, verse] = ref.split(".").map(Number);
-    const found = (await corpus.resolveVerse(chapter!, verse!))?.primary;
-    if (found && (!prefer || prefer.accept(found))) {
-      return { parsedRef, bundles: [found], warnings, verseNotFound: false, corpusVersion: meta.corpus_version };
-    }
-  }
-
   // 4. Hybrid search: FTS5 lexical + Knowledge Graph + Semantic Vectorize (with 1s timeout fallback)
   const rrfScores = new Map<string, number>();
   const addRank = (verseId: string, rank: number, weight = 1.0) => {
@@ -225,21 +213,13 @@ export async function runHybridRetrieval(params: {
 
   const rankedVerseIds = [...rrfScores.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 3)
     .map(([vid]) => vid);
 
   const bundles: VerseBundle[] = [];
-  if (prefer) {
-    for (const vid of rankedVerseIds.slice(0, 10)) {
-      if (bundles.length >= prefer.limit) break;
-      const b = await corpus.loadBundle(vid);
-      if (b && prefer.accept(b)) bundles.push(b);
-    }
-  }
-  if (bundles.length === 0) {
-    for (const vid of rankedVerseIds.slice(0, 3)) {
-      const b = await corpus.loadBundle(vid);
-      if (b) bundles.push(b);
-    }
+  for (const vid of rankedVerseIds) {
+    const b = await corpus.loadBundle(vid);
+    if (b) bundles.push(b);
   }
 
   if (bundles.length === 0) {

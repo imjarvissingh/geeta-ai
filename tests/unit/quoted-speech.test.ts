@@ -19,14 +19,6 @@ describe("Verses that quote someone else", () => {
     }
   });
 
-  it("marks the other places where Krishna repeats someone else's words", () => {
-    for (const id of ["BG-02-42", "BG-03-10", "BG-16-08", "BG-18-03"]) {
-      expect(verse(id).speaker).toBe("Krishna");
-      expect(verse(id).translations[0]!.text).toMatch(/["“]/);
-      expect(quoteNoteFor(id)).not.toBeNull();
-    }
-  });
-
   it("names Duryodhana in 1.3 to 1.11, where the speaker shown is Sanjaya", () => {
     const noted = corpus.verses.filter((v) => v.chapter === 1 && quoteNoteFor(v.verse_id));
     expect(noted.map((v) => v.ref)).toEqual(["1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "1.10", "1.11"]);

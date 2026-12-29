@@ -21,19 +21,13 @@ export const COPY = {
   // Ask
   askTitle: { en: "What’s on your mind?", hi: "मन में क्या है?", hinglish: "Mann me kya hai?" },
   askSub: {
-    en: "Tell Krishna, in your own words.",
-    hi: "कृष्ण से कहिए, अपने शब्दों में।",
-    hinglish: "Krishna se kahiye, apne shabdon me.",
-  },
-  askSubPlain: {
     en: "Ask in your own words.",
     hi: "अपने शब्दों में पूछिए।",
     hinglish: "Apne shabdon me poochiye.",
   },
   askField: { en: "Your question", hi: "आपका सवाल", hinglish: "Aapka sawaal" },
   askHint: { en: "Write here", hi: "यहाँ लिखिए", hinglish: "Yahan likhiye" },
-  send: { en: "Ask Krishna", hi: "कृष्ण से पूछिए", hinglish: "Krishna se poochiye" },
-  sendPlain: { en: "Ask", hi: "पूछिए", hinglish: "Poochiye" },
+  send: { en: "Ask", hi: "पूछिए", hinglish: "Poochiye" },
   sending: { en: "Asking…", hi: "पूछ रहे हैं…", hinglish: "Pooch rahe hain…" },
   aiLine: {
     en: "An AI writes the answers from the Gita. It is not Krishna himself.",
@@ -161,14 +155,6 @@ export const COPY = {
   lookAuto: { en: "Same as phone", hi: "फ़ोन जैसी", hinglish: "Phone jaisi" },
   lookLight: { en: "Light", hi: "उजली", hinglish: "Ujli" },
   lookDark: { en: "Dark", hi: "गहरी", hinglish: "Gehri" },
-  who: { en: "Who answers", hi: "जवाब कौन दे", hinglish: "Jawab kaun de" },
-  whoKrishna: { en: "Krishna’s voice, written by AI", hi: "कृष्ण की आवाज़, AI की लिखी", hinglish: "Krishna ki awaaz, AI ki likhi" },
-  whoPlain: { en: "A plain AI guide", hi: "सीधा AI गाइड", hinglish: "Seedha AI guide" },
-  whoNote: {
-    en: "The voice steps aside for decisions about health, money, and leaving or staying, and when someone may be in danger.",
-    hi: "सेहत, पैसे, या किसी रिश्ते में रहने-छोड़ने के फ़ैसलों पर, और जब कोई ख़तरे में हो, तब यह आवाज़ हट जाती है।",
-    hinglish: "Sehat, paise, ya rishte me rehne-chhodne ke faislon par, aur jab koi khatre me ho, tab ye awaaz hat jaati hai.",
-  },
   keep: { en: "Keep my chat on this phone", hi: "मेरी बातचीत इस फ़ोन में रखें", hinglish: "Meri baatcheet is phone me rakhein" },
   keepNote: {
     en: "Off unless you turn it on. Anyone who uses this phone could read it.",

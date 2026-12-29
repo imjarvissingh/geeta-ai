@@ -1,5 +1,2 @@
-# Draft branches in the shared test copy, in merge order.
-jarvis/safety-screen-coverage-06w7f7
+# Draft branches in the shared test copy, on top of main. The Krishna voice draft joins when it is ready.
 jarvis/project-thread-msyejg
-jarvis/krishna-voice-89jaks
-jarvis/go-live-fixes

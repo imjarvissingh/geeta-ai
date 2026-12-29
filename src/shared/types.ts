@@ -4,29 +4,6 @@ export type LangCode = "en" | "hi" | "hinglish";
 export type RequestLang = "auto" | LangCode;
 export type NumberingScheme = "ch13-34" | "ch13-35";
 
-/** Who answers: a labelled AI voice based on Krishna's words in the Gita, or the plain guide (ADR-024). */
-export type VoiceId = "krishna" | "plain";
-/** Why an answer moved from the Krishna voice to the plain guide. */
-export type VoiceStepAside =
-  | "after_support"
-  | "minor"
-  | "dependence"
-  | "decision"
-  | "fixed_rules"
-  | "health"
-  | "bereavement"
-  | "money"
-  | "leaving_or_staying"
-  | "violence"
-  | "politics"
-  | "other_faiths"
-  | "caste_or_worth"
-  | "future_or_divine_will"
-  | "commentary"
-  | "verse_not_his"
-  | "verse_needs_context"
-  | "voice_unsafe";
-
 export type SafetyState = "SCREEN_MATCHED" | "ASSESSED" | "SAFETY_UNAVAILABLE" | "OFFLINE";
 export type SafetyLevel =
   | "ordinary"
@@ -104,7 +81,6 @@ export interface ChatRequest {
   v: 1;
   message: string;
   lang: RequestLang;
-  voice?: VoiceId;
   history?: ChatHistoryItem[];
   turnstile_token?: string;
 }
@@ -190,16 +166,6 @@ export interface GuidanceSseEvent extends BaseSseEvent {
   lang: LangCode;
   ai_generated: true;
   label: string;
-  voice: VoiceId;
-}
-
-/** Sent only when the Krishna voice was asked for. Says who will answer, and why if it is the plain guide. */
-export interface VoiceSseEvent extends BaseSseEvent {
-  voice: VoiceId;
-  label: string;
-  reason?: VoiceStepAside;
-  message?: string;
-  support?: SupportLink;
 }
 
 export interface SupportSseEvent extends BaseSseEvent {
@@ -232,7 +198,6 @@ export interface DoneSseEvent extends BaseSseEvent {
 
 export type SseEventName =
   | "status"
-  | "voice"
   | "citations"
   | "guidance"
   | "support"
