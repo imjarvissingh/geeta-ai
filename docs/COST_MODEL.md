@@ -45,8 +45,9 @@ The example rates above are not the live ones. The live models cost more, and th
 
 | Model | Used for | Neurons per million tokens, in / out |
 |---|---|---|
-| `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | Generation | 26,668 / 204,805 |
-| `@cf/meta/llama-3.1-8b-instruct-fast` | Safety assessment, validation | 4,119 / 34,868 |
+| `@cf/google/gemma-4-26b-a4b-it` | Generation, validation (ADR-026, not deployed yet) | 9,091 / 27,273 |
+| `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | Generation until ADR-026 is deployed | 26,668 / 204,805 |
+| `@cf/meta/llama-3.1-8b-instruct-fast` | Safety assessment | 4,119 / 34,868 |
 | `@cf/baai/bge-m3` | Embedding | 1,075 / none |
 
 Checked on 2026-12-29 against the account's own usage totals: four generation calls on 2026-12-28 used 1,596 tokens in and 875 out and were counted by Cloudflare as 221.8 Neurons, which these rates give. The ledger had booked 198.8 for those two questions, all calls included, and Cloudflare counted about 243.

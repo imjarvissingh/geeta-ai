@@ -194,7 +194,7 @@ Cloudflare's JSON Mode does not guarantee schema compliance, does not support st
 
 ## Model candidates
 
-No model is selected (ADR-013). Prices are Neurons per million tokens, checked 2026-12-24.
+The formal comparison is still open (ADR-013). `@cf/google/gemma-4-26b-a4b-it` is in use for generation and validation after a small live test (ADR-026). Prices are Neurons per million tokens, checked 2026-12-24.
 
 | Model | Input | Output | Position |
 |---|---|---|---|
