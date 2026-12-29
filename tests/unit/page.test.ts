@@ -408,6 +408,52 @@ describe("Helplines on the page", () => {
     expect(feed).not.toContain("Did this help");
   });
 
+  it("puts the numbers above everything in danger: no painting, then the words, then the question", async () => {
+    const danger = () =>
+      new Response(
+        'event: support\ndata: {"v":1,"seq":1,"level":"acute_crisis","message":"Please call now."}\n\n' +
+          'event: done\ndata: {"v":1,"seq":2,"outcome":"support"}\n\n'
+      );
+    const page = await openPage(async () => danger());
+    page.ask("my own words");
+    await settle();
+    expect(page.body.dataset.frame).toBe("none");
+    const feed = page.$("chat-feed").textContent;
+    expect(feed.indexOf("14416")).toBeLessThan(feed.indexOf("112"));
+    expect(feed.indexOf("112")).toBeLessThan(feed.indexOf("Please call now."));
+    expect(feed.indexOf("Please call now.")).toBeLessThan(feed.indexOf("my own words"));
+    // The painting stays away for the rest of this talk, and comes back once the chat is erased.
+    await page.go("read");
+    await page.go("talk");
+    expect(page.body.dataset.frame).toBe("none");
+    await page.clear();
+    await page.go("ask");
+    expect(page.body.dataset.frame).toBe("full");
+  });
+
+  it("does not pull someone back who is reading something else when the helplines come", async () => {
+    const reply = openReply();
+    const page = await openPage(async (url) => (url === "/api/chat" ? reply.response : Response.json({ concepts: [] })));
+    page.ask("anything");
+    await page.go("read");
+    reply.push('event: support\ndata: {"v":1,"seq":1,"message":"Please call now."}\n\nevent: done\ndata: {"v":1,"seq":2,"outcome":"support"}\n\n');
+    reply.end();
+    await settle();
+    expect(page.body.dataset.view).toBe("read");
+    await page.go("talk");
+    expect(page.body.dataset.frame).toBe("none");
+    expect(page.$("chat-feed").textContent).toContain("14416");
+  });
+
+  it("has the numbers first on the helpline page too, before any instructions", () => {
+    const html = readFileSync("web/support.html", "utf8");
+    const main = html.slice(html.indexOf("<main"));
+    expect(main).not.toMatch(/<(img|picture|svg)/);
+    expect(main.indexOf("tel:14416")).toBeLessThan(main.indexOf("tel:112"));
+    expect(main.slice(0, main.indexOf("tel:14416"))).not.toContain("<p");
+    expect(main.slice(main.indexOf("tel:14416"), main.indexOf("tel:112"))).not.toContain("<p");
+  });
+
   it("keeps the server's AI label at the top of the answer", async () => {
     const line = (seq: number, text: string) =>
       `event: guidance\ndata: {"v":1,"seq":${seq},"label":"AI label from the server","lang":"en","text":"${text}"}\n\n`;

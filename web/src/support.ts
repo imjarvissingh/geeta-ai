@@ -20,7 +20,10 @@ export function renderSupport(view: SupportPanel, cause?: string): HTMLElement {
   const heading = el("h2", "", t(HEADINGS[view.heading] ?? "supportHeading"));
   heading.tabIndex = -1;
   panel.setAttribute("aria-label", heading.textContent ?? "");
-  add(panel, heading, el("p", "", view.message));
+  panel.appendChild(heading);
+  // In danger the numbers come before any other words. When the message could not be read, the reason comes first.
+  const words = el("p", "", view.message);
+  if (!view.numbersFirst) panel.appendChild(words);
 
   const calls = el("ul", "calls");
   let elsewhere = false;
@@ -40,8 +43,9 @@ export function renderSupport(view: SupportPanel, cause?: string): HTMLElement {
     calls.appendChild(li);
   }
   panel.appendChild(calls);
+  if (view.numbersFirst) panel.appendChild(words);
   if (elsewhere) panel.appendChild(el("p", "outside", t("outside")));
   if (cause) panel.appendChild(el("p", "small", cause));
-  if (view.takesFocus) queueMicrotask(() => heading.focus());
+  if (view.takesFocus) queueMicrotask(() => heading.focus({ preventScroll: true }));
   return panel;
 }

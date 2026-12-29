@@ -46,7 +46,7 @@ The painting of the day, a verse for today, and a card to send to family: a pain
 
 1. The AI label stays at the top of each AI answer.
 2. A real verse with its source comes before any answer.
-3. Helplines are one tap from every screen, and take over the answer in danger. No verse and no share button go in there.
+3. Helplines are one tap from every screen, and take over the answer in danger: the numbers open the screen, above every other word, and on a phone the painting goes away. 14416 and 112 both show without scrolling on a 320 × 568 phone. No verse and no share button go in there.
 4. The credit and the "no scholar has checked this yet" note stay on every Hindi meaning.
 5. Krishna is never cut, covered or altered, and each painting keeps its credit.
 
@@ -58,7 +58,7 @@ One script (28 KB sent), one style sheet (4 KB), no library. A phone gets a pain
 
 - Contrast of text on every panel, dark and light: at least 6.4 to 1.
 - Automated tests of asking, the human check, waiting, failing, clearing, reading, helplines and the paintings (`tests/unit/page.test.ts`, `tests/unit/art.test.ts`), on a stand-in for a browser.
-- Every screen looked at in a real browser on a computer, in frames from 320 × 568 to 430 × 860, on a phone's shape turned sideways and at 1280 and 1500 wide, across Hindi, English and Hinglish, dark and light, and the largest text. The answers in those looks were samples, not the AI's.
+- Every screen except the search results looked at in a real browser on a computer, in frames from 320 × 568 to 430 × 860, on a phone's shape turned sideways and at 1280 and 1500 wide, across Hindi, English and Hinglish, dark and light, and the largest text, though not every screen in every mix. The answers in those looks were samples, not the AI's.
 
 ## Not checked
 

@@ -3,7 +3,7 @@
 import { readsHindi } from "../../src/shared/hindi-meanings.js";
 import { fitHistory } from "../../src/shared/history.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
-import { helpLineFor, supportPanelFor } from "../../src/shared/support-view.js";
+import { helpLineFor, supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
 import type { LangCode, VerseBundle } from "../../src/shared/types.js";
 import { credit, hang, ORDER, paintingFor, paintingOfDay, type PaintingName } from "./art.js";
 import { showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
@@ -34,6 +34,8 @@ const state = {
   pending: null as AbortController | null,
   /** The last "Try again" button, until it is used or another question is sent. */
   retry: null as HTMLElement | null,
+  /** This talk has brought helplines. Until it is erased, no painting takes room above it on a phone. */
+  helplines: false,
   lastCorpusVersion: "synthetic-v1",
   lastLang: "en" as LangCode,
 };
@@ -201,7 +203,7 @@ function route(): void {
   const talking = name === "talk" && byId("chat-feed").hasChildNodes();
   byId("last-answer").hidden = !byId("chat-feed").hasChildNodes();
   byId("ask-label").textContent = t(talking ? "askMore" : "askField");
-  show("ask", talking ? "talk" : "start", talking ? "band" : "full");
+  show("ask", talking ? "talk" : "start", !talking ? "full" : state.helplines ? "none" : "band");
 }
 let pendingPlace = "";
 
@@ -246,6 +248,7 @@ async function clearChat(): Promise<boolean> {
   updateSendButton();
   state.history = [];
   state.localHistoryEnabled = false;
+  state.helplines = false;
   try {
     localStorage.removeItem(LOCAL_HISTORY_KEY);
   } catch {
@@ -369,6 +372,18 @@ async function sendChatMessage(message: string): Promise<void> {
     grow(input);
     note(t((code && ERRORS[code]) || fallback));
   };
+  /** In danger the numbers take the top of the screen: the painting goes, and the question moves under them. */
+  const showHelplines = (panel: SupportPanel, cause?: string) => {
+    const shown = renderSupport(panel, cause);
+    if (panel.numbersFirst) turn.insertBefore(shown, turn.firstChild);
+    else turn.appendChild(shown);
+    if (!panel.takesFocus) return;
+    state.helplines = true;
+    // Someone who went on to read something else meanwhile finds it when they come back.
+    if (location.hash !== "#talk") return;
+    route();
+    (panel.numbersFirst ? turn : shown).scrollIntoView({ block: "start" });
+  };
   const offerRetry = (tidy: () => void) => {
     const again = button("btn", t("tryAgain"), () => {
       const input = byId<HTMLTextAreaElement>("chat-input");
@@ -450,7 +465,7 @@ async function sendChatMessage(message: string): Promise<void> {
       const panel = supportPanelFor("error", { ...errData });
       if (panel) {
         wait.remove();
-        turn.appendChild(renderSupport(panel, errData?.error?.message));
+        showHelplines(panel, errData?.error?.message);
       } else {
         failed(code);
         const later = errData?.error?.retry_after_s;
@@ -477,7 +492,7 @@ async function sendChatMessage(message: string): Promise<void> {
         const panel = supportPanelFor(msg.event, msg.data);
         if (panel) {
           if (panel.takesFocus) wait.remove();
-          turn.appendChild(renderSupport(panel));
+          showHelplines(panel);
         } else if (msg.event === "status") {
           const stage = String(msg.data.stage ?? "searching");
           wait.textContent = t(stage === "searching" ? "searching" : stage === "reflecting" ? "reflecting" : "checking");
