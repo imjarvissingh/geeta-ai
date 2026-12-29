@@ -90,6 +90,13 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
     } catch {
       corpusOk = false;
     }
+    let opsOk = true;
+    let answering = false;
+    try {
+      answering = await deps.ops.canAnswer();
+    } catch {
+      opsOk = false;
+    }
 
     const headers = new Headers({ "Content-Type": "application/json; charset=utf-8" });
     applySecurityHeaders(headers, requestId, "no-store");
@@ -102,8 +109,8 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
     return new Response(
       JSON.stringify({
         v: CONTRACT_VERSION,
-        status: corpusOk ? "ok" : "degraded",
-        chat: corpusOk && boundable.ok && deps.chatConfigured !== false ? "available" : "paused",
+        status: corpusOk && opsOk ? "ok" : "degraded",
+        chat: corpusOk && answering && boundable.ok && deps.chatConfigured !== false ? "available" : "paused",
       }),
       { status: 200, headers }
     );

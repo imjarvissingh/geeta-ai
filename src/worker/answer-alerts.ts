@@ -1,6 +1,6 @@
 // Geeta AI — Hourly check that people are getting answers, with an email to the owner when they are not (ADR-025).
 // The email holds totals and codes only. Helpline totals are left out of it.
-import type { AlertReason, HealthRepository } from "../data/health-repo.js";
+import { DAILY_COUNT_CAP, type AlertReason, type HealthRepository } from "../data/health-repo.js";
 import { utcDayString, type OperationsRepository } from "../data/ops-repo.js";
 
 /** This many questions in a row without an answer means answers have stopped. */
@@ -54,10 +54,12 @@ async function sendAlert(settings: AlertSettings, subject: string, lines: string
 async function describe(health: HealthRepository, dayUtc: string, sinceSec: number): Promise<string[]> {
   const d = await health.getDay(dayUtc);
   const reasons = await health.topChatFailures(sinceSec);
+  // Counting stops at a cap, so a total that has reached it is only the least it can be.
+  const n = (total = 0) => (total >= DAILY_COUNT_CAP ? `at least ${total}` : String(total));
   return [
-    `${dayUtc} (UTC): ${d.questions ?? 0} questions, ${d.answered ?? 0} answered, ` +
-      `${d.answers_rejected ?? 0} rejected by the checker, ${d.failed ?? 0} failed, ${d.paused ?? 0} paused by the daily limit, ` +
-      `${d.refused_check ?? 0} refused at the human check.`,
+    `${dayUtc} (UTC): ${n(d.questions)} questions, ${n(d.answered)} answered, ` +
+      `${n(d.answers_rejected)} rejected by the checker, ${n(d.failed)} failed, ${n(d.paused)} paused by the daily limit, ` +
+      `${n(d.refused_check)} refused at the human check.`,
     reasons.length > 0
       ? `Main reasons: ${reasons.map((r) => `${r.reason}${r.provider_code ? ` (${r.provider_code})` : ""} x${r.n}`).join(", ")}.`
       : "No failure reasons are recorded.",
@@ -71,6 +73,7 @@ export async function checkAnswers(params: {
   log: OpsLog;
 }): Promise<void> {
   const { health, settings, nowSec, log } = params;
+  await health.checkReadable();
   const row = await health.getAnswerHealth();
   const today = utcDayString(nowSec * 1000);
   const verdict = judgeRecent(row.recent);

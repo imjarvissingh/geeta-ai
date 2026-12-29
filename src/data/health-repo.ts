@@ -86,6 +86,12 @@ export class HealthRepository {
     );
   }
 
+  /** Throws if a counting table is missing or lacks a column. Writing a count never fails loudly, so this looks instead. */
+  async checkReadable(): Promise<void> {
+    await this.db.first("SELECT day_utc, metric, n FROM daily_counts LIMIT 1");
+    await this.db.first("SELECT hour_start, route, reason, provider_code, n FROM failure_counts LIMIT 1");
+  }
+
   async getAnswerHealth(): Promise<AnswerHealthRow> {
     const row = await this.db.first<AnswerHealthRow>(
       "SELECT recent, missed_since_email, alert_reason, last_email_at, daily_notice_day FROM answer_health WHERE id = 1"

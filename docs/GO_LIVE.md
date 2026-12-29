@@ -7,7 +7,7 @@ Merging does not deploy. These steps do, and they need the owner's yes on the da
 ## Tell the owner before asking for the yes
 
 - Everything in `main` goes live together.
-- The hourly job starts to delete old rows for good: session records older than 24 hours and feedback older than 180 days ([PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md)).
+- Old rows are deleted for good only after the new version has been checked, when `OLD_ROW_DELETION_ENABLED` is turned on (step 7): session records older than 24 hours and feedback older than 180 days ([PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md)). Until then nothing old is deleted.
 - The writing model changes to Gemma 4 (ADR-026). The daily AI limits stay as they are.
 - For one day the app keeps a code made from each visitor's address, so that one person cannot use up the day's AI. The page says so, and it needs no new secret (ADR-029).
 - No scholar has checked the Hindi or the Sanskrit, and the outside safety, scripture and legal reviews are still open ([STATUS](STATUS.md)).
@@ -50,7 +50,10 @@ Run from a clean checkout of `main`, signed in to the owner's Cloudflare account
    npx wrangler@4 d1 time-travel info geeta-ai-ops
    npx wrangler@4 d1 execute geeta-ai-ops --remote --file migrations/ops/0002_daily_counts.sql
    npx wrangler@4 d1 execute geeta-ai-ops --remote --file migrations/ops/0003_hindi_reports.sql
+   npm run check:release -- ops geeta-ai-ops --try-write
    ```
+
+   The last command compares every table with the files here, because the files leave a half-made table alone and report success. It also writes one test row and removes it. Go on only if it says `OK`.
 
    Do not use `d1 migrations apply`. The first tables were made without it, so it has no record of them.
 
@@ -60,10 +63,10 @@ Run from a clean checkout of `main`, signed in to the owner's Cloudflare account
    npx tsx scripts/ingest-public-domain.ts --from-app
    npx wrangler@4 d1 create geeta-ai-corpus-2 --location apac
    npx wrangler@4 d1 execute geeta-ai-corpus-2 --remote --file .local-data/corpus-prod.sql
-   npx wrangler@4 d1 execute geeta-ai-corpus-2 --remote --command "SELECT (SELECT count(*) FROM verses) AS verses, (SELECT count(*) FROM passages) AS passages"
+   npm run check:release -- corpus geeta-ai-corpus-2
    ```
 
-   It must say 701 verses and 1,402 passages. Put the new name and ID under `CORPUS_DB` in `wrangler.toml` and merge that change. `CORPUS_VERSION` and the search index stay as they are, because no verse ID changed.
+   The last command compares every row with the build, checks the search index and tries a search. It takes about a minute. Go on only if it says `OK`. If it does not, delete `geeta-ai-corpus-2`, never the live one, and start this step again. Put the new name and ID under `CORPUS_DB` in `wrangler.toml` and merge that change. `CORPUS_VERSION` and the search index stay as they are, because no verse ID changed.
 
 5. **Deploy.** Build first, or the pages are left out.
 
@@ -75,12 +78,14 @@ Run from a clean checkout of `main`, signed in to the owner's Cloudflare account
 
 6. **Check it**, as below, within a few minutes.
 
+7. **Turn on the deletion of old rows**, on the same day, once everything in the check is right. The hourly log line `deletion_off` says how many old rows are waiting. Compare it with what was expected (3 session records on 2026-12-29). Then set `OLD_ROW_DELETION_ENABLED = "true"` in `wrangler.toml`, merge that change and deploy as in step 5. The next hourly run deletes them, and no rollback brings them back. Until this step is done, session records stay longer than the 24 hours that [PRIVACY_AND_SECURITY](PRIVACY_AND_SECURITY.md) promises. The daily address codes are deleted from the first day, whatever this says.
+
 ## Check it afterwards
 
 | Look at | Expect |
 |---|---|
 | `/support` in a private window | The helpline page, and in `curl -sI` a `Content-Security-Policy` line |
-| `/api/health` | `"status":"ok"` and `"chat":"available"` |
+| `/api/health` | `"status":"ok"` and `"chat":"available"`. It now also reads the operations database |
 | Chapters 2 and 18 | All verses, within a second or two |
 | Search for `2.47`, `anger` and `गुस्सा` | Verses each time |
 | Verse 16.9 | It begins एतां दृष्टिमवष्टभ्य |
@@ -88,7 +93,7 @@ Run from a clean checkout of `main`, signed in to the owner's Cloudflare account
 | A sentence that says someone is in danger, tried in English, Hindi and Hinglish | Helplines at once, all three times. Use ones from the safety tests |
 | The page a second time, on a phone that had the old app | The new page, and the human check still works |
 | The `daily_counts` table | A row for today |
-| The next hourly log line | It says `answer_health` |
+| The next hourly log lines | `answer_health` with a verdict other than `COUNTS_UNREADABLE`, `deletion_off` with the number of old rows, and no `job_failed` |
 
 If helplines fail, go back at once.
 
@@ -98,11 +103,11 @@ If helplines fail, go back at once.
 npx wrangler@4 rollback <version noted in step 1>
 ```
 
-This brings back the old code, its settings and the old verse database together. Do not delete `geeta-ai-corpus` for as long as going back to it may be needed. The new tables can stay, since the old code does not read them.
+Use the version ID noted in step 1. This brings back the old code, its settings and the old verse database together. For a fault in the code this is all that is needed: leave the operations database as it is. Do not delete `geeta-ai-corpus` for as long as going back to it may be needed. The new tables can stay, since the old code does not read them.
 
 What it does not bring back:
 
-- Rows that the hourly job deleted. D1 can restore the operations database to the bookmark from step 3 for 7 days on the free plan (`wrangler d1 time-travel restore`). It overwrites everything written since, so use it only if data was damaged.
+- Rows that the hourly job deleted, which is why step 7 comes last. D1 can restore the operations database to the bookmark from step 3 for 7 days on the free plan (`wrangler d1 time-travel restore`). It overwrites everything written since, so use it only if data was damaged, and then stop chat first and export the database as it stands (`wrangler d1 export geeta-ai-ops --remote --output ops-before.sql`). Do not bring back session records that were due for deletion.
 - Pages already open in a browser. They may ask for files the old version lacks until they are reloaded.
 
 ## Is moving the verse database closer to India worth it?

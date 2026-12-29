@@ -31,6 +31,8 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - 2026-12-29, unreleased, from the backend review of December 2026: what the day's AI is spent on. When a visitor leaves, nothing more is started, reserved or counted, wherever the work had got to. One address can no longer use up the day by starting new sessions (ADR-029). A cost dispute still stops answers, but the page no longer promises 05:30, the owner gets an email, and an answer already under way cannot reserve more. Not deployed.
 
+- 2026-12-29, unreleased, from the same review: checks before a release. `npm run check:release` compares a Cloudflare database with this repository, row by row for the verses, and tries the search index. The health page notices a broken operations database. The hourly job deletes old rows only once `OLD_ROW_DELETION_ENABLED` is turned on, so a release can be checked before anything is lost. Not deployed.
+
 ## Maintenance
 
 Record user-visible changes, fixes, security updates and migrations by release. Link evidence and ADRs; never list planned work as shipped.

@@ -204,7 +204,7 @@ Offline browsing uses static chapter files, not this route.
 
 ## GET /api/health
 
-Returns `{ v, status: "ok"|"degraded", chat: "available"|"paused" }`. It makes no inference call and exposes no versions, counts or account details. `no-store`, 1 s timeout, address limit.
+Returns `{ v, status: "ok"|"degraded", chat: "available"|"paused" }`. `degraded` means that the verses or the tables chat writes to cannot be read. `chat` is `paused` then, while a cost dispute is open, and when chat is not set up. It is a cheap look and not a release check, which is `npm run check:release`. It makes no inference call and exposes no versions, counts or account details. `no-store`, 1 s timeout, address limit.
 
 ## Versioning
 

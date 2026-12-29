@@ -11,6 +11,7 @@ import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { NodeSqlAdapter } from "../src/data/sqlite-adapter.js";
 import { CorpusRepository } from "../src/data/corpus-repo.js";
+import { corpusRowProblems, searchIndexProblems } from "../src/data/release-check.js";
 import { normalizeForSearch } from "../src/shared/language.js";
 import { SYNTHETIC_CORPUS } from "../src/data/synthetic-corpus.js";
 import type { VerseBundle } from "../src/shared/types.js";
@@ -231,8 +232,10 @@ async function main(): Promise<void> {
     );
   }
 
+  // Over the texts themselves and not only their number, so a corrected word changes it too.
+  const textDigest = sha256(verses.map((v) => [v.chapter, v.verseNo, v.sanskrit, v.english].join("\u0000")).join("\u0001"));
   const manifestSha = sha256(
-    JSON.stringify({ corpusVersion, embeddingVersion, versesCount: verses.length, passagesCount, chunksCount: vectorChunks.length })
+    JSON.stringify({ corpusVersion, embeddingVersion, versesCount: verses.length, passagesCount, chunksCount: vectorChunks.length, textDigest })
   );
 
   await db.run(
@@ -244,6 +247,8 @@ async function main(): Promise<void> {
   const repo = new CorpusRepository(db);
   const integrity = await repo.verifyIntegrity();
   if (!integrity.ok) throw new Error("Integrity check failed: " + integrity.reason);
+  const problems = [...(await corpusRowProblems(db)), ...(await searchIndexProblems(db))];
+  if (problems.length > 0) throw new Error("The built corpus has faults:\n" + problems.join("\n"));
 
   // Export clean D1 SQL seed statements
   const tables = [

@@ -341,6 +341,8 @@ INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild');
 INSERT INTO chunks_fts(chunks_fts, rank) VALUES('integrity-check', 1);
 ```
 
+  The ingest script and `npm run check:release` run this comparison. They also check what the schema cannot refuse, such as a missing ID, a printed number in the wrong chapter or a digest that does not match its text, before the triggers lock the rows.
+
 The lexical query:
 
 ```sql

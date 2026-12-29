@@ -236,6 +236,30 @@ export class OperationsRepository {
     return res.changes;
   }
 
+  /**
+   * Whether chat can reserve and count, for the public health answer. Throws when a table that chat writes to is missing.
+   * An open dispute stops answers although every table is there.
+   */
+  async canAnswer(): Promise<boolean> {
+    const row = await this.db.first<{ disputed: number }>(
+      `SELECT EXISTS (SELECT 1 FROM budget_reservations WHERE discrepancy = 1 AND state <> 'RECONCILED') AS disputed,
+              (SELECT attempts + turns FROM session_counters LIMIT 1) AS counted`
+    );
+    if (!row) throw new Error("NO_OPS_DATABASE");
+    return row.disputed === 0;
+  }
+
+  /** What the deletions below would remove now. Lets a person look before the first one. */
+  async countOldRows(p: { ledgerSec: number; sessionSec: number; feedbackDay: string }): Promise<{ ledger: number; sessions: number; feedback: number }> {
+    const row = await this.db.first<{ ledger: number; sessions: number; feedback: number }>(
+      `SELECT (SELECT COUNT(*) FROM budget_reservations WHERE state = 'RECONCILED' AND settled_at <= ?) AS ledger,
+              (SELECT COUNT(*) FROM session_counters WHERE window_start <= ?) AS sessions,
+              (SELECT COUNT(*) FROM anonymous_feedback WHERE day_utc < ?) AS feedback`,
+      [p.ledgerSec, p.sessionSec, p.feedbackDay]
+    );
+    return { ledger: row?.ledger ?? 0, sessions: row?.sessions ?? 0, feedback: row?.feedback ?? 0 };
+  }
+
   /** Calls that cost more than was reserved for them and wait for a person. */
   async openDisputes(): Promise<{ count: number; newestAt: number }> {
     const row = await this.db.first<{ count: number; newest: number | null }>(

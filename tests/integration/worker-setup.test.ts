@@ -99,6 +99,37 @@ describe("Deployed Worker with something missing", () => {
   });
 });
 
+describe("Health answer", () => {
+  const health = async (env: WorkerEnv) => (await worker.fetch(new Request(`${ORIGIN}/api/health`), env, ctx)).json();
+
+  it("says chat is paused when the operations database lacks a table chat writes to", async () => {
+    const env = await liveEnv();
+    expect(await health(env)).toEqual({ v: 1, status: "ok", chat: "available" });
+    for (const table of ["session_counters", "budget_reservations"]) {
+      const broken = await liveEnv();
+      await broken.OPS_DB.prepare(`DROP TABLE ${table}`).bind().run();
+      expect(await health(broken)).toEqual({ v: 1, status: "degraded", chat: "paused" });
+    }
+  });
+
+  it("says chat is paused while a cost dispute is open", async () => {
+    const env = await liveEnv();
+    await env.OPS_DB.prepare(
+      "INSERT INTO budget_reservations (id, day_utc, pool, reserved, used, state, discrepancy, created_at) VALUES ('d', '2026-12-01', 'guided', 1, 2, 'SETTLED_CONFIRMED', 1, 0)"
+    ).bind().run();
+    expect(await health(env)).toEqual({ v: 1, status: "ok", chat: "paused" });
+  });
+});
+
+describe("Search by meaning", () => {
+  it("counts a missing index as a fault instead of searching an empty one", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({ success: true, hostname: "geeta.local" }));
+    const env = await liveEnv({ VECTOR_INDEX: undefined });
+    const events = await readEvents(await send(env, "How do I stay calm at work?"));
+    expect(events.filter((e) => e.event === "warning").map((e) => e.data.code)).toContain("LEXICAL_ONLY");
+  });
+});
+
 describe("Human check", () => {
   const verifier = new CloudflareTurnstileVerifier("k", "geeta.local", 30);
   it.each([
