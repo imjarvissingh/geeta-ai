@@ -29,7 +29,15 @@ export function supportPanelFor(event: string, data: Record<string, unknown>): S
   const resources = Array.isArray(data.resources) ? (data.resources as SupportResource[]) : VERIFIED_SUPPORT_RESOURCES;
 
   if (event === "support") {
-    return { heading: "Support & Verified Helplines", message: String(data.message ?? ""), resources, takesFocus: true, numbersFirst: true };
+    // "Are you Krishna?" is answered first. The numbers still follow, in case the question hides something heavier.
+    const who = data.level === "persona_boundary";
+    return {
+      heading: who ? "Who is answering you" : "Support & Verified Helplines",
+      message: String(data.message ?? ""),
+      resources,
+      takesFocus: true,
+      numbersFirst: !who,
+    };
   }
   if (event === "warning" && data.code === "SUPPORT_AVAILABLE") {
     return { heading: "Support, if you want it", message: String(data.message ?? ""), resources, takesFocus: false, numbersFirst: false };
