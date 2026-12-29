@@ -51,6 +51,7 @@ import {
   type ModelPricingConfig,
 } from "../ai/pricing.js";
 import { GENERATION_REPLY_SHAPE } from "../ai/provider-port.js";
+import { earlierMessages } from "../ai/history.js";
 import { validateSegments } from "../ai/validator.js";
 import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive } from "../voice/policy.js";
 import { isVoiceVerse } from "../voice/verses.js";
@@ -760,7 +761,7 @@ export async function handleChatRequest(
                 bundles: retrieval.bundles,
                 replyShape: GENERATION_REPLY_SHAPE,
               }).map((m) => m.content).join("\n")
-            : `Message: ${cleanMessage}\nEvidence:\n${evidenceText}`;
+            : `Message: ${cleanMessage}\n${earlierMessages(chatReq.history ?? [])}\nEvidence:\n${evidenceText}`;
         const stage2AddMilli = priceStage2GenerationAndValidationMilli(
           genPrompt,
           evidenceText,
