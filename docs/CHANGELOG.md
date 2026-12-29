@@ -19,6 +19,8 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - 2026-12-29, live answer repair: the generation and validation prompts now ask for the shapes the code reads. Before this, every live AI answer was discarded and visitors saw only verse cards. The service worker no longer answers requests to other sites, which had broken the Turnstile script from a visitor's second visit on. The guidance prompt also receives the last four earlier messages, each cut to 300 characters and marked as data. Tests cover all three. Not deployed.
 
+- 2026-12-29, unreleased, faults from the December audit (`docs/reviews/astra-audit-2026-12.md`, pull request 9). Clearing the chat also drops the question still being answered. Long questions no longer block the next one. Chat stays off if the deployed Worker lacks a secret, binding or price. Address limit, working time limits, live model prices in the ledger, server-stamped and capped feedback. A named verse is always shown, and Verse Browser search understands verse numbers and Hindi and Hinglish topic names. Not deployed.
+
 ## Maintenance
 
 Record user-visible changes, fixes, security updates and migrations by release. Link evidence and ADRs; never list planned work as shipped.
