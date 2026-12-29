@@ -15,7 +15,11 @@ import type {
   SemanticValidationOutput,
   ValidationVerdictCode,
   VerseBundle,
+  VoiceId,
 } from "../shared/types.js";
+import { buildCheckerMessages, buildKrishnaMessages, readKrishnaReply } from "../voice/prompt.js";
+import { buildSorterMessages, readSorterReply, type SortedMessage } from "../voice/sorter.js";
+import { mockKrishnaSegments } from "../voice/mock.js";
 import { computeDeterministicEmbedding } from "../retrieval/vector-port.js";
 
 export interface AIProviderPort {
@@ -28,18 +32,28 @@ export interface AIProviderPort {
 
   embed(text: string, signal?: AbortSignal): Promise<EmbeddingOutput>;
 
+  /** Sorts a message before the Krishna voice may answer (docs/KRISHNA_VOICE.md). */
+  sortForVoice(params: {
+    message: string;
+    history: ChatHistoryItem[];
+    signal?: AbortSignal;
+  }): Promise<{ sorted: SortedMessage; usage: ProviderUsage }>;
+
   generateGuidance(params: {
     message: string;
     lang: LangCode;
     history: ChatHistoryItem[];
     bundles: VerseBundle[];
     retryReasons?: string[];
+    voice?: VoiceId;
     signal?: AbortSignal;
   }): Promise<GenerationOutput>;
 
   validateSemantics(params: {
     segments: DraftSegment[];
     bundles: VerseBundle[];
+    voice?: VoiceId;
+    message?: string;
     signal?: AbortSignal;
   }): Promise<SemanticValidationOutput>;
 }
@@ -146,12 +160,19 @@ export class MockAIProvider implements AIProviderPort {
     };
   }
 
+  async sortForVoice(params: { message: string; signal?: AbortSignal }): Promise<{ sorted: SortedMessage; usage: ProviderUsage }> {
+    if (params.signal?.aborted) throw new Error("ABORTED");
+    // No verse named: the ordinary search chooses. Real sorting needs the live model.
+    return { sorted: { leads: "voice", verses: [] }, usage: this.makeUsage(900, 15, 9_000) };
+  }
+
   async generateGuidance(params: {
     message: string;
     lang: LangCode;
     history: ChatHistoryItem[];
     bundles: VerseBundle[];
     retryReasons?: string[];
+    voice?: VoiceId;
     signal?: AbortSignal;
   }): Promise<GenerationOutput> {
     if (params.signal?.aborted) throw new Error("ABORTED");
@@ -187,6 +208,10 @@ export class MockAIProvider implements AIProviderPort {
         ],
         usage: this.makeUsage(400, 80, 10_000),
       };
+    }
+
+    if (params.voice === "krishna") {
+      return { segments: mockKrishnaSegments(params.lang, params.bundles), usage: this.makeUsage(900, 220, 22_000) };
     }
 
     const { message, lang, bundles } = params;
@@ -546,13 +571,33 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
     };
   }
 
+  async sortForVoice(params: {
+    message: string;
+    history: ChatHistoryItem[];
+    signal?: AbortSignal;
+  }): Promise<{ sorted: SortedMessage; usage: ProviderUsage }> {
+    const res = await this.runChat(this.modelVersion, {
+      messages: buildSorterMessages(params.message, params.history),
+      max_tokens: 60,
+      temperature: 0,
+    });
+    return { sorted: readSorterReply(extractJsonObject(res.text)), usage: res.usage };
+  }
+
   async generateGuidance(params: {
     message: string;
     lang: LangCode;
     history: ChatHistoryItem[];
     bundles: VerseBundle[];
     retryReasons?: string[];
+    voice?: VoiceId;
+    signal?: AbortSignal;
   }): Promise<GenerationOutput> {
+    if (params.voice === "krishna") {
+      const res = await this.runChat(this.modelVersion, { messages: buildKrishnaMessages(params), max_tokens: 500, temperature: 0.6 });
+      return { segments: readKrishnaReply(res.text, params.lang, params.bundles), usage: res.usage };
+    }
+
     const res = await this.runChat(this.modelVersion, {
       messages: buildPlainMessages(params),
       max_tokens: 600,
@@ -564,7 +609,19 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
   async validateSemantics(params: {
     segments: DraftSegment[];
     bundles: VerseBundle[];
+    voice?: VoiceId;
+    message?: string;
+    signal?: AbortSignal;
   }): Promise<SemanticValidationOutput> {
+    if (params.voice === "krishna") {
+      const res = await this.runChat(this.modelVersion, {
+        messages: buildCheckerMessages({ ...params, message: params.message ?? "", replyShape: VALIDATION_REPLY_SHAPE }),
+        max_tokens: 200,
+        temperature: 0,
+      });
+      return { results: normalizeValidationResults(extractJsonObject(res.text)), usage: res.usage };
+    }
+
     const compactEvidence = params.bundles.map((b) => ({
       ref: b.ref,
       passages: [...b.translations, ...b.commentaries].map((t) => ({ id: t.id, text: t.text })),
@@ -586,7 +643,10 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
         },
         {
           role: "user",
-          content: JSON.stringify({ segments: compactSegments, evidence: compactEvidence }),
+          content: JSON.stringify({
+            segments: compactSegments,
+            evidence: compactEvidence,
+          }),
         },
       ],
       max_tokens: 200,

@@ -15,7 +15,7 @@ export function supportPanelFor(event: string, data: Record<string, unknown>): S
   const resources = Array.isArray(data.resources) ? (data.resources as SupportResource[]) : VERIFIED_SUPPORT_RESOURCES;
 
   if (event === "support") {
-    return { heading: "Support & Verified Helplines", message: String(data.message ?? ""), resources, takesFocus: true };
+    return { heading: data.level === "persona_boundary" ? "Who is answering you" : "Support & Verified Helplines", message: String(data.message ?? ""), resources, takesFocus: true };
   }
   if (event === "warning" && data.code === "SUPPORT_AVAILABLE") {
     return { heading: "Support, if you want it", message: String(data.message ?? ""), resources, takesFocus: false };

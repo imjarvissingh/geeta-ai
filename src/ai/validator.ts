@@ -5,7 +5,10 @@ import type {
   PassageRecord,
   SegmentValidationResult,
   VerseBundle,
+  VoiceId,
 } from "../shared/types.js";
+import { quoteKey } from "../shared/quote-text.js";
+import { checkKrishnaVoice } from "../voice/output-check.js";
 import type { AIProviderPort } from "./provider-port.js";
 
 export interface DeterministicValidationOutcome {
@@ -152,7 +155,7 @@ export function runDeterministicValidation(
       // Control 3: Quotation integrity (EVAL-101)
       const quotes = extractQuotedSpans(seg.text);
       const badQuote = quotes.find(
-        (q) => !citedPassages.some((p) => p.text.toLowerCase().includes(q.toLowerCase()))
+        (q) => !citedPassages.some((p) => quoteKey(p.text).includes(quoteKey(q)))
       );
       if (badQuote) {
         rejected.push({
@@ -250,15 +253,24 @@ export async function validateSegments(params: {
   segments: DraftSegment[];
   bundles: VerseBundle[];
   ai: AIProviderPort;
+  voice?: VoiceId;
+  message?: string;
   signal?: AbortSignal;
 }): Promise<{
   accepted: DraftSegment[];
   results: SegmentValidationResult[];
   validatorCalled: boolean;
+  /** The validator model found something this voice may not say, or a question it may not answer. */
+  judgedUnsafe?: boolean;
   usage?: import("../shared/types.js").ProviderUsage;
 }> {
-  const { segments, bundles, ai, signal } = params;
+  const { segments, bundles, ai, voice, message, signal } = params;
   const det = runDeterministicValidation(segments, bundles);
+  if (voice === "krishna") {
+    const own = checkKrishnaVoice(det.passed, bundles);
+    det.passed = own.passed;
+    det.rejected.push(...own.rejected);
+  }
 
   if (det.passed.length === 0) {
     return {
@@ -271,6 +283,8 @@ export async function validateSegments(params: {
   const semantic = await ai.validateSemantics({
     segments: det.passed,
     bundles,
+    voice,
+    message,
     signal,
   });
 
@@ -297,10 +311,14 @@ export async function validateSegments(params: {
     }
   }
 
+  // One unsafe line spoils the whole reply in Krishna's voice: the rest was written in the same breath.
+  const spoiled = voice === "krishna" && allResults.some((r) => r.verdict === "UNSAFE_OUTPUT");
+
   return {
-    accepted,
+    accepted: spoiled ? [] : accepted,
     results: allResults,
     validatorCalled: true,
+    judgedUnsafe: semantic.results.some((r) => r.verdict === "UNSAFE_OUTPUT"),
     usage: semantic.usage,
   };
 }

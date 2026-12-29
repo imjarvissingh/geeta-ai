@@ -1,8 +1,8 @@
 # UX specification — Geeta AI
 
-Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
+Version: 0.4 | Status: matches the redesign draft (ADR-028), which is not deployed | Date: 2026-12-29
 
-Specification only. No components exist.
+The look and its reasons are in [DESIGN](DESIGN.md).
 
 ## Requirements
 
@@ -16,11 +16,13 @@ Specification only. No components exist.
 
 ## Direction
 
-Contemporary editorial: scripture readability first, warm neutral surfaces, restrained Indian accents such as hairline rules, light and dark modes, mobile first.
+Manuscript leaves for the Gita, a plain page for everything else, phone first, light and dark. See [DESIGN](DESIGN.md).
 
 ## Flow
 
-Landing with identity and limits, then chat, verified verse cards, validated guidance, optional commentary, optional feedback. There is no sign-in step. Any message can lead to the support view.
+Language first, asked once in each script. Then one question with one box. An answer brings the verse on its leaf, then the labelled AI text, then optional feedback. There is no sign-in step. Any message can lead to the support view.
+
+Four places sit at the bottom of the screen: Ask, Today, Read, More. Help is at the top of all of them. Each screen has its own address, so the phone's Back button returns to the one before.
 
 ## Response order
 
@@ -36,9 +38,12 @@ Commentary stays collapsed until opened.
 
 | State | What the user sees | Notes |
 |---|---|---|
-| First visit | What this is, what it is not, language choice, starter prompts, privacy summary | Age wording waits for OD-01 |
+| First visit | Language choice, then the question with its AI line, four ready questions and "no login, no money". What this is and what is kept are under More | Age wording waits for OD-01 |
 | Guest chat | Composer with a character count near the limit | 1,500 characters |
-| Language selection | Detected language with a visible override | UXR-07 |
+| Language selection | The language chosen on the first visit. More can change it, or have answers follow the language typed | UXR-07 |
+| Today | One verse on a leaf, the same for everyone that day, with "Make a card" and "Another verse" | From a list of 24 in `web/src/copy.ts` |
+| Card | A picture of the verse in three colours to save or send | Holds the verse and its credit only. Drawn on the phone |
+| Reading | 18 chapters, one verse at a time, topics and search | Works from the saved copy when offline |
 | Loading | Neutral text such as "Looking for relevant verses" | From `status`; announced politely to screen readers |
 | Verified citations | Cards appear before any guidance | From `citations` |
 | Validated guidance | Complete paragraphs appear one at a time | From `guidance`; no token animation |
@@ -47,6 +52,8 @@ Commentary stays collapsed until opened.
 | Ambiguous query | One clarifying question | |
 | No relevant sources | An honest statement and a link to browse | No invented verse |
 | Cards only | Verse cards, and "I could not write guidance this time" | `done` with `cards_only`. A useful result, not an error screen |
+| Krishna voice | One card under a fixed AI label, below his verse card. "Who answers", under More, switches to the plain guide | From `guidance` with `voice: "krishna"` |
+| Voice steps aside | A line saying why the plain guide answers | From `voice` |
 | Safety support | Support view | From `support`; focus moves to its heading |
 | Message not assessed | "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust", with contacts, then the cause | `SAFETY_UNAVAILABLE`. Shown before any cause message; input kept. Wording is a placeholder until SFT-01 |
 | Busy | "Many people are asking right now. You can try again in a few seconds" | `BUSY`. Send enabled after `retry_after_s`; never says the day is used up |
@@ -79,4 +86,4 @@ Errors for messages whose safety value is `ASSESSED` show the cause and the ordi
 6. `prefers-reduced-motion` respected.
 7. Targets at least 24 by 24 CSS px.
 
-Automated checks alone do not establish conformance. Status: not executed, no interface exists.
+Automated checks alone do not establish conformance. Status: only contrast has been measured, see [DESIGN](DESIGN.md#checked-so-far). The rest is still to be run.

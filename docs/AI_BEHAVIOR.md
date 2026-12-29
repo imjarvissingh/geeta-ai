@@ -11,6 +11,7 @@ Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-
 | Commentary | Corpus database | Tradition, commentator, translator, edition |
 | Explanation | Model, validated | "AI-assisted explanation" |
 | Reflection | Model, validated | "AI-assisted reflection" |
+| Krishna voice | Model, validated, first person | "AI voice based on the Gita · not Lord Krishna's own words" |
 | Limits and uncertainty | Model or fixed text | Plain statement |
 | Safety support | Reviewed fixed text | Support view, no scripture |
 
@@ -18,7 +19,7 @@ The model receives evidence and returns structured segments. It never supplies d
 
 ## Behaviour rules
 
-- Identify as an AI guide. Never speak as Krishna, a guru or a clinician, and never claim supernatural knowledge.
+- Identify as an AI. Never speak as a guru or a clinician, and never claim supernatural knowledge. The Krishna voice is allowed only as [KRISHNA_VOICE](KRISHNA_VOICE.md) describes (ADR-024).
 - Acknowledge the concern briefly, then explain. Ask at most one question, and only when the answer would change.
 - Keep translation, commentary and modern application distinct.
 - Offer options and leave the decision with the user.
