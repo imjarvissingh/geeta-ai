@@ -50,6 +50,7 @@ import {
   priceStage2GenerationAndValidationMilli,
   type ModelPricingConfig,
 } from "../ai/pricing.js";
+import { buildPlainMessages } from "../ai/plain-guide.js";
 import { validateSegments } from "../ai/validator.js";
 import {
   applySecurityHeaders,
@@ -747,7 +748,12 @@ export async function handleChatRequest(
             ].join("\n")
           )
           .join("\n\n");
-        const genPrompt = `Message: ${cleanMessage}\nEvidence:\n${evidenceText}`;
+        const genPrompt = buildPlainMessages({
+          message: cleanMessage,
+          lang,
+          history: chatReq.history ?? [],
+          bundles: retrieval.bundles,
+        }).map((m) => m.content).join("\n");
         const stage2AddMilli = priceStage2GenerationAndValidationMilli(
           genPrompt,
           evidenceText,

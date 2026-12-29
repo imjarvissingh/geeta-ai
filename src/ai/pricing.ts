@@ -17,9 +17,10 @@ export interface ModelPricingConfig {
 
 /**
  * Neurons per million tokens, from Cloudflare's price list. Checked on 2026-12-29 against this account's own
- * Workers AI usage totals, which match for all three (COST_MODEL.md).
+ * Workers AI usage totals, which match for the three used until then (COST_MODEL.md).
  */
 export const MODEL_RATES: Readonly<Record<string, { input: number; output: number }>> = {
+  "@cf/google/gemma-4-26b-a4b-it": { input: 9_091, output: 27_273 },
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast": { input: 26_668, output: 204_805 },
   "@cf/meta/llama-3.1-8b-instruct-fast": { input: 4_119, output: 34_868 },
   "@cf/baai/bge-m3": { input: 1_075, output: 0 },
