@@ -1,6 +1,7 @@
 // Geeta AI — Prompts for the Krishna voice (docs/KRISHNA_VOICE.md). The rules here mirror that document.
 import { earlierMessages } from "../ai/history.js";
 import type { ChatHistoryItem, DraftSegment, LangCode, VerseBundle } from "../shared/types.js";
+import { quoteKey } from "../shared/quote-text.js";
 import { isVoiceVerse } from "./verses.js";
 
 /** How he sounds in each language, with one hand-written example for tone and length. */
@@ -94,8 +95,17 @@ export function readKrishnaReply(raw: unknown, lang: LangCode, bundles: VerseBun
   if (typeof raw !== "string") return [];
   const paragraphs = raw.replace(/\u200b/g, "").trim().split(/\n\s*\n/).map((p) => p.replace(/\s+/g, " ").trim()).filter(Boolean);
   if (paragraphs.length !== 3) return [];
-  const ids = bundles.filter(isVoiceVerse).flatMap((b) => b.translations.map((t) => t.id));
-  return paragraphs.map((text, i) => {
+  const passages = bundles.filter(isVoiceVerse).flatMap((b) => b.translations);
+  const ids = passages.map((t) => t.id);
+  // "protect from great fear" is not quite what the verse says. A few words that differ lose their quotation marks and are
+  // judged as the voice's own; a longer one keeps them and is refused.
+  const honest = (text: string) =>
+    text.replace(/"([^"]*)"|“([^”]*)”/g, (whole, a?: string, b?: string) => {
+      const words = a ?? b ?? "";
+      const exact = passages.some((t) => quoteKey(t.text).includes(quoteKey(words)));
+      return exact || words.trim().split(/\s+/).length > 6 ? whole : words;
+    });
+  return paragraphs.map(honest).map((text, i) => {
     const carriesVerse = i === 1;
     return {
       segment_id: `seg-${i + 1}`,

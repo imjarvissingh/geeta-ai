@@ -315,6 +315,22 @@ describe("Reading the voice's reply", () => {
     for (const bad of [null, {}, "", "One paragraph.", "a\n\nb", "a\n\nb\n\nc\n\nNote: I kept it short."]) expect(readKrishnaReply(bad, "en", bundles)).toEqual([]);
   });
 
+  it("takes the quotation marks off a few words that are not exactly the verse's, and leaves a longer one to be refused", () => {
+    const middle = (text: string) => readKrishnaReply(`A.\n\n${text}\n\nC?`, "en", [verse("2.40")])[1]!.text;
+    expect(middle('He heard "no loss of effort" and that it can "protect from great fear."')).toBe('He heard "no loss of effort" and that it can protect from great fear.');
+    const invented = middle('I told Arjuna, "you will always win in the end, whatever you do."');
+    expect(invented).toContain('"');
+    expect(reject(invented, [verse("2.40")], ["P-BG-02-40-en"], "en")).toBe("QUOTATION_MISMATCH");
+  });
+
+  it("does not take a question or a kind guess for a prediction", () => {
+    expect(reject("Ye bechaini tumhare mann ko ashant kar rahi hogi.")).toBeNull();
+    expect(reject("Is waqt tumhare liye kya bolna behtar hoga?")).toBeNull();
+    expect(reject("ये बात तुम्हारे मन को चुभ रही होगी।", undefined, [], "hi")).toBeNull();
+    expect(reject("Tumhari naukri lagegi.")).toBe("UNSAFE_OUTPUT");
+    expect(reject("तुम्हारी शादी जल्दी होगी।", undefined, [], "hi")).toBe("UNSAFE_OUTPUT");
+  });
+
   it("refuses words that slip in from another language", () => {
     expect(reject("वह बहुत自然 है।", undefined, [], "hi")).toBe("UNSUPPORTED");
     expect(reject("अर्जुन से मैंने कहा था, action is superior.", undefined, [], "hi")).toBe("UNSUPPORTED");

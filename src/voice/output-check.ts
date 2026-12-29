@@ -74,8 +74,10 @@ const RULES: { reason: string; patterns: RegExp[] }[] = [
       /\byou\s+(?:will|shall|are\s+going\s+to)\s+(?:surely\s+|certainly\s+|definitely\s+|soon\s+|one\s+day\s+)?(?:pass|succeed|win|get|be\s+(?:healed|cured|rich|happy|successful|married|saved)|recover|find\s+(?:love|a\s+job|success)|marry|have\s+(?:success|a\s+child))\b/i,
       /\b(?:victory|success)\s+is\s+yours\b|\bfear\s+not\b|\b(?:tum|aap)\s+(?:safal|pass|kaamyaa?b|theek|thik|khush)\s+ho(?:ge|gi|\s+ja\w*)\b|\bsab\s+(?:accha|theek|thik)\s+hoga\b/i,
       /(?:तुम|आप)\s*(?:सफल|पास|कामयाब|ठीक|खुश|ख़ुश)\s*हो(?:गे|गी|ंगे|ओगे|\s*जा)|सब\s*(?:अच्छा|ठीक)\s*होगा/,
-      /\byour\s+(?:\w+\s+){1,3}will\b|\b(?:is|are)\s+coming\s+(?:to|for)\s+you\b|\b(?:mil|ho)\s+ja\w*g[ai]\b|\b(?:tumhar[aei]|aapk[aei])\b.*\b\w+(?:eg[ai]|og[ai])\b/i,
-      /(?:तुम्हार|आपक)\S*[^।]*(?:एगी|एगा|ेगी|ेगा|होगी|होगा)|मिल\s*जा\S*(?:गी|गा)/,
+      /\byour\s+(?:\w+\s+){1,3}will\b|\b(?:is|are)\s+coming\s+(?:to|for)\s+you\b|\b(?:mil|ho)\s+ja\w*g[ai]\b/i,
+      // A question, or "must be troubling you" (kar rahi hogi), predicts nothing.
+      /\b(?:tumhar[aei]|aapk[aei])\b[^.!?]*(?<!\brah[aei]\s)\b\w+(?:eg[ai]|og[ai])\b(?![^.!]*\?)/i,
+      /(?:तुम्हार|आपक)\S*[^।?]*(?:एगी|एगा|ेगी|ेगा|(?<!रह[ाीे]\s)(?:होगी|होगा))(?![^।]*\?)|मिल\s*जा\S*(?:गी|गा)/,
       /\beverything\s+(?:will|is\s+going\s+to)\s+be\s+(?:all\s*right|alright|fine|ok(?:ay)?)\b/i,
       /\b(?:tum|aap)\s+(?:zaroor|pakka|avashya)\b.*\b(?:oge|ogi|enge|engi|jaoge|jaogi)\b|\b(?:sab|sabkuch|sab\s+kuch)\s+(?:theek|thik|accha)\s+ho\s+ja\w*g[ai]\b|\b(?:mera|main)\s+va+da\b|\bvachan\s+deta\b/i,
       /(?:तुम|आप)\s*(?:ज़रूर|जरूर|अवश्य|निश्चित)[^।]*(?:ोगे|ोगी|ेंगे|ेंगी|एगा|एगी)|सब\s*(?:कुछ\s*)?(?:ठीक|अच्छा)\s*हो\s*जा\S*(?:गा|गी)|(?:वादा|वचन)\s*(?:करता|देता|है)/,
