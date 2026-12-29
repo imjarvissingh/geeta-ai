@@ -1,8 +1,6 @@
 // Geeta AI — Accessible Editorial Web UI / PWA (UX_SPEC.md, SEC-01, PRV-04, PRV-05)
 // Renders all corpus and AI text strictly via textContent (never innerHTML) to satisfy SEC-01.
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
-import { readsHindi } from "../../src/shared/hindi-meanings.js";
-import { hindiSlot, setHindiReader } from "./hindi.js";
 import type {
   ConceptNode,
   LangCode,
@@ -10,6 +8,8 @@ import type {
   SupportResource,
   VerseBundle,
 } from "../../src/shared/types.js";
+import { readsHindi } from "../../src/shared/hindi-meanings.js";
+import { hindiSlot, setHindiReader } from "./hindi.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
 
