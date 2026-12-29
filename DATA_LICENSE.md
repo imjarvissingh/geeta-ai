@@ -37,7 +37,7 @@ These are not part of the corpus and are not approved for ingestion. They are in
 - **Work**: the `meaning_hindi` field of "Bhagavad Gita: all 700 verses as open data", version 1.0.0, by Ankita Sharma (readgita.com).
 - **Licence**: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). The dataset's licence file and the site's own [terms](https://readgita.com/terms) both say so.
 - **Required credit**: `Bhagavad Gita verse data from readgita.com`, with a link to <https://readgita.com> or to the verse's page. The app shows it, with the licence, under every Hindi meaning.
-- **Changes made**: none to the text. Only this field was taken, 11 verses are left out, and each entry was given this project's verse ID.
+- **Changes made**: none to the text. Only this field was taken, 93 verses are left out, and each entry was given this project's verse ID.
 - **Provenance**: <https://github.com/anki38/gita-verses-dataset>, commit `234a20162a7ec8f723f9a417a87e589153172a97`, `data/verses.json` SHA-256 `ef691fb3eaa4af76c3a28204110328e9b09d6e025c097a957c9fcaa3e52d8cba`.
 - **Reuse**: anyone who reuses this file must keep the same credit. The project's Apache licence does not cover it.
 

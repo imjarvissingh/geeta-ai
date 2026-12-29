@@ -13,22 +13,29 @@ const SOURCE_SHA256 = "ef691fb3eaa4af76c3a28204110328e9b09d6e025c097a957c9fcaa3e
 const MIN_LIKENESS = 0.75;
 
 /**
- * Source verses whose Hindi is held back: it gets the sense wrong, drops a word that carries meaning, or adds one, outside
- * brackets, that the Sanskrit does not have. Take one out only when docs/HINDI_REVIEW.md records a reader's answer.
+ * Source verses whose Hindi is held back, because no scholar has checked it and at least one of two AI readings doubted it.
+ * They are parts 1 to 4 of docs/HINDI_REVIEW.md, and a test keeps the two the same. Take a verse out of both only when a
+ * reader's answer is recorded there.
  */
-const WITHHELD: Record<string, string> = {
-  "2.5": "Drops \"arthakaman\", which says something about the teachers.",
-  "2.16": "Reads \"antah\" as the end of both; here it is the settled truth about both.",
-  "4.32": "The Hindi for \"brahmano mukhe\" is unclear and may not be the sense.",
-  "6.10": "Adds \"in the Supreme Self\"; the Sanskrit only says the yogi should steady the self.",
-  "7.24": "Adds \"ordinary\" and \"embodied\"; the Sanskrit only says come into manifestation.",
-  "9.32": "Adds \"considered\" to \"of sinful birth\", which the Sanskrit does not say.",
-  "10.7": "Adds \"bhakti\" to \"unfaltering yoga\".",
-  "11.32": "The Hindi says only Arjuna will survive; the Sanskrit is widely read as \"even without you\".",
-  "11.37": "The Hindi calls Brahma the first creator; the Sanskrit says it of Krishna.",
-  "12.16": "Narrows \"giving up all undertakings\" to selfish ones.",
-  "14.25": "Narrows \"giving up all undertakings\" to ones begun for oneself.",
-};
+const WITHHELD: [refs: string, reason: string][] = [
+  ["2.5 2.16 4.32 6.10 7.24 9.32 10.7 11.32 11.37 12.16 14.25", "The Hindi looks wrong, drops a word or adds one."],
+  ["1.41-1.43 2.31-2.37 3.24 3.35 4.13 5.18 8.5-8.8 8.10-8.13 11.18 11.33 11.34 14.27", "The wording can hurt or be misread."],
+  ["16.13-16.15 16.19 16.20 17.10 17.14 18.17 18.41-18.48 18.66", "The wording can hurt or be misread."],
+  ["1.10 2.59 3.15 3.19 5.14-5.17 5.24 6.7 6.27 8.9 10.6", "Schools read the Sanskrit differently, and the Hindi picks one."],
+  ["13.2 13.12 13.30 14.2 14.26 15.7 15.16-15.18 17.27 18.53 18.54", "Schools read the Sanskrit differently, and the Hindi picks one."],
+  ["1.23 2.9 2.53 2.64 2.65 3.9 3.37 4.18 9.21 12.15 17.8 18.14 18.24 18.73", "A word in the Hindi may miss the sense."],
+];
+
+const withheldReasons = new Map<string, string>();
+for (const [refs, reason] of WITHHELD) {
+  for (const range of refs.split(" ")) {
+    const [first, last = first] = range.split("-") as [string, string?];
+    const chapter = first.split(".")[0];
+    for (let verse = Number(first.split(".")[1]); verse <= Number(last.split(".")[1]); verse++) {
+      withheldReasons.set(`${chapter}.${verse}`, reason);
+    }
+  }
+}
 
 interface SourceVerse {
   id: string;
@@ -109,13 +116,15 @@ for (const verse of corpus.verses) {
   used.add(best.s.v.id);
   weakest = Math.min(weakest, best.score, english);
   closestWrong = Math.max(closestWrong, ranked[1]!.score);
-  const doubt = WITHHELD[best.s.v.id];
+  const doubt = withheldReasons.get(best.s.v.id);
   if (doubt) {
     withheld.push({ verse_id: verse.verse_id, source_ref: best.s.v.id, reason: doubt });
     continue;
   }
   meanings.push({ verse_id: verse.verse_id, source_ref: best.s.v.id, text: best.s.v.meaning_hindi.normalize("NFC") });
 }
+const unknown = [...withheldReasons.keys()].filter((ref) => !withheld.some((w) => w.source_ref === ref));
+if (unknown.length > 0) throw new Error(`Held-back verses that are not in the source: ${unknown.join(", ")}`);
 const unused = source.filter((s) => !used.has(s.v.id)).map((s) => s.v.id);
 if (unused.length > 0) throw new Error(`Source verses left over: ${unused.join(", ")}`);
 
@@ -135,4 +144,4 @@ const file: HindiMeaningsFile = {
   meanings,
 };
 writeFileSync(resolve(dataDir, "hindi-meanings.json"), JSON.stringify(file, null, 1) + "\n", "utf8");
-console.log(JSON.stringify({ shown: meanings.length, withheld, unmatched, weakest, closestWrong }, null, 2));
+console.log(JSON.stringify({ shown: meanings.length, withheld: withheld.length, unmatched, weakest, closestWrong }, null, 2));
