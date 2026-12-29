@@ -60,6 +60,12 @@ async function show(slot: HTMLElement): Promise<void> {
       credit.appendChild(link(view.credit.licenceUrl, view.credit.licence));
       slot.appendChild(credit);
     }
+    if (view.reportUrl) {
+      const report = line("p", "verse-meta", "गलती दिखी? ");
+      report.appendChild(link(view.reportUrl, "हमें बताएँ"));
+      report.appendChild(document.createTextNode(" (GitHub खाता चाहिए)"));
+      slot.appendChild(report);
+    }
   } catch {
     if (!slot.dataset.filled) slot.textContent = LOAD_FAILED;
   }
