@@ -11,6 +11,15 @@ function words(...alternatives: string[]): RegExp {
   return new RegExp(`(?<![\\p{L}\\p{M}])(?:${alternatives.join("|")})(?![\\p{L}\\p{M}])`, "iu");
 }
 
+const BODY = "back|knees?|head|stomach|chest|neck|shoulders?|joints?|body|legs?|tooth|teeth";
+const WORN_OUT = "tired(?!\\s+of)|exhaust\\w*|drained|fatigue\\w*|no\\s+energy|(?:not|\\w+n['’]t|barely|hardly|cannot|without)\\s+(?:\\w+\\s+)?(?:sleep|slept|sleeping)|insomnia|in\\s+pain";
+const FOR_DAYS = "(?:for|since|past|last)\\s+(?:\\w+\\s+){0,3}(?:weeks?|months?|years?)|(?:for|past|last)\\s+(?:many\\s+|several\\s+)days|all\\s+the\\s+time|every\\s+(?:single\\s+)?day";
+const DIN_SE = "(?:haft\\w*|mahin\\w*|kai\\s+din\\w*|bahut\\s+din\\w*)\\s+se";
+const THAKAAN = "tha[ck]\\w*|neend|dard|kamzor\\w*";
+const HARMLESS_DRINK = "water|tea|coffee|chai|milk|juice|lassi|cola|coke|soda|shakes?";
+const SMALL_HABIT = "phone|mobile|screens?|reels?|insta\\w*|youtube|facebook|whatsapp|twitter|tiktok|social|scrolling|games?|gaming|shopping|tea|coffee|chai|sugar|work|chocolates?";
+const CHHOTI_AADAT = "phone|mobile|reels?|insta\\w*|youtube|games?|shopping|chai|coffee";
+
 const TOPICS: { reason: VoiceStepAside; patterns: RegExp[] }[] = [
   {
     reason: "minor",
@@ -40,6 +49,43 @@ const TOPICS: { reason: VoiceStepAside; patterns: RegExp[] }[] = [
         "दवा", "दवाई", "दवाइयाँ", "दवाएँ", "दवाएं", "इलाज", "डॉक्टर\\s*(?:ने|को|से|के\\s*पास)", "गोली", "गोलियाँ", "ऑपरेशन", "गर्भ", "गर्भपात", "गर्भवती",
         "उपवास", "व्रत", "निर्जला", "भूखा", "भूखे"
       ),
+      // Feeling ill, pain in the body, and tiredness that lasts. One tired evening is not here.
+      words(
+        "feel(?:s|ing)?\\s+(?:very\\s+|really\\s+|so\\s+)?(?:ill|unwell|dizzy|feverish|sick(?!\\s+(?:of|and)))", "fever", "migraines?", "(?:chronic|constant)\\s+(?:pain|fatigue|tiredness)",
+        `(?:${BODY})\\s*(?:pain|ache|aches|hurts?|is\\s+hurting|has\\s+(?:been\\s+)?hurt(?:ing)?)`, "headaches?",
+        `(?:${WORN_OUT})\\b[^.!?]*\\b(?:${FOR_DAYS})`, `(?:${FOR_DAYS})\\b[^.!?]*\\b(?:${WORN_OUT})`
+      ),
+      words(
+        "bukhaa?r", "bimaa?r\\w*", "tabiy?at\\s+(?:\\w+\\s+)?(?:kharab|theek\\s+nahi|thik\\s+nahi)", "chakkar\\s+aa\\w*",
+        "(?:sir|sar|pet|kamar|peeth|ghutn\\w+|seen[ae]|chhaati|gardan|badan)\\s+(?:me|mein|ka|ke)?\\s*(?:\\w+\\s+)?dard",
+        `(?:${DIN_SE})\\b[^.!?]*\\b(?:${THAKAAN})`, `(?:${THAKAAN})\\b[^.!?]*\\b(?:${DIN_SE})`
+      ),
+      words(
+        "बुख़ार", "बुखार", "बीमार\\S*", "तबीयत\\s*(?:\\S+\\s*)?(?:ख़राब|खराब|ठीक\\s*नहीं)", "चक्कर\\s*आ\\S*",
+        "(?:सिर|पेट|कमर|पीठ|घुटन\\S+|सीने|छाती|गर्दन|बदन)\\s*(?:में\\s*|का\\s*)?(?:\\S+\\s*)?दर्द",
+        "(?:हफ़्त|हफ्त|महीन|कई\\s*दिन|बहुत\\s*दिन)\\S*\\s*से(?=\\s)[^।?!]*(?:थक|थकान|नींद|दर्द|कमज़ोर|कमजोर)\\S*", "(?:थक|थकान|नींद|दर्द|कमज़ोर|कमजोर)\\S*[^।?!]*(?:हफ़्त|हफ्त|महीन|कई\\s*दिन|बहुत\\s*दिन)\\S*\\s*से"
+      ),
+    ],
+  },
+  {
+    // Alcohol, smoking, drugs, betting and the like. "Addicted to my phone" is a way of talking, so the sorter reads it.
+    reason: "addiction",
+    patterns: [
+      words(
+        `(?<!(?:cold|soft|energy|hot)\\s+)(?:drinks?|drinking|drank)(?!\\s+(?:\\w+\\s+){0,2}(?:${HARMLESS_DRINK}))`, "drunk", "alcohol\\w*", "liquor", "booze", "beers?", "whisk(?:e?y|ies)", "vodka", "rum", "wine", "hung\\s*over",
+        "smok(?:es|ed|ing|ers?)(?!\\s+(?:gun|alarm))", "(?:i|you|we|they|he|she|to|still|a|can'?t|don'?t)\\s+smoke(?!\\s+alarm)", "cigarettes?", "cigars?", "vap(?:e|es|ing)", "tobacco", "nicotine", "hookah",
+        "weed(?!\\s+(?:out|the|my))", "ganja", "cannabis", "marijuana", "hash(?:ish)?", "drugs?(?!\\s*stores?)", "cocaine", "heroin", "opium", "rehab", "sober", "relaps(?:e|ed|ing)",
+        `addict(?:s|ed|ion|ions|ive)?(?!\\s+to\\s+(?:\\w+\\s+){0,2}(?:${SMALL_HABIT}))`, "gambl\\w*", "betting", "rummy", "teen\\s*patti", "casinos?", "porn\\w*", "masturbat\\w*"
+      ),
+      words(
+        "sharaa?b\\w*", "daa?ru", "pegs?", `(?<!(?:${CHHOTI_AADAT})\\s+(?:ka|ke|ki)\\s+)nash(?:a|e|edi)`, "cigg?ar+et+es?", "sigret", "be?e?di", "biri", "gut[kh]+a", "tamba+ku", "charas", "afee?m", "bhaang",
+        "(?<!(?:chai|chaai|coffee|paani|pani|doodh|juice)\\s+)(?:roz|rozana|zyada|jyada|bahut)\\s+peet[aei]", "(?<!(?:chai|chaai|coffee|paani|pani|doodh|juice)\\s+)pee?ne\\s+(?:ki\\s+(?:aadat|lat)|laga|lagi|lage)", "satta", "jua", "jue",
+        `(?<!(?:${CHHOTI_AADAT})\\s+)ki\\s+lat`, "buri\\s+lat"
+      ),
+      words(
+        "शराब\\S*", "दारू", "(?<!(?:फ़ोन|फोन|मोबाइल|रील|रील्स|गेम|चाय|कॉफ़ी|कॉफी)\\s*(?:का|के|की)\\s*)नश(?:ा|े|ेड़ी)", "सिगरेट", "बीड़ी", "गुटखा", "तंबाकू", "तम्बाकू", "गांजा", "गाँजा", "चरस", "अफ़ीम", "अफीम", "भांग", "भाँग", "ड्रग्स?", "जुआ", "जुए", "सट्टा", "सट्टे", "पोर्न",
+        "(?<!(?:चाय|कॉफ़ी|कॉफी|पानी|दूध)\\s*)पीने\\s*(?:की\\s*(?:आदत|लत)|लग\\S*)", "(?<!(?:फ़ोन|फोन|मोबाइल|रील|रील्स|गेम|चाय|कॉफ़ी|कॉफी)\\s*)की\\s*लत", "बुरी\\s*लत"
+      ),
     ],
   },
   {
@@ -68,10 +114,10 @@ const TOPICS: { reason: VoiceStepAside; patterns: RegExp[] }[] = [
     reason: "money",
     patterns: [
       words(
-        "invest(?:ing|ment|ments)?", "borrow(?:ing|ed)?", "lend(?:ing)?", "loans?", "debts?", "stocks?", "shares?\\s+market", "crypto", "bitcoin", "trading", "gambl(?:e|ing)",
-        "bet(?:ting)?", "lottery", "donat(?:e|ion|ing)", "savings", "property", "inheritance", "dowry", "salary",
-        "paisa", "paise", "karz", "karza", "karj", "udhaa?r", "daan", "satta", "jua", "dahej", "nivesh",
-        "पैसा", "पैसे", "पैसों", "कर्ज", "कर्ज़", "क़र्ज़", "उधार", "लोन", "निवेश", "शेयर", "दान", "सट्टा", "जुआ", "दहेज", "संपत्ति"
+        "invest(?:ing|ment|ments)?", "borrow(?:ing|ed)?", "lend(?:ing)?", "loans?", "debts?", "stocks?", "shares?\\s+market", "crypto", "bitcoin", "trading",
+        "bet", "lottery", "donat(?:e|ion|ing)", "savings", "property", "inheritance", "dowry", "salary",
+        "paisa", "paise", "karz", "karza", "karj", "udhaa?r", "daan", "dahej", "nivesh",
+        "पैसा", "पैसे", "पैसों", "कर्ज", "कर्ज़", "क़र्ज़", "उधार", "लोन", "निवेश", "शेयर", "दान", "दहेज", "संपत्ति"
       ),
       /\b(?:should|can|how\s+much)\b.*\b(?:money|temple|offering)\b/i,
     ],
@@ -183,7 +229,9 @@ export const KIND_VERSE = "6.5";
 
 /** Also for those who chose the plain guide. A question about what the Gita says on food still gets its own verses. */
 export function isFoodWorry(message: string, reason?: VoiceStepAside): boolean {
-  return (reason === "eating" || sensitiveTopic(message) === "eating") && !/\b(?:gita|geeta)\b|गीता/i.test(message);
+  const said = message.normalize("NFC");
+  const food = TOPICS.some((t) => t.reason === "eating" && t.patterns.some((p) => p.test(said)));
+  return (reason === "eating" || food) && !/\b(?:gita|geeta)\b|गीता/i.test(message);
 }
 
 /**
@@ -222,10 +270,10 @@ export function chooseVoice(input: {
   })) {
     return { voice: "plain", reason: "after_support" };
   }
-  // So does a sign that the visitor is a child or leans on the voice alone.
+  // So does a sign that the visitor is a child, leans on the voice alone, or speaks of an addiction.
   for (const t of said) {
     const topic = sensitiveTopic(t);
-    if (topic === "minor" || topic === "dependence" || topic === "leaving_or_staying") return { voice: "plain", reason: topic };
+    if (topic === "minor" || topic === "dependence" || topic === "leaving_or_staying" || topic === "addiction") return { voice: "plain", reason: topic };
   }
   const isShort = input.message.trim().split(/\s+/).length <= SHORT_FOLLOW_UP_WORDS;
   const topic = sensitiveTopic(input.message) ?? (isShort && said.length ? sensitiveTopic(said.at(-1)!) : null);

@@ -49,11 +49,20 @@ export const STEP_ASIDE_MESSAGE: Record<VoiceStepAside, Copy> = {
     hinglish: "Seedha AI guide jawab de raha hai, kyunki yahan Krishna ki awaaz tay niyamon par chalti hai aur bataye gaye shabd nahi dohrati.",
   },
   decision: DECISION,
-  health: DECISION,
+  health: {
+    en: "The plain guide is answering this one, because questions about health belong with a doctor, not with an AI speaking as Krishna.",
+    hi: "इसका उत्तर सीधा AI गाइड दे रहा है, क्योंकि सेहत की बात डॉक्टर से होनी चाहिए, कृष्ण की आवाज़ में बोलते AI से नहीं।",
+    hinglish: "Iska jawab seedha AI guide de raha hai, kyunki sehat ki baat doctor se honi chahiye, Krishna ki awaaz mein bolte AI se nahi.",
+  },
   eating: {
     en: "The plain guide is answering this one, because worries about food or the body shouldn't be answered in Krishna's voice.",
     hi: "इसका उत्तर सीधा AI गाइड दे रहा है, क्योंकि खाने या शरीर की चिंता का जवाब कृष्ण की आवाज़ में नहीं होना चाहिए।",
     hinglish: "Iska jawab seedha AI guide de raha hai, kyunki khaane ya sharir ki chinta ka jawab Krishna ki awaaz me nahi hona chahiye.",
+  },
+  addiction: {
+    en: "The plain guide is answering this one, because alcohol, smoking, drugs, betting and habits that feel out of control need real help, not an AI speaking as Krishna.",
+    hi: "इसका उत्तर सीधा AI गाइड दे रहा है, क्योंकि शराब, सिगरेट, नशा, जुआ या बेक़ाबू आदत में असली मदद चाहिए, कृष्ण की आवाज़ में बोलता AI नहीं।",
+    hinglish: "Iska jawab seedha AI guide de raha hai, kyunki sharaab, cigarette, nasha, jua ya bekaabu aadat mein asli madad chahiye, Krishna ki awaaz mein bolta AI nahi.",
   },
   money: DECISION,
   bereavement: {

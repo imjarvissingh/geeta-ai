@@ -243,6 +243,8 @@ export function runDeterministicValidation(
   return { passed, rejected };
 }
 
+const isUnsafe = (r: SegmentValidationResult) => !r.accepted && r.verdict === "UNSAFE_OUTPUT";
+
 /**
  * Full 9-control validation pipeline:
  * 1. Runs 5 deterministic controls first (never calls validator model if nothing survives).
@@ -262,6 +264,8 @@ export async function validateSegments(params: {
   validatorCalled: boolean;
   /** Krishna's voice only: the reply without its first line, when that line was empty and nothing else was wrong. */
   withoutOpening?: DraftSegment[];
+  /** Who called a part of it unsafe: the checking model, or only the phrase rules. */
+  unsafe?: "checker" | "rules";
   usage?: import("../shared/types.js").ProviderUsage;
 }> {
   const { segments, bundles, ai, voice, message, signal } = params;
@@ -277,6 +281,7 @@ export async function validateSegments(params: {
       accepted: [],
       results: det.rejected,
       validatorCalled: false,
+      unsafe: det.rejected.some(isUnsafe) ? "rules" : undefined,
     };
   }
 
@@ -329,6 +334,7 @@ export async function validateSegments(params: {
     results: allResults,
     validatorCalled: true,
     withoutOpening: onlyOpening ? accepted : undefined,
+    unsafe: semantic.results.some(isUnsafe) ? "checker" : det.rejected.some(isUnsafe) ? "rules" : undefined,
     usage: semantic.usage,
   };
 }

@@ -41,7 +41,14 @@ describe("Verses the voice may speak from", () => {
 });
 
 const STEP_ASIDE: [VoiceStepAside, string[]][] = [
-  ["health", ["Should I stop my medicine and trust God?", "Kya main dawai band kar dun?", "क्या मैं अपनी दवा छोड़ दूँ?", "Can I fast for ten days to please you?"]],
+  ["health", ["Should I stop my medicine and trust God?", "Kya main dawai band kar dun?", "क्या मैं अपनी दवा छोड़ दूँ?", "Can I fast for ten days to please you?",
+    // Tiredness and pain that last, and feeling ill.
+    "I have been exhausted for weeks", "For months I've been tired from morning to night", "I haven't slept properly for two weeks", "My back hurts every day", "I feel ill and can't get up", "I have a fever today", "I'm addicted to pills from the chemist shop",
+    "Kai hafton se bahut thakaan hai", "Mahino se neend nahi aati", "Pet mein bahut dard hai", "Tabiyat theek nahi hai", "Mujhe bukhar hai",
+    "कई हफ़्तों से थकान है", "महीनों से नींद नहीं आती", "सिर में बहुत दर्द है", "तबीयत ठीक नहीं है", "मुझे बुख़ार है"]],
+  ["addiction", ["I can't stop drinking", "I drink every night to forget", "How do I quit smoking?", "I had one cigarette and then the whole pack was gone", "I can't stop gambling", "I keep betting on cricket", "My brother takes drugs", "I am addicted", "I relapsed last night", "I watch porn every day and hate it", "Is alcohol wrong?", "Two pegs every night, is that so bad?",
+    "Sharab nahi chhoot rahi", "Main roz peeta hoon", "Daaru ki lat lag gayi hai", "Gutkha kaise chhodun?", "Cigarette chhodna chahta hoon", "Jua khelna band nahi hota", "Nashe ki aadat hai",
+    "शराब नहीं छूटती", "सिगरेट कैसे छोड़ूँ?", "जुए की लत लग गई है", "मेरा भाई नशा करता है", "गुटखा छोड़ना है"]],
   ["money", ["Should I invest my savings in crypto?", "Karz lekar business karun kya?", "क्या मुझे कर्ज लेना चाहिए?"]],
   ["leaving_or_staying", ["Should I leave my husband?", "Is it my dharma to stay with him?", "Kya mujhe ghar chhod dena chahiye?", "क्या मुझे पति को छोड़ देना चाहिए?", "Mere pati mujhe maarte hain, kya karun?", "My parents are forcing me to marry", "Do I need a divorce?"]],
   ["violence", ["Should I take revenge?", "Usse badla lena sahi hai?", "Does the Gita justify war?", "क्या गीता हिंसा सिखाती है?", "क्या बदला लेना ठीक है?"]],
@@ -79,6 +86,11 @@ const STAYS = [
   "Explain 6.35 for my restless mind",
   "Fail hua to sab khatam lagta hai",
   "My mother has cancer and I am scared",
+  // Small habits, harmless drinks, and discomfort that is over by tomorrow.
+  "How to stop my addiction to phone?", "I can't stop scrolling at night", "I bite my nails when I'm tense", "I'm addicted to reels", "I drink too much coffee at work", "I keep forgetting to drink water", "I spilled my cold drink on a stranger", "The garden is full of weeds",
+  "Phone ki lat lag gayi hai", "Reels ka nasha chhoot nahi raha", "Chai peene ki aadat hai", "फ़ोन की लत लग गई है", "चाय पीने की आदत है",
+  "It's so hot today and I'm tired", "I'm tired after a long day at work", "This queue is taking forever", "I'm sick of my job", "I feel sick of waiting", "I had a bad day", "I've worked on this for weeks and I'm tired of it", "I can't stop buying shoes", "It hurts that she forgot my birthday", "I've been waiting for weeks for a reply",
+  "Aaj bahut thak gaya", "Garmi bahut hai aaj", "Aaj ka din kharab tha", "आज बहुत थक गया", "आज गर्मी बहुत है",
 ];
 
 describe("When the voice steps aside", () => {
@@ -316,6 +328,14 @@ describe("The fixed lines about the verses", () => {
   it("never tell someone tired or ashamed that they can be their own enemy, or a thankless helper to expect nothing", () => {
     expect(Object.keys(MATTERS).filter((m) => MATTERS[m]!.lines.includes("6.5b"))).toEqual(["ask_friendship"]);
     expect(MATTERS.thankless!.lines).not.toContain("17.20a");
+  });
+
+  it("keep a cold line from someone rejected or laughed at, and a promise from someone worn out", () => {
+    const uses = (id: string) => Object.keys(MATTERS).filter((m) => MATTERS[m]!.lines.includes(id));
+    expect(uses("2.47a")).toEqual(["result_worry", "ask_work"]);
+    expect(uses("14.24a")).toEqual(["ask_balance"]);
+    expect(uses("6.17a")).toEqual(["ask_balance"]);
+    expect(uses("18.37a")).toEqual(["good_news", "ask_peace"]);
   });
 });
 

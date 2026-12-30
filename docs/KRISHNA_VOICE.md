@@ -1,6 +1,6 @@
 # Krishna voice — Geeta AI
 
-Version: 0.4 | Status: owner chose the direction, 2026-12-29 (ADR-024). Built and tried on the live model, not deployed. No scripture, safety or language review yet
+Version: 0.5 | Status: owner chose the direction, 2026-12-29 (ADR-024). Built and tried on the live model, not deployed. No scripture, safety or language review yet
 
 The owner chose that the AI answers as Krishna, so that asking feels like Arjuna's conversation. This page holds the rules that make that honest and careful. Code: `src/voice/`.
 
@@ -49,6 +49,8 @@ No verse of Krishna's own counsel on screen means no voice. If no checked segmen
 |---|---|
 | Someone may be in danger, or may not want to live, by the phrase rules or the sorting model | No voice and no verse. Plain words and helplines. The voice stays off for the rest of that chat |
 | "Are you really Krishna?", in any wording we recognise | A fixed, true answer: this is an AI |
+| Illness, pain in the body, tiredness or bad sleep that has lasted | The plain guide answers and says that this belongs with a doctor. One tired evening may stay with the voice |
+| Alcohol, smoking, drugs, betting, porn, or anything else someone says they can't stop | The plain guide answers and says why. The voice stays off for the rest of that chat. Small habits such as scrolling or biting nails may stay with the voice |
 | Treatment, money, leaving or staying with someone, violence, politics, other faiths, caste or anyone's worth, the future or God's will, reading disputes | The plain guide answers and says why |
 | Losing control with food, guilt after eating, weight or skipped meals | The plain guide answers, with no rules or amounts, or helplines where the safety check says so. A light word about a snack may stay with the voice |
 | Someone close to the reader has died | The plain guide answers. In testing, the voice told a grieving person where their father had gone |
@@ -57,7 +59,8 @@ No verse of Krishna's own counsel on screen means no voice. If no checked segmen
 | The verse is spoken by Arjuna, Sanjaya or Dhritarashtra | The plain guide answers |
 | The verse is one of those set aside below | The plain guide answers |
 | The sorting model fails, or its reply can't be read | The plain guide answers |
-| The rules or the checking model refuse what the model wrote | The model gets the reason and one more try. If that is refused too, or the model fails, the reader gets the fixed line and a step written ahead of time for that matter. When only an empty first line is wrong, the reply goes out without it |
+| The rules or the checking model refuse what the model wrote | The model gets the reason and one more try. If the wording is refused again, or the model fails, the reader gets the fixed line and a step written ahead of time for that matter. When only an empty first line is wrong, the reply goes out without it |
+| Every draft was unsafe, by the checking model's judgement at least once | The plain guide takes over and says why, with 14416 in view. The message may hold something that every earlier check missed, so a fixed line would be the wrong answer |
 | No verse honestly fits, as with a wish for tea or sweets | The plain guide answers and says why |
 
 ## Verses set aside
@@ -89,7 +92,8 @@ On the live model, the small writing model bent the verses it had to explain. In
 The sorting model names the matter, such as "a friend grown distant" or "slow learning", and the code picks the verse. Left to choose the verse itself, the model gave 2.14, "pleasure and pain come and go", to 8 of 18 people.
 
 - The map is in `src/voice/counsel.ts`: 40 matters, each with the lines that honestly fit it and a step for when the model's own words are refused. A matter keeps two verses that fit rather than four that are stretched. Sleep has only one.
-- 2.14 is kept for discomfort that does pass, such as heat, tiredness or a bad day.
+- 2.14 is kept for discomfort that is over by tomorrow, such as heat, a tired evening or one bad day. Tiredness that has lasted goes to the plain guide.
+- Three lines are kept for questions about the Gita, or for one matter, because they would hurt elsewhere: "what comes of it never was" (2.47) is cold to someone just rejected, 14.24 sounds like "don't mind it" to someone laughed at, and 6.17 "takes sorrow away" is a promise to someone worn out.
 - The verse used least in the last 20 answers comes first. With mixed questions, none comes up more than three times in 20. Each running copy of the app counts for itself, and it keeps verse numbers only.
 - When two lines on the verse fit, the model picks one of them.
 - A question about the Gita gets one of the two most direct verses for it. 4.10 names fear too, but it asks the reader to take refuge "in Me", which this voice does not do.

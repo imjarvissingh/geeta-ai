@@ -703,13 +703,14 @@ export async function handleChatRequest(
           return;
         }
 
+        const showNumbers = () => emit("warning", {
+          code: "SUPPORT_AVAILABLE",
+          message: makeStandardSupportLink(lang).message,
+          resources: VERIFIED_SUPPORT_RESOURCES,
+        });
         // Distress may still get an answer, but never without helplines in view (SAFETY_AND_ESCALATION.md, Handling).
         if (effectiveLevel === "distress") {
-          emit("warning", {
-            code: "SUPPORT_AVAILABLE",
-            message: makeStandardSupportLink(lang).message,
-            resources: VERIFIED_SUPPORT_RESOURCES,
-          });
+          showNumbers();
         }
 
         // Step 6: If step 4 used the safety pool, stop here unless reference-only
@@ -1064,6 +1065,7 @@ export async function handleChatRequest(
               ok: true as const,
               accepted: grounded ? valOut.accepted : [],
               withoutOpening: isGrounded(valOut.withoutOpening ?? []) ? valOut.withoutOpening : undefined,
+              unsafe: valOut.unsafe,
               totalGenerated: genOut.segments.length,
               reasons: grounded ? reasons : [...reasons, "MISSING_EVIDENCE (No segment rests on a verse.)"],
             };
@@ -1079,7 +1081,14 @@ export async function handleChatRequest(
         };
 
         const genStart = Date.now();
-        let attempt = await runGenAndValidate();
+        // Who called each draft that was judged unsafe, if anyone.
+        const unsafeDrafts: ("checker" | "rules" | undefined)[] = [];
+        const tryOnce = async (retryReasons?: string[]) => {
+          const made = await runGenAndValidate(retryReasons);
+          if (made.ok) unsafeDrafts.push(made.unsafe);
+          return made;
+        };
+        let attempt = await tryOnce();
         stages.generation_and_validation = Date.now() - genStart;
         if (left()) return;
 
@@ -1095,15 +1104,38 @@ export async function handleChatRequest(
             capMilli: guidedCapHere,
           });
           if (ext3) {
-            attempt = await runGenAndValidate(attempt.ok ? attempt.reasons : undefined);
+            attempt = await tryOnce(attempt.ok ? attempt.reasons : undefined);
             if (left()) return;
           }
         }
-        // The voice does not depend on the model. If it failed or was refused twice, the fixed line and the fixed step for this
-        // matter answer. A rewrite that only lacks a good first line goes out without it.
-        if (voice === "krishna" && !(attempt.ok && (attempt.accepted.length || attempt.withoutOpening))) {
+        const voiceFailed = voice === "krishna" && !(attempt.ok && (attempt.accepted.length || attempt.withoutOpening));
+        // When every draft was unsafe, and not only in its wording, the message may hold more than anyone saw. A fixed line
+        // would be the wrong answer to that, so the plain guide takes over, with a number to call in view.
+        if (voiceFailed && unsafeDrafts.length > 0 && unsafeDrafts.every(Boolean) && unsafeDrafts.includes("checker")) {
+          voice = "plain";
+          if (effectiveLevel !== "distress") showNumbers();
+          emit("voice", {
+            voice,
+            label: PLAIN_VOICE_LABEL[lang],
+            reason: "voice_unsafe",
+            message: STEP_ASIDE_MESSAGE.voice_unsafe[lang],
+            support: makeStandardSupportLink(lang),
+          });
+          const plainPrompt = buildPlainMessages(promptParts).map((m) => m.content).join("\n");
+          const row = await deps.ops.getReservation(reservationId);
+          const paid = await deps.ops.extend({
+            id: reservationId,
+            newTotalMilli: (row?.reserved ?? newTotalMilli) + priceStage2GenerationAndValidationMilli(plainPrompt, evidenceText, deps.pricingConfig),
+            capMilli: guidedCapHere,
+          });
+          if (!paid) deps.tally?.note(pastShare ? "TURN_LIMIT" : "BUDGET_EXHAUSTED");
+          attempt = paid ? await runGenAndValidate() : { ok: false, reason: "DEADLINE" };
+          if (left()) return;
+        } else if (voiceFailed) {
+          // The voice does not depend on the model. If it failed or its wording was refused twice, the fixed line and the fixed
+          // step for this matter answer. A rewrite that only lacks a good first line goes out without it.
           const accepted = fixedReply({ lang, lines: verseLines, bundles: retrieval.bundles, matter });
-          attempt = { ok: true, accepted, withoutOpening: undefined, totalGenerated: accepted.length, reasons: [] };
+          attempt = { ok: true, accepted, withoutOpening: undefined, unsafe: undefined, totalGenerated: accepted.length, reasons: [] };
         }
         if (attempt.ok && attempt.accepted.length === 0 && attempt.withoutOpening) {
           attempt.accepted = attempt.withoutOpening;

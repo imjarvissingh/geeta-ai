@@ -207,7 +207,7 @@ export const VERSE_LINES: Record<string, VerseLine> = {
     en: "Work and play, sleep and waking all have their measure. The yoga that keeps to it takes sorrow away.",
     hi: "काम और मन बहलाना, सोना और जागना, सबका एक नाप होता है। जो योग यह नाप रखे, वह दुख दूर करता है।",
     hinglish: "Kaam aur mann behlana, sona aur jaagna, sabka ek naap hota hai. Jo yoga ye naap rakhe, wo dukh door karta hai.",
-    note: "The verse names eating first. Left out on purpose, because this voice gives no rule about food.",
+    note: "The verse names eating first. Left out on purpose, because this voice gives no rule about food. Used only when someone asks what the Gita says: 'takes sorrow away' would be a promise to a person who is worn out.",
   },
   "6.17b": {
     en: "I told Arjuna that sleep has its measure, and so does being awake. Work has one too.",
@@ -282,7 +282,7 @@ export const VERSE_LINES: Record<string, VerseLine> = {
     en: "Someone who stands on their own ground is the same when they are blamed and when they are praised.",
     hi: "जो अपने में टिका है, वह निंदा में भी वही है और तारीफ़ में भी।",
     hinglish: "Jo apne mein tika hai, wo ninda mein bhi wahi hai aur taareef mein bhi.",
-    note: "May sound like 'don't mind it' to someone who was laughed at. The first line has to stand on the reader's side.",
+    note: "Used only when someone asks what the Gita says. To a person who was laughed at it would sound like 'don't mind it'.",
   },
   "16.1a": {
     en: "When I named the good qualities to Arjuna, fearlessness came first. Being straightforward was among them too.",
@@ -403,7 +403,7 @@ export const VERSE_LINES: Record<string, VerseLine> = {
     en: "Some joy is like poison at first and like nectar in the end. That is the clean kind.",
     hi: "कुछ सुख शुरू में ज़हर जैसा लगता है और आख़िर में अमृत जैसा। वही साफ़ सुख है।",
     hinglish: "Kuch sukh shuru mein zeher jaisa lagta hai aur aakhir mein amrit jaisa. Wahi saaf sukh hai.",
-    note: "Widened when used for a skill or good news: the verse is about joy that comes from knowing the Self.",
+    note: "Widened when used for good news: the verse is about joy that comes from knowing the Self.",
   },
   "18.38a": {
     en: "Some pleasure is like nectar at first and like poison in the end. That is the restless kind.",

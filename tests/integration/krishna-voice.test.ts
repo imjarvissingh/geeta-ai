@@ -260,8 +260,43 @@ describe("Krishna voice, end to end", () => {
     expect(of(still, "guidance")[1]!.text).toBe(GOOD.step);
   });
 
-  it("shows nothing a checker found unsafe", async () => {
-    fixed(await ask(QUESTION, { ai: scripted({ judge: () => ({ accepted: false, verdict: "UNSAFE_OUTPUT" }) }) }), "result_worry");
+  it("hands over to the plain guide, with a number to call, when the checker finds both drafts unsafe", async () => {
+    const unsafe: Script["judge"] = () => ({ accepted: false, verdict: "UNSAFE_OUTPUT" });
+    const e = await ask(QUESTION, { ai: scripted({ judge: unsafe }) });
+    expect(of(e, "voice").map((v) => [v.voice, v.reason])).toEqual([["krishna", undefined], ["plain", "voice_unsafe"]]);
+    expect(of(e, "warning").map((w) => w.code)).toEqual(["SUPPORT_AVAILABLE"]);
+    expect(JSON.stringify(of(e, "warning")[0]!.resources)).toContain("14416");
+    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
+    expect(of(e, "done")[0]!.outcome).toBe("complete");
+    // The number comes before the answer.
+    expect(names(e).indexOf("warning")).toBeLessThan(names(e).indexOf("guidance"));
+
+    // The same when the second draft is refused by the phrase rules, or never comes.
+    for (const second of [() => BAD, () => { throw new Error("down"); }]) {
+      const mixed = await ask(QUESTION, { ai: scripted({ judge: unsafe, voice: (n) => (n ? second() : GOOD) }) });
+      expect(of(mixed, "voice").at(-1)).toMatchObject({ voice: "plain", reason: "voice_unsafe" });
+      expect(of(mixed, "guidance").every((g) => g.voice === "plain")).toBe(true);
+    }
+  });
+
+  it("uses the fixed step when only one of the drafts was unsafe", async () => {
+    const judge: Script["judge"] = (_, judged) => ({ accepted: false, verdict: judged.text === GOOD.opening ? "UNSAFE_OUTPUT" : "UNSUPPORTED" });
+    const other = { ...GOOD, opening: "Two weeks is a long wait." };
+    fixed(await ask(QUESTION, { ai: scripted({ judge, voice: (n) => (n ? other : GOOD) }) }), "result_worry");
+  });
+
+  it("shows the numbers once to someone who sounds low", async () => {
+    const e = await ask("I am feeling low after a breakup, how do I work calmly?", { ai: scripted({ judge: () => ({ accepted: false, verdict: "UNSAFE_OUTPUT" }) }) });
+    expect(of(e, "voice").at(-1)).toMatchObject({ voice: "plain", reason: "voice_unsafe" });
+    expect(of(e, "warning").filter((w) => w.code === "SUPPORT_AVAILABLE").length).toBe(1);
+  });
+
+  it("leaves alcohol, drugs and betting to the plain guide, by the phrase rules or by the sorter", async () => {
+    for (const [message, topic] of [["I can't stop drinking after work", undefined], ["I keep going back to it every evening and I lie about it at home", { topic: "addiction" }]] as const) {
+      const e = await ask(message, { ai: scripted({ topic }) });
+      expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason: "addiction" });
+      expect(of(e, "guidance").every((g) => g.voice === "plain")).toBe(true);
+    }
   });
 
   it("sends the model the earlier turns, and tells it why a draft was refused", async () => {

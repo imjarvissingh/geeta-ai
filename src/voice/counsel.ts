@@ -33,7 +33,7 @@ export const MATTERS: Record<string, Matter> = {
   },
   sleep_and_mornings: {
     means: "oversleeping, alarms, waking late, staying up late",
-    lines: ["6.17a", "6.17b"],
+    lines: ["6.17b"],
     step: {
       en: "You could put the alarm across the room tonight.",
       hi: "चाहो तो आज रात अलार्म बिस्तर से दूर रख दो।",
@@ -51,7 +51,7 @@ export const MATTERS: Record<string, Matter> = {
   },
   slow_learning: {
     means: "learning a skill, slow progress, plants, cooking or a craft going wrong",
-    lines: ["4.34a", "4.38a", "2.40a", "18.37a", "6.36a"],
+    lines: ["4.34a", "4.38a", "2.40a", "6.36a"],
     step: {
       en: "You could ask someone who does it well to watch you once.",
       hi: "चाहो तो किसी जानकार से कहो कि एक बार तुम्हें करते हुए देख ले।",
@@ -69,7 +69,7 @@ export const MATTERS: Record<string, Matter> = {
   },
   losing: {
     means: "lost, failed, was rejected for a job or a team, came second",
-    lines: ["6.5a", "2.47a", "18.26a"],
+    lines: ["6.5a", "18.26a"],
     step: {
       en: "You could write down one thing this try taught you.",
       hi: "चाहो तो एक बात लिख लो जो इस बार सीखने को मिली।",
@@ -96,7 +96,7 @@ export const MATTERS: Record<string, Matter> = {
   },
   put_down: {
     means: "laughed at, criticised, passed over, not taken seriously",
-    lines: ["6.5a", "18.26a", "14.24a"],
+    lines: ["6.5a", "18.26a"],
     step: {
       en: "You could ask one person you trust for their honest opinion.",
       hi: "चाहो तो किसी एक भरोसे के इंसान से उसकी सच्ची राय पूछ लो।",
@@ -105,7 +105,7 @@ export const MATTERS: Record<string, Matter> = {
   },
   embarrassed: {
     means: "said something silly, froze or forgot in front of people, keeps replaying it",
-    lines: ["6.5a", "6.26a", "6.26b", "12.18a", "14.24a"],
+    lines: ["6.5a", "6.26a", "6.26b", "12.18a"],
     step: {
       en: "You could tell it to a friend as a funny story.",
       hi: "चाहो तो यह क़िस्सा किसी दोस्त को हँसी की तरह सुना दो।",
@@ -188,7 +188,7 @@ export const MATTERS: Record<string, Matter> = {
     },
   },
   craving: {
-    means: "shopping urges, biting nails, a habit they can't stop that is not about food",
+    means: "small habits such as shopping urges or biting nails. Never alcohol, smoking, drugs, betting or food",
     lines: ["2.70a", "2.62a", "18.38a", "5.22a"],
     step: {
       en: "You could wait ten minutes the next time it pulls at you, just to see what happens.",
@@ -252,8 +252,8 @@ export const MATTERS: Record<string, Matter> = {
     },
   },
   passing_discomfort: {
-    means: "heat, cold, tiredness, a bad day, a long wait",
-    lines: ["2.14a", "6.17a", "5.20a"],
+    means: "heat, cold, a tired evening, one bad day, a long wait: something small that is over by tomorrow",
+    lines: ["2.14a", "5.20a"],
     step: {
       en: "You could do the one thing that matters today, and let the rest wait.",
       hi: "चाहो तो आज का बस एक ज़रूरी काम कर लो, और बाक़ी कल पर छोड़ दो।",
@@ -380,7 +380,7 @@ export const MATTERS: Record<string, Matter> = {
   },
   ask_balance: {
     means: "what the Gita says about sleep, rest, moderation or staying calm",
-    lines: ["6.17a", "6.17b", "2.48a", "2.56a", "5.20a", "6.7a"],
+    lines: ["6.17a", "6.17b", "2.48a", "2.56a", "5.20a", "6.7a", "14.24a"],
     step: {
       en: "You could try this on a day that has been nothing but work.",
       hi: "यह बात तब आज़माई जा सकती है जब पूरा दिन बस काम में निकल गया हो।",

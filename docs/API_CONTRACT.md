@@ -122,7 +122,7 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 
 `passage_ids` is never empty when `kind` is `explanation`. `GUIDANCE_WITHHELD` means text was generated and failed its checks. `GUIDANCE_UNAVAILABLE` means it could not be generated or checked, because of budget, time or a provider.
 
-`SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress. The page shows one line above the answer, in its own words, with the first contact to tap and the others folded; that line stays on the screen while the answer is being written (ADR-031).
+`SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress. It is also sent once, just before the second `voice` event, when every draft in the Krishna voice was judged unsafe and the plain guide takes over. The page shows one line above the answer, in its own words, with the first contact to tap and the others folded; that line stays on the screen while the answer is being written (ADR-031).
 
 | `outcome` | Meaning |
 |---|---|
