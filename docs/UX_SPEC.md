@@ -1,6 +1,6 @@
 # UX specification — Geeta AI
 
-Version: 0.6 | Status: 0.5 is live; the movement, My Gita and Listen of ADR-034 and the lotus of ADR-035 are in a draft | Date: 2026-12-30
+Version: 0.7 | Status: 0.6 is live, with the lotus of ADR-035; the reading rooms of ADR-037 are in a draft | Date: 2026-12-31
 
 The look and its reasons are in [DESIGN](DESIGN.md).
 
@@ -16,7 +16,7 @@ The look and its reasons are in [DESIGN](DESIGN.md).
 
 ## Direction
 
-A museum painting, and words on a panel in its colour. Phone first, with the painting beside the words on a computer. See [DESIGN](DESIGN.md).
+One place at night with a golden lotus, and every screen a view of it. Phone first, with the lotus beside the words on a computer. See [DESIGN](DESIGN.md).
 
 ## Flow
 
@@ -45,9 +45,9 @@ If no answer comes, every verse found stands open (ADR-031). Commentary stays co
 | First visit | Language choice with "no sign-in, no payment", then the question with its AI line and one ready question. What this is and what is kept are under My Gita | Age wording waits for OD-01 |
 | Guest chat | Composer with a character count near the limit | 1,500 characters |
 | Language selection | The language chosen on the first visit. My Gita can change it, or have answers follow the language typed | UXR-07 |
-| Today | One verse, the same for everyone that day, with Save, Listen, Copy, "Make a card" and "Another verse" | From a list of 24 in `web/src/copy.ts` |
+| Today | One verse, the same for everyone that day, with Save, Listen, Copy, "Make a card" and "Another verse". The painting of the hour hangs under it, whole, with its credit (ADR-037) | From a list of 24 in `web/src/copy.ts` |
 | Card | The verse under one of the four paintings, to save or send | Holds the verse and the credits only. Drawn on the phone |
-| Reading | 18 chapters, one verse at a time, topics and search | Works from the saved copy when offline |
+| Reading | 18 chapters, one verse at a time, topics and search. The lotus has a light for each chapter (ADR-037) | Works from the saved copy when offline |
 | My Gita | Where they stopped reading, saved verses, painting, night or day, text size, bolder letters, language, what is kept on the phone, and the facts | Saved verses and place stay on the phone, as numbers (ADR-034) |
 | Nothing saved | How to save, and a way to today's verse | |
 | Listening | "Stop" in place of "Listen" | Only with a voice on the phone itself. The AI label is read first. Ends on another screen or when the app is put away |

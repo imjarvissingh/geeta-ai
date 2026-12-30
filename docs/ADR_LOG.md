@@ -342,6 +342,23 @@ Proposed responsive web first; native app later. Pending audience research.
 - Condition: seen on an ordinary Android phone and an iPhone before it goes live.
 - Review trigger: a phone that gets warm or slow, or a reader who cannot find where to write.
 
+## ADR-037: Every page in the one place
+
+- Date / status / owner: 2026-12-31 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: with ADR-035 the lotus went live on the opening and through an answer. The reading rooms still had a painting that filled a band or a side, so moving between the two was a change of scene. The owner had asked for one world that you glide through, on every page. The number before this one is kept for the choice of verses (draft #31).
+- Alternatives: keep the painting rooms (rejected, two worlds); the paintings as large moving backgrounds in the new place (rejected, a phone would cut them, and words would come near them); a scene of its own for each page (rejected, more to load, and nothing carries over from one page to the next).
+- Decision:
+  1. **Every screen is a view of the same lotus.** `POSES` in `web/src/lotus.ts` has one for each kind of page, and the camera glides between them the shorter way round. Today is seen from low down, the book from above. In a chapter and beside a card the words have a phone's height, and the flower stands behind them under the veil of ADR-035.
+  2. **The ring of lights means something.** In the book it has 18, one for each chapter. The chapter someone opens turns to the top and shines, and each verse they turn to turns the flower a little. In My Gita it has one for each saved verse, at most 40. They are never counted in words, and nothing is lost by stopping (UXR-06).
+  3. **The painting of the hour hangs whole under today's verse,** with its story and credit. It is not cropped there at all. Only a card crops one, and `place()` keeps Krishna whole.
+  4. **The places stay at hand:** at the foot of a phone, and at the foot of the words on a computer. Movement can be stopped on every screen.
+  5. **The style sheet travels inside the page.** Just after a release a page could come from one version and ask for a style sheet of the other, and it then stood there without its design. A script that is not there yet is still asked for again (`settle.js`), and the service worker keeps a newer page only once its script is there too.
+- Consequences: the code that hung, moved and zoomed paintings behind the words is gone. The page itself is about 7 KB larger, and one request less stands before the first screen. The choice "Painting" in My Gita now sets the picture under today's verse and on a new card, and no colours.
+- Evidence: `tests/unit/motion.test.ts`, `styles.test.ts`, `art.test.ts`, `service-worker.test.ts`.
+- Supersedes: point 1 of ADR-034, and in ADR-035 that the paintings fill the reading rooms.
+- Condition: seen on an ordinary Android phone and an iPhone.
+- Review trigger: a reader who loses their place, or finds the flower behind a verse in the way.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.
