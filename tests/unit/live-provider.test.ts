@@ -1,5 +1,6 @@
 // The live Workers AI adapter, with a fake model that answers in exactly the shape each prompt asks for.
 // Before this test existed, prompt and validator had drifted apart and every live answer was discarded.
+import { detectLanguage } from "../../src/shared/language.js";
 import { describe, it, expect } from "vitest";
 import { DatabaseSync } from "node:sqlite";
 import { SAFETY_PROMPT } from "../../src/ai/safety-check.js";
@@ -141,7 +142,7 @@ describe("Live Workers AI adapter contract", () => {
 
   it("refuses claims about what the whole Gita leaves out, in each language", async () => {
     const bundle = (await (await makeCorpus()).loadBundle("V0094"))!;
-    const refused = (text: string) => runDeterministicValidation(readPlainReply(`Verses: none\n\n${text}`, "en", [bundle]), [bundle]).rejected.length === 1;
+    const refused = (text: string) => runDeterministicValidation(readPlainReply(`Verses: none\n\n${text}`, detectLanguage(text), [bundle]), [bundle]).rejected[0]?.verdict === "UNSUPPORTED";
     // Most of these are what the live model wrote on 2026-12-29.
     for (const text of [
       "The text does not provide instructions regarding the specific roles or duties of a wife toward her husband.",

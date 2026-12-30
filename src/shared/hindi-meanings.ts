@@ -33,6 +33,8 @@ export interface HindiMeaningsFile {
 
 export interface HindiMeaningView {
   text: string;
+  /** Why there is no Hindi to read. The page says it in the reader's language. */
+  missing?: "doubted" | "none";
   notes: string[];
   credit?: { attribution: string; verseUrl: string; licence: string; licenceUrl: string };
 }
@@ -47,8 +49,8 @@ const WITHHELD = "इस श्लोक के हिन्दी अर्थ 
 export function hindiMeaningFor(file: HindiMeaningsFile, verseId: string): HindiMeaningView | null {
   const entry = file.meanings.find((m) => m.verse_id === verseId);
   if (!entry) {
-    if (file.withheld.some((w) => w.verse_id === verseId)) return { text: WITHHELD, notes: [] };
-    return file.unmatched.some((u) => u.verse_id === verseId) ? { text: NO_MEANING, notes: [] } : null;
+    if (file.withheld.some((w) => w.verse_id === verseId)) return { text: WITHHELD, missing: "doubted", notes: [] };
+    return file.unmatched.some((u) => u.verse_id === verseId) ? { text: NO_MEANING, missing: "none", notes: [] } : null;
   }
   const [chapter, verse] = entry.source_ref.split(".");
   return {

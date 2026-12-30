@@ -155,8 +155,9 @@ body:not([data-view="ask"][data-stage="start"]) .tabs { margin-top: 2.6rem; }
 .wait { padding: .6rem 0; font-size: 1.1rem; color: var(--soft); }
 .note { margin: 1rem 0 0; }
 .ai { margin-top: 2.4rem; }
-.ai-label { color: var(--soft); }
-.ai p:not(.ai-label) { margin-top: .7rem; font-size: 1.16rem; text-wrap: pretty; }
+.ai-label, .foot { color: var(--soft); }
+.foot { margin-top: 1rem; }
+.ai p:not(.ai-label, .foot) { margin-top: .7rem; font-size: 1.16rem; text-wrap: pretty; }
 .asked { margin-top: 1.6rem; display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.6rem; }
 .asked > p { flex: 1 0 100%; }
 .asked .small:empty { display: none; }

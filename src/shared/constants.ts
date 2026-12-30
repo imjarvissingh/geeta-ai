@@ -72,17 +72,5 @@ export const CHAPTER_VERSE_COUNTS_CH13_35: Readonly<Record<number, number>> = {
   13: 35,
 };
 
-export const AI_LABELS = {
-  en: {
-    explanation: "AI-assisted explanation",
-    reflection: "AI-assisted reflection",
-  },
-  hi: {
-    explanation: "AI-सहायता प्राप्त व्याख्या (AI-assisted explanation)",
-    reflection: "AI-सहायता प्राप्त चिंतन (AI-assisted reflection)",
-  },
-  hinglish: {
-    explanation: "AI-assisted explanation (vyakhya)",
-    reflection: "AI-assisted reflection (chintan)",
-  },
-} as const;
+/** The one label over everything an AI wrote. Naming each paragraph by its kind made a short answer look like a form. */
+export const AI_LABEL = { en: "Written by AI", hi: "AI का लिखा हुआ", hinglish: "AI ka likha hua" } as const;

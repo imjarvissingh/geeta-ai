@@ -5,14 +5,7 @@ import {
   type HindiMeaningsFile,
   type HindiMeaningView,
 } from "../../src/shared/hindi-meanings.js";
-import { add, button, el, link } from "./dom.js";
-
-const LOAD_FAILED = "हिन्दी अर्थ अभी खुल नहीं सका। इंटरनेट देखकर दोबारा कोशिश कीजिए।";
-const NOT_CHECKED = "\u00a0। इसकी जाँच अभी किसी विद्वान ने नहीं की है।";
-const REPORT_BUTTON = "यह हिन्दी गलत लगती है";
-const REPORT_SENDING = "भेज रहे हैं…";
-const REPORT_THANKS = "धन्यवाद। आपने बताया कि यह हिन्दी गलत लगती है, और हमने इसे दर्ज कर लिया है।";
-const REPORT_FAILED = "माफ़ कीजिए, आपकी बात दर्ज नहीं हो सकी। कृपया थोड़ी देर बाद फिर कोशिश करें।";
+import { add, button, el, link, reading, t } from "./dom.js";
 
 let file: Promise<HindiMeaningsFile> | null = null;
 
@@ -31,10 +24,10 @@ function reportRow(verseId: string): HTMLElement {
   const row = el("div", "report");
   const status = el("p", "src");
   status.setAttribute("role", "status");
-  const report = button("text-btn", REPORT_BUTTON, () => void send());
+  const report = button("text-btn", t("hindiWrong"), () => void send());
   const send = async () => {
     report.disabled = true;
-    status.textContent = REPORT_SENDING;
+    status.textContent = t("hindiSending");
     try {
       const res = await fetch("/api/verses/report", {
         method: "POST",
@@ -43,10 +36,10 @@ function reportRow(verseId: string): HTMLElement {
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       report.hidden = true;
-      status.textContent = REPORT_THANKS;
+      status.textContent = t("hindiThanks");
     } catch {
       report.disabled = false;
-      status.textContent = REPORT_FAILED;
+      status.textContent = t("hindiNotSent");
     }
   };
   add(row, report, status);
@@ -62,22 +55,24 @@ export async function hindiMeaning(verseId: string): Promise<HindiMeaningView | 
  * Resolves to false when there is no meaning to read, so the page can open the English instead.
  */
 export async function fillHindi(slot: HTMLElement, verseId: string): Promise<boolean> {
-  slot.lang = "hi";
   try {
     const pending = (await load()).review_status !== "reviewed";
     const view = await hindiMeaning(verseId);
     slot.textContent = "";
     if (!view) return false;
-    slot.appendChild(el("p", view.credit ? "mean" : "src", view.text)).lang = "hi";
-    if (!view.credit) return false;
-    const src = el("p", "src", "हिन्दी अर्थ: ");
+    if (!view.credit) {
+      slot.appendChild(el("p", "src", t(view.missing === "doubted" ? "hindiDoubted" : "hindiNone")));
+      return false;
+    }
+    slot.appendChild(el("p", "mean", view.text)).lang = "hi";
+    const src = el("p", "src", `${t("seeHindi")}: `);
     add(src, link(view.credit.verseUrl, view.credit.attribution.replace(/^.*from /, "")), ", ", link(view.credit.licenceUrl, view.credit.licence));
-    if (pending) add(src, NOT_CHECKED);
+    if (pending) add(src, `\u00a0${reading.lang === "hi" ? "।" : "."} ${t("hindiUnchecked")}`);
     add(slot, src, reportRow(verseId));
     return true;
   } catch {
     slot.textContent = "";
-    slot.appendChild(el("p", "src", LOAD_FAILED));
+    slot.appendChild(el("p", "src", t("hindiFailed")));
     return false;
   }
 }

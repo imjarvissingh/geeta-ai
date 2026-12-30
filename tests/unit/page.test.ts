@@ -477,11 +477,11 @@ describe("An ordinary reply", () => {
   const found = event("citations", { seq: 2, corpus_version: "c", bundles: [verse("18.77"), verse("6.14"), verse("2.47")] });
   const says = (seq: number, text: string, passage_ids: string[]) => event("guidance", { seq, text, passage_ids, label: "Written by AI", lang: "en" });
   const low = event("warning", { seq: 1, code: "SUPPORT_AVAILABLE", message: "server words" });
-  const done = (outcome: string) => event("done", { seq: 9, outcome });
+  const done = (outcome: string, seq = 9) => event("done", { seq, outcome });
   type Page = Awaited<ReturnType<typeof openPage>>;
-  const reply = async (body: string): Promise<Page> => {
+  const reply = async (body: string, question = "my own words"): Promise<Page> => {
     const page = await openPage(async (url) => (url === "/api/chat" ? new Response(body) : new Response(null, { status: 204 })));
-    page.ask("my own words");
+    page.ask(question);
     await settle();
     return page;
   };
@@ -501,9 +501,18 @@ describe("An ordinary reply", () => {
     expect((fold as unknown as { open?: boolean }).open).toBeFalsy();
   });
 
-  it("shows the closest verse when the answer names none", async () => {
+  it("does not put a search result under an answer that names no verse, as if it were its source", async () => {
     const page = await reply(found + says(3, "I hear you.", []) + done("complete"));
-    order(page, "I hear you.", "Words of 18.77.", "Other verses on this (2)", "Words of 6.14.");
+    order(page, "I hear you.", "Verses you may want to read (3)", "Words of 18.77.", "Words of 6.14.");
+    const alone = event("citations", { seq: 1, corpus_version: "c", bundles: [verse("6.5")] }) + says(2, "I hear you.", []) + done("complete", 3);
+    order(await reply(alone), "I hear you.", "Verses you may want to read (1)", "Words of 6.5.");
+  });
+
+  it("shows a verse that the question named, even when the answer names none", async () => {
+    const alone = event("citations", { seq: 1, corpus_version: "c", bundles: [verse("6.5")] }) + says(2, "I hear you.", []) + done("complete", 3);
+    const page = await reply(alone, "How do I live by Gita 6.5?");
+    order(page, "I hear you.", "Words of 6.5.");
+    expect(page.$("chat-feed").textContent).not.toContain("Verses you may");
   });
 
   it("shows a calm waiting line, not a stack of verses, while the answer is being written", async () => {
@@ -532,6 +541,72 @@ describe("An ordinary reply", () => {
     const page = await reply(body());
     order(page, "Words of 18.77.", "Words of 6.14.", "Words of 2.47.");
     expect(page.$("chat-feed").all("details").some((d) => d.className === "more-verses")).toBe(false);
+  });
+
+  const warns = (seq: number, code: string, notice?: string) => event("warning", { seq, code, notice, message: `raw ${code}` });
+  /** The same reply on a Hindi page. */
+  const inHindi = async (body: string): Promise<Page> => {
+    const page = await openPage(async (url) => (url === "/api/chat" ? new Response(body) : new Response(null, { status: 204 })), { saved: { geeta_ai_reading_v1: '{"lang":"hi"}' } });
+    page.ask("मेरा सवाल");
+    await settle();
+    return page;
+  };
+
+  it("keeps an answer in one card under one label, with what was left out as its last line", async () => {
+    const page = await reply(found + warns(3, "LEXICAL_ONLY", "word_search") + says(4, "First.", ["P-2.47-en"]) + says(5, "Second.", []) + warns(6, "PARTIAL_GUIDANCE", "part_withheld") + done("partial", 7));
+    const feed = page.$("chat-feed");
+    expect(feed.textContent.match(/Written by AI/g)).toHaveLength(1);
+    order(page, "Written by AI", "First.", "Second.", "One part of the AI’s answer did not pass our check", "Words of 2.47.");
+    expect(feed.textContent).not.toMatch(/raw|LEXICAL/);
+    expect(feed.all("p").filter((p) => p.className === "foot")).toHaveLength(1);
+  });
+
+  it.each([
+    ["withheld", "GUIDANCE_WITHHELD", "हमारी जाँच में सही नहीं निकला"],
+    ["hour_used", "GUIDANCE_UNAVAILABLE", "इस घंटे के सारे AI जवाब"],
+    [undefined, "GUIDANCE_UNAVAILABLE", "इस बार AI जवाब नहीं लिख सका।"],
+  ])("says once, in Hindi on a Hindi page, why there is no answer (%s)", async (notice, code, words) => {
+    const page = await inHindi(found + warns(3, code, notice) + done("cards_only", 4));
+    order(page, words, "गीता में खोजने पर यह मिला।", "Words of 18.77.");
+    expect(page.$("chat-feed").all("p").filter((p) => p.className === "note")).toHaveLength(1);
+    expect(page.$("chat-feed").textContent).not.toContain("raw");
+  });
+
+  it("does not say that an AI wrote a fixed reply, now or when a kept chat opens again", async () => {
+    const page = await reply(event("guidance", { seq: 1, text: "Which chapter?", passage_ids: [], ai_generated: false, lang: "en" }) + done("complete", 2));
+    order(page, "my own words", "Which chapter?");
+    expect(page.$("chat-feed").textContent).not.toContain("Written by AI");
+    await page.go("more");
+    page.$("local-history-toggle").checked = true;
+    page.$("local-history-toggle").fire("change");
+    expect([...page.storage.values()].join()).toContain("my own words");
+    expect([...page.storage.values()].join()).not.toContain("Which chapter?");
+  });
+
+  it("tells the two numberings of chapter 13 in plain words", async () => {
+    const twice = (alternative: string) =>
+      event("citations", {
+        seq: 2, corpus_version: "c", bundles: [{ ...verse("13.5"), chapter: 13, verse_no: 5, scheme: "ch13-34", variant_note: "Numbered 13.5 in ch13-34 editions." }],
+        ambiguity: { requested: "13.5", shown: { ref: "13.5", scheme: "ch13-34" }, alternatives: [{ ref: alternative, scheme: "ch13-35", note: "In ch13-35 editions." }] },
+      });
+    const other = await reply(twice("13.5") + done("complete", 3));
+    order(other, "In some of them, 13.5 is a different verse.", "Words of 13.5.", "Some books number this verse 13.6.");
+    expect(other.$("chat-feed").textContent).not.toMatch(/ch13|editions/);
+    order(await reply(twice("13.4") + done("complete", 3)), "Some books number this verse 13.4.", "Words of 13.5.");
+  });
+
+  it("gives the cause of an unchecked message in the page's own words", async () => {
+    const page = await openPage(
+      async (url) =>
+        url === "/api/chat"
+          ? Response.json({ error: { code: "UNAVAILABLE", message: "Service is temporarily unavailable." }, safety: "SAFETY_UNAVAILABLE", support: { message: "जाँचा नहीं गया" } }, { status: 503 })
+          : new Response(null, { status: 204 }),
+      { saved: { geeta_ai_reading_v1: '{"lang":"hi"}' } }
+    );
+    page.ask("मेरा सवाल");
+    await settle();
+    order(page, "14416", "गड़बड़ी हमारी तरफ़ हुई है");
+    expect(page.$("chat-feed").textContent).not.toContain("temporarily");
   });
 
   it("answers someone who sounds low with one line of help above the answer, the other numbers folded", async () => {
