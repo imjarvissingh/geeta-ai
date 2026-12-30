@@ -15,11 +15,17 @@ const HEADINGS: Record<string, CopyKey> = {
 };
 
 /** One number to tap, whole, and what it is for. */
+function translated<K extends keyof HTMLElementTagNameMap>(element: K, key: CopyKey) {
+  const node = el(element, "", t(key));
+  node.dataset.t = key;
+  return node;
+}
+
 function call(href: string, number: string, about: HTMLElement): HTMLElement {
   const li = el("li");
   const a = el("a", "call");
   a.href = href;
-  add(a, el("b", "", number), about, el("i", "", t("call")));
+  add(a, el("b", "", number), about, translated("i", "call"));
   li.appendChild(a);
   return li;
 }
@@ -49,14 +55,14 @@ export function renderSoftHelp(view: SupportPanel): HTMLElement {
     const name = PLAIN_NAMES[r.id];
     calls.appendChild(call(r.tel_href, r.tel_href.replace("tel:", ""), el("span", "", name ? t(name) : r.name)));
   }
-  add(more, el("summary", "", t("moreNumbers")), calls, el("p", "outside", t("outside")));
+  add(more, translated("summary", "moreNumbers"), calls, el("p", "outside", t("outside")));
   add(box, line, more);
   return box;
 }
 
 export function renderSupport(view: SupportPanel, cause?: string): HTMLElement {
   const panel = el("section", "support");
-  const heading = el("h2", "", t(HEADINGS[view.heading] ?? "supportHeading"));
+  const heading = translated("h2", HEADINGS[view.heading] ?? "supportHeading");
   heading.tabIndex = -1;
   panel.setAttribute("aria-label", heading.textContent ?? "");
   panel.appendChild(heading);
@@ -73,7 +79,8 @@ export function renderSupport(view: SupportPanel, cause?: string): HTMLElement {
     }
     const name = PLAIN_NAMES[r.id];
     const number = r.tel_href.replace("tel:", "");
-    const about = el("span", "", name ? t(name) : r.name);
+    const about = el("span");
+    about.appendChild(name ? translated("span", name) : el("span", "", r.name));
     for (const other of r.contact.split(" or ").filter((n) => n !== number)) add(about, " · ", el("span", "whole", other));
     calls.appendChild(call(r.tel_href, number, about));
   }

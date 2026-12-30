@@ -19,6 +19,36 @@
   if (p.bold === true) root.dataset.bold = "yes";
   if ((p.mood || p.look) === "light") root.dataset.theme = "light";
 
+  // The independent help sheet remains usable without scripts or storage.
+  if (location.pathname === "/support" || location.pathname === "/support.html") {
+    addEventListener("DOMContentLoaded", function () {
+      var bar = document.getElementById("support-language");
+      if (!bar) return;
+      var tags = { hi: "hi", en: "en", hinglish: "hi-Latn" };
+      function select(tag) {
+        root.lang = tag;
+        document.querySelectorAll("main [lang]:not(button)").forEach(function (words) {
+          words.hidden = words.lang !== tag;
+        });
+        bar.querySelectorAll("button").forEach(function (choice) {
+          choice.setAttribute("aria-pressed", String(choice.lang === tag));
+        });
+      }
+      bar.hidden = false;
+      if (Object.hasOwn(tags, p.lang)) select(tags[p.lang]);
+      bar.addEventListener("click", function (event) {
+        if (event.target.tagName !== "BUTTON") return;
+        var tag = event.target.lang;
+        select(tag);
+        document.getElementById("language-status").textContent = event.target.textContent;
+        try {
+          p.lang = tag === "hi-Latn" ? "hinglish" : tag;
+          localStorage.setItem("geeta_ai_reading_v1", JSON.stringify(p));
+        } catch (e) { /* Still usable for this visit. */ }
+      });
+    });
+  }
+
   // Just after an update, the page can be the new one while its style sheet is still asked of a place that has the old one.
   // Once in a visit, a few seconds later, it is asked for again. Never twice, so a page that cannot load does not go round and round.
   addEventListener(

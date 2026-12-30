@@ -16,6 +16,10 @@ Production live on Cloudflare Workers (`https://geeta-ai.voidjarvis.workers.dev/
 | Evaluation cases | 197 written; 197/197 passing locally against synthetic fixtures & mocked providers |
 | Audit findings | 26, each with a disposition in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md) |
 
+## UXR-07 · Switch languages in place from the app header
+
+Draft on astra/language. Local mock verification only. No release changes.
+
 ## Remaining Human Sign-Offs
 
 - Formal external legal & age-eligibility counsel review (DPDP Act / minor gating) — human sign-off required outside automated engineering checks.
@@ -35,7 +39,3 @@ Production live on Cloudflare Workers (`https://geeta-ai.voidjarvis.workers.dev/
 | 2026-12-24 | Owner / coordinator | Conditional G1 freeze, PR #1 merged, local-only G2 authorized | [G2_LOCAL_APPROVAL](G2_LOCAL_APPROVAL.md), `defb5bd` |
 | 2026-12-27 | Grok Bot | Full G2 local product foundation, tests, 197-case eval runner, and Voidjarvis preview deploy | PR #6, commit `a3ef714` |
 | 2026-12-27 | Grok Bot | Production launch: real Turnstile, public-domain corpus (`SRC-15`, 701 verses), `@cf/baai/bge-m3` Vectorize, live Workers AI inference | Branch `feat/production-launch` |
-
-## UXR-07 · Switch languages in place from the app header
-
-Draft on astra/language. Local mock verification only. No release changes.

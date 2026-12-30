@@ -1,8 +1,8 @@
-@import "./language.css";
 /* Geeta AI — page styles (docs/DESIGN.md).
    Astra's night garden: a golden lotus among lights in the dark, and its light twin, the morning. The opening, a wait and an
    answer stand in that place (lotus.ts). The reading rooms have a museum painting. No words on a painting.
    Large words in Latin letters are Gelasio, the Gita's own verses are Tiro, everything else is Anek. Gold words are the ones to tap. */
+@import "./language.css";
 
 /* Type. Files, sources and licences: web/public/fonts/README.md */
 @font-face { font-family: Anek; font-weight: 400; src: url("/fonts/anek-latin-400.woff2") format("woff2"); font-display: swap;

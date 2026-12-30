@@ -84,10 +84,9 @@ function applySettings(): void {
   if (settings.mood === "light") root.dataset.theme = "light";
   else delete root.dataset.theme;
 
-  const changed = reading.lang !== settings.lang;
   reading.lang = settings.lang;
   root.lang = tag(settings.lang);
-  markLanguage(changed && chosen);
+  markLanguage();
   document.querySelectorAll<HTMLElement>("[data-t]").forEach((node) => {
     node.textContent = t(node.dataset.t as CopyKey);
   });
@@ -109,6 +108,7 @@ function changeSettings(next: Partial<Settings>): void {
     // The choice still holds until the page closes.
   }
   applySettings();
+  if (next.lang) markLanguage(true);
 }
 
 /* ---------- Moving between screens. Each has an address, so the phone's own Back button works. ---------- */
@@ -388,7 +388,7 @@ function helpLine(words: CopyKey): HTMLElement {
 
 function appendFeedback(home: HTMLElement): void {
   const box = el("div", "asked");
-  box.appendChild(el("p", "", t("helped")));
+  box.appendChild(el("p", "", t("helped"))).dataset.t = "helped";
   const status = el("p", "small");
   status.setAttribute("role", "status");
   const send = async (rating: "helpful" | "not_helpful", reason?: string) => {
@@ -413,6 +413,8 @@ function appendFeedback(home: HTMLElement): void {
   };
   const yes = button("btn btn-quiet", t("yes"), () => void send("helpful"));
   const no = button("btn btn-quiet", t("no"), () => void send("not_helpful", "not_relevant"));
+  (yes.firstChild as HTMLElement).dataset.t = "yes";
+  (no.firstChild as HTMLElement).dataset.t = "no";
   add(box, yes, no, status);
   home.appendChild(box);
 }
@@ -707,7 +709,7 @@ function initApp(): void {
     void Promise.resolve(ready).then(() => {
       if (view !== current || reading.lang !== lang) return;
       window.scrollTo(0, y);
-      if (!calm()) byId("main-content").animate?.([{ opacity: .72 }, { opacity: 1 }], 180);
+      if (!state.helplines && !calm()) byId("main-content").animate?.([{ opacity: .72 }, { opacity: 1 }], 180);
     });
   });
   initHumanCheck();
