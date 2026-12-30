@@ -23,3 +23,7 @@ Task ID; scope; inputs and assumptions; changed files; architecture impact; comm
 ## Rules
 
 The coordinator reviews a report before dependent work starts. Do not repeat a review without a reason.
+
+## UXR-07 · Switch languages in place from the app header
+
+The question label stayed in English after switching to Hinglish. Bind it to page copy and test the draft, language tag, announcement and request count. Past replies retain their original words. The standalone offline help sheet remains multilingual. Check on physical phones and with screen readers before release.

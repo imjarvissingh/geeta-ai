@@ -626,3 +626,19 @@ describe("An ordinary reply", () => {
     expect(page.body.dataset.frame).toBe("band");
   });
 });
+
+it("switches the question label without resending or losing a draft", async () => {
+  let calls = 0;
+  const page = await openPage(async () => { calls++; return answered(); });
+  page.ask("A question");
+  await settle();
+  const before = calls;
+  page.$("chat-input").value = "draft";
+  page.$("quick-hinglish").fire("click");
+  await settle();
+  expect(document.documentElement.lang).toBe("hi-Latn");
+  expect(page.$("language-status").textContent).toContain("Hinglish");
+  expect(page.$("chat-feed").textContent).toContain("Aapne poocha");
+  expect(page.$("chat-input").value).toBe("draft");
+  expect(calls).toBe(before);
+});

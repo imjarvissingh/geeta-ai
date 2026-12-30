@@ -13,6 +13,7 @@ import { renderCardMaker } from "./card.js";
 import { ERRORS, type CopyKey } from "./copy.js";
 import { add, button, byId, el, reading, t, tag } from "./dom.js";
 import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
+import { bindLanguage, markLanguage } from "./language.js";
 import { hush, listenButton } from "./listen.js";
 import { showMore, type Settings } from "./more.js";
 import { calm, move, openCurtain, still, wayBetween, type Way } from "./motion.js";
@@ -83,8 +84,10 @@ function applySettings(): void {
   if (settings.mood === "light") root.dataset.theme = "light";
   else delete root.dataset.theme;
 
+  const changed = reading.lang !== settings.lang;
   reading.lang = settings.lang;
   root.lang = tag(settings.lang);
+  markLanguage(changed && chosen);
   document.querySelectorAll<HTMLElement>("[data-t]").forEach((node) => {
     node.textContent = t(node.dataset.t as CopyKey);
   });
@@ -350,7 +353,9 @@ function updateSendButton(): void {
 
 function renderQuestion(text: string): HTMLElement {
   const you = el("div", "you");
-  add(you, el("span", "small", t("youAsked")), el("p", "", text));
+  const label = el("span", "small", t("youAsked"));
+  label.dataset.t = "youAsked";
+  add(you, label, el("p", "", text));
   return you;
 }
 
@@ -690,6 +695,21 @@ function initApp(): void {
   // Until someone chooses, a Hindi phone reads Hindi and any other reads English behind the language question.
   if (!chosen) settings.lang = readsHindi("auto", navigator.language) ? "hi" : "en";
   applySettings();
+  bindLanguage((lang) => {
+    const y = window.scrollY;
+    const draft = document.getElementById("search-input") as HTMLInputElement | null;
+    const view = current;
+    hush();
+    changeSettings({ lang });
+    const ready = route();
+    const search = document.getElementById("search-input") as HTMLInputElement | null;
+    if (draft && search) search.value = draft.value;
+    void Promise.resolve(ready).then(() => {
+      if (view !== current || reading.lang !== lang) return;
+      window.scrollTo(0, y);
+      if (!calm()) byId("main-content").animate?.([{ opacity: .72 }, { opacity: 1 }], 180);
+    });
+  });
   initHumanCheck();
   openKeptChat();
 
