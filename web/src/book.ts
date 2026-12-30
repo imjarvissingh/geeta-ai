@@ -348,7 +348,7 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
 const SWIPE_PX = 80;
 
 /** A verse can be turned like a page. It follows the finger, and the words Previous and Next do the same. */
-function turnBySwipe(page: HTMLElement, back?: () => void, on?: () => void): void {
+export function turnBySwipe(page: HTMLElement, back?: () => void, on?: () => void): void {
   let from: { x: number; y: number } | null = null;
   let across = 0;
   const rest = () => {
@@ -358,6 +358,7 @@ function turnBySwipe(page: HTMLElement, back?: () => void, on?: () => void): voi
   };
   page.addEventListener("touchstart", (e) => {
     const [one, two] = [e.touches[0], e.touches[1]];
+    rest();
     // The phone's own Back gesture starts at the edge, and two fingers are a zoom.
     from = one && !two && one.clientX > 28 && one.clientX < innerWidth - 28 ? { x: one.clientX, y: one.clientY } : null;
   }, { passive: true });
@@ -366,9 +367,13 @@ function turnBySwipe(page: HTMLElement, back?: () => void, on?: () => void): voi
     if (!from || !one) return;
     const x = one.clientX - from.x;
     if (!across && Math.abs(one.clientY - from.y) > 12) return rest();
-    if (Math.abs(x) < 24 || !(x > 0 ? back : on)) return;
+    if (Math.abs(x) < 24 || !(x > 0 ? back : on)) {
+      across = 0;
+      page.style.transform = "";
+      return;
+    }
     across = x;
-    page.style.transform = `translateX(${(x - Math.sign(x) * 24) * 0.6}px)`;
+    page.style.transform = calm() ? "" : `translateX(${(x - Math.sign(x) * 24) * 0.6}px)`;
   }, { passive: true });
   page.addEventListener("touchend", () => {
     const turn = Math.abs(across) > SWIPE_PX && !String(getSelection() ?? "") ? (across > 0 ? back : on) : undefined;

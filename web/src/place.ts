@@ -1,7 +1,7 @@
 // Geeta AI — when the place may be drawn, and when it must stand still or not be there at all (ADR-035, UXR-05).
 // The words and buttons never wait for it. The drawing itself is in lotus.ts, which is fetched after them.
 import { byId, t } from "./dom.js";
-import { calm } from "./motion.js";
+import { calm, weak } from "./motion.js";
 
 /** Every screen is a view of the same flower: home, waiting for an answer, the answer, and the reading rooms. */
 export type Pose = "home" | "wait" | "answer" | "today" | "read" | "chapter" | "card" | "mine";
@@ -35,8 +35,8 @@ let grown = 0;
 
 /** A phone that saves data or has little room gets the picture. It weighs less than the drawing's own program would cost it. */
 function light(): boolean {
-  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
-  return nav.connection?.saveData === true || (nav.deviceMemory ?? 8) < 2 || window.matchMedia("(prefers-reduced-data: reduce), (forced-colors: active)").matches;
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+  return nav.connection?.saveData === true || weak() || window.matchMedia("(prefers-reduced-data: reduce), (forced-colors: active)").matches;
 }
 
 /** The flower as a picture: made by the same drawing, whole and open. */

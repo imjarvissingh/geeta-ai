@@ -6,6 +6,7 @@ import { say, SPEAKERS } from "./copy.js";
 import { add, button, el, reading, t, tag } from "./dom.js";
 import { fillHindi, hindiMeaning } from "./hindi.js";
 import { isSaved, toggleSaved } from "./keep.js";
+import { calm } from "./motion.js";
 import { stir } from "./place.js";
 import { listenButton, type Spoken } from "./listen.js";
 
@@ -73,7 +74,7 @@ export interface VerseActions {
 
 /** A small answer in the hand, where the phone can give one. */
 export function tapFelt(): void {
-  navigator.vibrate?.(10);
+  if (!calm()) navigator.vibrate?.(10);
 }
 
 /** Says for a moment that it is done, on the button itself. */

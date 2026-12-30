@@ -1,0 +1,24 @@
+/* What a finger gets back (UXR-02): a touch of the controls' own gold at once, and nothing that takes its time. */
+body :is(.btn:not(#send-btn), summary, .row, .tabs a, .choice):active {
+  background-color: color-mix(in srgb, var(--tap) 14%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A row is as wide as the page. Shrunk like a button it would pull its words from under the finger. */
+  body .row:active { transform: scale(.986); }
+  body .turn > .you { animation: arrive .16s var(--out); }
+  body .turn > .ai.arrive { animation-duration: .24s; }
+  body .unroll .sa span { animation-duration: .32s; }
+  body .unroll .sa span:nth-child(n+2) { animation-delay: .07s; }
+  body .unroll .sa span:nth-child(n+3) { animation-delay: .14s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body :active { transform: none !important; }
+}
+/* A phone with very little memory (motion.ts), and a page that is out of sight. */
+[data-lightweight] *, [data-lightweight] *::before, [data-lightweight] *::after {
+  animation: none !important; transition: none !important;
+}
+:is([data-still], [data-lightweight]) body :active { transform: none !important; }
+[data-away] *, [data-away] *::before, [data-away] *::after {
+  animation-play-state: paused !important;
+}

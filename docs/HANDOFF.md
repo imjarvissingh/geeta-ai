@@ -27,3 +27,7 @@ Task ID; scope; inputs and assumptions; changed files; architecture impact; comm
 ## Rules
 
 The coordinator reviews a report before dependent work starts. Do not repeat a review without a reason.
+
+## UXR-02 · Give presses, verses and answers quick feedback
+
+A reversed swipe could still turn the verse and reduced motion allowed drag transforms and vibration. Tests cover reversal, low memory and visibility. Pause CSS when hidden and settle short animations. Check on physical phones and with screen readers before release.
