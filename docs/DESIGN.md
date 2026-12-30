@@ -6,25 +6,39 @@ The owner asked for a page that does not look made by AI, that young people come
 
 ## The idea
 
-**One quiet place at night: a golden lotus on still water, with a ring of light behind it.** You open the app there, you ask there, and the answer comes there. The rooms for reading have a real museum painting of Krishna.
+**One quiet place at night: Astra's golden lotus among lights in the dark, with a ring of gold dust behind it.** You open the app there, you ask there, and the answer comes there. The rooms for reading have a real museum painting of Krishna.
 
 | What you see | What it means |
 |---|---|
-| Large words in Tiro Devanagari Hindi, and the verses | The Gita's own typeface, in both scripts |
+| The verses, in Tiro | The Gita's own words |
+| Large words: Gelasio in Latin letters, Anek in Hindi | Where you are |
 | The plain letters, Anek | Everything else. AI text always starts with its label |
 | Gold words and gold buttons | What can be tapped |
 | Grey-blue words | Where something comes from |
 
 ## The place with the lotus
 
-- It is drawn on the phone itself (`web/src/lotus.ts` and `lotus-shaders.ts`), about 8 KB, with no library and no picture files. There is no figure in it and nothing that could be taken for Krishna.
-- **Three views, one camera.** Home sees the flower from the water. While an answer is prepared the camera rises, the petals draw in and the lights come to it. When the answer is there, you look down on the open flower.
-- **It opens with what really arrives:** this page, the letters, today's verse. The ring closes at the same pace. After four seconds it is open in any case. The words and buttons are there first and never wait.
-- **It answers touch:** a finger or a mouse sends a ring over the water that lifts the petals, and the view leans a little. Scrolling is never held back, and no permission for motion sensors is asked.
-- **It rests** after 24 seconds without a touch, and it is not drawn while the words cover it. A small button stops the movement for good. If a phone cannot keep up, the picture gets less sharp, and then stands still.
+- It is drawn on the phone itself (`web/src/lotus.ts` and `lotus-shaders.ts`), about 9 KB, with no library and no picture files. The petals follow the curves of Astra's own drawing, so home looks as Astra drew it. There is no figure in it and nothing that could be taken for Krishna.
+- **It builds itself while the page loads.** Dust gathers into the ring, threads of light grow into petals, and the flower opens, in step with what really arrives: this page, the letters, today's verse. After four seconds it is open in any case. The words and buttons are there first and never wait.
+- **Three views, one camera, no cut.** Home is the open flower. While an answer is prepared the camera goes in: the petals draw together, the dust winds into them and the lights stream past. When the answer is there a ring of light goes out, the flower opens again and turns slowly beside the words.
+- **On a phone the flower stays with the answer.** It stands above the first lines, and as you read it sinks behind the words and glows on, under a veil that keeps every letter clear.
+- **It answers touch:** a finger or a mouse sends a ring through dust, petals and lights, they give way around it, and the view leans a little. Scrolling is never held back, and no permission for motion sensors is asked.
+- **It spares the phone:** after 20 quiet seconds it draws half as often, after four minutes it stands still until the next touch. A button stops the movement for good. If a phone cannot keep up, the picture gets less sharp, and then stands still.
 - **A still version** for less motion, data saver, little memory, strong system colours, or a browser without WebGL 2.
 - **The sound is off** until someone asks for it: a low, slow chord made on the phone.
 - In danger there is no lotus, no picture, no sound and no movement beside the helplines.
+
+### What differs from Astra's draft (#30), and why
+
+| Here | Why |
+|---|---|
+| The lotus goes on through the wait and the answer | The owner missed it there |
+| It has depth, grows, turns, and answers a finger | The owner asked for one living place |
+| Gelasio in place of Georgia | Android has no Georgia. The two take the same room |
+| "My Gita" in place of "Settings" | Saved verses live there |
+| Overline and small notes a little larger, letters to tap bolder | Eyes of sixty |
+| On a low phone the flower is a little smaller, and Sound and Pause stand at its foot | The last row was half off the screen |
+| In the light setting dust is deep gold | It looked like grey smudges |
 
 ## The paintings
 
@@ -36,7 +50,7 @@ Four paintings from The Cleveland Museum of Art, all in the public domain, made 
 
 ## Night and day
 
-Night is the look at every hour: dark blue, cream letters, gold to tap. Day is its light twin: pale morning, dark letters, and the lotus in white and rose. The reader picks one under My Gita.
+Night is the look at every hour: dark blue, cream letters, gold to tap. Day is its light twin: pale morning, dark letters, and the same golden lotus with deep gold dust. The reader picks one under My Gita.
 
 The painting in the reading rooms follows the reader's own clock: Mountain from 5, Flute from 11, Monsoon from 16, Ocean from 20. Or it stays the one they pick. My Gita shows each as it will really look. Behind a painting that does not fill its frame, and on a card, is the night's own blue.
 
@@ -55,14 +69,14 @@ The helplines page uses the app's letters only if the device has them already (`
 ## For someone who fears the phone
 
 - The first screen asks only for the language, each in its own script.
-- Then one question and one line. Ready questions sit below, for those who would rather tap: one on a small phone, two or three where a whole painting still fits above them.
-- The places are four plain words that stay at the foot of the screen: Ask, Today, Read, My Gita. Help stands at the top right of every screen, and Back at the top left.
+- Then one question and one line. A ready question sits below, for those who would rather tap, another one each day.
+- The places are plain words: Ask, Today, Read, My Gita. They stand under the question on the first screen, and stay at the foot of the screen in the reading rooms. Help stands at the top right of every screen, and Back at the top left.
 - The phone's own Back button works everywhere, because each screen has an address.
 - Nothing hides behind a swipe or a long press: a verse can be turned with a swipe, and the words Previous and Next do the same. Text comes in three sizes, and the panel can be light with dark letters. A failed question goes back on the line.
 
 ## On a computer
 
-The words are on the left. On the right is the lotus, over the whole width of the water, or the painting, nearly uncropped. The same holds for a phone on its side.
+The words are on the left. On the right is the lotus, with its lights over the whole screen, or the painting, nearly uncropped. The same holds for a phone on its side.
 
 ## Reasons to come back
 
@@ -78,11 +92,11 @@ The painting of the hour and a verse for today. Verses you saved. Reading on whe
 
 ## Weight
 
-One script (41 KB sent), one style sheet (7 KB), then the lotus (8 KB), no library. The opening needs no picture file. In the reading rooms a phone gets a painting of about 80 to 190 KB, chosen for its screen, after the words are already there. Typefaces are about 23 to 260 KB, by language and screen. Phones keep both after the first visit.
+One script (41 KB sent), one style sheet (7 KB), then the lotus (9 KB), no library. The opening needs no picture file. In the reading rooms a phone gets a painting of about 80 to 190 KB, chosen for its screen, after the words are already there. Typefaces are about 23 to 260 KB, by language and screen. Phones keep both after the first visit.
 
 ## Checked so far
 
-- Contrast of text on every panel, dark and light: at least 6 to 1, held by a test.
+- Contrast of text on every panel, dark and light: at least 6 to 1, and at least 4.5 to 1 over the brightest thing that can pass behind an answer. Held by tests.
 - Automated tests of asking, the human check, waiting, failing, clearing, reading, helplines and the paintings (`tests/unit/page.test.ts`, `art.test.ts`, `motion.test.ts`, `styles.test.ts`), on a stand-in for a browser.
 - Every screen except the search results looked at in a real browser on a computer, in frames from 320 × 568 to 430 × 860, on a phone's shape turned sideways and at 1280 and 1500 wide, across Hindi, English and Hinglish, dark and light, and the largest text, though not every screen in every mix. The answers in those looks were samples, not the AI's.
 

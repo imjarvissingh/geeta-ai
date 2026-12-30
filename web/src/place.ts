@@ -139,5 +139,12 @@ export function initPlace(): void {
     nameControls();
     void world?.then((w) => w?.pause(paused));
   });
+  // Once words have gone under Back and Help, those two get a ground of their own (styles.css).
+  let down = false;
+  window.addEventListener("scroll", () => {
+    if (down === window.scrollY > 24) return;
+    down = !down;
+    document.body.toggleAttribute("data-down", down);
+  }, { passive: true });
   document.addEventListener?.("visibilitychange", () => document.hidden && stopSound());
 }

@@ -386,7 +386,7 @@ body:not([data-moved]) .view > :nth-child(n+4) { animation-delay: .18s; }
 /* ---------- The place with the lotus: Astra's night garden, line for line, on the opening and through an answer ---------- */
 body[data-place="lotus"] {
   --ink: #fff5e3; --soft: #ccc5bb; --panel: #090e19; --edge: 4.4vw;
-  display: block; position: relative;
+  display: flow-root; position: relative;
   background: radial-gradient(ellipse at 74% 48%, #492a2280, transparent 38%) fixed, radial-gradient(ellipse at 63% 65%, #172742, transparent 64%) fixed, #060b14;
 }
 [data-theme="light"] body[data-place="lotus"] {
@@ -398,7 +398,8 @@ body[data-place="lotus"] > .sheet {
   display: flex; flex-direction: column; justify-content: center; position: relative;
   min-height: 100svh; background: none; padding: 7rem 0; margin-left: 9vw;
 }
-body[data-place="lotus"] .sheet > :is(main, .tabs, .note, footer) { width: 40vw; max-width: 35rem; margin-block: 0; padding-block: 0; }
+body[data-place="lotus"] .sheet > :is(main, .tabs, .note, footer) { width: 40vw; max-width: 35rem; }
+body[data-place="lotus"] main { margin-block: 0; padding-block: 0; }
 body[data-place="lotus"] .top {
   position: fixed; z-index: 3; inset: 0 0 auto; width: auto; max-width: none; margin: 0; background: none; border: 0;
   padding: max(1.5rem, env(safe-area-inset-top)) var(--edge) 0; pointer-events: none;
@@ -407,11 +408,12 @@ body[data-place="lotus"] .top {
 [data-place="lotus"] :is(.mark, .help-link) { font-size: 1.38rem; font-weight: 600; }
 [data-place="lotus"] .mark { gap: .65rem; }
 [data-place="lotus"] .mark svg { width: 2.75rem; }
-[data-place="lotus"] .help-link { font-size: 1rem; font-weight: 400; }
+[data-place="lotus"] .help-link { font-size: 1rem; font-weight: 400; color: var(--ink); gap: .65rem; }
+[data-place="lotus"][data-stage="talk"] .help-link { font-weight: 600; }
 /* The places, under the words. An answer has the first question's place among them too. */
-body[data-place="lotus"] .tabs {
+body[data-place="lotus"] .sheet > .tabs {
   position: static; display: flex; flex-wrap: wrap; column-gap: clamp(.8rem, 4vw, 1.5rem); order: 0;
-  margin-top: 1.6rem; padding: .55rem 0 0; background: none; box-shadow: none; border-top: 1px solid color-mix(in srgb, var(--soft) 26%, transparent);
+  margin: 1.6rem 0 0; padding: .55rem 0 0; background: none; box-shadow: none; border-top: 1px solid color-mix(in srgb, var(--soft) 26%, transparent);
 }
 body[data-place="lotus"] .tabs::before, [data-place="lotus"] .here, [data-place="lotus"][data-stage="start"] .tabs [data-tab="ask"] { display: none; }
 [data-place="lotus"] .tabs a { height: auto; font-size: 1rem; }
@@ -461,7 +463,9 @@ body[data-place="lotus"][data-stage="talk"] .sheet > main { max-width: 38rem; }
 [data-place="lotus"][data-stage="talk"] .top::before {
   content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 52vw; height: calc(100% + 1.4rem);
   background: linear-gradient(var(--panel) 62%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent);
+  opacity: 0; transition: opacity .3s;
 }
+[data-down] .top::before { opacity: 1 !important; }
 [data-place="lotus"][data-stage="talk"] .scene-controls { position: fixed; left: auto; right: 4.4vw; gap: 1.2rem; }
 
 /* Where it cannot be drawn, or need not be: its picture, made by the same drawing. It keeps to the flower's room. */
@@ -474,6 +478,8 @@ body[data-place="lotus"][data-stage="talk"] .sheet > main { max-width: 38rem; }
   body[data-place="lotus"] > .art { position: relative; left: 0; top: 0; width: 100%; height: var(--lotus); margin-top: 3.4rem; }
   body[data-place="lotus"] > .sheet { display: block; min-height: calc(100svh - 3.4rem - var(--lotus)); margin: 0; padding: .6rem var(--edge) 5rem; }
   body[data-place="lotus"] .sheet > :is(main, .tabs, .note, footer) { width: 100%; max-width: 35rem; margin-inline: auto; }
+  /* The question stays on one line, unless the reader asked for larger letters. */
+  :root:not([data-size="l"], [data-size="xl"]):is(:lang(en), :lang(hi-Latn)) > body[data-place="lotus"] .view-ask[data-stage="start"] h1 { font-size: min(2rem, 9vw); }
   body[data-place="lotus"] .top { padding-top: max(.35rem, env(safe-area-inset-top)); }
   [data-place="lotus"] .mark { font-size: 1.2rem; }
   [data-place="lotus"] .mark svg { width: 2.2rem; }
@@ -502,7 +508,7 @@ body[data-place="lotus"][data-stage="talk"] .sheet > main { max-width: 38rem; }
 @media (max-width: 850px) and (min-height: 34.01rem) and (max-height: 46rem) {
   body[data-place="lotus"][data-stage="start"] { --lotus: min(40svh, 90vw, max(9rem, 100svh - 27rem)); }
   body[data-place="lotus"][data-stage="start"] > .sheet { padding-bottom: .8rem; }
-  body[data-place="lotus"][data-stage="start"] .tabs { margin-top: .8rem; }
+  body[data-place="lotus"][data-stage="start"] .sheet > .tabs { margin-top: .8rem; }
   .scene-controls { top: calc(3.4rem + var(--lotus) - 3rem); bottom: auto; }
 }
 @media (max-width: 425px) { .lang-tile { flex: 1 0 auto; } .lang-tile::after { display: none; } }
@@ -514,7 +520,7 @@ body[data-place="lotus"][data-stage="talk"] .sheet > main { max-width: 38rem; }
 /* A phone on its side */
 @media (max-height: 34rem) and (orientation: landscape) {
   body[data-place="lotus"][data-stage="start"] > .sheet { padding: 3.6rem 0 1rem; }
-  body[data-place="lotus"][data-stage="start"] .tabs { margin-top: .5rem; }
+  body[data-place="lotus"][data-stage="start"] .sheet > .tabs { margin-top: .5rem; }
   .overline { display: none; }
   .wordmark { font-size: min(9.85vw, 19svh); }
 }
