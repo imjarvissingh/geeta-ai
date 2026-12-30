@@ -15,6 +15,8 @@ mkdir -p test-copy/built/web/looks && cp -r test-copy/looks-close test-copy/buil
 cp -r test-copy/looks-voice test-copy/built/web/looks/voice
 # Recorded samples of the plainer notices (draft 21), the same way: /looks/notices/.
 cp -r test-copy/looks-notices test-copy/built/web/looks/notices
+# The live design with the painting at its full height beside an answer on wide screens: /looks/wide/.
+cp -r test-copy/looks-wide test-copy/built/web/looks/wide
 mkdir test-copy/built/migrations && cp migrations/ops/*.sql test-copy/built/migrations/
 sed -i 's/"name": "Geeta AI[^"]*"/"name": "Geeta AI (test version)"/; s/"short_name": "Geeta AI"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest
 printf '  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet\n' >> test-copy/built/web/_headers

@@ -315,6 +315,21 @@
   "sha256": "53edebdc9b198375b2346f8919dda06477a5882ad2e0788fa054fa7134e1bd25"
  },
  {
+  "path": "web/looks/wide/assets/main-CRiKU3pT.js",
+  "size": 95222,
+  "sha256": "b2006cdba17fc939d5d290dac8353eacf37c095dd457223725b62c5008b087f2"
+ },
+ {
+  "path": "web/looks/wide/assets/styles-1P0gzL4P.css",
+  "size": 13208,
+  "sha256": "f8394fe062dfebbbc5af6b063c6fceaf9bec908383d61f52a948527418cfcf87"
+ },
+ {
+  "path": "web/looks/wide/index.html",
+  "size": 7134,
+  "sha256": "b5a347ca0ae51158f242ee50f6c87e6b390bffa90f45bc8d061b576b1287c136"
+ },
+ {
   "path": "web/manifest.webmanifest",
   "size": 489,
   "sha256": "9880af76754046ddad2e21223b289eb85b023f05472929dd1b02bf8f9527e940"
