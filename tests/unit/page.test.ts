@@ -454,6 +454,21 @@ describe("Helplines on the page", () => {
     expect(main.slice(main.indexOf("tel:14416"), main.indexOf("tel:112"))).not.toContain("<p");
   });
 
+  it("says under an answer in Krishna's voice that no scholar has checked it, once and last, in the answer's language", async () => {
+    const say = (seq: number, text: string, voice: string) =>
+      `event: guidance\ndata: ${JSON.stringify({ v: 1, seq, label: "AI voice", lang: "hi", text, voice, passage_ids: [] })}\n\n`;
+    for (const voice of ["krishna", "plain"]) {
+      const page = await openPage(async (url) =>
+        url === "/api/chat" ? new Response(`${say(1, "पहली बात।", voice)}${say(2, "दूसरी बात।", voice)}event: done\ndata: {"v":1,"seq":3,"outcome":"complete"}\n\n`) : new Response(null, { status: 204 })
+      );
+      page.ask("नतीजे की चिंता है");
+      await settle();
+      const text = page.$("chat-feed").textContent;
+      expect(text.split("गीता के किसी विद्वान ने अभी").length - 1).toBe(voice === "krishna" ? 1 : 0);
+      if (voice === "krishna") expect(text.indexOf("दूसरी बात।")).toBeLessThan(text.indexOf("गीता के किसी विद्वान ने अभी"));
+    }
+  });
+
   it("keeps the server's AI label at the top of the answer", async () => {
     const line = (seq: number, text: string) =>
       `event: guidance\ndata: {"v":1,"seq":${seq},"label":"AI label from the server","lang":"en","text":"${text}"}\n\n`;

@@ -8,7 +8,7 @@ import type { LangCode, VerseBundle } from "../../src/shared/types.js";
 import { credit, hang, ORDER, paintingFor, paintingOfDay, type PaintingName } from "./art.js";
 import { showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
 import { renderCardMaker } from "./card.js";
-import type { CopyKey } from "./copy.js";
+import { COPY, type CopyKey } from "./copy.js";
 import { add, button, byId, el, reading, t, tag } from "./dom.js";
 import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
 import { showMore, type Settings } from "./more.js";
@@ -512,6 +512,7 @@ async function sendChatMessage(message: string): Promise<void> {
 
     let assistantSummary = "";
     let aiLabel = "";
+    let unchecked: HTMLElement | null = null;
     const parser = new GeetaSseParser({
       onEvent(msg) {
         const panel = supportPanelFor(msg.event, msg.data);
@@ -541,12 +542,22 @@ async function sendChatMessage(message: string): Promise<void> {
         } else if (msg.event === "guidance") {
           // The server's AI label stays at the top. Paragraphs under the same label share one card.
           const label = String(msg.data.label ?? t("aiExplains"));
-          if (!aiCard || label !== aiLabel) aiCard = renderAi(label);
+          if (!aiCard || label !== aiLabel) {
+            aiCard = renderAi(label);
+            unchecked = null;
+          }
           aiLabel = label;
           const card = aiCard;
           const text = String(msg.data.text ?? "");
           const lang = (msg.data.lang as LangCode) ?? "en";
-          card.appendChild(el("p", "", text)).lang = tag(lang);
+          const words = el("p", "", text);
+          words.lang = tag(lang);
+          card.insertBefore(words, unchecked);
+          // Under everything said in Krishna's voice: who wrote it, and that no scholar has read it.
+          if (msg.data.voice === "krishna" && !unchecked) {
+            unchecked = card.appendChild(el("p", "unchecked", COPY.voiceUnchecked[lang]));
+            unchecked.lang = tag(lang);
+          }
           add(turn, card, wait);
           restsOn.push(...((msg.data.passage_ids as string[] | undefined) ?? []));
           assistantSummary += (assistantSummary ? " " : "") + text;

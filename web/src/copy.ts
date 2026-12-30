@@ -81,6 +81,11 @@ export const COPY = {
   checking: { en: "Checking it against the verse…", hi: "श्लोक से मिलाकर देख रहे हैं…", hinglish: "Shlok se milakar dekh rahe hain…" },
 
   // Answer
+  voiceUnchecked: {
+    en: "An AI wrote all of this, also what it says about the verse. No Gita scholar has checked it yet.",
+    hi: "यह सब AI ने लिखा है, श्लोक के बारे में कही बात भी। गीता के किसी विद्वान ने अभी इसकी जाँच नहीं की है।",
+    hinglish: "Ye sab AI ne likha hai, shlok ke baare mein kahi baat bhi. Gita ke kisi vidvaan ne abhi iski jaanch nahi ki hai.",
+  },
   aiExplains: { en: "Written by AI", hi: "AI का लिखा हुआ", hinglish: "AI ka likha hua" },
   makeCard: { en: "Make a card to share", hi: "भेजने के लिए कार्ड बनाइए", hinglish: "Bhejne ke liye card banaiye" },
   helped: { en: "Did this help?", hi: "क्या इससे मदद मिली?", hinglish: "Kya isse madad mili?" },
