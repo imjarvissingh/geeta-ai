@@ -58,10 +58,13 @@ export type SortedMessage =
 /** Anything but a clear "none" keeps the voice silent. An unreadable reply does too. */
 export function readSorterReply(raw: unknown, message = ""): SortedMessage {
   const rec = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  const topic = typeof rec.topic === "string" ? rec.topic.trim().toLowerCase() : "";
+  const said = typeof rec.topic === "string" ? rec.topic.trim().toLowerCase() : "";
+  // The model sometimes writes the matter in both places. Then it found no topic to step aside for.
+  const topic = Object.hasOwn(MATTERS, said) ? "none" : said;
   if (topic === "none") {
     const matter = matterFor(typeof rec.matter === "string" && Object.hasOwn(MATTERS, rec.matter) ? rec.matter : "other", message);
     if (MATTERS[matter]?.speakUp) return { leads: "voice", kind: "speak_up", matter };
+    if (MATTERS[matter]?.glad) return { leads: "voice", kind: "glad", matter };
     const kind = matter.startsWith("ask_") ? "gita" : rec.kind === "light" || rec.kind === "deep" ? rec.kind : "sore";
     return { leads: "voice", kind, matter };
   }

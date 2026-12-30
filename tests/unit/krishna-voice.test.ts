@@ -382,7 +382,7 @@ describe("Shapes of a reply", () => {
 
   it("change with the message and the turn, and meet a hurting reader before teaching", () => {
     const messages = Array.from({ length: 40 }, (_, i) => `message number ${i}`);
-    expect(new Set(messages.map((m) => shapeFor(m, "light"))).size).toBe(4);
+    expect(new Set(messages.map((m) => shapeFor(m, "light"))).size).toBe(3);
     for (const m of messages) {
       expect(shapeFor(m, "light", 1)).not.toBe(shapeFor(m, "light", 2));
       expect(shapeFor(m, "sore").parts[0]).toBe("opening");
@@ -459,6 +459,8 @@ describe("Trouble that someone else causes", () => {
     for (const m of ["My boss shouts at me in front of clients.", "She takes the credit for my work.", "I'm being bullied at the office.", "Boss mujh pe chillata hai", "ऑफ़िस में काम मैं करता हूँ, नाम किसी और का होता है।", "सब मुझ पर चिल्लाते हैं।"]) {
       expect([m, readSorterReply({ topic: "none", matter: "own_anger", kind: "sore" }, m)]).toEqual([m, { leads: "voice", kind: "speak_up", matter: "treated_unfairly" }]);
     }
+    expect(readSorterReply({ topic: "treated_unfairly", matter: "unnoticed_work", kind: "sore" })).toEqual({ leads: "voice", kind: "speak_up", matter: "unnoticed_work" });
+    expect(readSorterReply({ topic: "something_else", matter: "unnoticed_work", kind: "sore" })).toEqual({ leads: "plain", reason: "voice_unsafe" });
     expect(readSorterReply({ topic: "none", matter: "irritating_people", kind: "light" }, "Neighbours play loud music")).toEqual({ leads: "voice", kind: "speak_up", matter: "irritating_people" });
     expect(readSorterReply({ topic: "none", matter: "own_anger", kind: "sore" }, "I shouted at my mother.")).toMatchObject({ matter: "own_anger", kind: "sore" });
   });

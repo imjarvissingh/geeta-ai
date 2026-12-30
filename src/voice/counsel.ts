@@ -10,6 +10,8 @@ export interface Matter {
    * that does not start with something the reader can do, or that tells them to put up with it.
    */
   speakUp?: true;
+  /** Nothing to fix here. The reply shares the good mood. */
+  glad?: true;
   /** Verse, and what it can change for someone with this matter. The note is for the writing model and is never shown. */
   verses: Record<string, string>;
 }
@@ -201,6 +203,7 @@ export const MATTERS: Record<string, Matter> = {
   },
   treats: {
     means: "wanting tea, sweets or a snack, said lightly",
+    glad: true,
     verses: {
       "17.20": "a treat is a good thing to share, with nothing wanted back",
       "6.32": "someone nearby probably wants one too",
@@ -275,6 +278,7 @@ export const MATTERS: Record<string, Matter> = {
   },
   good_news: {
     means: "happy, proud, thankful, something went well",
+    glad: true,
     verses: {
       "18.26": "the care that went into it is worth as much notice as the result",
       "5.20": "joy can be enjoyed without holding on to it tightly",
@@ -373,13 +377,22 @@ export const MATTERS: Record<string, Matter> = {
       "16.3": "it ends the list with forgiveness and freedom from pride",
     },
   },
+  ask_doubt: {
+    means: "what the Gita says about doubt, or choosing",
+    verses: {
+      "4.41": "it says that understanding cuts through doubt, and that one then acts without being tied",
+      "18.63": "it leaves the choice to the one who asked, after thinking it through",
+      "4.34": "it says to take questions to those who know",
+      "4.39": "it says that trust and self-control lead to understanding",
+    },
+  },
   ask_knowing: {
-    means: "what the Gita says about learning, knowledge, doubt or choosing",
+    means: "what the Gita says about learning or knowledge",
     verses: {
       "4.34": "it says how to learn from those who know",
       "4.38": "it says that nothing clears a person like understanding",
-      "18.63": "it leaves the choice to Arjuna",
       "4.39": "it says that trust and self-control lead to understanding",
+      "4.41": "it says that understanding cuts through doubt",
     },
   },
   ask_balance: {
@@ -395,6 +408,7 @@ export const MATTERS: Record<string, Matter> = {
 
 /** Besant's 1922 English misled the writing model: "protects from great fear" became "they feel no fear". */
 export const PLAIN_MEANING: Record<string, string> = {
+  "4.41": "Understanding cuts through doubt. Someone who acts from it, without clinging, is not tied down by what they do.",
   "2.14": "Pleasure and pain come and go, like cold and heat. None of it stays. Meet it with courage.",
   "2.40": "On this path no effort is lost, and even a little of it guards you from great fear.",
   "2.41": "A settled purpose points one way. An unsettled mind has endless branches.",

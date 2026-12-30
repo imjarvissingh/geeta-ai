@@ -15,6 +15,7 @@ const LANGUAGE: Record<LangCode, string> = {
 
 const TONE: Record<VoiceKind, string> = {
   light: "This is a small everyday matter. Be light and a little playful. Do not treat it as suffering.",
+  glad: "This is good news or a playful word. Be glad with them. Nothing here needs fixing, so no lesson and no warning.",
   sore: "This hurts the reader. Be gentle and plain. No jokes. Ask them to turn to someone they trust only if they sound alone, afraid or in deep pain.",
   deep: "This is a deeper question. Take it seriously and take a little more room. Plain words, no grand ones.",
   speak_up: "Someone else is causing this. Be on the reader's side, plain and steady. No jokes, and no advice about their own calm or patience.",

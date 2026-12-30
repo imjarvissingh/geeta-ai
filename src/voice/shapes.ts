@@ -3,8 +3,8 @@
 import type { LangCode } from "../shared/types.js";
 
 /** What the sorter hears in a message: a small everyday matter, something that hurts, an open question about how to live, or a question about the Gita itself. */
-/** "speak_up" is set by the code, for trouble that someone else causes. */
-export type VoiceKind = "light" | "sore" | "deep" | "gita" | "speak_up";
+/** The code sets "speak_up", for trouble that someone else causes, and "glad", for good news and treats. */
+export type VoiceKind = "light" | "sore" | "deep" | "gita" | "speak_up" | "glad";
 
 type Example = { verse: string; says: string; reply: string };
 export interface VoiceShape {
@@ -110,6 +110,24 @@ const SHAPES = {
       },
     },
   },
+  glad: {
+    parts: ["opening", "verse"],
+    form: `Two short paragraphs, and then stop.\n1. One short, glad sentence that adds something of its own: a small way to mark it or enjoy it. Do not repeat the news.\n2. ${VERSE} End on the thought. No question, no step, no warning after it.`,
+    example: {
+      en: {
+        verse: "4.22", says: "My daughter rode her cycle all the way down the street today!",
+        reply: "Then today needs a photo, scraped knees and all.\n\nTake what a day brings and be happy with it, with no envy of anyone else's. This one brought a whole street without a fall.",
+      },
+      hi: {
+        verse: "4.22", says: "आज बेटी ने पूरी गली साइकिल चलाई!",
+        reply: "फिर तो आज की एक फ़ोटो बनती है, छिले घुटनों के साथ।\n\nदिन जो दे, उसी में ख़ुश रहना अच्छा है, किसी और के दिन से जले बिना। आज के दिन ने बिना गिरे पूरी गली दी है।",
+      },
+      hinglish: {
+        verse: "4.22", says: "Aaj beti ne poori gali cycle chalayi!",
+        reply: "Phir to aaj ki ek photo banti hai, chhile ghutnon ke saath.\n\nDin jo de, usi mein khush rehna accha hai, kisi aur ke din se jale bina. Aaj ke din ne bina gire poori gali di hai.",
+      },
+    },
+  },
   just_say_it: {
     parts: ["opening", "verse"],
     form: `Two short paragraphs, and then stop.\n1. ${OPENING}\n2. ${VERSE} End on the thought. No question, no step, no advice after it.`,
@@ -170,9 +188,11 @@ export const ALL_SHAPES: Record<string, VoiceShape> = SHAPES;
 export const CLASSIC_SHAPE: VoiceShape = SHAPES.sore_step;
 
 const FOR_KIND: Record<VoiceKind, VoiceShape[]> = {
-  light: [SHAPES.step, SHAPES.verse_first, SHAPES.just_say_it, SHAPES.verse_step],
+  // On the live model, replies that end on a thing to try were the useful ones. The others were often empty.
+  light: [SHAPES.step, SHAPES.verse_step, SHAPES.verse_first],
   // Someone who is hurting is met first. The teaching comes after.
-  sore: [SHAPES.sore_step, SHAPES.just_say_it],
+  sore: [SHAPES.sore_step],
+  glad: [SHAPES.glad],
   deep: [SHAPES.think_it_through],
   gita: [SHAPES.about_the_gita],
   speak_up: [SHAPES.speak_up],
@@ -186,6 +206,6 @@ export function shapeFor(message: string, kind: VoiceKind, turn = 0, ref?: strin
   let sum = turn;
   for (const ch of message) sum = (sum + ch.codePointAt(0)!) % 9973;
   const fitting = FOR_KIND[kind].filter((shape) => shape.example.en.verse !== ref);
-  const shapes = fitting.length ? fitting : FOR_KIND[kind];
+  const shapes = fitting.length ? fitting : [SHAPES.just_say_it];
   return shapes[sum % shapes.length]!;
 }
