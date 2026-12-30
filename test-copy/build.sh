@@ -17,6 +17,9 @@ cp -r test-copy/looks-voice test-copy/built/web/looks/voice
 cp -r test-copy/looks-notices test-copy/built/web/looks/notices
 # The live design with the painting at its full height beside an answer on wide screens: /looks/wide/.
 cp -r test-copy/looks-wide test-copy/built/web/looks/wide
+# The next design while it is being made, with sample answers and no AI: /looks/draft/. And the page that shows any of these in phone-sized frames.
+cp -r test-copy/looks-draft test-copy/built/web/looks/draft
+cp test-copy/looks-phone/phone.js test-copy/built/web/looks/phone.js
 mkdir test-copy/built/migrations && cp migrations/ops/*.sql test-copy/built/migrations/
 sed -i 's/"name": "Geeta AI[^"]*"/"name": "Geeta AI (test version)"/; s/"short_name": "Geeta AI"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest
 printf '  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet\n' >> test-copy/built/web/_headers
