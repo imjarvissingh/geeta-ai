@@ -1,0 +1,86 @@
+// Geeta AI Service Worker (PRV-05, UX_SPEC.md: Offline support page, EVAL-157, EVAL-197)
+// Caches ONLY the app shell, approved static browse files, and the final /support page.
+// NEVER caches /api/ responses or redirected responses.
+const CACHE_NAME = "geeta-ai-static-v5";
+const CORE_ASSETS = ["/", "/support", "/manifest.webmanifest", "/data/chapters.json"];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      for (const url of CORE_ASSETS) {
+        const res = await fetch(url, { redirect: "follow" });
+        // Installation succeeds only if /support and core assets are clean non-redirected OK responses
+        if (!res.ok || res.redirected) {
+          if (url === "/support") {
+            throw new Error("Refusing to cache redirected or non-OK /support page");
+          }
+          continue;
+        }
+        await cache.put(url, res.clone());
+        // The look of a page: its style sheet, script and letters. A painting is kept once it has been seen. Reading offline works without them, so a miss is fine.
+        if (url === "/" || url === "/support") {
+          const parts = new Set((await res.text()).match(/\/(?:assets|fonts)\/[\w.-]+|\/settle\.js|\/favicon\.png/g));
+          await Promise.all([...parts].map((part) => cache.add(part).catch(() => {})));
+        }
+      }
+      await self.skipWaiting();
+    })()
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+      await self.clients.claim();
+    })()
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+
+  // Leave other sites alone. Answering their requests by path from our own origin broke the Turnstile script,
+  // so chat was refused from a visitor's second visit on.
+  if (url.origin !== self.location.origin) return;
+
+  // NEVER cache /api/ responses or non-GET requests (PRV-05, EVAL-157)
+  if (req.method !== "GET" || url.pathname.startsWith("/api/")) {
+    return;
+  }
+
+  // Normalize /support.html -> /support final address (UX_SPEC.md)
+  const cacheKey = url.pathname === "/support.html" ? "/support" : url.pathname;
+
+  // These never change under the same name (a new build or CACHE_NAME gives a new one), so a slow phone need not ask again.
+  const settled = /^\/(assets|fonts|art)\//.test(url.pathname);
+
+  event.respondWith(
+    (async () => {
+      if (settled) {
+        const kept = await caches.open(CACHE_NAME).then((cache) => cache.match(cacheKey)).catch(() => undefined);
+        if (kept) return kept;
+      }
+      try {
+        const networkRes = await fetch(cacheKey);
+        if (networkRes.ok && !networkRes.redirected) {
+          const cache = await caches.open(CACHE_NAME);
+          // Self-repair: replace stored copy on every good online load
+          await cache.put(cacheKey, networkRes.clone());
+        }
+        return networkRes;
+      } catch {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+        return new Response("Offline and this page has not been cached yet.", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        });
+      }
+    })()
+  );
+});
