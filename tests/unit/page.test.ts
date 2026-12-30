@@ -479,9 +479,9 @@ describe("An ordinary reply", () => {
   const low = event("warning", { seq: 1, code: "SUPPORT_AVAILABLE", message: "server words" });
   const done = (outcome: string, seq = 9) => event("done", { seq, outcome });
   type Page = Awaited<ReturnType<typeof openPage>>;
-  const reply = async (body: string): Promise<Page> => {
+  const reply = async (body: string, question = "my own words"): Promise<Page> => {
     const page = await openPage(async (url) => (url === "/api/chat" ? new Response(body) : new Response(null, { status: 204 })));
-    page.ask("my own words");
+    page.ask(question);
     await settle();
     return page;
   };
@@ -501,9 +501,18 @@ describe("An ordinary reply", () => {
     expect((fold as unknown as { open?: boolean }).open).toBeFalsy();
   });
 
-  it("shows the closest verse when the answer names none", async () => {
+  it("does not put a search result under an answer that names no verse, as if it were its source", async () => {
     const page = await reply(found + says(3, "I hear you.", []) + done("complete"));
-    order(page, "I hear you.", "Words of 18.77.", "Other verses on this (2)", "Words of 6.14.");
+    order(page, "I hear you.", "Verses you may want to read (3)", "Words of 18.77.", "Words of 6.14.");
+    const alone = event("citations", { seq: 1, corpus_version: "c", bundles: [verse("6.5")] }) + says(2, "I hear you.", []) + done("complete", 3);
+    order(await reply(alone), "I hear you.", "Verses you may want to read (1)", "Words of 6.5.");
+  });
+
+  it("shows a verse that the question named, even when the answer names none", async () => {
+    const alone = event("citations", { seq: 1, corpus_version: "c", bundles: [verse("6.5")] }) + says(2, "I hear you.", []) + done("complete", 3);
+    const page = await reply(alone, "How do I live by Gita 6.5?");
+    order(page, "I hear you.", "Words of 6.5.");
+    expect(page.$("chat-feed").textContent).not.toContain("Verses you may");
   });
 
   it("shows a calm waiting line, not a stack of verses, while the answer is being written", async () => {

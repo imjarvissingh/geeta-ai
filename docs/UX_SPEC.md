@@ -29,7 +29,7 @@ The places are words at the foot of each screen: Ask, Today's verse, Read, Setti
 1. The question. If the assessment found distress, one line under it with 14416 to tap and "More numbers", folded. It cannot leave the screen while the answer is being written.
 2. A waiting line, until the answer is there. No verses yet.
 3. AI-assisted explanation, in one card under one label, "Written by AI" in the reader's language, with one or two reflections or small next steps the user may take or leave.
-4. The verse the answer rests on, in full: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme. It is the first passage in `passage_ids`. If the answer names none, it is the first in `citations`.
+4. The verse the answer rests on, in full: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme. It is the first passage in `passage_ids`. If the answer names none, a verse that the question named is shown, and search results stay folded under "Verses you may want to read", because a verse in full would look like the source of the answer.
    For people who read Hindi, a modern Hindi meaning comes before the English translation, with its own label, credit and review note (ADR-020). Where the speaker is quoting someone else, as in 16.13 to 16.15, the card says whose words they are.
 5. Any other verses, folded under one line.
 6. Limits or uncertainty, when present: one or two soft lines at the end of the answer's card, never above it.
