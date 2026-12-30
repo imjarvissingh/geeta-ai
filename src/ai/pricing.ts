@@ -1,5 +1,5 @@
 // Geeta AI — Byte-Based Bounded Inference Pricing (COST_MODEL.md, ADR-017, FEAF-006, EVAL-181, EVAL-182)
-import { SAFETY_CALLS_MAX, SAFETY_MODEL } from "./safety-check.js";
+import { CALLS_MAX, SAFETY_MODEL } from "./safety-check.js";
 import { MILLI_NEURONS_PER_NEURON, PROVISIONAL_RATES } from "../shared/constants.js";
 
 export type ReasoningBillingMode = "none" | "included_in_max_tokens" | "unknown";
@@ -128,17 +128,26 @@ export function priceStage1Milli(
 ): number {
   const safetyMilli = priceSafetyCallMilli(safetyPrompt, cfg);
   const embedMilli = embedText ? priceEmbeddingCallMilli(embedText, cfg) : 0;
-  return safetyMilli * SAFETY_CALLS_MAX + embedMilli;
+  return safetyMilli * CALLS_MAX + embedMilli;
 }
 
+/** The most that one call to write an answer can cost. */
+export function priceGenerationCallMilli(generationPrompt: string, cfg?: Partial<ModelPricingConfig>): number {
+  return priceChatCallMilli(generationPrompt, PROVISIONAL_RATES.generationMaxOutputTokens, cfg);
+}
+
+/** The most that one call to check an answer can cost. */
+export function priceValidationCallMilli(evidenceText: string, cfg?: Partial<ModelPricingConfig>): number {
+  // Validator input is evidence bytes + max draft output bytes at 4 bytes per token
+  const valInputApprox = evidenceText + "x".repeat(PROVISIONAL_RATES.generationMaxOutputTokens * 4);
+  return priceChatCallMilli(valInputApprox, PROVISIONAL_RATES.validationMaxOutputTokens, cfg);
+}
+
+/** Both calls may be asked twice when the first one is stuck, so both are reserved twice. */
 export function priceStage2GenerationAndValidationMilli(
   generationPrompt: string,
   evidenceText: string,
   cfg?: Partial<ModelPricingConfig>
 ): number {
-  const genMilli = priceChatCallMilli(generationPrompt, PROVISIONAL_RATES.generationMaxOutputTokens, cfg);
-  // Validator input is evidence bytes + max draft output bytes at 4 bytes per token
-  const valInputApprox = evidenceText + "x".repeat(PROVISIONAL_RATES.generationMaxOutputTokens * 4);
-  const valMilli = priceChatCallMilli(valInputApprox, PROVISIONAL_RATES.validationMaxOutputTokens, cfg);
-  return genMilli + valMilli;
+  return (priceGenerationCallMilli(generationPrompt, cfg) + priceValidationCallMilli(evidenceText, cfg)) * CALLS_MAX;
 }

@@ -51,9 +51,11 @@ import { withTimeLimits } from "../ai/time-limit.js";
 import {
   isModelCostBoundable,
   priceEmbeddingCallMilli,
+  priceGenerationCallMilli,
   priceSafetyCallMilli,
   priceStage1Milli,
   priceStage2GenerationAndValidationMilli,
+  priceValidationCallMilli,
   type ModelPricingConfig,
 } from "../ai/pricing.js";
 import { buildPlainMessages } from "../ai/plain-guide.js";
@@ -894,6 +896,7 @@ export async function handleChatRequest(
               signal: genAbort.signal,
             });
             recordUsage(genOut.usage);
+            totalReportedMilli += (genOut.unreportedCalls ?? 0) * priceGenerationCallMilli(genPrompt, deps.pricingConfig);
           } catch (err) {
             allReportsReliable = false;
             deps.tally?.noteProvider(err);
@@ -922,6 +925,7 @@ export async function handleChatRequest(
               signal: valAbort.signal,
             });
             if (valOut.usage) recordUsage(valOut.usage);
+            totalReportedMilli += (valOut.unreportedCalls ?? 0) * priceValidationCallMilli(evidenceText, deps.pricingConfig);
             return {
               ok: true as const,
               accepted: valOut.accepted,

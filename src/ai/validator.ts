@@ -265,6 +265,7 @@ export async function validateSegments(params: {
   results: SegmentValidationResult[];
   validatorCalled: boolean;
   usage?: import("../shared/types.js").ProviderUsage;
+  unreportedCalls?: number;
 }> {
   const { segments, bundles, ai, signal } = params;
   const det = runDeterministicValidation(segments, bundles);
@@ -311,5 +312,6 @@ export async function validateSegments(params: {
     results: allResults,
     validatorCalled: true,
     usage: semantic.usage,
+    unreportedCalls: semantic.unreportedCalls,
   };
 }

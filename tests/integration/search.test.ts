@@ -1,6 +1,7 @@
 // Finding verses (audit of December 2026, findings 10 and 11; TRD-08, TRD-09).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runHybridRetrieval } from "../../src/retrieval/hybrid.js";
+import { buildSafeFtsQuery } from "../../src/shared/language.js";
 import { routeRequest } from "../../src/worker/router.js";
 import { makeApp, ORIGIN } from "../support/app.js";
 import { openPage, settle } from "../support/page.js";
@@ -29,6 +30,20 @@ describe("A named verse in chat", () => {
       expect(r.bundles).toEqual([]);
     }
   );
+});
+
+describe("Hinglish words that look English", () => {
+  it('searches "man" as the mind, and not as a man', () => {
+    // Questions like this found 3.26 and "Man, musing on the objects of sense".
+    expect(buildSafeFtsQuery("mera padhai me man nhi lagta").tokens).toEqual(["mera", "padhai", "mind", "nhi", "lagta"]);
+    expect(buildSafeFtsQuery("mera mann nahi lagta").tokens).toContain("mind");
+  });
+
+  it("drops the other look-alikes, and leaves English alone", () => {
+    expect(buildSafeFtsQuery("mere dost mujhe the best kehte the").tokens).not.toContain("mere");
+    expect(buildSafeFtsQuery("What makes a man truly wise?").tokens).toContain("man");
+    expect(buildSafeFtsQuery("the sun and the self").tokens).toEqual(["sun", "self"]);
+  });
 });
 
 describe("Verse Browser search", () => {
