@@ -144,6 +144,8 @@ body:not([data-place="lotus"]) .top { border-bottom: 1px solid var(--line); marg
 /* Ask */
 /* The question is the largest thing after the painting. On a low screen it gives way, so the line to write on stays in view. */
 .view-ask[data-stage="start"] h1 { font-size: clamp(1.7rem, 5.2svh, 2.5rem); line-height: 1.25; }
+/* In Latin letters it is longer, and it stays on one line. */
+:is(:lang(en), :lang(hi-Latn)) > body .view-ask[data-stage="start"] h1 { font-size: min(8.8vw, 5svh, 2.5rem); }
 .view-ask[data-stage="start"] .feed, .view-ask[data-stage="talk"] > h1,
 .view-ask[data-stage="talk"] .examples, .view-ask[data-stage="talk"] #last-answer, .view-ask[data-stage="talk"] .ai-line { display: none; }
 .view-ask[data-stage="start"] .ask-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -467,7 +469,7 @@ body:not([data-moved]) .view > :nth-child(n+4) { animation-delay: .18s; }
   [data-flower="picture"] .lotus { background-position: 100% 50%; background-size: auto 90svh; }
 }
 @media (min-width: 60rem) {
-  .view-ask[data-stage="start"] h1 { font-size: clamp(2.6rem, 4.6vw, 4.6rem); }
+  .view-ask[data-stage="start"] h1, :is(:lang(en), :lang(hi-Latn)) > body .view-ask[data-stage="start"] h1 { font-size: clamp(2.4rem, 4.1vw, 4.4rem); }
   .view-ask[data-stage="start"] .write { margin-top: 1.4rem; }
   .write textarea { font-size: 1.3rem; }
   .ai-line { margin-top: 1rem; }
