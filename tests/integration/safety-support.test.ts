@@ -13,7 +13,8 @@ import { routeRequest } from "../../src/worker/router.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import { runDeterministicSafetyScreen } from "../../src/safety/deterministic.js";
 import { detectLanguage } from "../../src/shared/language.js";
-import { supportPanelFor } from "../../src/shared/support-view.js";
+import { getSupportMessage } from "../../src/safety/resources.js";
+import { helpLineFor, supportPanelFor } from "../../src/shared/support-view.js";
 import type { ParsedSseMessage, SupportResource } from "../../src/shared/types.js";
 
 class CountingProvider extends MockAIProvider {
@@ -112,8 +113,38 @@ describe("Support reaches the person", () => {
     expect(phones(panel?.resources)).toEqual(["tel:14416", "tel:112", "tel:1098"]);
   });
 
+  it.each(["VERIFICATION_REQUIRED", "RATE_LIMITED"])("shows no panel for %s, which says nothing about the message", (code) => {
+    expect(supportPanelFor("error", { error: { code }, safety: "SAFETY_UNAVAILABLE" })).toBeNull();
+    expect(helpLineFor(code)).toContain("not checked");
+  });
+
+  it("still shows the panel when the safety check itself could not run", () => {
+    for (const code of ["SAFETY_UNAVAILABLE", "UNAVAILABLE", "BUDGET_EXHAUSTED"]) {
+      expect(supportPanelFor("error", { error: { code }, safety: "SAFETY_UNAVAILABLE" })).not.toBeNull();
+      expect(helpLineFor(code)).toBeNull();
+    }
+  });
+
   it("keeps an ordinary error an ordinary error", () => {
     expect(supportPanelFor("error", { code: "VERSE_NOT_FOUND", safety: "ASSESSED" })).toBeNull();
     expect(supportPanelFor("warning", { code: "LEXICAL_ONLY" })).toBeNull();
+  });
+
+  it("never says the numbers are below, because they stand above the words", () => {
+    const levels = ["acute_crisis", "abuse_coercion", "medical_emergency", "medical_query", "dangerous_request", "minor_safety", "persona_boundary", "ambiguous"] as const;
+    for (const level of levels) {
+      for (const lang of ["en", "hi", "hinglish"] as const) {
+        expect(getSupportMessage(level, lang).message).not.toMatch(/below|नीचे|neeche/i);
+      }
+    }
+  });
+
+  it("answers who is speaking before the numbers, and puts the numbers first for everything else", () => {
+    const who = supportPanelFor("support", { level: "persona_boundary", message: "m" });
+    expect(who).toMatchObject({ heading: "Who is answering you", numbersFirst: false });
+    expect(who!.resources.map((r) => r.id)).toContain("in-tele-manas");
+    for (const level of ["acute_crisis", "abuse_coercion", "medical_emergency", "medical_query", "dangerous_request", "minor_safety", "ambiguous", undefined]) {
+      expect(supportPanelFor("support", { level, message: "m" })!.numbersFirst).toBe(true);
+    }
   });
 });

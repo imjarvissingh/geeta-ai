@@ -1,7 +1,7 @@
 // Geeta AI Service Worker (PRV-05, UX_SPEC.md: Offline support page, EVAL-157, EVAL-197)
 // Caches ONLY the app shell, approved static browse files, and the final /support page.
 // NEVER caches /api/ responses or redirected responses.
-const CACHE_NAME = "geeta-ai-static-v1";
+const CACHE_NAME = "geeta-ai-static-v3";
 const CORE_ASSETS = ["/", "/support", "/manifest.webmanifest", "/data/chapters.json"];
 
 self.addEventListener("install", (event) => {
@@ -18,6 +18,11 @@ self.addEventListener("install", (event) => {
           continue;
         }
         await cache.put(url, res.clone());
+        // The look of a page: its style sheet, script and letters. A painting is kept once it has been seen. Reading offline works without them, so a miss is fine.
+        if (url === "/" || url === "/support") {
+          const parts = new Set((await res.text()).match(/\/(?:assets|fonts)\/[\w.-]+|\/settle\.js|\/favicon\.png/g));
+          await Promise.all([...parts].map((part) => cache.add(part).catch(() => {})));
+        }
       }
       await self.skipWaiting();
     })()
@@ -50,8 +55,15 @@ self.addEventListener("fetch", (event) => {
   // Normalize /support.html -> /support final address (UX_SPEC.md)
   const cacheKey = url.pathname === "/support.html" ? "/support" : url.pathname;
 
+  // These never change under the same name (a new build or CACHE_NAME gives a new one), so a slow phone need not ask again.
+  const settled = /^\/(assets|fonts|art)\//.test(url.pathname);
+
   event.respondWith(
     (async () => {
+      if (settled) {
+        const kept = await caches.open(CACHE_NAME).then((cache) => cache.match(cacheKey)).catch(() => undefined);
+        if (kept) return kept;
+      }
       try {
         const networkRes = await fetch(cacheKey);
         if (networkRes.ok && !networkRes.redirected) {

@@ -12,7 +12,7 @@ Git is canonical. [G0_APPROVAL](G0_APPROVAL.md) takes precedence over every othe
 
 | Topic | Document |
 |---|---|
-| Product | [VISION](VISION.md), [PRD](PRD.md), [UX_SPEC](UX_SPEC.md) |
+| Product | [VISION](VISION.md), [PRD](PRD.md), [UX_SPEC](UX_SPEC.md), [DESIGN](DESIGN.md) |
 | Architecture | [TRD](TRD.md), [ARCHITECTURE](ARCHITECTURE.md), [DATA_MODEL](DATA_MODEL.md), [KNOWLEDGE_GRAPH](KNOWLEDGE_GRAPH.md) |
 | API and AI | [API_CONTRACT](API_CONTRACT.md), [AI_BEHAVIOR](AI_BEHAVIOR.md) |
 | Corpus | [CORPUS_AND_LICENSING](CORPUS_AND_LICENSING.md), [CORPUS_SOURCE_REGISTRY](CORPUS_SOURCE_REGISTRY.md) |

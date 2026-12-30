@@ -41,7 +41,7 @@ Each `/api/chat` outcome says which of these applies. The policy is in [SAFETY_A
 | C. Assessment could not run | `SAFETY_UNAVAILABLE` | `error`, or the error body |
 | D. Browser offline | `OFFLINE` | Set by the client; no request is made |
 
-In state C, `code` gives the cause, such as `VERIFICATION_REQUIRED`, `RATE_LIMITED`, `BUSY` or `BUDGET_EXHAUSTED`, and `support` is `{ text_id, url: "/support" }`. The fixed text says the message was **not** assessed. `ASSESSED` means the check ran. It does not mean the person is safe.
+In state C, `code` gives the cause, such as `VERIFICATION_REQUIRED`, `RATE_LIMITED`, `BUSY` or `BUDGET_EXHAUSTED`, and `support` is `{ text_id, url: "/support" }`. The fixed text says the message was **not** assessed. The page shows the full helpline panel for every cause except `VERIFICATION_REQUIRED` and `RATE_LIMITED`, which get the plain reason and a link to the helplines (ADR-028). `ASSESSED` means the check ran. It does not mean the person is safe.
 
 ## POST /api/chat
 
@@ -56,9 +56,9 @@ In state C, `code` gives the cause, such as `VERIFICATION_REQUIRED`, `RATE_LIMIT
 | Caching | `Cache-Control: no-store` |
 | Privacy | Message and history exist in memory for the request only |
 | Deadline | 40 s for the whole request, shared by every stage; see [deadline](#shared-deadline) |
-| Idempotency | Not idempotent. The client never retries automatically; a retry is a user action and a new turn |
+| Idempotency | Not idempotent. The client never retries automatically; a retry is a user action and a new turn. One exception: after `VERIFICATION_REQUIRED` the page sends the same question once more when the human check has finished. The refused request used no turn and no budget |
 
-If deterministic signals find an acute risk, the support response is returned without Turnstile, session, rate or budget checks and without inference.
+If deterministic signals find an acute risk, the support response is returned without Turnstile, session, rate or budget checks and without inference. The page therefore sends every question at once, without waiting for the human check.
 
 ### Order of work
 
@@ -121,7 +121,7 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 
 `passage_ids` is never empty when `kind` is `explanation`. `GUIDANCE_WITHHELD` means text was generated and failed its checks. `GUIDANCE_UNAVAILABLE` means it could not be generated or checked, because of budget, time or a provider.
 
-`SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress. The page shows the contacts beside the answer.
+`SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress. The page shows one line above the answer, in its own words, with the first contact to tap and the others folded; that line stays on the screen while the answer is being written (ADR-031).
 
 | `outcome` | Meaning |
 |---|---|

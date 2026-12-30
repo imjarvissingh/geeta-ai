@@ -257,7 +257,7 @@ Added by ADR-025. Each chat request adds one to `questions` and to the way it en
 | `fixed_replies` | No AI answer was due: a verse lookup, a topic outside the Gita, "are you Krishna" |
 | `left_early` | The visitor closed the page first |
 | `helpline_shown` | Helplines were shown. The kind of concern is not stored |
-| `refused_check`, `refused_limit`, `refused_invalid` | Turned away by the human check, an hourly limit, or a malformed request. Not in `questions` |
+| `refused_check`, `refused_limit`, `refused_invalid` | Held at the human check, or turned away by an hourly limit or as a malformed request. Not in `questions`. One question can add to `refused_check` and then, once the check has passed, to `questions` |
 
 - **Failure reasons.** `failure_counts` adds up fixed codes by hour and route. Error text and model text are dropped. A provider error keeps only its number, as `CF_3040`.
 - **Answer health.** One row holds the last 20 results in order, `A` for answered and `N` for missed, and when the owner was last told.

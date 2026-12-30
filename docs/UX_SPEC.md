@@ -1,8 +1,8 @@
 # UX specification — Geeta AI
 
-Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-12-24
+Version: 0.5 | Status: matches the redesign draft (ADR-030), which is not deployed | Date: 2026-12-30
 
-Specification only. No components exist.
+The look and its reasons are in [DESIGN](DESIGN.md).
 
 ## Requirements
 
@@ -16,43 +16,51 @@ Specification only. No components exist.
 
 ## Direction
 
-Contemporary editorial: scripture readability first, warm neutral surfaces, restrained Indian accents such as hairline rules, light and dark modes, mobile first.
+A museum painting, and words on a panel in its colour. Phone first, with the painting beside the words on a computer. See [DESIGN](DESIGN.md).
 
 ## Flow
 
-Landing with identity and limits, then chat, verified verse cards, validated guidance, optional commentary, optional feedback. There is no sign-in step. Any message can lead to the support view.
+Language first, asked once in each script. Then one question with one box. The labelled AI answer comes first, then the verse it rests on in full, then optional feedback. There is no sign-in step. Any message can lead to the support view.
+
+The places are words at the foot of each screen: Ask, Today's verse, Read, Settings. Help is among them on the opening screen and at the top, beside Back, on all others. Each screen has its own address, so the phone's Back button returns to the one before. Turning to the next verse does not add a step to Back.
 
 ## Response order
 
-1. Verse cards from the corpus: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme.
+1. The question. If the assessment found distress, one line under it with 14416 to tap and "More numbers", folded. It cannot leave the screen while the answer is being written.
+2. A waiting line, until the answer is there. No verses yet.
+3. AI-assisted explanation, labelled, with one or two reflections or small next steps the user may take or leave.
+4. The verse the answer rests on, in full: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme. It is the first passage in `passage_ids`. If the answer names none, it is the first in `citations`.
    For people who read Hindi, a modern Hindi meaning comes before the English translation, with its own label, credit and review note (ADR-020). Where the speaker is quoting someone else, as in 16.13 to 16.15, the card says whose words they are.
-2. AI-assisted explanation, labelled.
-3. One or two reflections or small next steps the user may take or leave.
-4. Limits or uncertainty, when present.
+5. Any other verses, folded under one line.
+6. Limits or uncertainty, when present.
 
-Commentary stays collapsed until opened.
+If no answer comes, every verse found stands open (ADR-031). Commentary stays collapsed until opened.
 
 ## States
 
 | State | What the user sees | Notes |
 |---|---|---|
-| First visit | What this is, what it is not, language choice, starter prompts, privacy summary | Age wording waits for OD-01 |
+| First visit | Language choice with "no sign-in, no payment", then the question with its AI line and one ready question. What this is and what is kept are under Settings | Age wording waits for OD-01 |
 | Guest chat | Composer with a character count near the limit | 1,500 characters |
-| Language selection | Detected language with a visible override | UXR-07 |
+| Language selection | The language chosen on the first visit. Settings can change it, or have answers follow the language typed | UXR-07 |
+| Today | One verse under another painting, the same for everyone that day, with "Make a card" and "Another verse" | From a list of 24 in `web/src/copy.ts` |
+| Card | The verse under one of the four paintings, to save or send | Holds the verse and the credits only. Drawn on the phone |
+| Reading | 18 chapters, one verse at a time, topics and search | Works from the saved copy when offline |
 | Loading | Neutral text such as "Looking for relevant verses" | From `status`; announced politely to screen readers |
-| Verified citations | Cards appear before any guidance | From `citations` |
+| Verified citations | Held back behind the waiting line until the answer is there, then shown under it | From `citations`; `passage_ids` in `guidance` says which one is shown in full |
 | Validated guidance | Complete paragraphs appear one at a time | From `guidance`; no token animation |
 | Commentary expansion | Tradition, commentator, translator, edition | Single-tradition disclosure when applicable |
 | Ambiguous reference | The verse shown plus the alternative numbering | For example 13.5 in the two schemes |
 | Ambiguous query | One clarifying question | |
 | No relevant sources | An honest statement and a link to browse | No invented verse |
 | Cards only | Verse cards, and "I could not write guidance this time" | `done` with `cards_only`. A useful result, not an error screen |
+| Distress | One line above the answer: 14416 to tap, and "More numbers", folded | `SUPPORT_AVAILABLE`. The answer follows as usual |
 | Safety support | Support view | From `support`; focus moves to its heading |
-| Message not assessed | "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust", with contacts, then the cause | `SAFETY_UNAVAILABLE`. Shown before any cause message; input kept. Wording is a placeholder until SFT-01 |
+| Message not assessed | "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust", with contacts, then the cause | `SAFETY_UNAVAILABLE`. Shown before any cause message; input kept. Not for `VERIFICATION_REQUIRED` or `RATE_LIMITED`, below. Wording is a placeholder until SFT-01 |
 | Busy | "Many people are asking right now. You can try again in a few seconds" | `BUSY`. Send enabled after `retry_after_s`; never says the day is used up |
 | Quota exhausted | "AI guidance is paused until 05:30 IST" with browsing and support | `BUDGET_EXHAUSTED`; 00:00 UTC reset |
-| Too many requests | When the visitor can write again | `RATE_LIMITED` |
-| Verification needed | The bot check, with the message kept | `VERIFICATION_REQUIRED` |
+| Too many requests | When the visitor can write again, in minutes or hours, with the question kept and one line linking to the helplines | `RATE_LIMITED`. No helpline panel (ADR-028) |
+| Verification needed | "Making sure a person is asking. Your question then goes by itself", or a request to tick the small box, with a link to the helplines while waiting. If the check fails or takes too long: a plain reason, "Try again", and the question kept | `VERIFICATION_REQUIRED`. No helpline panel (ADR-028). The question goes once more for each finished check, never in a loop |
 | Provider outage | Verse cards if available, a retry button, support link | No automatic retry |
 | Offline | Browse cached approved verses; chat disabled with a reason; support page if cached; "Messages cannot be checked while you are offline" | Never caches chat. A first visit offline has nothing cached |
 | Local history | Off; turning it on explains what is stored and where | PRV-04 |
@@ -79,4 +87,4 @@ Errors for messages whose safety value is `ASSESSED` show the cause and the ordi
 6. `prefers-reduced-motion` respected.
 7. Targets at least 24 by 24 CSS px.
 
-Automated checks alone do not establish conformance. Status: not executed, no interface exists.
+Automated checks alone do not establish conformance. Status: only contrast has been measured, see [DESIGN](DESIGN.md#checked-so-far). The rest is still to be run.

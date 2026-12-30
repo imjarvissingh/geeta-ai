@@ -133,13 +133,16 @@ describe("Search by meaning", () => {
 describe("Human check", () => {
   const verifier = new CloudflareTurnstileVerifier("k", "geeta.local", 30);
   it.each([
-    [{ success: true, hostname: "geeta.local" }, true],
-    [{ success: true, hostname: "elsewhere.example" }, false],
-    [{ success: true }, false],
-    [{ success: false, hostname: "geeta.local" }, false],
-  ])("reads %j as %s", async (reply, ok) => {
+    [{ success: true, hostname: "geeta.local" }, { ok: true }],
+    [{ success: true, hostname: "elsewhere.example" }, { ok: false, code: "OTHER_ADDRESS" }],
+    [{ success: true }, { ok: false, code: "OTHER_ADDRESS" }],
+    [{ success: false, "error-codes": ["timeout-or-duplicate"] }, { ok: false, code: "TIMEOUT_OR_DUPLICATE" }],
+    [{ success: false, "error-codes": ["invalid-input-secret"] }, { ok: false, code: "INVALID_INPUT_SECRET" }],
+    [{ success: false, "error-codes": ["something about a person"] }, { ok: false, code: "NO_CODE" }],
+    [{ success: false, hostname: "geeta.local" }, { ok: false, code: "NO_CODE" }],
+  ])("reads %j as %j", async (reply, check) => {
     vi.stubGlobal("fetch", async () => Response.json(reply));
-    expect(await verifier.verify("t")).toBe(ok);
+    expect(await verifier.verify("t")).toEqual(check);
   });
 
   it("gives up on a check that hangs, and reports an outage as an outage", async () => {

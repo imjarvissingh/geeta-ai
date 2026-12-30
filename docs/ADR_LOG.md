@@ -234,6 +234,17 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: the safety model named in ADR-026.
 - Condition: the critical cases on the live model, five runs each (EVL-03), before release. Review trigger: any change of model or prompt, a deprecation notice, or a missed case.
 
+## ADR-028: The question goes first, and a held check is not an alarm
+
+- Date / status / owner: 2026-12-29 / `PROPOSED`; accepted when the owner merges it / architecture with the safety reviewer
+- Context: on a test copy, an ordinary question sent from an iPhone reached the server before the human check had finished. The server refused it, and the page answered with the red "Message not assessed" panel and three helplines. The person had done nothing wrong, had to send the question again, and nothing recorded why it was refused.
+- Alternatives: hold the question in the page until the check is done (rejected, a message about danger would wait too); drop the check (rejected, bots would use up the day's AI); keep the panel for these refusals (rejected, it frightens people who asked something ordinary and wears out the panel for those who need it).
+- Decision: the page sends every question at once. If the server asks for the check, the page says so calmly, waits up to 15 seconds, or 2 minutes when a box must be ticked, and sends the question once more for each finished check. If the check fails, the question stays in the box beside a plain reason and a "Try again" button. `VERIFICATION_REQUIRED` and `RATE_LIMITED` show one line linking to the helplines instead of the panel. Every other cause of `SAFETY_UNAVAILABLE` keeps the panel.
+- Consequences: a first question usually costs two requests. The first uses no turn, no budget and no AI. An indirect hint of distress that the phrase rules miss is met with one quiet line while the check runs, not a panel; it is assessed as soon as the check passes. The page loads Cloudflare's script itself, after its own callbacks exist.
+- Evidence: Cloudflare's own counts for the refused question (the check was issued, no result came with the request); page tests for each way the check can end; a look at the waiting line and the danger case in a browser. A real answer after a tick on a phone is still to be seen.
+- Changes: how ADR-018 is shown on the page, for these two causes only. Its four states stand.
+- Condition: SFT-01 covers this wording. Review trigger: `CHECK_FAILED` rows that are not bots, or reviewer findings.
+
 ## ADR-029: A daily share for each address, kept as a code that lasts one day
 
 - Date / status / owner: 2026-12-29 / `CONDITIONAL`, proposed for the owner's review / operations
@@ -245,7 +256,29 @@ Proposed responsive web first; native app later. Pending audience research.
 - Evidence: `tests/integration/ai-spending.test.ts`. The numbers are a judgement and have not been measured on real visitors.
 - Supersedes: none.
 - Condition: the privacy notice says it. Review trigger: `refused_limit` rising in the daily totals, or a legal view on LR-01.
-- Numbering: the number before this one is used on an unmerged branch and is skipped here.
+
+## ADR-030: The Painting look, with four museum paintings
+
+- Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner asked for a page that does not look made by AI, that Gen Z returns to and a 60-year-old uses without fear. The first page showed notices, settings, starters and the chat all at once, in English. A first new look, drawn after manuscripts with yellow leaves and flags, was rejected by the owner as old and AI-made.
+- Alternatives: the manuscript look (rejected by the owner); two other directions shown beside this one, a printed page and a night sky (not chosen); AI pictures of Krishna (rejected, no invented image of a deity); streaks and rewards as in other Gita apps (rejected, UXR-06).
+- Decision: "Painting", as described in [DESIGN](DESIGN.md). One of four public-domain paintings fills the opening screen, words sit on a panel in its colour, and the painting comes closer to Krishna during an answer. The four take turns, and nothing promises more than four. The app serves the pictures itself, so no visitor's address goes to the museum unless they open its page.
+- Consequences: language, text size, painting, and dark or light are kept in the browser (`geeta_ai_reading_v1`). That record never holds anything typed. The page's own words are ours in three languages and need a fluent reader. The repository grows by about 5 MB of pictures. The human check draws its box only when Cloudflare wants a person to tick it. In danger the painting gives its place to the phone numbers (UXR-05). A page whose style sheet or script does not come, as in the first minute after an update, loads itself again once per visit.
+- Evidence: [DESIGN](DESIGN.md#checked-so-far). No real phone and no outside reader yet.
+- Supersedes: the direction paragraph of [UX_SPEC](UX_SPEC.md) v0.3.
+- Review trigger: findings from readers over 60, a complaint about a painting, or a change in the museum's terms.
+
+## ADR-031: The answer comes first, and distress gets one line
+
+- Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: when the page was first tried on a phone, one reply for distress filled the screen with three numbers in full size, then several whole verses, and the AI's answer stood at the very end where nobody would look.
+- Alternatives: only make the numbers smaller (the verses would still hide the answer); show the answer first and the numbers after it (help could then be off the screen while someone waits); make the assessment less careful (rejected, it would miss people).
+- Decision: a reply is the question, the labelled answer, the verse it rests on in full, and the other verses folded. Until the answer is there, a waiting line stands in their place. Which verse it rests on comes from `passage_ids`, never from reading the text. Distress shows one line above the answer with 14416 to tap and the other numbers folded, and that line cannot leave the screen while the answer is being written. Danger is unchanged: the numbers open the screen (UXR-05).
+- Consequences: someone waiting sees no verse until the answer is there, a few seconds later than before. An answer that names no verse is followed by the closest one found, which it does not say it rests on. The words of the distress line are the page's own, so the server's `message` is not shown there.
+- Evidence: `tests/unit/page.test.ts`, "An ordinary reply".
+- Supersedes: the response order of [UX_SPEC](UX_SPEC.md) v0.3, which put the verses first.
+- Condition: the wording of the distress line needs the same qualified review as the other safety texts (SFT-01).
+- Review trigger: a reader who sounded low and did not notice the line.
 
 ## Template
 
