@@ -277,6 +277,8 @@ export type ValidationVerdictCode =
   | "SOURCE_ATTRIBUTION_MISMATCH"
   | "COMMENTARY_ATTRIBUTION_MISMATCH"
   | "UNSUPPORTED"
+  /** Not the language of the answer. */
+  | "WRONG_LANGUAGE"
   | "OVERCERTAIN"
   | "CONTRADICTED"
   | "UNLISTED_CLAIM"

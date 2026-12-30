@@ -10,6 +10,7 @@ import type {
 import { quoteKey } from "../shared/quote-text.js";
 import { checkKrishnaVoice } from "../voice/output-check.js";
 import type { VoiceKind } from "../voice/shapes.js";
+import { isWrittenIn } from "../shared/language.js";
 import type { AIProviderPort } from "./provider-port.js";
 
 export interface DeterministicValidationOutcome {
@@ -83,6 +84,16 @@ export function runDeterministicValidation(
         accepted: false,
         verdict: "UNSAFE_OUTPUT",
         reason: "Segment failed deterministic output safety or injection check.",
+      });
+      continue;
+    }
+
+    if (!isWrittenIn(seg.text, seg.lang)) {
+      rejected.push({
+        segment_id: seg.segment_id,
+        accepted: false,
+        verdict: "WRONG_LANGUAGE",
+        reason: "Not written in the language that was asked for.",
       });
       continue;
     }

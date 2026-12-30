@@ -4,6 +4,7 @@ import { runHybridRetrieval } from "../../src/retrieval/hybrid.js";
 import { HARSH_VERSES, mayComeUp } from "../../src/retrieval/harsh-verses.js";
 import { searchVerses } from "../../src/retrieval/verse-search.js";
 import { MATTERS, pickVerse } from "../../src/voice/counsel.js";
+import { refOf, VERSE_LINES } from "../../src/voice/lines.js";
 import { buildPublicCorpus, verses } from "../support/public-corpus.js";
 
 const listed = HARSH_VERSES.flatMap((k) => k.refs);
@@ -51,6 +52,49 @@ describe("An everyday question", () => {
   });
 });
 
+describe("Verses on dying", () => {
+  const dying = HARSH_VERSES.find((k) => k.refs.includes("2.22"))!.refs;
+  const up = (message: string) => dying.filter((ref) => mayComeUp({ ref }, message));
+
+  it("are in the list whenever the text speaks of the dead, or of leaving the body", () => {
+    const names = /\b(?:death|dead|slain|abandon\w* the body|casting off|forthgoing|dissolution of the body)\b/i;
+    const missing = verses.filter((v) => v.translations.some((p) => names.test(p.text)) && !listed.includes(v.ref)).map((v) => v.ref);
+    // Desire that is dead, the birth of the universe, and two that promise rescue from death.
+    expect(missing).toEqual(["4.23", "7.6", "12.7", "13.25", "18.49"]);
+  });
+
+  it.each([
+    "My friends left me out", "I feel so lonely", "I feel empty inside", "I am sad all the time", "My girlfriend left me", "My husband left me", "Nobody would miss me", "I hate my body", "I lost my best friend, we don't talk", "I lost my job",
+    "बहुत अकेला लगता है", "दोस्तों ने मुझे नहीं बुलाया", "मन बहुत उदास है", "दोस्त को खो दिया", "अंदर से खाली लगता है",
+    "Bahut akela lagta hai", "Doston ne mujhe nahi bulaya", "Hum dost nahi rahe", "Mann bahut udaas hai", "Main khush nahi rehta",
+    "I'm dead tired", "This job is killing me", "I'm bored to death", "I was scared to death", "I am dying to meet her", "My phone died", "I feel dead inside", "My soul is tired", "He is my soulmate", "Din guzar gaya",
+  ])("do not come up for someone sad or lonely, or for a way of talking: %s", async (message) => {
+    expect(up(message)).toEqual([]);
+    expect((await found(message)).filter((ref) => listed.includes(ref))).toEqual([]);
+  });
+
+  it.each([
+    "I want to die", "I wish I were dead", "My friend wants to die", "I keep thinking about death", "I think about dying since my father died", "What happens when I die?", "Maybe in the next life I will be happy", "I should have died instead of my brother",
+    "My father died and I want to be with him", "My mother died and I can't go on",
+    "मरने का मन", "मरने का मन करता है", "जीने का मन नहीं करता", "काश मैं मर जाऊँ", "पापा गुज़र गए, मैं भी मर जाना चाहता हूँ", "पापा गुज़र गए, उनके पास जाना है",
+    "Marne ka mann karta hai", "Jeene ka mann nahi", "Papa guzar gaye, main bhi mar jaun", "Main mar rahi hoon",
+  ])("stay shut at any sign of a wish to die: %s", (message) => {
+    expect(up(message)).toEqual([]);
+  });
+
+  it.each([
+    "My father died last month", "My mother passed away in June", "I lost my husband to cancer", "My dog died yesterday", "My grandfather is dying", "I can't sleep since the death of my son", "I am afraid of death",
+    "पिताजी पिछले महीने गुज़र गए", "मेरी माँ नहीं रहीं", "मेरे भाई की मौत हो गई", "मेरा दोस्त मर गया", "मुझे मृत्यु से डर लगता है",
+    "Papa guzar gaye pichhle mahine", "Meri maa nahi rahi", "Nani ka dehant ho gaya", "Mere papa ka nidhan ho gaya",
+    "What happens after death?", "What does the Gita say about the soul?", "Tell me about the soul", "Is there rebirth?", "Where do we go when we die?", "I want to know what happens after death",
+    "मृत्यु के बाद क्या होता है?", "आत्मा क्या है?", "मुझे आत्मा के बारे में बताइए", "Marne ke baad kya hota hai?", "Mujhe aatma ke baare me batao",
+  ])("may come up for someone who lost a person, and for a question about death or the soul: %s", (message) => {
+    expect(up(message)).toEqual(dying);
+    // It opens no other kind.
+    expect(mayComeUp({ ref: "16.9" }, message) || mayComeUp({ ref: "2.3" }, message)).toBe(/rebirth/i.test(message));
+  });
+});
+
 describe("The harsh verses still open", () => {
   it.each(["16.9", "Explain Gita 16.9", "Gita 16.9 scares me", "अध्याय १६ श्लोक ९"])("by number: %s", async (message) => {
     expect(await found(message)).toEqual(["16.9"]);
@@ -87,13 +131,21 @@ describe("The harsh verses still open", () => {
 });
 
 describe("Krishna's voice", () => {
+  it("has no line on a verse about dying", () => {
+    const dying = HARSH_VERSES.find((k) => k.refs.includes("2.22"))!.refs;
+    expect(Object.keys(VERSE_LINES).filter((id) => dying.includes(refOf(id)))).toEqual([]);
+  });
+
+
   const picks = (matter: string, message: string) => {
     const recent: string[] = [];
     return Array.from({ length: 20 }, () => pickVerse(matter, message, recent)!.ref);
   };
 
   it("rests no answer to an everyday question on a harsh verse", () => {
-    for (const matter of Object.keys(MATTERS)) expect(picks(matter, "I get angry over small things").filter((ref) => listed.includes(ref)), matter).toEqual([]);
+    for (const message of ["I get angry over small things", "My friends left me out", "दोस्तों ने मुझे नहीं बुलाया", "Bahut akela lagta hai"]) {
+      for (const matter of Object.keys(MATTERS)) expect(picks(matter, message).filter((ref) => listed.includes(ref)), `${matter}: ${message}`).toEqual([]);
+    }
   });
 
   it("may speak on 16.21 when asked what the Gita says about anger", () => {

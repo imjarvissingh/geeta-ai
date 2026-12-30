@@ -38,6 +38,27 @@ export function sanitizeControlChars(input: string): string {
     .replace(/[\u0001-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ");
 }
 
+const ENGLISH_ONLY = new Set(
+  "the and is are was were you your yours this that these those of with for from can could would should have has had not what who which when where how it its they them their his her she he we our be been do does did will if then than there an or but as at by about into one some any very more just may might own".split(" ")
+);
+const HINGLISH_ONLY = new Set(
+  "hai hain ho hota hoti hote ka ki ke ko se mein nahi nahin aap aapka aapke aapki aapko tum tumhara tumhare tumhari tumhe aur ye yeh wo woh jo kya kuch bhi hi par apna apne apni kar karna karne karo karke sakte sakta sakti raha rahi rahe tha thi gaya gayi gaye ek koi is us isse usse jab tab to baat kaam mann din dost hain hoon chaho lena dena jaise agar kahin yahan".split(" ")
+);
+/** English words that Hinglish also spells. They settle nothing. */
+for (const w of ["to", "is", "par"]) (ENGLISH_ONLY.delete(w), HINGLISH_ONLY.delete(w));
+
+/** Did the model write in the language it was asked for? Only a clear miss counts, so a short line of names passes. */
+export function isWrittenIn(text: string, lang: LangCode): boolean {
+  const devanagari = (text.match(/[\u0900-\u097F]/g) ?? []).length;
+  const latin = (text.match(/[A-Za-z]/g) ?? []).length;
+  if (lang === "hi") return devanagari >= latin;
+  if (devanagari > latin) return false;
+  const words = text.toLowerCase().split(/[^a-z]+/);
+  const english = words.filter((w) => ENGLISH_ONLY.has(w)).length;
+  const hinglish = words.filter((w) => HINGLISH_ONLY.has(w)).length;
+  return lang === "en" ? hinglish <= english + 1 : english <= hinglish + 1;
+}
+
 /** Detect en / hi / hinglish from user text. */
 export function detectLanguage(text: string, override?: RequestLang): LangCode {
   if (override && override !== "auto") return override;

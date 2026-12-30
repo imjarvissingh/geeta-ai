@@ -422,6 +422,7 @@ export function pickVerse(matter: string, message: string, recent: string[]): { 
   const fitting = MATTERS[matter]!.lines;
   // 16.21 speaks of hell, so it answers only a question plainly about it (ADR-032).
   const all = [...new Set(fitting.map(refOf))].filter((ref) => mayComeUp({ ref }, message));
+  if (!all.length) return null;
   let sum = 0;
   for (const ch of message) sum = (sum + ch.codePointAt(0)!) % 9973;
   const first = sum % (matter.startsWith("ask_") ? Math.min(2, all.length) : all.length);
