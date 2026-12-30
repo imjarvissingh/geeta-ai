@@ -49,8 +49,8 @@ allowed_sender_addresses = ["geeta-ai@voidjarvis.workers.dev"]
 
 [[d1_databases]]
 binding = "CORPUS_DB"
-database_name = "geeta-ai-corpus"
-database_id = "a1fa2183-b55d-40b5-b8ea-a0dfe80749e0"
+database_name = "geeta-ai-corpus-2"
+database_id = "debb7653-af29-4ead-8ada-768f51aea795"
 migrations_dir = "migrations/corpus"
 
 [[d1_databases]]
