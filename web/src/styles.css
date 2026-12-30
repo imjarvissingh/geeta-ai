@@ -505,8 +505,8 @@ body[data-place="lotus"][data-stage="talk"] .sheet > main { max-width: 38rem; }
   [data-flower="picture"] .lotus { left: 0; top: 3.4rem; width: 100%; height: var(--lotus); }
 }
 /* On a low phone the two controls stand at the foot of the flower, so that the words and the places below them all fit. */
-@media (max-width: 850px) and (min-height: 34.01rem) and (max-height: 46rem) {
-  body[data-place="lotus"][data-stage="start"] { --lotus: min(40svh, 90vw, max(9rem, 100svh - 24.4rem)); }
+@media (max-width: 850px) and (min-height: 34.01rem) and (max-height: 52rem) {
+  body[data-place="lotus"][data-stage="start"] { --lotus: min(40svh, 90vw, max(9rem, 100svh - 21.2rem)); }
   body[data-place="lotus"][data-stage="start"] > .sheet { padding-block: 0 .6rem; }
   [data-place="lotus"][data-stage="start"] .write { margin-block: .6rem .3rem; }
   [data-place="lotus"][data-stage="start"] .ai-line { margin-top: .2rem; }
