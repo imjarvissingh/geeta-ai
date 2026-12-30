@@ -510,6 +510,9 @@ body[data-place]:not([data-stage="start"]) .sheet > main { max-width: 38rem; }
   [data-place][data-stage="start"] .scene-controls { position: fixed; left: auto; right: 4.4vw; gap: 1.2rem; bottom: max(.7rem, env(safe-area-inset-bottom)); }
   .overline { display: none; }
   .wordmark { font-size: min(9.85vw, 19svh); }
+  .languages { gap: .45rem; }
+  .lang-tile { padding-inline: .8rem; font-size: 1rem; }
+  .lang-tile::after { display: none; }
 }
 @media (forced-colors: active) { .lotus { visibility: hidden; } .lang-tile, .write, #motion { border: 1px solid ButtonText; } }
 
