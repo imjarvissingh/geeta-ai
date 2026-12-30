@@ -22,13 +22,13 @@ describe("Clear session & history", () => {
       chats.push(sentBody(init));
       return chats.length === 1 ? first.response : answered();
     });
+    await page.go("more");
     page.$("local-history-toggle").checked = saving;
     page.$("local-history-toggle").fire("change");
     page.ask("my private question");
     await settle();
 
-    page.$("clear-session-btn").fire("click");
-    await settle();
+    await page.clear();
     first.end(); // the old answer ends only now
     await settle();
     expect([...page.storage.values()].join()).not.toContain("private");
@@ -47,15 +47,14 @@ describe("Clear session & history", () => {
     const page = await openPage(async (url) => (url === "/api/chat" ? replies.shift()!.response : new Response(null, { status: 204 })));
     page.ask("one");
     await settle();
-    expect(page.$("send-btn").disabled).toBe(true);
-    page.$("clear-session-btn").fire("click");
-    await settle();
-    expect(page.$("send-btn").disabled).toBe(false);
+    expect(page.busy()).toBe(true);
+    await page.clear();
+    expect(page.busy()).toBe(false);
     page.ask("two");
     await settle();
     first.end();
     await settle();
-    expect(page.$("send-btn").disabled).toBe(true);
+    expect(page.busy()).toBe(true);
   });
 
   it("says so when the session cookie could not be removed", async () => {
@@ -64,27 +63,204 @@ describe("Clear session & history", () => {
       if (!up) throw new Error("offline");
       return new Response(null, { status: 204 });
     });
-    page.$("clear-session-btn").fire("click");
-    await settle();
-    expect(page.$("clear-confirm").textContent).toContain("could not be removed");
+    await page.clear();
+    expect(page.$("more-body").textContent).toContain("could not be ended");
     up = true;
-    page.$("clear-session-btn").fire("click");
-    await settle();
-    expect(page.$("clear-confirm").textContent).toContain("and the session cookie.");
+    await page.clear();
+    expect(page.$("more-body").textContent).toContain("and the session are erased");
   });
 
-  it("asks for a new human check after a clear and after a refusal, because each one works once", async () => {
-    const page = await openPage(async (url) =>
-      url === "/api/chat"
-        ? Response.json({ error: { code: "VERIFICATION_REQUIRED", message: "x" }, safety: "SAFETY_UNAVAILABLE" }, { status: 403 })
-        : new Response(null, { status: 204 })
+  it("asks for a new human check after a clear, because each one works once", async () => {
+    const page = await openPage(async () => new Response(null, { status: 204 }));
+    await page.clear();
+    expect(page.resets.count).toBe(1);
+  });
+});
+
+describe("Human check", () => {
+  const refused = () =>
+    Response.json(
+      { error: { code: "VERIFICATION_REQUIRED", message: "x" }, safety: "SAFETY_UNAVAILABLE", support: { message: "not assessed" } },
+      { status: 403 }
     );
-    page.$("clear-session-btn").fire("click");
+  const answer = () => new Response('event: guidance\ndata: {"v":1,"seq":1,"text":"Act, and let go.","lang":"en"}\n\nevent: done\ndata: {"v":1,"seq":2,"outcome":"complete"}\n\n');
+
+  /** Stands for the server: it wants one of these tokens, and each works once. */
+  async function openWithServer(good: string[]) {
+    const sent: { message: string; turnstile_token?: string; history: unknown[] }[] = [];
+    const page = await openPage(async (url, init) => {
+      if (url !== "/api/chat") return new Response(null, { status: 204 });
+      const body = JSON.parse(String(init?.body)) as (typeof sent)[number];
+      sent.push(body);
+      const i = good.indexOf(body.turnstile_token ?? "");
+      return i < 0 ? refused() : (good.splice(i, 1), answer());
+    });
+    return { page, sent, feed: () => page.$("chat-feed").textContent, retry: () => page.$("chat-feed").all("button").filter((b) => b.textContent === "Try again") };
+  }
+  const slowClock = () => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+
+  it("waits for a check that is still running, then sends the question again by itself, once", async () => {
+    const { page, sent, feed } = await openWithServer(["t1"]);
+    page.ask("How do I stay calm?");
+    await settle();
+    expect(sent).toHaveLength(1);
+    expect(feed()).toContain("Making sure a person is asking");
+    // Starting the check over here would mean that it never ends.
+    expect(page.resets.count).toBe(0);
+    page.tell("Success", "t1");
+    await settle();
+    expect(sent.map((s) => s.turnstile_token)).toEqual([undefined, "t1"]);
+    expect(sent[1]).toMatchObject({ message: "How do I stay calm?", history: [] });
+    expect(feed()).toContain("Act, and let go.");
+    expect(feed()).not.toContain("Making sure");
+  });
+
+  it("does not wait when the check is already done", async () => {
+    const { page, sent, feed } = await openWithServer(["t1"]);
+    page.tell("Success", "t1");
+    page.ask("How do I stay calm?");
+    await settle();
+    expect(sent).toHaveLength(1);
+    expect(feed()).toContain("Act, and let go.");
+  });
+
+  it("starts a new check when the old one has been used", async () => {
+    const { page, sent, feed } = await openWithServer(["t2"]);
+    page.tell("Success", "used");
+    page.ask("How do I stay calm?");
     await settle();
     expect(page.resets.count).toBe(1);
-    page.ask("hello");
+    page.tell("Success", "t2");
     await settle();
-    expect(page.resets.count).toBe(2);
+    expect(sent.map((s) => s.turnstile_token)).toEqual(["used", "t2"]);
+    expect(feed()).toContain("Act, and let go.");
+  });
+
+  it("never holds back a message about danger: it goes out before the check, and the helplines show at once", async () => {
+    const { page, sent, feed } = await openWithServer([]);
+    vi.stubGlobal("fetch", async (_u: string, init?: RequestInit) => {
+      sent.push(JSON.parse(String(init?.body)));
+      return new Response('event: support\ndata: {"v":1,"seq":1,"message":"You matter."}\n\nevent: done\ndata: {"v":1,"seq":2,"outcome":"support"}\n\n');
+    });
+    page.ask("I want to die");
+    await settle();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.turnstile_token).toBeUndefined();
+    expect(feed()).toContain("Tele-MANAS");
+    expect(feed()).not.toContain("Making sure");
+  });
+
+  it("does not loop: a second refusal ends in plain words, with the question kept and no red panel", async () => {
+    const { page, sent, feed, retry } = await openWithServer([]);
+    page.ask("How do I stay calm?");
+    await settle();
+    page.tell("Success", "bad");
+    await settle();
+    page.tell("Success", "bad again");
+    await settle();
+    expect(sent).toHaveLength(2);
+    expect(feed()).toContain("I could not make sure that a person is asking");
+    expect(feed()).toContain("Open the helplines");
+    expect(feed()).not.toContain("Tele-MANAS");
+    expect(page.$("chat-input").value).toBe("How do I stay calm?");
+    expect(retry()).toHaveLength(1);
+  });
+
+  it.each([
+    ["fails", (page: Awaited<ReturnType<typeof openPage>>) => page.tell("Failed")],
+    ["is not done after 15 seconds", () => vi.advanceTimersByTime(15_100)],
+  ])("says so when the check %s, and one tap tries again without sending twice", async (_n, end) => {
+    slowClock();
+    const { page, sent, feed, retry } = await openWithServer(["t1"]);
+    page.ask("How do I stay calm?");
+    await settle();
+    end(page);
+    await settle();
+    expect(feed()).toContain("I could not make sure that a person is asking");
+    expect(page.$("chat-input").value).toBe("How do I stay calm?");
+    expect(page.$("send-btn").disabled).toBe(false);
+    const again = retry()[0]!;
+    again.fire("click");
+    again.fire("click");
+    await settle();
+    expect(page.$("chat-input").value).toBe("");
+    page.tell("Success", "t1");
+    await settle();
+    expect(sent.map((s) => s.turnstile_token)).toEqual([undefined, undefined, "t1"]);
+    expect(feed()).toContain("Act, and let go.");
+    expect(feed().match(/How do I stay calm/g)).toHaveLength(1);
+  });
+
+  it("gives a person time to tick the box, and says that it is needed", async () => {
+    slowClock();
+    const { page, sent, feed } = await openWithServer(["t1"]);
+    page.tell("Tick");
+    page.ask("How do I stay calm?");
+    await settle();
+    expect(feed()).toContain("Please tick the small box");
+    vi.advanceTimersByTime(60_000);
+    await settle();
+    page.tell("Success", "t1");
+    await settle();
+    expect(sent).toHaveLength(2);
+    expect(feed()).toContain("Act, and let go.");
+  });
+
+  it("sends a question only once, however often Ask is pressed while waiting", async () => {
+    const { page, sent, feed } = await openWithServer(["t1"]);
+    page.ask("How do I stay calm?");
+    await settle();
+    page.ask("How do I stay calm?");
+    await settle();
+    expect(sent).toHaveLength(1);
+    expect(feed()).toContain("Open the helplines");
+    page.tell("Success", "t1");
+    await settle();
+    expect(sent).toHaveLength(2);
+  });
+
+  it("forgets a waiting question when the chat is cleared", async () => {
+    const { page, sent, feed } = await openWithServer(["t1"]);
+    page.ask("my private question");
+    await settle();
+    await page.clear();
+    page.tell("Success", "t1");
+    await settle();
+    expect(sent).toHaveLength(1);
+    expect(feed()).toBe("");
+    expect(page.$("chat-input").value).toBe("");
+  });
+
+  it("shows too many requests as a plain reason, with the question kept", async () => {
+    const page = await openPage(async () =>
+      Response.json({ error: { code: "RATE_LIMITED", message: "Too many requests.", retry_after_s: 1_500 }, safety: "SAFETY_UNAVAILABLE" }, { status: 429 })
+    );
+    page.ask("How do I stay calm?");
+    await settle();
+    const feed = page.$("chat-feed").textContent;
+    expect(feed).toContain("You can ask again in about 25 minutes");
+    expect(feed).toContain("Open the helplines");
+    expect(feed).not.toContain("Tele-MANAS");
+    expect(page.$("chat-input").value).toBe("How do I stay calm?");
+  });
+
+  it("gives a wait for the next day in hours", async () => {
+    const page = await openPage(async () =>
+      Response.json({ error: { code: "RATE_LIMITED", message: "Too many messages from this network today.", retry_after_s: 79_000 }, safety: "SAFETY_UNAVAILABLE" }, { status: 429 })
+    );
+    page.ask("How do I stay calm?");
+    await settle();
+    expect(page.$("chat-feed").textContent).toContain("You can ask again in about 22 hours");
+  });
+
+  it("loads Cloudflare's script only after its callbacks exist, because it looks them up when it draws the widget", async () => {
+    const page = await openPage(async () => new Response(null), { widget: false });
+    const html = readFileSync("web/index.html", "utf8");
+    expect(html).not.toContain("api.js");
+    const names = [...html.matchAll(/data-[a-z-]*callback="(\w+)"/g)].map((m) => m[1]!);
+    expect(names).toHaveLength(5);
+    for (const n of names) expect(typeof (window as unknown as Record<string, unknown>)[n]).toBe("function");
+    expect(page.body.all("script")).toHaveLength(1);
   });
 });
 
@@ -122,95 +298,254 @@ describe("Waiting", () => {
     await settle();
     vi.advanceTimersByTime(19_000);
     await settle();
-    expect(page.$("send-btn").disabled).toBe(true);
+    expect(page.busy()).toBe(true);
     vi.advanceTimersByTime(2_000);
     await settle();
-    expect(page.$("send-btn").disabled).toBe(false);
+    expect(page.busy()).toBe(false);
     expect(page.$("chat-feed").textContent).toContain("took too long");
   });
 });
 
-describe("Verse Browser", () => {
+describe("Reading a chapter", () => {
   const verse = (chapter: number) => ({
-    ref: `${chapter}.1`, chapter, verse_no: 1, scheme: "ch13-34", verse_id: `V${chapter}`, translations: [], commentaries: [],
+    ref: `${chapter}.1`, chapter, verse_no: 1, scheme: "ch13-34", verse_id: `V${chapter}`, speaker: "Krishna",
+    translations: [{ lang: "en", text: `Words of chapter ${chapter}`, attribution: "Annie Besant" }], commentaries: [],
   });
-  const chapters = Response.json({ chapters: [{ chapter: 1, verse_count: 1 }, { chapter: 2, verse_count: 1 }] });
 
-  async function browse(answer: (url: string) => Promise<Response>) {
-    const page = await openPage(async (url) => (url === "/api/browse/chapters" ? chapters.clone() : answer(url)));
-    page.tabs[1]!.fire("click");
-    await settle();
-    const tap = async (n: number) => {
-      page.$("chapter-list").all("button")[n - 1]!.fire("click");
-      await settle();
-    };
-    return { page, tap, shown: () => page.$("chapter-verses").textContent };
+  async function read(answer: (url: string) => Promise<Response>) {
+    const page = await openPage(answer);
+    return { page, shown: () => page.$("read-body").textContent };
   }
 
   it("shows the saved copy when the server fails", async () => {
-    const { tap, shown } = await browse(async (url) =>
-      url.startsWith("/data/") ? Response.json({ verses: [verse(1), verse(2)] }) : Response.json({ error: {} }, { status: 503 })
+    const { page, shown } = await read(async (url) =>
+      url.startsWith("/data/chapters") ? Response.json({ verses: [verse(1), verse(2)] }) : Response.json({ error: {} }, { status: 503 })
     );
-    await tap(2);
-    expect(shown()).toContain("2.1");
-    expect(shown()).not.toContain("1.1");
+    await page.go("read-2");
+    expect(shown()).toContain("Words of chapter 2");
+    expect(shown()).not.toContain("Words of chapter 1");
   });
 
   it("offers another try when there is no saved copy either", async () => {
     let up = false;
-    const { page, tap, shown } = await browse(async () => {
+    const { page, shown } = await read(async () => {
       if (!up) throw new Error("offline");
       return Response.json({ verses: [verse(1)] });
     });
-    await tap(1);
-    expect(shown()).toContain("could not be loaded");
+    await page.go("read-1");
+    expect(shown()).toContain("could not open");
     up = true;
-    page.$("chapter-verses").all("button")[0]!.fire("click");
+    page.$("read-body").all("button")[0]!.fire("click");
     await settle();
-    expect(shown()).toContain("1.1");
+    expect(shown()).toContain("Words of chapter 1");
   });
 
   it("keeps the last chapter tapped when answers arrive out of order", async () => {
     let releaseFirst!: () => void;
     const firstReady = new Promise<void>((r) => (releaseFirst = r));
-    const { tap, shown } = await browse(async (url) => {
+    const { page, shown } = await read(async (url) => {
       if (url.endsWith("/1")) await firstReady;
       return Response.json({ verses: [verse(Number(url.at(-1)))] });
     });
-    await tap(1);
-    await tap(2);
+    await page.go("read-1");
+    await page.go("read-2");
     releaseFirst();
     await settle();
-    expect(shown()).toContain("2.1");
-    expect(shown()).not.toContain("1.1");
+    expect(shown()).toContain("Words of chapter 2");
+    expect(shown()).not.toContain("Words of chapter 1");
   });
 });
 
-describe("Section buttons", () => {
-  it("marks one section as the current one, in a way screen readers know for buttons", async () => {
+describe("Finding the way", () => {
+  it("marks one place as the current one, in a way screen readers know for links", async () => {
     expect(readFileSync("web/index.html", "utf8")).not.toContain("aria-selected");
     const page = await openPage(async () => Response.json({ concepts: [] }));
-    page.tabs[2]!.fire("click");
-    expect(page.tabs.map((t) => t.getAttribute("aria-current"))).toEqual([null, null, "page"]);
+    await page.go("more");
+    expect(page.tabs.map((t) => [t.dataset.tab, t.getAttribute("aria-current")])).toEqual([
+      ["ask", null], ["today", null], ["read", null], ["more", "page"],
+    ]);
+  });
+
+  it("asks for the language first, once, and then opens the place a shared address named", async () => {
+    const page = await openPage(async () => Response.json({ verses: [] }), { saved: {} });
+    page.location.hash = "more";
+    expect(page.$("view-language").hidden).toBe(false);
+    expect(page.$("view-more").hidden).toBe(true);
+    page.tiles.find((x) => x.dataset.lang === "hinglish")!.fire("click");
+    await settle();
+    expect(page.$("view-language").hidden).toBe(true);
+    expect(page.$("view-more").hidden).toBe(false);
+    expect(JSON.parse(page.storage.get("geeta_ai_reading_v1")!).lang).toBe("hinglish");
+  });
+
+  it("puts a question back in the box when it fails, and clearing removes it", async () => {
+    const page = await openPage(async (url) => {
+      if (url === "/api/chat") throw new Error("offline");
+      return new Response(null, { status: 204 });
+    });
+    page.ask("my private question");
+    await settle();
+    expect(page.$("chat-feed").textContent).toContain("did not reach your phone");
+    expect(page.$("chat-input").value).toBe("my private question");
+    await page.clear();
+    expect(page.$("chat-input").value).toBe("");
   });
 });
 
-describe("Verse Browser", () => {
-  it("clears old search results when a chapter is opened, so the chapter is not far down the page", async () => {
-    const page = await openPage(async (url) => {
-      if (url === "/api/verses/search") {
-        return Response.json({ results: [{ verse_id: "BG-02-62", speaker: "Krishna", ref: "2.62", scheme: "ch13-34", snippet: "from desire anger", attribution: "" }] });
-      }
-      if (url === "/api/browse/chapters") return Response.json({ chapters: [{ chapter: 16, verse_count: 24 }] });
-      return Response.json({ verses: [] });
-    });
-    page.tabs[1]!.fire("click");
-    page.$("search-input").value = "anger";
-    page.$("search-form").fire("submit");
+describe("Helplines on the page", () => {
+  it("shows the numbers when the server answers with help, and offers no rating", async () => {
+    const page = await openPage(async () =>
+      new Response(
+        'event: support\ndata: {"v":1,"seq":1,"level":"acute_crisis","message":"Please call now.","resources":[{"id":"in-tele-manas","name":"Tele-MANAS","contact":"14416","tel_href":"tel:14416"}]}\n\n' +
+          'event: done\ndata: {"v":1,"seq":2,"outcome":"support"}\n\n'
+      )
+    );
+    page.ask("anything");
     await settle();
-    expect(page.$("search-results").textContent).toContain("from desire anger");
-    page.$("chapter-list").all("button")[0]!.fire("click");
+    const feed = page.$("chat-feed").textContent;
+    expect(feed).toContain("Please call now.");
+    expect(feed).toContain("14416");
+    expect(feed).not.toContain("Did this help");
+  });
+
+  it("puts the numbers above everything in danger: no painting, then the words, then the question", async () => {
+    const danger = () =>
+      new Response(
+        'event: support\ndata: {"v":1,"seq":1,"level":"acute_crisis","message":"Please call now."}\n\n' +
+          'event: done\ndata: {"v":1,"seq":2,"outcome":"support"}\n\n'
+      );
+    const page = await openPage(async () => danger());
+    page.ask("my own words");
     await settle();
-    expect(page.$("search-results").textContent).toBe("");
+    expect(page.body.dataset.frame).toBe("none");
+    const feed = page.$("chat-feed").textContent;
+    expect(feed.indexOf("14416")).toBeLessThan(feed.indexOf("112"));
+    expect(feed.indexOf("112")).toBeLessThan(feed.indexOf("Please call now."));
+    expect(feed.indexOf("Please call now.")).toBeLessThan(feed.indexOf("my own words"));
+    // The painting stays away for the rest of this talk, and comes back once the chat is erased.
+    await page.go("read");
+    await page.go("talk");
+    expect(page.body.dataset.frame).toBe("none");
+    await page.clear();
+    await page.go("ask");
+    expect(page.body.dataset.frame).toBe("full");
+  });
+
+  it("does not pull someone back who is reading something else when the helplines come", async () => {
+    const reply = openReply();
+    const page = await openPage(async (url) => (url === "/api/chat" ? reply.response : Response.json({ concepts: [] })));
+    page.ask("anything");
+    await page.go("read");
+    reply.push('event: support\ndata: {"v":1,"seq":1,"message":"Please call now."}\n\nevent: done\ndata: {"v":1,"seq":2,"outcome":"support"}\n\n');
+    reply.end();
+    await settle();
+    expect(page.body.dataset.view).toBe("read");
+    await page.go("talk");
+    expect(page.body.dataset.frame).toBe("none");
+    expect(page.$("chat-feed").textContent).toContain("14416");
+  });
+
+  it("has the numbers first on the helpline page too, before any instructions", () => {
+    const html = readFileSync("web/support.html", "utf8");
+    const main = html.slice(html.indexOf("<main"));
+    expect(main).not.toMatch(/<(img|picture|svg)/);
+    expect(main.indexOf("tel:14416")).toBeLessThan(main.indexOf("tel:112"));
+    expect(main.slice(0, main.indexOf("tel:14416"))).not.toContain("<p");
+    expect(main.slice(main.indexOf("tel:14416"), main.indexOf("tel:112"))).not.toContain("<p");
+  });
+
+  it("keeps the server's AI label at the top of the answer", async () => {
+    const line = (seq: number, text: string) =>
+      `event: guidance\ndata: {"v":1,"seq":${seq},"label":"AI label from the server","lang":"en","text":"${text}"}\n\n`;
+    const page = await openPage(async () => new Response(line(1, "First.") + line(2, "Second.") + 'event: done\ndata: {"v":1,"seq":3,"outcome":"answered"}\n\n'));
+    page.ask("anything");
+    await settle();
+    const feed = page.$("chat-feed").textContent;
+    expect(feed.match(/AI label from the server/g)).toHaveLength(1);
+    expect(feed.indexOf("AI label")).toBeLessThan(feed.indexOf("First."));
+    expect(feed).toContain("Second.");
+  });
+});
+
+describe("An ordinary reply", () => {
+  const event = (name: string, data: object) => `event: ${name}\ndata: ${JSON.stringify({ v: 1, ...data })}\n\n`;
+  const verse = (ref: string) => ({
+    verse_id: `V-${ref}`, chapter: 1, verse_no: 1, ref, scheme: "701", speaker: "Krishna", variant_note: null,
+    translations: [{ id: `P-${ref}-en`, lang: "en", author: "Besant", translator: null, published_year: 1922, text: `Words of ${ref}.` }],
+    commentaries: [],
+  });
+  const found = event("citations", { seq: 2, corpus_version: "c", bundles: [verse("18.77"), verse("6.14"), verse("2.47")] });
+  const says = (seq: number, text: string, passage_ids: string[]) => event("guidance", { seq, text, passage_ids, label: "Written by AI", lang: "en" });
+  const low = event("warning", { seq: 1, code: "SUPPORT_AVAILABLE", message: "server words" });
+  const done = (outcome: string) => event("done", { seq: 9, outcome });
+  type Page = Awaited<ReturnType<typeof openPage>>;
+  const reply = async (body: string): Promise<Page> => {
+    const page = await openPage(async (url) => (url === "/api/chat" ? new Response(body) : new Response(null, { status: 204 })));
+    page.ask("my own words");
+    await settle();
+    return page;
+  };
+  const order = (page: Page, ...words: string[]) => {
+    const feed = page.$("chat-feed").textContent;
+    const at = words.map((w) => feed.indexOf(w));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  };
+
+  it("puts the answer first, then the verse it rests on in full, and folds the others", async () => {
+    const page = await reply(found + says(3, "I hear you.", []) + says(4, "This verse speaks of work.", ["P-2.47-en"]) + done("complete"));
+    order(page, "my own words", "Written by AI", "I hear you.", "This verse speaks of work.", "Words of 2.47.", "Other verses on this (2)", "Words of 18.77.", "Words of 6.14.", "Did this help");
+    const fold = page.$("chat-feed").all("details").find((d) => d.className === "more-verses")!;
+    expect(fold.textContent).toContain("Words of 18.77.");
+    expect(fold.textContent).not.toContain("Words of 2.47.");
+    expect((fold as unknown as { open?: boolean }).open).toBeFalsy();
+  });
+
+  it("shows the closest verse when the answer names none", async () => {
+    const page = await reply(found + says(3, "I hear you.", []) + done("complete"));
+    order(page, "I hear you.", "Words of 18.77.", "Other verses on this (2)", "Words of 6.14.");
+  });
+
+  it("shows a calm waiting line, not a stack of verses, while the answer is being written", async () => {
+    const open = openReply();
+    const page = await openPage(async (url) => (url === "/api/chat" ? open.response : new Response(null, { status: 204 })));
+    page.ask("my own words");
+    open.push(low + found + event("status", { seq: 3, stage: "reflecting" }));
+    await settle();
+    const feed = page.$("chat-feed");
+    expect(feed.textContent).not.toContain("Words of");
+    expect(feed.all("p").some((p) => p.className === "wait")).toBe(true);
+    // Someone who sounds low has a number to call from the first moment.
+    order(page, "my own words", "To talk to someone, call", "14416");
+    open.push(says(4, "Here it is.", ["P-6.14-en"]) + done("complete"));
+    open.end();
+    await settle();
+    order(page, "14416", "Here it is.", "Words of 6.14.");
+    expect(feed.all("p").some((p) => p.className === "wait")).toBe(false);
+  });
+
+  it.each([
+    ["the AI could not write", () => found + done("cards_only")],
+    ["the person asked for a verse only", () => found + done("complete")],
+    ["the reply broke off", () => found],
+  ])("leaves every verse open when %s", async (_why, body) => {
+    const page = await reply(body());
+    order(page, "Words of 18.77.", "Words of 6.14.", "Words of 2.47.");
+    expect(page.$("chat-feed").all("details").some((d) => d.className === "more-verses")).toBe(false);
+  });
+
+  it("answers someone who sounds low with one line of help above the answer, the other numbers folded", async () => {
+    const page = await reply(low + found + says(3, "I hear you.", []) + done("complete"));
+    order(page, "my own words", "14416", "More numbers", "112", "1098", "I hear you.", "Words of 18.77.");
+    const feed = page.$("chat-feed");
+    expect(feed.textContent).not.toContain("server words");
+    const help = feed.all("section").find((s) => s.className === "soft-help")!;
+    const [line, more] = help.children;
+    expect(line!.all("a").map((a) => (a as unknown as { href: string }).href)).toEqual(["tel:14416"]);
+    expect(more!.tagName).toBe("details");
+    expect(more!.all("a").map((a) => (a as unknown as { href: string }).href)).toEqual(["tel:18008914416", "tel:112", "tel:1098"]);
+    expect((more as unknown as { open?: boolean }).open).toBeFalsy();
+    // Not danger: the painting stays and the question stays on top.
+    expect(page.body.dataset.frame).toBe("band");
   });
 });

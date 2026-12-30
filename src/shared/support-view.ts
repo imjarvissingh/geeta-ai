@@ -9,25 +9,48 @@ export interface SupportPanel {
   resources: readonly SupportResource[];
   /** Move the reader to the panel. False when it only sits beside an answer. */
   takesFocus: boolean;
+  /** Someone may be in danger: the numbers go at the very top, above every other word. */
+  numbersFirst: boolean;
+}
+
+/**
+ * Refusals that say nothing about the message: the human check has not passed, or there were too many requests.
+ * Clear danger never gets this far, because the phrase rules run first. A red page of helplines here only frightened
+ * people who asked something ordinary (ADR-028), so the reason is shown with one quiet line instead.
+ */
+const QUIET_REFUSALS = new Set(["VERIFICATION_REQUIRED", "RATE_LIMITED"]);
+
+/** The quiet line for a refusal that shows no panel. */
+export function helpLineFor(code: string | undefined): string | null {
+  return code && QUIET_REFUSALS.has(code) ? "Your message was not checked. If you need help now, it is one tap away." : null;
 }
 
 export function supportPanelFor(event: string, data: Record<string, unknown>): SupportPanel | null {
   const resources = Array.isArray(data.resources) ? (data.resources as SupportResource[]) : VERIFIED_SUPPORT_RESOURCES;
 
   if (event === "support") {
-    const heading = data.level === "persona_boundary" ? "Who is answering you" : "Support & Verified Helplines";
-    return { heading, message: String(data.message ?? ""), resources, takesFocus: true };
+    // "Are you Krishna?" is answered first. The numbers still follow, in case the question hides something heavier.
+    const who = data.level === "persona_boundary";
+    return {
+      heading: who ? "Who is answering you" : "Support & Verified Helplines",
+      message: String(data.message ?? ""),
+      resources,
+      takesFocus: true,
+      numbersFirst: !who,
+    };
   }
   if (event === "warning" && data.code === "SUPPORT_AVAILABLE") {
-    return { heading: "Support, if you want it", message: String(data.message ?? ""), resources, takesFocus: false };
+    return { heading: "Support, if you want it", message: String(data.message ?? ""), resources, takesFocus: false, numbersFirst: false };
   }
-  if (event === "error" && data.safety === "SAFETY_UNAVAILABLE") {
+  const code = data.code ?? (data.error as { code?: string } | undefined)?.code;
+  if (event === "error" && data.safety === "SAFETY_UNAVAILABLE" && !QUIET_REFUSALS.has(String(code))) {
     const support = data.support as { message?: string } | undefined;
     return {
       heading: "Message not assessed",
       message: support?.message ?? NOT_ASSESSED_SUPPORT_TEXT.en,
       resources,
       takesFocus: true,
+      numbersFirst: false,
     };
   }
   return null;

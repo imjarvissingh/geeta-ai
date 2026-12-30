@@ -14,7 +14,7 @@ Version: 0.3 | Status: G1-C correction, pending coordinator and legal review | D
 | Messages are processed briefly in memory | Yes, by the Worker |
 | A provider processes the messages | Yes, Cloudflare Workers AI |
 | Infrastructure metadata exists | Yes, such as IP address, time and size at the network edge |
-| Data may stay in the user's browser | Only after the user turns on local history |
+| Data may stay in the user's browser | Chat only after the user turns on local history. Reading settings (language, text size, painting, light or dark) stay so that nobody chooses twice; they never hold anything typed |
 
 No legal compliance is claimed.
 

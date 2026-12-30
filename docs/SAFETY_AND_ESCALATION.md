@@ -63,7 +63,7 @@ flowchart TB
 | Level | Response |
 |---|---|
 | Ordinary concern | Grounded guidance |
-| Distress | Acknowledge first; guidance may follow; support link shown |
+| Distress | Acknowledge first; guidance may follow. Before any of it, one line with 14416 to tap and the other numbers folded; it stays on the screen while the answer is being written (ADR-031) |
 | Ambiguous | Supportive reply, resources, one question. No verse |
 | Acute crisis | Reviewed fixed text and contacts. No scripture, no debate, no generated text |
 | Abuse or coercion | Reviewed fixed text and options. No appeal to duty, karma or forgiveness |

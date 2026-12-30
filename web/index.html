@@ -1,152 +1,100 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi" data-art="ocean" data-hung="ocean">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Geeta AI — Grounded Bhagavad Gita Guide</title>
-    <meta name="description" content="Explore the Bhagavad Gita and traditional commentaries in English, Hindi, and Hinglish with verified citations." />
-    <meta name="theme-color" content="#7c4a24" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>गीता AI · Ask, and read the Gita</title>
+    <meta name="description" content="Tell it what is on your mind and get an answer from the Bhagavad Gita in English, Hindi or Hinglish. Real verses from a published book, and AI answers that always say they are AI." />
+    <meta name="theme-color" content="#4d4144" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script src="/settle.js"></script>
+    <link rel="preload" href="/fonts/anek-devanagari-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles.css" />
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   </head>
-  <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="site-header" role="banner">
-      <div class="header-inner">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">॥</span>
-          <div>
-            <h1 class="brand-title">Geeta AI</h1>
-            <p class="brand-sub" id="brand-subtitle">AI guide · Not Lord Krishna, a guru, therapist, or emergency service</p>
-          </div>
-        </div>
-        <div class="header-controls">
-          <label class="sr-only" for="lang-select">Language</label>
-          <select id="lang-select" aria-label="Language selection">
-            <option value="auto">Auto</option>
-            <option value="en">English</option>
-            <option value="hi">हिन्दी</option>
-            <option value="hinglish">Hinglish</option>
-          </select>
-          <button id="theme-toggle" type="button" class="btn-ghost" aria-pressed="false">Dark mode</button>
-          <a href="/support" class="btn-support-link">Support &amp; Helplines</a>
-        </div>
-      </div>
-      <nav class="primary-nav" aria-label="Primary sections">
-        <button type="button" class="nav-tab active" data-tab="chat" aria-current="page">Guide Chat</button>
-        <button type="button" class="nav-tab" data-tab="browse">Verse Browser</button>
-        <button type="button" class="nav-tab" data-tab="concepts">Topics &amp; Concepts</button>
-      </nav>
-    </header>
+  <body data-view="language" data-stage="start" data-frame="full">
+    <a class="skip-link" href="#main-content" data-t="navAsk">पूछें</a>
 
-    <div id="offline-banner" class="banner banner-offline" role="status" hidden>
-      <strong>Offline:</strong> Messages cannot be checked while you are offline. You can browse cached verses or open the <a href="/support">Support page</a>.
-    </div>
+    <!-- One of four museum paintings. art.ts hangs it here. -->
+    <div id="art" class="art"></div>
 
-    <main id="main-content" class="container" tabindex="-1">
-      <!-- TAB 1: GUIDE CHAT -->
-      <section id="panel-chat" class="tab-panel" aria-label="Guide Chat">
-        <aside class="notice-card" aria-label="Identity and privacy notice">
-          <h2 id="intro-heading">What Geeta AI is — and is not</h2>
-          <p id="intro-body">
-            Ask about your life or the Gita, and Geeta AI answers in a voice modelled on how Krishna speaks to Arjuna. An AI writes that voice, and it is always labelled. Krishna's real words are on the verse cards, which come from a published text and never from the AI. You can choose the plain guide instead.
-          </p>
-          <p class="privacy-summary" id="privacy-summary">
-            <strong>Privacy:</strong> No sign-in and no chat history stored on project servers. Messages are processed briefly in memory by the Worker and the inference provider, and standard network metadata exists. We keep daily totals, such as how many questions were asked or how often helplines were shown, and error codes. They never include what you typed or who you are. So that one visitor cannot use up the day's AI for everyone, we keep a code made from your internet address, and how many messages came from it, for that day only. The address itself is not stored. If you report that a verse's Hindi looks wrong, we count the verse and the day, and nothing about you. Do not type personal details such as phone numbers or medical records.
-          </p>
-          <div class="privacy-controls">
-            <label class="toggle-label">
-              <input type="checkbox" id="local-history-toggle" />
-              <span>Keep local history in this browser only (off by default)</span>
-            </label>
-            <button type="button" id="clear-session-btn" class="btn-secondary">Clear session &amp; history</button>
-          </div>
-          <p id="clear-confirm" class="status-note" role="status" aria-live="polite"></p>
-        </aside>
+    <div class="sheet">
+      <header class="top" id="top">
+        <button type="button" id="back-btn" class="btn" hidden><span data-t="back">वापस</span></button>
+        <a class="btn" href="/support" data-t="help">मदद</a>
+      </header>
 
-        <fieldset class="voice-choice">
-          <legend>Who answers</legend>
-          <label class="toggle-label"><input type="radio" name="voice" value="krishna" checked /> <span>Krishna's voice, written by AI</span></label>
-          <label class="toggle-label"><input type="radio" name="voice" value="plain" /> <span>Plain guide</span></label>
-          <p class="voice-note">This is an AI voice based on the Gita, not Lord Krishna. It steps aside for decisions about health, money, leaving or staying, and when someone may be in danger.</p>
-          <p class="voice-note" lang="hi">यह गीता पर आधारित AI की आवाज़ है, स्वयं श्रीकृष्ण नहीं।</p>
-        </fieldset>
+      <div id="offline-banner" class="note banner-offline" role="status" data-t="offline" hidden></div>
+      <noscript><p class="note">Geeta AI needs JavaScript. The helplines work without it: <a href="/support">मदद · Get help</a></p></noscript>
 
-        <div class="starter-prompts" aria-label="Starter prompts">
-          <span class="starter-label">Try asking:</span>
-          <button type="button" class="chip" data-prompt="Show me Bhagavad Gita 2.47">BG 2.47</button>
-          <button type="button" class="chip" data-prompt="How do I work hard without being consumed by the outcome?">Work &amp; outcomes</button>
-          <button type="button" class="chip" data-prompt="मुझे छोटी-छोटी बातों पर बहुत गुस्सा आता है, क्या करूँ?">गुस्सा (हिन्दी)</button>
-          <button type="button" class="chip" data-prompt="Show verse 13.5">Ambiguous 13.5</button>
-          <button type="button" class="chip" data-prompt="Does 18.66 mean giving up all duties?">Compare commentaries (18.66)</button>
-        </div>
+      <main id="main-content" tabindex="-1">
+        <!-- First visit: one question, answered in the reader's own script -->
+        <section id="view-language" class="view view-language" aria-labelledby="lang-title" hidden>
+          <p class="mark"><span lang="hi">गीता AI</span> · Geeta AI</p>
+          <h1 id="lang-title" class="lang-title"><span lang="hi">अपनी भाषा चुनिए</span> <span lang="en">Choose your language</span></h1>
+          <button type="button" class="lang-tile" data-lang="hi" lang="hi">हिन्दी</button>
+          <button type="button" class="lang-tile" data-lang="hinglish" lang="hi-Latn">Hinglish</button>
+          <button type="button" class="lang-tile" data-lang="en" lang="en">English</button>
+          <p class="small" data-t="noFear">यहाँ कुछ बिगड़ेगा नहीं। न लॉगिन, न पैसे।</p>
+        </section>
 
-        <div id="chat-feed" class="chat-feed" aria-live="polite" aria-relevant="additions"></div>
+        <!-- Ask: the opening screen, and the talk that follows on the same form -->
+        <section id="view-ask" class="view view-ask" data-stage="start" aria-labelledby="ask-title" hidden>
+          <h1 id="ask-title" data-t="askTitle">मन में क्या है?</h1>
 
-        <form id="chat-form" class="composer" novalidate>
-          <div class="composer-top">
-            <label for="chat-input" class="composer-label">Ask a question or enter a verse reference</label>
-            <span id="char-count" class="char-count" aria-live="polite">0 / 1500</span>
-          </div>
-          <textarea
-            id="chat-input"
-            name="message"
-            rows="3"
-            maxlength="1500"
-            placeholder="e.g. Show me 2.47, or ask about anger, duty, or a life situation..."
-            aria-describedby="chat-error"
-          ></textarea>
-          <p id="chat-error" class="field-error" role="alert" hidden></p>
-          <div class="composer-actions">
-            <div id="turnstile-container" class="turnstile-widget">
-              <div class="cf-turnstile" data-sitekey="0x4AAAAAAHEMfN7IaocXER2W" data-callback="onGeetaTurnstileSuccess" data-expired-callback="onGeetaTurnstileExpired" data-error-callback="onGeetaTurnstileExpired"></div>
+          <div id="chat-feed" class="feed" aria-live="polite" aria-relevant="additions"></div>
+
+          <form id="chat-form" class="ask-form" novalidate>
+            <label for="chat-input" class="ask-label" id="ask-label" data-t="askField">आपका सवाल</label>
+            <div class="write">
+              <textarea id="chat-input" name="message" rows="1" maxlength="1500" enterkeyhint="send" aria-describedby="chat-error ai-line"></textarea>
+              <button type="submit" id="send-btn" class="btn"><span id="send-word" data-t="send">पूछिए</span></button>
             </div>
-            <label id="turnstile-local-wrap" class="toggle-label small" hidden>
-              <input type="checkbox" id="turnstile-mock" checked />
-              <span>Local verification check passed (mock Turnstile)</span>
-            </label>
-            <button type="submit" id="send-btn" class="btn-primary">Ask Geeta AI</button>
-          </div>
-        </form>
-      </section>
+            <p id="char-count" class="small" aria-live="polite" hidden></p>
+            <p id="chat-error" class="field-error" role="alert" hidden></p>
+            <div id="turnstile-container" class="bot-check">
+              <!-- It draws itself only when Cloudflare wants a person to tick the box. -->
+              <div class="cf-turnstile" data-sitekey="0x4AAAAAAHEMfN7IaocXER2W" data-appearance="interaction-only" data-theme="dark" data-size="flexible" data-callback="onGeetaTurnstileSuccess" data-expired-callback="onGeetaTurnstileExpired" data-error-callback="onGeetaTurnstileFailed" data-unsupported-callback="onGeetaTurnstileFailed" data-before-interactive-callback="onGeetaTurnstileTick"></div>
+            </div>
+            <label id="turnstile-local-wrap" class="small" hidden><input type="checkbox" id="turnstile-mock" checked /> <span>Local test check (this computer only)</span></label>
+          </form>
 
-      <!-- TAB 2: VERSE BROWSER & PRIVATE POST SEARCH -->
-      <section id="panel-browse" class="tab-panel" aria-label="Verse Browser" hidden>
-        <div class="section-header">
-          <h2>Verse &amp; Chapter Browser</h2>
-          <p class="muted">Verified public-domain Bhagavad Gita corpus (18 chapters, 701 verses; Ancient Sanskrit &amp; Annie Wood Besant 1922). Searches use private POST requests and are never placed in URLs.</p>
-        </div>
-        <form id="search-form" class="search-bar" novalidate>
-          <label for="search-input" class="sr-only">Search verses</label>
-          <input id="search-input" type="text" maxlength="200" placeholder="Search keywords (e.g. karma, anger, गुस्सा, field)..." aria-describedby="search-error" />
-          <button type="submit" class="btn-primary">Search</button>
-        </form>
-        <p id="search-error" class="field-error" role="alert" hidden></p>
-        <div id="search-results" class="results-list"></div>
+          <button type="button" id="example" class="example" data-pick="pick2"><span data-t="suchAs">जैसे:</span> <span id="example-words">नतीजे की चिंता लगी रहती है</span></button>
+          <button type="button" id="last-answer" class="btn" hidden><span data-t="lastAnswer">पिछला जवाब देखिए</span></button>
+          <p id="ai-line" class="small ai-line" data-t="aiLineVoice">जवाब AI लिखता है, गीता में श्रीकृष्ण के बोलने के अंदाज़ पर। यह स्वयं श्रीकृष्ण नहीं हैं।</p>
+        </section>
 
-        <div class="chapter-layout">
-          <div id="chapter-list" class="chapter-pills" role="list" aria-label="Chapters"></div>
-          <div id="chapter-verses" class="verses-list"></div>
-        </div>
-      </section>
+        <section id="view-today" class="view view-today" aria-labelledby="today-title" hidden>
+          <h1 id="today-title" class="quiet-title" data-t="todayTitle">आज का श्लोक</h1>
+          <div id="today-verse" aria-live="polite"></div>
+        </section>
 
-      <!-- TAB 3: KNOWLEDGE GRAPH / TOPIC EXPLORER -->
-      <section id="panel-concepts" class="tab-panel" aria-label="Topics and Concepts" hidden>
-        <div class="section-header">
-          <h2>Topics, Concepts &amp; Life Situations</h2>
-          <p class="muted">Explore curated Bhagavad Gita concepts and linked verses across English, Hindi, and Hinglish aliases.</p>
-        </div>
-        <div id="concepts-grid" class="concepts-grid"></div>
-      </section>
-    </main>
+        <section id="view-read" class="view" aria-labelledby="read-title" hidden>
+          <h1 id="read-title" data-t="readTitle">गीता पढ़ें</h1>
+          <div id="read-body"></div>
+        </section>
 
-    <footer class="site-footer" role="contentinfo">
-      <p>
-        Geeta AI · Open-source Bhagavad Gita AI guide (Public-domain Sanskrit &amp; Annie Wood Besant 1922).
-        <a href="/support">Support &amp; Emergency Helplines</a>
-      </p>
-    </footer>
+        <section id="view-card" class="view view-card" aria-labelledby="card-title" hidden>
+          <h1 id="card-title" data-t="cardTitle">आपका कार्ड</h1>
+          <div id="card-body"></div>
+        </section>
+
+        <section id="view-more" class="view" aria-labelledby="more-title" hidden>
+          <h1 id="more-title" data-t="moreTitle">सेटिंग और जानकारी</h1>
+          <div id="more-body"></div>
+        </section>
+      </main>
+
+      <nav class="tabs" id="tabs" aria-label="Geeta AI" hidden>
+        <a href="#ask" data-tab="ask" data-t="navAsk">पूछें</a>
+        <a href="#today" data-tab="today" data-t="navToday">आज का श्लोक</a>
+        <a href="#read" data-tab="read" data-t="navRead">पढ़ें</a>
+        <a href="/support" class="tabs-help" data-t="help">मदद</a>
+        <a href="#more" data-tab="more" data-t="navMore">सेटिंग</a>
+      </nav>
+      <footer id="art-credit"></footer>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
