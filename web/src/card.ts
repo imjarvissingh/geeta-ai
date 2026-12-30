@@ -6,8 +6,6 @@ import { add, button, el, reading, t } from "./dom.js";
 import { hindiMeaning } from "./hindi.js";
 import { englishCredit, sanskritLines, tidy } from "./verse.js";
 
-/** The panel under each painting, the same colours as on the page (styles.css). */
-const PANEL: Record<PaintingName, string> = { ocean: "#30272a", flute: "#1e3142", storm: "#2b2a2a", mountain: "#18292c" };
 const INK = "#f1efec";
 const SOFT = "#cbc6c2";
 const W = 1080;
@@ -66,11 +64,11 @@ export async function drawCard(bundle: VerseBundle, painting: PaintingName): Pro
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("No canvas");
+  // One quiet colour behind the painting and the words.
   ctx.fillStyle = PAINTINGS[painting].wall;
-  ctx.fillRect(0, 0, W, ART);
+  ctx.fillRect(0, 0, W, H);
   const at = place(painting, false, W, ART);
   ctx.drawImage(img, at.left, at.top, at.width, at.width * PAINTINGS[painting].tall);
-  ctx.fillStyle = PANEL[painting];
   ctx.fillRect(0, ART, W, H - ART);
 
   ctx.textBaseline = "alphabetic";

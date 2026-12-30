@@ -1,18 +1,26 @@
-// Geeta AI — settings and facts: language, text size, what is kept, and who to thank.
+// Geeta AI — "My Gita": what the reader keeps, how the page looks, and the facts about it.
 import type { LangCode } from "../../src/shared/types.js";
-import { credit, ORDER, PAINTINGS, smallPicture, type PaintingName } from "./art.js";
-import type { CopyKey } from "./copy.js";
+import { credit, fetchAhead, ORDER, smallPicture, type PaintingName } from "./art.js";
+import { carryOn, savedList, type BookActions } from "./book.js";
+import { THEMES, type CopyKey } from "./copy.js";
 import { add, button, el, reading, t } from "./dom.js";
+import { forgetKept, savedRefs } from "./keep.js";
+import { fold } from "./verse.js";
 
 export interface Settings {
   lang: LangCode;
   match: boolean;
   size: "m" | "l" | "xl";
-  look: "dark" | "light" | "auto";
+  /** Every letter a little thicker, for eyes that find thin ones hard. */
+  bold: boolean;
+  /** A light or a dark panel: as the painting has it, or always the same. */
+  mood: "own" | "light" | "dark";
+  /** One painting with its colours, or the one for the hour. */
   art: PaintingName | "auto";
 }
 
 export interface MoreActions {
+  book: BookActions;
   settings: Settings;
   change: (next: Partial<Settings>) => void;
   keepsHistory: () => boolean;
@@ -22,7 +30,7 @@ export interface MoreActions {
 }
 
 function choices<T extends string>(title: CopyKey, name: string, options: [T, string, string?][], now: T, pick: (value: T) => void): HTMLFieldSetElement {
-  const set = el("fieldset", "set");
+  const set = el("fieldset", "set in-line");
   set.appendChild(el("legend", "", t(title)));
   for (const [value, words, lang] of options) {
     const label = el("label", "choice");
@@ -51,50 +59,107 @@ function tick(words: string, id: string, on: boolean, change: (on: boolean) => v
   return label;
 }
 
-function facts(title: CopyKey, ...keys: CopyKey[]): HTMLElement {
+function part(title: CopyKey, ...inside: HTMLElement[]): HTMLElement {
   const set = el("section", "set");
-  set.appendChild(el("h2", "", t(title)));
-  for (const k of keys) set.appendChild(el("p", "", t(k)));
+  add(set, el("h2", "", t(title)), ...inside);
   return set;
 }
+
+const facts = (title: CopyKey, ...keys: CopyKey[]): HTMLDetailsElement => fold(t(title), ...keys.map((k) => el("p", "", t(k))));
+
+/** Each theme shows its own painting and the panel that comes with it, in the colours the reader will really get. */
+function themes(now: Settings["art"], mood: Settings["mood"], pick: (name: Settings["art"]) => void): HTMLFieldSetElement {
+  const set = el("fieldset", "set themes");
+  const one = (value: Settings["art"], ...words: HTMLElement[]) => {
+    const label = el("label", value === "auto" ? "choice" : "theme");
+    const input = el("input");
+    input.type = "radio";
+    input.name = "art";
+    input.id = `art-${value}`;
+    input.checked = value === now;
+    input.addEventListener("change", () => pick(value));
+    add(label, input, ...words);
+    return label;
+  };
+  const four = el("div", "theme-row");
+  for (const name of ORDER) {
+    const [title, time] = THEMES[name];
+    const words = el("span", "theme-name");
+    add(words, el("b", "", title[reading.lang]), el("span", "", time[reading.lang]));
+    const look = el("span", "theme-look");
+    look.dataset.hung = name;
+    look.dataset.theme = mood === "light" ? "light" : "dark";
+    add(look, smallPicture(name, 1), words);
+    const label = one(name, look);
+    label.addEventListener("pointerdown", () => void fetchAhead(name));
+    four.appendChild(label);
+  }
+  add(set, el("legend", "", t("theme")), one("auto", el("span", "", t("themeAuto"))), el("p", "small", t("themeAutoNote")), four);
+  return set;
+}
+
+/** How many saved verses stand open. The rest are one tap away. */
+const SHOWN = 4;
 
 export function showMore(home: HTMLElement, act: MoreActions): void {
   const s = act.settings;
   home.textContent = "";
 
-  const language = choices<LangCode>("language", "lang", [["hi", "हिन्दी", "hi"], ["hinglish", "Hinglish", "hi-Latn"], ["en", "English", "en"]], reading.lang, (lang) => act.change({ lang }));
-  language.appendChild(tick(t("matchMe"), "match-toggle", s.match, (match) => act.change({ match })));
+  const on = carryOn(act.book);
+  const refs = savedRefs();
+  const saved = refs.length ? part("savedTitle", savedList(refs.slice(0, SHOWN), act.book)) : part("savedTitle", el("p", "", t("savedNone")), button("btn", t("todayTitle"), () => act.book.go("today")));
+  if (refs.length > SHOWN) {
+    const all = fold(t("savedAll").replace("{n}", String(refs.length)));
+    all.addEventListener("toggle", () => all.open && all.children.length < 2 && all.appendChild(savedList(refs.slice(SHOWN), act.book)));
+    saved.appendChild(all);
+  }
 
-  const privacy = facts("privacy", "privacy1", "privacy2", "privacy3", "privacyDay", "privacy4");
-  add(privacy, tick(t("keep"), "local-history-toggle", act.keepsHistory(), act.keepHistory), el("p", "small", t("keepNote")));
-  const done = el("p", "small");
-  done.setAttribute("role", "status");
-  const clear = button("btn", t("clear"), () => void act.clear().then((ended) => (done.textContent = t(ended ? "cleared" : "clearedHere"))));
+  const language = choices<LangCode>("language", "lang", [["hi", "हिन्दी", "hi"], ["hinglish", "Hinglish", "hi-Latn"], ["en", "English", "en"]], reading.lang, (lang) => act.change({ lang }));
+
+  const chat = el("p", "small");
+  chat.setAttribute("role", "status");
+  const clear = button("btn", t("clear"), () => void act.clear().then((ended) => (chat.textContent = t(ended ? "cleared" : "clearedHere"))));
   clear.id = "clear-session-btn";
-  add(privacy, clear, done);
+  const gone = el("p", "small");
+  gone.setAttribute("role", "status");
+  // It cannot be brought back, so it takes two taps.
+  let sure = false;
+  const forget = button("btn", t("forget"), () => {
+    if (!sure) {
+      sure = true;
+      (forget.firstChild as HTMLElement).textContent = t("forgetSure");
+      return;
+    }
+    forgetKept();
+    showMore(home, act);
+    const said = document.getElementById("forgotten");
+    if (said) said.textContent = t("forgotten");
+  });
+  gone.id = "forgotten";
+  const onPhone = part("onPhone", el("p", "", t("onPhoneNote")));
+  if (on || refs.length) onPhone.appendChild(forget);
+  add(onPhone, gone, tick(t("keep"), "local-history-toggle", act.keepsHistory(), act.keepHistory), el("p", "small", t("keepNote")), clear, chat);
 
   const art = facts("aboutArt", "artNote");
-  const pickArt = choices<PaintingName | "auto">("painting", "art", [["auto", t("artTurn")], ...ORDER.map((n): [PaintingName, string] => [n, PAINTINGS[n].title[reading.lang]])], s.art, (name) => act.change({ art: name }));
-  // On a phone this screen has no painting, so each choice shows its own.
-  pickArt.querySelectorAll("label").forEach((label, i) => {
-    const name = ORDER[i - 1];
-    if (name) label.insertBefore(smallPicture(name, 1), label.lastChild);
-  });
   for (const name of ORDER) {
     const one = el("div", "one-art");
     credit(one, name, true);
     art.appendChild(one);
   }
+  const about = el("section", "set facts");
+  add(about, facts("about", "about1", "about2", "noFear"), facts("privacy", "privacy1", "privacy2", "privacy3", "privacyDay", "privacy4"), art, facts("credits", "creditEnglish", "creditHindi", "creditType"));
 
+  if (on) home.appendChild(on);
   add(
     home,
+    saved,
+    themes(s.art, s.mood, (name) => act.change({ art: name })),
+    choices("look", "mood", [["dark", t("lookDark")], ["light", t("lookLight")]], s.mood === "light" ? "light" : "dark", (mood) => act.change({ mood })),
     choices("textSize", "size", [["m", t("sizeM")], ["l", t("sizeL")], ["xl", t("sizeXl")]], s.size, (size) => act.change({ size })),
+    tick(t("bolder"), "bold-toggle", s.bold, (bold) => act.change({ bold })),
     language,
-    choices("look", "look", [["dark", t("lookDark")], ["light", t("lookLight")], ["auto", t("lookAuto")]], s.look, (look) => act.change({ look })),
-    pickArt,
-    privacy,
-    facts("about", "about1", "about2", "noFear"),
-    art,
-    facts("credits", "creditEnglish", "creditHindi", "creditType")
+    tick(t("matchMe"), "match-toggle", s.match, (match) => act.change({ match })),
+    onPhone,
+    about
   );
 }

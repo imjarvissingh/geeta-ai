@@ -4,7 +4,9 @@ import { quoteNoteFor } from "../../src/shared/quoted-speech.js";
 import type { VerseBundle } from "../../src/shared/types.js";
 import { say, SPEAKERS } from "./copy.js";
 import { add, button, el, reading, t, tag } from "./dom.js";
-import { fillHindi } from "./hindi.js";
+import { fillHindi, hindiMeaning } from "./hindi.js";
+import { isSaved, toggleSaved } from "./keep.js";
+import { listenButton, type Spoken } from "./listen.js";
 
 /** Stored passages carry zero-width marks and stray spaces before commas. Every letter stays as it is. */
 export function tidy(text: string): string {
@@ -17,7 +19,7 @@ export function sanskritLines(text: string): { text: string; speaker: boolean }[
     // The closing stroke and the verse number stay with the last word.
     .map((line) => line.trim().replace(/ (?=[।॥०-९])/g, "\u00a0"))
     .filter(Boolean)
-    .map((line) => ({ text: line, speaker: /उवाच[\s\u00a0]*।?$/.test(line) }));
+    .map((line) => ({ text: line, speaker: /[उ\u0941]वाच[\s\u00a0]*।?$/.test(line) })); // "श्रीभगवानुवाच" joins the two words, so its उ is only a sign
 }
 
 /** Krishna says what others hold in these, and quoted-speech.ts has no note for them: 2.42, 3.10, 16.8 and 18.3. */
@@ -56,9 +58,48 @@ function numberNote(bundle: VerseBundle): string | null {
   return bundle.verse_no === 1 ? t("numberLeftOut") : t("numberAlso").replace("{ref}", `13.${bundle.verse_no - 1}`);
 }
 
+/** Holds a verse's place in its own shape while it is on its way, so that nothing under it jumps when it comes. */
+export function verseWaits(): HTMLElement {
+  const box = el("div", "coming");
+  add(box, el("p", "small", t("loading")), ...["", "", "low", "low", "low short"].map((c) => el("i", c)));
+  return box;
+}
+
 export interface VerseActions {
   card?: () => void;
   ask?: () => void;
+}
+
+/** A small answer in the hand, where the phone can give one. */
+export function tapFelt(): void {
+  navigator.vibrate?.(10);
+}
+
+/** Says for a moment that it is done, on the button itself. */
+function saysDone(b: HTMLButtonElement, done: string, rest: string): void {
+  const words = b.firstChild as HTMLElement;
+  words.textContent = done;
+  setTimeout(() => (words.textContent = rest), 1_800);
+}
+
+function saveButton(ref: string): HTMLButtonElement {
+  const b = button("btn save", "", () => {
+    show(toggleSaved(ref));
+    b.dataset.fresh = "yes";
+    tapFelt();
+  });
+  const show = (on: boolean) => {
+    b.setAttribute("aria-pressed", String(on));
+    (b.firstChild as HTMLElement).textContent = t(on ? "saved" : "keepVerse");
+  };
+  show(isSaved(ref));
+  return b;
+}
+
+/** The verse with its meaning and its credit, ready to paste into a message. */
+export function verseText(bundle: VerseBundle, meaning: string, credit: string): string {
+  const sanskrit = bundle.sanskrit ? sanskritLines(bundle.sanskrit.text).map((l) => l.text.replace(/\u00a0/g, " ")).join("\n") : "";
+  return [sanskrit, meaning, `${t("gita")} ${bundle.ref} · ${credit}`].filter(Boolean).join("\n\n");
 }
 
 export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HTMLElement {
@@ -82,14 +123,29 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
   }
   if (bundle.transliteration) verse.appendChild(el("p", "src", tidy(bundle.transliteration.text)));
 
+  // What Copy and Listen use: the meaning that stands on the page.
+  let said: Spoken = { lang: "en", text: tidy(bundle.translations[0]?.text ?? "") };
+  let credit = englishCredit(bundle);
+  let listen = listenButton(reading.lang === "hi" ? "hi" : "en", () => [said]);
+
   // The reader's own language first; the other one is a tap away.
   if (reading.lang === "hi") {
     const slot = el("div");
     slot.appendChild(el("p", "src", t("loading")));
     const englishFold = fold(t("seeEnglish"), ...english(bundle));
     add(verse, slot, englishFold);
-    void fillHindi(slot, bundle.verse_id).then((found) => {
-      if (!found) englishFold.open = true;
+    void fillHindi(slot, bundle.verse_id).then(async (found) => {
+      const hindi = found ? await hindiMeaning(bundle.verse_id) : null;
+      if (hindi?.credit) {
+        said = { lang: "hi", text: hindi.text };
+        credit = `${t("seeHindi")}: readgita.com, ${hindi.credit.licence}`;
+        return;
+      }
+      englishFold.open = true;
+      const english = listenButton("en", () => [said]);
+      act.insertBefore(english, listen);
+      listen.remove();
+      listen = english;
     });
   } else {
     add(verse, ...english(bundle));
@@ -116,9 +172,19 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
   }
 
   const act = el("div", "links");
+  const copy = button("btn", t("copy"), () => {
+    void navigator.clipboard?.writeText(verseText(bundle, said.text, credit)).then(
+      () => {
+        tapFelt();
+        saysDone(copy, t("copied"), t("copy"));
+      },
+      () => saysDone(copy, t("notCopied"), t("copy"))
+    );
+  });
+  add(act, saveButton(bundle.ref), listen, copy);
   if (actions.ask) act.appendChild(button("btn", t("askAbout"), actions.ask));
   if (actions.card) act.appendChild(button("btn", t("makeCard"), actions.card));
-  if (act.hasChildNodes()) verse.appendChild(act);
+  verse.appendChild(act);
   return verse;
 }
 

@@ -303,6 +303,45 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: the 8-second limit for the check.
 - Review trigger: `VALIDATOR_UNAVAILABLE` or `PROVIDER_ERROR` rising in `failure_counts`, or answers that usually take longer than 5 seconds.
 
+## ADR-034: One painting for a visit, themes by the time of day, and movement that says where you are
+
+- Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: after the look of ADR-030 went live, the owner found it simple, "like a web page". Looking at each screen on a phone and a computer showed why. Every screen hung another painting, so all colours changed at each tap and two paintings showed through each other. Screens replaced one another with no movement and lost the reader's place. Today's verse pushed the page down when it came. The places stood below 18 chapters. The settings were one long form. Nothing was kept that could bring someone back.
+- Alternatives: a motion library (rejected, about as heavy as the whole page, and the browser can do this); effects on single parts, such as particles, glass or 3D (rejected, they decorate and say nothing); the painting that pulls back as you scroll (tried on the test copy, not taken, because its closest view cuts Krishna at the waist); more themes in made-up colours (rejected, each colour has to come from a painting).
+- Decision:
+  1. **One painting is the place for the whole visit.** Going deeper, to an answer or a chapter, moves it closer to Krishna, and going back moves it away. `placeAt()` keeps him whole at every step between.
+  2. **A theme is a painting with its colours and a light or dark panel.** Mountain in the morning and Flute by day are light; Monsoon in the evening and Ocean at night are dark. They follow the reader's own clock, or the reader keeps one. Light or dark can be kept for all of them. This replaces the daily turn of ADR-030.
+  3. **Movement comes from the two addresses** (`wayBetween` in `web/src/motion.ts`), so back always mirrors forward. It uses the browser's view transitions, opacity and transform only. Without them, or with less motion asked for, the next screen is simply there.
+  4. **A first moment, once in a visit:** the name on the panel's colour, then the wall slides away and the painting stands there. It covers the time the page needs anyway. The first touch ends it, and it shows no progress.
+  5. **A wait that tells the truth:** what was found in the Gita, by number, and what is being done now, both from the server's own events. After 9 seconds the page says that it takes longer.
+  6. **Three things to come back for:** verses saved on the phone, reading on where one stopped, and listening. Listening uses only a voice that is on the phone itself, so no words leave it, and a phone without one shows no button.
+- Consequences: saved verses and the verse where someone stopped are kept in the browser (`geeta_ai_saved_v1`, `geeta_ai_place_v1`), numbers only, and one button erases both. Someone who shares a phone could be seen to have read a verse; the page says so where it lists what is kept. A reader who had picked "dark" before gets the theme's own panel, because "dark" was also what everyone began with. In danger nothing moves: running movement ends, and no new one starts until the talk is erased (UXR-05).
+- Evidence: `tests/unit/motion.test.ts`, `art.test.ts`, `styles.test.ts`, `page.test.ts`.
+- Supersedes: the turns of the paintings and the settings of ADR-030. Its rules for the paintings stay.
+- Condition: the new Hindi and Hinglish words need a fluent reader.
+- Review trigger: a reader who feels dizzy, waits for a movement to end, or cannot find a place.
+
+## ADR-035: Astra's night garden as the look, and one place in three dimensions for the opening and the answer
+
+- Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner compared two drafts, the painting themes of ADR-034 and Astra's golden lotus on dark blue (draft #30), and chose Astra's. They also shared the site they had in mind: one deep, dark place with light in it, a camera that never cuts, and an answer to every touch. Astra's lotus was a flat picture drawn 30 times a second for as long as the page was open, it answered only a mouse, and its headings used a typeface that Android phones do not have.
+- Alternatives: keep the flat drawing and only lighten it (rejected, it has no depth to move through); a 3D library such as three.js (not needed; the scene is a few hundred lines and about 8 KB on the wire); a film or ready-made 3D model (rejected, heavy, and it cannot answer a finger); two looks side by side (rejected, two of everything).
+- Decision:
+  1. **Astra's look is the look,** line for line: its layout, colours, letters and words on the opening, and its lotus, halo, dust and lights. Night is how the page opens at every hour, with a light twin. What differs from draft #30 is a repair or something the reader needs, and is listed in `docs/DESIGN.md`. The four paintings stay in the reading rooms, whole, and still follow the clock.
+  2. **The opening, the wait and the answer are three views of one place** (`web/src/lotus.ts`, WebGL 2, no library). The petals are Astra's own curves, kept in three dimensions, so the first view is Astra's picture and the flower can also open, close and turn. While an answer is prepared the camera goes in, the petals draw together and the lights stream past. With the answer the flower opens again and turns slowly beside the words, and on a phone behind them.
+  3. **The place builds itself while the page loads:** dust gathers into the ring, threads grow into petals, the flower opens, in step with the page, its letters and today's verse, and after four seconds in any case. The words and buttons are there before it, and never wait for it.
+  4. **The words win.** On a phone a veil of the panel's own colour lies between the flower and the answer, so every letter keeps at least 4.5:1 whatever passes behind it.
+  5. **It spares the phone.** After 20 quiet seconds it draws half as often, after four minutes it stands still until the next touch, and nothing is drawn while the page is hidden. If frames come slowly it first gets less sharp, then stands still.
+  6. **A still version** for less motion asked for (one finished drawing), and for data saver, little memory, strong system colours or no WebGL 2 (one picture of about 80 KB, made by the same drawing). One button stops the movement.
+  7. **Danger:** no lotus, no picture, no sound and no movement beside the helplines, and nothing of it runs before them.
+  8. **Sound is off** until someone asks for it. It is made on the phone.
+  9. **Large words in Latin letters are Gelasio,** an open typeface that takes exactly the room of Georgia, so every phone shows what Astra drew. Devanagari headings are Anek and the verses Tiro.
+- Consequences: there is no figure in the place, and nothing that could be taken for Krishna. He is shown only in the museum paintings. A device's own graphics chip decides how smooth it is, so it has to be seen on real phones.
+- Evidence: `tests/unit/motion.test.ts`, `styles.test.ts`.
+- Supersedes: the colours and the first moment of ADR-034. Its movement between screens, waiting steps and the three things to come back for stay.
+- Condition: seen on an ordinary Android phone and an iPhone before it goes live.
+- Review trigger: a phone that gets warm or slow, or a reader who cannot find where to write.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.
