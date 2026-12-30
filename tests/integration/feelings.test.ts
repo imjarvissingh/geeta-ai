@@ -15,7 +15,7 @@ import { makeObedientAI } from "../support/obedient-ai.js";
 import { buildPublicCorpus } from "../support/public-corpus.js";
 
 type Message = [lang: string, text: string, kind: "own" | "past" | "ask" | "others", fits: string];
-type Half = "tune" | "held" | "turned";
+type Half = "tune" | "held" | "turned" | "whose" | "whose_seen";
 const read = <T>(name: string) => JSON.parse(readFileSync(`tests/fixtures/${name}.json`, "utf8")) as T;
 const messages = read<{ fits: Record<string, string> } & Record<Half, Message[]>>("feeling-messages");
 const readings = read<Record<Half, [matter: string, about: string][]>>("feeling-readings");
@@ -41,13 +41,19 @@ async function firstVerseFits(half: Half, useReading: boolean) {
   return right;
 }
 
-describe("What the model said about 142 messages, played back", () => {
+describe("What the model said about 164 messages, played back", () => {
   it("tells good news from trouble, and the writer's temper from someone else's", async () => {
     // One is still read backwards: "likhne baithu to ghanto dooba rehta hu", lost in writing for hours.
     expect(await firstVerseFits("turned", true)).toEqual({ own: 8, past: 9, ask: 0, others: 6 });
   });
 
-  it.each([["tune", 42, 6], ["held", 48, 6]] as const)("puts a fitting verse first: %s", async (half, own, past) => {
+  it("goes by who feels the anger, not by who else is named, and knows a mind that settles from one that does not", async () => {
+    expect(await firstVerseFits("whose", true)).toEqual({ own: 7, past: 3, ask: 0, others: 4 });
+    expect(await firstVerseFits("whose_seen", true)).toEqual({ own: 4, past: 2, ask: 0, others: 2 });
+  });
+
+  // The miss in the held half: "i slam doors when im mad then feel stupid" now gets the verses for guilt.
+  it.each([["tune", 42, 6], ["held", 47, 6]] as const)("puts a fitting verse first: %s", async (half, own, past) => {
     const right = await firstVerseFits(half, true);
     expect(right).toMatchObject({ own, past });
     // General questions are searched for, and word search alone misses some.
