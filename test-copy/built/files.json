@@ -355,14 +355,14 @@
   "sha256": "93495a331ebc90a9770c30ae2ff87ed282d2ece1b2dfabc615479a3f83d9f288"
  },
  {
-  "path": "web/looks/next/assets/main-CEFtPFSn.js",
-  "size": 116307,
-  "sha256": "6a49778e440f62c7cd9f710da92f51ac4704c6919f400384cede6a8da9afef35"
+  "path": "web/looks/next/assets/main-DVIyUIPc.js",
+  "size": 116877,
+  "sha256": "a8d07f28f2d49dfef7453d96268262a63823310ae586b1016e86fef9024c268e"
  },
  {
   "path": "web/looks/next/index.html",
-  "size": 39311,
-  "sha256": "db77ebfbb4cd0901e2fb56747b9bcf5fdb8f8285929a422fc7a8e75f02f7b1e8"
+  "size": 39740,
+  "sha256": "09761d4c65b710528bbd28f2af619ebc752f0df3d8d63b99d7dbdaebfc3d165a"
  },
  {
   "path": "web/looks/next/replies.js",
@@ -376,8 +376,8 @@
  },
  {
   "path": "web/looks/next/support.html",
-  "size": 35584,
-  "sha256": "3c7fac314777a310d4c8d11abc623ca2e0494294ba4dd87decb550863cec4baf"
+  "size": 36020,
+  "sha256": "23e7e6fbe8d22ff17453b039c8ac9e027f2822f7b460ff5f76fa0d58e2fb9b4e"
  },
  {
   "path": "web/looks/notices/assets/index-DGeHJTmq.css",
