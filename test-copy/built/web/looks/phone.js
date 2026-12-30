@@ -1,6 +1,7 @@
 // Test copy only. Shows the real app in phone-sized frames: #w=390x780,360x640&p=today&lang=hi&art=ocean&look=dark&size=m&ask=answer|distress|danger|wait|busy|cards
 // "ask" sends a question whose reply is a sample made here, so no AI is called.
 // &open shows the first moment again. &to=today goes there from p. &hold=60,200,400 stops the movement at that many ms, one for each frame.
+// &trace writes the course of the move to &to in words.
 // &saved=2.47,6.5&place=2-14 keeps those first. &measure walks through the screens and writes how long the frames took.
 (function () {
   var q = new URLSearchParams(location.hash.slice(1)), g = function (k, d) { return q.get(k) || d; };
@@ -25,7 +26,24 @@
       requestAnimationFrame(look);
     })();
   }
+  /** Writes where the parts of a move are, every few frames, because a picture cannot be taken while a move runs. */
+  function trace(w, out) {
+    var rows = [], root = w.document.documentElement, t0 = 0, n = 0;
+    var css = function (part) { return w.getComputedStyle(root, "::view-transition-" + part); };
+    (function look(now) {
+      if (root.dataset.way) {
+        t0 = t0 || now;
+        if (n++ % 3 === 0) {
+          var sheet = css("group(sheet)"), img = w.document.querySelector("#hang picture"), c = css("group(carried)");
+          rows.push([Math.round(now - t0) + " ms", root.dataset.way, "sheet " + sheet.transform + " " + sheet.width + " x " + sheet.height, "old page " + (+css("old(page)").opacity).toFixed(2), "new page " + (+css("new(page)").opacity).toFixed(2) + " " + css("new(page)").transform, "painting " + (img ? w.getComputedStyle(img).transform : ""), c.transform !== "none" ? "carried " + c.transform : ""].join(" | "));
+        }
+      } else if (t0) { out.textContent = rows.join("\n"); return; }
+      w.requestAnimationFrame(look);
+    })(0);
+  }
   function measure(w, out) {
+    var heavy = [], began = performance.now();
+    try { new w.PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { heavy.push(Math.round(e.duration)); }); }).observe({ type: "longtask", buffered: false }); } catch (e) { heavy = null; }
     var steps = ["today", "read", "read-2", "read-2-2", "read-2-3", "read", "more", "ask", "today", "ask"], times = [], last = 0, on = true, marks = [];
     (function tick(now) { if (last) times.push(now - last); last = now; if (on) w.requestAnimationFrame(tick); })(0);
     var i = 0;
@@ -34,7 +52,7 @@
       on = false;
       times = times.slice(1).sort(function (a, b) { return a - b; });
       var at = function (p) { return Math.round(times[Math.floor((times.length - 1) * p)] * 10) / 10; };
-      out.textContent = marks.length + " moves, " + times.length + " frames. Middle " + at(0.5) + " ms, 95% under " + at(0.95) + " ms, 99% under " + at(0.99) + " ms, longest " + at(1) + " ms. Over 34 ms: " + times.filter(function (t) { return t > 34; }).length + ". Over 50 ms: " + times.filter(function (t) { return t > 50; }).length;
+      out.textContent = marks.length + " moves, " + times.length + " frames. Middle " + at(0.5) + " ms, 95% under " + at(0.95) + " ms, 99% under " + at(0.99) + " ms, longest " + at(1) + " ms. Over 34 ms: " + times.filter(function (t) { return t > 34; }).length + ". Over 50 ms: " + times.filter(function (t) { return t > 50; }).length + (heavy ? ". Work longer than 50 ms: " + (heavy.length ? heavy.join(", ") + " ms" : "none") : "");
     })();
   }
   if (q.has("first")) localStorage.removeItem("geeta_ai_reading_v1");
@@ -67,6 +85,7 @@
     f.onload = function () {
       var w = f.contentWindow;
       if (g("to")) setTimeout(function () {
+        if (q.has("trace")) { var log = document.createElement("pre"); log.className = "measured"; log.style.whiteSpace = "pre-wrap"; document.body.appendChild(log); trace(w, log); }
         if (holds) hold(w, at, function (d) { return !!d.documentElement.dataset.way; });
         w.location.hash = g("to");
       }, 2500);
