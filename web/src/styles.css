@@ -2,6 +2,7 @@
    Astra's night garden: a golden lotus among lights in the dark, and its light twin, the morning. Every screen is a view of that
    one place (lotus.ts), except beside the helplines for danger. A museum painting hangs under today's verse. No words on it.
    Large words in Latin letters are Gelasio, the Gita's own verses are Tiro, everything else is Anek. Gold words are the ones to tap. */
+@import "./language.css";
 
 /* Type. Files, sources and licences: web/public/fonts/README.md */
 @font-face { font-family: Anek; font-weight: 400; src: url("/fonts/anek-latin-400.woff2") format("woff2"); font-display: swap;

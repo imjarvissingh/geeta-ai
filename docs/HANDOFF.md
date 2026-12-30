@@ -8,6 +8,10 @@ Version: 0.3 | Date: 2026-12-24
 - State: PR #1 merged at `defb5bd`. Pull requests 2 and 3 remain independent evidence and are not to be merged as application code.
 - Open: owner decisions OD-01 to OD-06 and legal questions LR-01 to LR-04 in [RISKS](RISKS_AND_OPEN_QUESTIONS.md).
 
+## UXR-07 · Switch languages in place from the app header
+
+The question label stayed in English after switching to Hinglish. Bind it to page copy and test the draft, language tag, announcement and request count. Past replies retain their original words. The standalone offline help sheet remains multilingual. Check on physical phones and with screen readers before release.
+
 ## Next assignment
 
 Claude Code may implement the bounded local foundation with synthetic fixtures and mocked providers only. See [G2_LOCAL_APPROVAL](G2_LOCAL_APPROVAL.md). Corrected-design regressions, reference parsing, security triage and all cloud, corpus and qualified-review gates remain open. No live inference or deployment.

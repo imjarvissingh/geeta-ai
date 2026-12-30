@@ -16,6 +16,10 @@ Production live on Cloudflare Workers (`https://geeta-ai.voidjarvis.workers.dev/
 | Evaluation cases | 197 written; 197/197 passing locally against synthetic fixtures & mocked providers |
 | Audit findings | 26, each with a disposition in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md) |
 
+## UXR-07 · Switch languages in place from the app header
+
+Draft on astra/language. Local mock verification only. No release changes.
+
 ## Remaining Human Sign-Offs
 
 - Formal external legal & age-eligibility counsel review (DPDP Act / minor gating) — human sign-off required outside automated engineering checks.

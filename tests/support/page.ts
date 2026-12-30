@@ -120,6 +120,9 @@ export async function openPage(
       node.dataset[attr] = m[1]!;
       return node;
     });
+  function translated(node: FakeElement): FakeElement[] {
+    return [...(node.dataset.t ? [node] : []), ...node.children.flatMap(translated)];
+  }
   const tabs = marked("tab");
   const groups: Record<string, FakeElement[]> = { "#tabs a": tabs, ".lang-tile": marked("lang"), "[data-pick]": marked("pick") };
 
@@ -149,7 +152,7 @@ export async function openPage(
     createElement: (tag: string) => new FakeElement(tag),
     createTextNode: (text: string) => Object.assign(new FakeElement("#text"), { textContent: text }),
     querySelector: () => null,
-    querySelectorAll: (sel: string) => groups[sel] ?? [],
+    querySelectorAll: (sel: string) => sel === "[data-t]" ? [...fixed.values()].flatMap(translated) : groups[sel] ?? [],
   });
   vi.stubGlobal("location", location);
   vi.stubGlobal("history", { replaceState: (_s: unknown, _t: string, url: string) => (location.place = url), back: () => {} });

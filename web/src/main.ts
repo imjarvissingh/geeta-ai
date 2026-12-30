@@ -13,6 +13,7 @@ import { renderCardMaker } from "./card.js";
 import { ERRORS, type CopyKey } from "./copy.js";
 import { add, button, byId, el, reading, t, tag } from "./dom.js";
 import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
+import { bindLanguage, markLanguage } from "./language.js";
 import { hush, listenButton } from "./listen.js";
 import { savedRefs } from "./keep.js";
 import { showMore, type Settings } from "./more.js";
@@ -86,6 +87,7 @@ function applySettings(): void {
 
   reading.lang = settings.lang;
   root.lang = tag(settings.lang);
+  markLanguage();
   document.querySelectorAll<HTMLElement>("[data-t]").forEach((node) => {
     node.textContent = t(node.dataset.t as CopyKey);
   });
@@ -107,6 +109,7 @@ function changeSettings(next: Partial<Settings>): void {
     // The choice still holds until the page closes.
   }
   applySettings();
+  if (next.lang) markLanguage(true);
 }
 
 /* ---------- Moving between screens. Each has an address, so the phone's own Back button works. ---------- */
@@ -344,7 +347,9 @@ function updateSendButton(): void {
 
 function renderQuestion(text: string): HTMLElement {
   const you = el("div", "you");
-  add(you, el("span", "small", t("youAsked")), el("p", "", text));
+  const label = el("span", "small", t("youAsked"));
+  label.dataset.t = "youAsked";
+  add(you, label, el("p", "", text));
   return you;
 }
 
@@ -377,7 +382,7 @@ function helpLine(words: CopyKey): HTMLElement {
 
 function appendFeedback(home: HTMLElement): void {
   const box = el("div", "asked");
-  box.appendChild(el("p", "", t("helped")));
+  box.appendChild(el("p", "", t("helped"))).dataset.t = "helped";
   const status = el("p", "small");
   status.setAttribute("role", "status");
   const send = async (rating: "helpful" | "not_helpful", reason?: string) => {
@@ -402,6 +407,8 @@ function appendFeedback(home: HTMLElement): void {
   };
   const yes = button("btn btn-quiet", t("yes"), () => void send("helpful"));
   const no = button("btn btn-quiet", t("no"), () => void send("not_helpful", "not_relevant"));
+  (yes.firstChild as HTMLElement).dataset.t = "yes";
+  (no.firstChild as HTMLElement).dataset.t = "no";
   add(box, yes, no, status);
   home.appendChild(box);
 }
@@ -684,6 +691,21 @@ function initApp(): void {
   // Until someone chooses, a Hindi phone reads Hindi and any other reads English behind the language question.
   if (!chosen) settings.lang = readsHindi("auto", navigator.language) ? "hi" : "en";
   applySettings();
+  bindLanguage((lang) => {
+    const y = window.scrollY;
+    const draft = document.getElementById("search-input") as HTMLInputElement | null;
+    const view = current;
+    hush();
+    changeSettings({ lang });
+    const ready = route();
+    const search = document.getElementById("search-input") as HTMLInputElement | null;
+    if (draft && search) search.value = draft.value;
+    void Promise.resolve(ready).then(() => {
+      if (view !== current || reading.lang !== lang) return;
+      window.scrollTo(0, y);
+      if (!state.helplines && !calm()) byId("main-content").animate?.([{ opacity: .72 }, { opacity: 1 }], 180);
+    });
+  });
   initHumanCheck();
   openKeptChat();
 
