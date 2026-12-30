@@ -371,8 +371,8 @@
  },
  {
   "path": "web/looks/phone.js",
-  "size": 13675,
-  "sha256": "608b4eb393e6c2d749b86c12851c922be29900955f4708bb41ef771fb0868a8f"
+  "size": 15240,
+  "sha256": "bcd9377f06a0aa9c1888344533350f602f8113e9173a034e163739969864a87c"
  },
  {
   "path": "web/looks/voice/assets/index-DGeHJTmq.css",
@@ -408,6 +408,56 @@
   "path": "web/looks/wide/index.html",
   "size": 7134,
   "sha256": "b5a347ca0ae51158f242ee50f6c87e6b390bffa90f45bc8d061b576b1287c136"
+ },
+ {
+  "path": "web/looks/world/art/lotus-day.webp.b64",
+  "size": 27804,
+  "sha256": "a43e9dda0db2ba34ed3ab8da8200bfa242d244f610cb2378fe5006d82716d053"
+ },
+ {
+  "path": "web/looks/world/art/lotus-night.webp.b64",
+  "size": 58728,
+  "sha256": "16e20602d7100a447080b7850713e97a492dbea2cfe8dd05967e85b11fa08f3b"
+ },
+ {
+  "path": "web/looks/world/assets/lotus-D8JcBlCv.js",
+  "size": 19707,
+  "sha256": "ef8fd3c79682ba185359f8e3f2dc5fcb2e45f0ad4871b16df58e90f07c6a9066"
+ },
+ {
+  "path": "web/looks/world/assets/main-DBtDjtwa.js",
+  "size": 114420,
+  "sha256": "334ce2196c75ee531a8dfdbd9a52c5a9e342c25e3441e990c9bee25828d1b6d3"
+ },
+ {
+  "path": "web/looks/world/assets/styles-CHNG_ni8.css",
+  "size": 26074,
+  "sha256": "04a2185cf9d1b152478f44e0501a701ce9dce7df110e797dd4756ce12b91a716"
+ },
+ {
+  "path": "web/looks/world/fonts/tiro-head-devanagari.woff2.b64",
+  "size": 4920,
+  "sha256": "a80c0f363cd16554b4f59f778fc70ce44bccbf442f5e6a85b4bf6a073a8c4c4d"
+ },
+ {
+  "path": "web/looks/world/fonts/tiro-head-latin.woff2.b64",
+  "size": 22320,
+  "sha256": "81dfaf79ee1f33f7a18646539b804bfd6959c20091587380c4f210e53ace3455"
+ },
+ {
+  "path": "web/looks/world/index.html",
+  "size": 8468,
+  "sha256": "72e2a2bb824ad365b12033f15543938dfb0674b2101b7333a5e211fb571f0a53"
+ },
+ {
+  "path": "web/looks/world/replies.js",
+  "size": 211881,
+  "sha256": "3ed2b918f6069ded9c6975fb984b0a00af0da9a9dc723640bc452361942ff1b5"
+ },
+ {
+  "path": "web/looks/world/settle.js",
+  "size": 1801,
+  "sha256": "89987b00ad481fbd8023e5e70f45c46c30652e09e0c87ddca85d4024686dda07"
  },
  {
   "path": "web/manifest.webmanifest",

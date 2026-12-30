@@ -23,6 +23,8 @@ cp -r test-copy/looks-draft test-copy/built/web/looks/draft
 cp -r test-copy/looks-motion test-copy/built/web/looks/motion
 # Draft 30, the golden lotus, the same way: /looks/lotus/.
 cp -r test-copy/looks-lotus test-copy/built/web/looks/lotus
+# The final look on Astra's design while it is being made, with sample answers and no AI: /looks/world/.
+cp -r test-copy/looks-world test-copy/built/web/looks/world
 cp test-copy/looks-phone/phone.js test-copy/built/web/looks/phone.js
 mkdir test-copy/built/migrations && cp migrations/ops/*.sql test-copy/built/migrations/
 sed -i 's/"name": "Geeta AI[^"]*"/"name": "Geeta AI (test version)"/; s/"short_name": "Geeta AI"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest

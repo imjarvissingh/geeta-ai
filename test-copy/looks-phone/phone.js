@@ -68,15 +68,18 @@
       if (this.canvas.id === "lotus" && first && !ready && ++drawn === 2) { var script0 = performance.now(); this.getImageData(0, 0, 1, 1); ready = performance.now(); made.push("script " + Math.round(script0 - first) + " ms, and " + Math.round(ready - script0) + " ms more to finish the picture"); }
       return r;
     };
+    // The same for a canvas drawn by the graphics chip: how many calls, how many corners, and how often it starts a new picture.
+    var G = w.WebGL2RenderingContext && w.WebGL2RenderingContext.prototype, corners = 0;
+    if (G) [["drawArrays", 2, 0], ["drawElements", 1, 0], ["drawArraysInstanced", 2, 3], ["drawElementsInstanced", 1, 4]].forEach(function (d) { var was = G[d[0]]; G[d[0]] = function () { ops++; corners += arguments[d[1]] * (d[2] ? arguments[d[2]] : 1); return was.apply(this, arguments); }; });
     w.document.createElement = function (t) { var el = make.apply(null, arguments); if (t === "canvas") { first = first || performance.now(); ops++; } return el; };
     w.requestAnimationFrame = function (f) { return raf(function (now) { var a = performance.now(); f(now); script += performance.now() - a; frames++; step = f; }); };
     try { new w.PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { heavy.push(Math.round(e.duration)); }); }).observe({ type: "longtask", buffered: false }); } catch (e) { heavy = null; }
     var row = function (name, then) {
-      ops = frames = script = 0; if (heavy) heavy.length = 0;
+      ops = corners = frames = script = 0; if (heavy) heavy.length = 0;
       var from = performance.now();
       setTimeout(function () {
         var s = (performance.now() - from) / 1000, forever = w.document.getAnimations().filter(function (a) { return a.playState === "running" && a.effect.getComputedTiming().iterations === Infinity; }).length;
-        var big = [].map.call(w.document.querySelectorAll("canvas"), function (c) { return c.id + " " + c.width + "x" + c.height; }).join(", ");
+        var big = [].map.call(w.document.querySelectorAll("canvas"), function (c) { return c.id + " " + c.width + "x" + c.height + (c.dataset.pace ? ", its own count " + c.dataset.pace + " a second" : "") + (c.dataset.sharp ? ", sharpness " + c.dataset.sharp : ""); }).join(", ") + (corners ? ". " + Math.round(corners / s) + " corners a second" : "");
         out.textContent += "\n" + name + ": " + Math.round(frames / s) + " screen steps a second, " + Math.round(ops / s) + " canvas calls a second, script " + (script / s).toFixed(1) + " ms of each second. Endless style movements: " + forever + ". Canvas: " + (big || "none") + ". Work over 50 ms: " + (heavy ? heavy.join(", ") || "none" : "not known");
         then();
       }, 5000);
@@ -90,13 +93,21 @@
           var c = w.document.getElementById("lotus"), n = 0, sum = 0;
           // How long one step takes when the picture has to be finished each time.
           (function one() {
-            if (!c || !step || n === 30) { if (n) out.textContent += "\nOne whole step, picture finished: " + (sum / n).toFixed(1) + " ms"; out.textContent += "\nDone."; return; }
+            if (!c || !step || corners || w.WebGL2RenderingContext && c.dataset.pace || n === 30) { if (n) out.textContent += "\nOne whole step, picture finished: " + (sum / n).toFixed(1) + " ms"; out.textContent += "\nDone."; return; }
             var a = performance.now(); step(a + 40 * (n + 1)); c.getContext("2d").getImageData(0, 0, 1, 1); sum += performance.now() - a; n++;
             setTimeout(one, 60);
           })();
         });
       }, 3000);
     });
+  }
+  /** &pace writes, twice a second, what the page's canvas says about itself. */
+  function pace(w, out) {
+    var from = performance.now(), seen = "";
+    setInterval(function () {
+      var c = w.document.getElementById("lotus"), now = c ? "pace " + (c.dataset.pace || "none") + ", sharp " + (c.dataset.sharp || "full") + ", " + c.width + "x" + c.height + ", " + w.document.body.dataset.view + " " + w.document.body.dataset.stage : "no canvas";
+      if (now !== seen) { seen = now; out.textContent += ((performance.now() - from) / 1000).toFixed(1) + " s: " + now + "\n"; }
+    }, 500);
   }
   if (q.has("first")) localStorage.removeItem("geeta_ai_reading_v1");
   var lang = g("lang", "hi"), hi = lang === "hi", hg = lang === "hinglish", ask = q.get("ask");
@@ -127,6 +138,7 @@
     if (holds && q.has("open")) setTimeout(function () { hold(f.contentWindow, at, function (d) { return d.documentElement.dataset.opening === "going"; }); }, 0);
     f.onload = function () {
       var w = f.contentWindow;
+      if (q.has("pace")) { var said = document.createElement("p"); said.className = "measured"; said.style.whiteSpace = "pre-wrap"; document.body.appendChild(said); pace(w, said); }
       if (q.has("idle")) { var counts = document.createElement("p"); counts.className = "measured"; document.body.appendChild(counts); setTimeout(function () { idle(w, counts); }, 1500); return; }
       if (g("to")) setTimeout(function () {
         if (q.has("trace")) { var log = document.createElement("pre"); log.className = "measured"; log.style.whiteSpace = "pre-wrap"; document.body.appendChild(log); trace(w, log); }
