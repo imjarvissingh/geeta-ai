@@ -412,12 +412,12 @@
  {
   "path": "web/looks/world/art/lotus-day.webp.b64",
   "size": 107932,
-  "sha256": "05e6854468e6c216ce369da0ccfb61ed896accd5e10d42e0654361523014fb7c"
+  "sha256": "9661bc39234371e74945f9feacecf793f503b694605f52ffb37a3dbff2ecc8d5"
  },
  {
   "path": "web/looks/world/art/lotus-night.webp.b64",
   "size": 122472,
-  "sha256": "ec695116594bb785d23194c9dd20cc28129e9fde878a0efd2c4e6203e03f5507"
+  "sha256": "0a37643c2bab0ba5379b8bcc9152c10c9cf654520b55010b155636c16c24dce7"
  },
  {
   "path": "web/looks/world/assets/lotus-CsFCygjR.js",
@@ -425,14 +425,14 @@
   "sha256": "64e23c9f411ef0f82997b5d07676b4ddbd3a29c6013a96deef062963d10c5803"
  },
  {
-  "path": "web/looks/world/assets/main-Dc8QS638.js",
+  "path": "web/looks/world/assets/main-DZYoZH2y.js",
   "size": 114325,
   "sha256": "14ddc6d9320a85774b89eb9170ad897a2925e8db22e9d697a9517ed0c3244f13"
  },
  {
-  "path": "web/looks/world/assets/styles-h5pp6dPI.css",
-  "size": 30383,
-  "sha256": "47572071c78a48297926342a24791f92d6f0e86abbe50c102aa6c5694a468725"
+  "path": "web/looks/world/assets/styles-CxiWF7qa.css",
+  "size": 30535,
+  "sha256": "a70679a0a4a5ed0468b0391d207cabeffb4c3439eac32babf06961aeb6b67e21"
  },
  {
   "path": "web/looks/world/fonts/gelasio-ai.woff2.b64",
@@ -452,7 +452,7 @@
  {
   "path": "web/looks/world/index.html",
   "size": 8080,
-  "sha256": "2862975563b2cdef18bb836019692d92fc34529d6756c98fb15621f7f6e90f70"
+  "sha256": "86187570aee8f9256d1af147a7ceeae2a8c765fa0f4dd216f20141e8fd392bce"
  },
  {
   "path": "web/looks/world/replies.js",
