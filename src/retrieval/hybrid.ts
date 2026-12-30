@@ -1,3 +1,4 @@
+import { feelingVerse } from "./feelings.js";
 // Geeta AI — Hybrid Retrieval Pipeline (TRD-08, TRD-09, TRD-10, KNOWLEDGE_GRAPH.md)
 // Combines exact reference resolution, FTS5 lexical search, Vectorize semantic search (with 1s timeout fallback),
 // and knowledge-graph concept expansion via Reciprocal Rank Fusion (RRF).
@@ -174,6 +175,10 @@ export async function runHybridRetrieval(params: {
     const k = 60;
     rrfScores.set(verseId, (rrfScores.get(verseId) ?? 0) + weight / (k + rank + 1));
   };
+
+  // Give a specific feeling more weight than one incidental lexical match.
+  const suggestion = feelingVerse(message);
+  if (suggestion) addRank(suggestion, 0, 2);
 
   // Lexical FTS5
   const ftsHits = await corpus.searchFts(message, 15, "or");
