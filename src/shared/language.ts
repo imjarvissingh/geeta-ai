@@ -17,6 +17,7 @@ const HINGLISH_MARKERS = new Set([
   "saal", "school", "sab", "chidhate", "partner", "bahar", "jaane", "deta", "maar", "dala",
   "hoon", "hun", "hu", "chahta", "chahti", "chahte", "zindagi", "jindagi", "maut", "khud", "pati", "ghar", "jaan", "mai", "karne",
   "karma", "dharma", "atma", "moksha", "shanti", "chinta", "dukh", "dard",
+  "jeevan", "kuch", "samajh", "mann", "lagta", "rha", "rhi",
 ]);
 
 /** Replace Devanagari digits with ASCII digits. */

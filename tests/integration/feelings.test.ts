@@ -1,4 +1,4 @@
-// The right verse for a feeling, in any wording (TRD-08, ADR-035).
+// The right verse for a feeling, in any wording (TRD-08, ADR-038).
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { CloudflareWorkersAIProvider, MockAIProvider, type AIProviderPort } from "../../src/ai/provider-port.js";

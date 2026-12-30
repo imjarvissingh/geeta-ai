@@ -1,4 +1,4 @@
-// Geeta AI — Which verses answer which everyday feeling (TRD-08, ADR-035)
+// Geeta AI — Which verses answer which everyday feeling (TRD-08, ADR-038)
 // A small model call names the matter and the code picks the verses, so a verse is never a model's own idea.
 // The choice of verses is an AI's editorial judgment. NO SCHOLAR HAS CHECKED IT (the open scripture review).
 
@@ -52,6 +52,8 @@ export interface Reading {
   verses: string[];
   /** For this matter a verse would do harm or miss the point, so none is shown and none is searched for. */
   noVerse?: true;
+  /** Nobody could tell what is meant. The reader is asked, and no verse is guessed at. */
+  unclear?: true;
 }
 
 export const MATTER_PROMPT = [
@@ -60,8 +62,9 @@ export const MATTER_PROMPT = [
   "matter: pick the one that fits best.",
   "- question: asks what the Gita or Krishna says on a subject, and tells nothing about their own life",
   ...Object.entries(MATTERS).map(([name, m]) => `- ${name}: ${m.means}`),
+  "- unclear: the words are too few or too broken to tell what they mean",
   "- other: none of these",
-  "First see whether the trouble is there at all. A small word like nahi, nhi or नहीं, or its absence, turns the meaning round. Something bad that is gone, or something good that is there, is better, never the trouble.",
+  "First see whether the trouble is there at all. A small word like nahi, nhi or नहीं, or its absence, turns the meaning round. Something bad that is gone, or something good that is there, is better, never the trouble. If a nahi seems to have been left out, so that it could be good news or trouble (kuch accha lag rha), it is unclear. Do not guess.",
   'Return ONLY JSON: {"about":"...","matter":"..."}',
 ].join("\n");
 
@@ -79,6 +82,7 @@ export function readMatterReply(raw: unknown): Reading | null {
   const rec = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const about = typeof rec.about === "string" ? rec.about.trim().slice(0, ABOUT_MAX_CHARS) : "";
   const matter = typeof rec.matter === "string" ? rec.matter.trim().toLowerCase() : "";
+  if (matter === "unclear") return { about, verses: [], unclear: true };
   if (!about) return null;
   if (!Object.hasOwn(MATTERS, matter)) return { about, verses: [] };
   const { verses } = MATTERS[matter]!;

@@ -65,7 +65,7 @@ If deterministic signals find an acute risk, the support response is returned wi
 1. Read at most 16,384 raw bytes, then validate the schema. This bounds all later work. A refused message is state C, because it was not assessed.
 2. Deterministic safety signals. A match sends `support` and `done`: state A.
 3. Address limit, Turnstile or session, then the attempt and turn limits. A refusal is state C.
-4. Reserve the safety assessment, the reading of what the message is about (ADR-035) and the embedding from the guided pool. If refused, reserve the assessment alone from the safety pool. If both refuse, state C.
+4. Reserve the safety assessment, the reading of what the message is about (ADR-038) and the embedding from the guided pool. If refused, reserve the assessment alone from the safety pool. If both refuse, state C.
 5. `status`, then the contextual assessment. If it fails, state C. If support is needed, `support` and `done`: state B.
 6. If step 4 used the safety pool, stop here with its refusal code and `safety: "ASSESSED"`. The exception is a message that is only a verse reference, which continues because it needs no more inference.
 7. Retrieval, then `citations`. A reference-only message ends with `done`.
@@ -123,7 +123,7 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 
 `notice` is the name of the notice in `src/shared/notices.ts`, which holds its words in English, Hindi and Hinglish. One code can have several causes, so the page picks its words by `notice`, in its own language, and shows nothing for a name it does not know. `message` holds the same words in the language of the answer. It is empty for notices that are not for readers: `word_search` and `out_of_scope`. `SUPPORT_AVAILABLE` has no `notice`.
 
-`label` in `guidance` is the same for every segment: "Written by AI" in the language of the answer. The two fixed replies, "which chapter?" and "not about the Gita", are written by code: they carry `ai_generated: false` and no `label`.
+`label` in `guidance` is the same for every segment: "Written by AI" in the language of the answer. The three fixed replies, "which chapter?", "not about the Gita" and "what do you mean?" (ADR-038), are written by code: they carry `ai_generated: false` and no `label`.
 
 `SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress. The page shows one line above the answer, in its own words, with the first contact to tap and the others folded; that line stays on the screen while the answer is being written (ADR-031).
 

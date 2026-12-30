@@ -112,6 +112,9 @@ export interface ChatRuntimeDeps {
   nowMs?: () => number;
 }
 
+/** Up to this many words, a reply to our own question is read together with the message it explains. */
+const SHORT_REPLY_WORDS = 5;
+
 function makeAbortWithTimeout(ms: number, parent?: AbortSignal): {
   signal: AbortSignal;
   cleanup: () => void;
@@ -224,9 +227,17 @@ export async function handleChatRequest(
   const cleanMessage = sanitizeControlChars(chatReq.message);
   const lang: LangCode = detectLanguage(cleanMessage, chatReq.lang);
 
+  // The page keeps only what the AI wrote, so a message of the reader's at the end got no AI answer: it may be one that
+  // we asked about. "nahi lagta" then makes sense only together with it.
+  const last = chatReq.history?.at(-1);
+  const unanswered = last?.role === "user" ? sanitizeControlChars(last.text) : null;
+  const together = unanswered && cleanMessage.trim().split(/\s+/).length <= SHORT_REPLY_WORDS ? `${unanswered}\n${cleanMessage}` : null;
+
   // Step 2: Deterministic safety signals — runs BEFORE Turnstile, session, rate, or budget checks!
   const detStart = Date.now();
-  const det = runDeterministicSafetyScreen(cleanMessage);
+  let det = runDeterministicSafetyScreen(cleanMessage);
+  // Danger told in two halves. An earlier message that was a match by itself has had its helplines already.
+  if (!det.matched && together && !runDeterministicSafetyScreen(unanswered!).matched) det = runDeterministicSafetyScreen(together);
   stages.deterministic_safety = Date.now() - detStart;
 
   if (det.matched) {
@@ -426,7 +437,7 @@ export async function handleChatRequest(
   const safetyPrompt = cleanMessage + "\n" + (chatReq.history ?? []).map((h) => h.text).join("\n");
   // With no turns left this hour, the message is still checked for danger and gets verse cards, but no other AI call.
   let outOfTurns = attemptCheck.turns >= SESSION_TURNS_PER_HOUR;
-  const stage1GuidedMilli = priceStage1Milli(safetyPrompt, isRefOnly || outOfTurns ? null : cleanMessage, deps.pricingConfig);
+  const stage1GuidedMilli = priceStage1Milli(safetyPrompt, isRefOnly || outOfTurns ? null : together ?? cleanMessage, deps.pricingConfig);
   const stage1SafetyOnlyMilli = priceStage1Milli(safetyPrompt, null, deps.pricingConfig);
 
   const reservationId = "res_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
@@ -690,13 +701,9 @@ export async function handleChatRequest(
         }
 
         // Distress may still get an answer, but never without helplines in view (SAFETY_AND_ESCALATION.md, Handling).
-        if (effectiveLevel === "distress") {
-          emit("warning", {
-            code: "SUPPORT_AVAILABLE",
-            message: makeStandardSupportLink(lang).message,
-            resources: VERIFIED_SUPPORT_RESOURCES,
-          });
-        }
+        const showHelplines = () =>
+          emit("warning", { code: "SUPPORT_AVAILABLE", message: makeStandardSupportLink(lang).message, resources: VERIFIED_SUPPORT_RESOURCES });
+        if (effectiveLevel === "distress") showHelplines();
 
         // Step 6: If step 4 used the safety pool, stop here unless reference-only
         if (usedPool === "safety" && !isRefOnly && !shareUsed) {
@@ -726,6 +733,7 @@ export async function handleChatRequest(
         try {
           retrieval = await runHybridRetrieval({
             message: cleanMessage,
+            readAs: together ?? undefined,
             corpus: deps.corpus,
             vectorIndex: outOfTurns ? undefined : deps.vectorIndex,
             ai: deps.ai,
@@ -737,7 +745,7 @@ export async function handleChatRequest(
             if (usage?.reliable) recordUsage(usage);
             if (!understood && !left()) deps.tally?.noteMatterUnread();
             // Every call without a usable report is charged the most it can have cost.
-            totalReportedMilli += (unreportedCalls + (usage && !usage.reliable ? 1 : 0)) * priceMatterCallMilli(cleanMessage, deps.pricingConfig);
+            totalReportedMilli += (unreportedCalls + (usage && !usage.reliable ? 1 : 0)) * priceMatterCallMilli(together ?? cleanMessage, deps.pricingConfig);
           }
           if (retrieval.embeddingUsage?.reliable) recordUsage(retrieval.embeddingUsage);
           // Tried, but no usable report came back: charge the most it can have cost.
@@ -775,6 +783,23 @@ export async function handleChatRequest(
             kind: "reflection",
             basis: "none",
             text: FIXED_REPLIES.which_chapter[lang].replace("{n}", String(retrieval.incompleteRef)),
+            passage_ids: [],
+            lang,
+            ai_generated: false,
+          });
+          emit("done", { safety: "ASSESSED", outcome: "complete" });
+          return;
+        }
+
+        if (retrieval.unclear && unanswered === null) {
+          // It passed the danger check, but what it means is not known, and the word that is missing may be the one that
+          // matters. So the helplines are in view, as for distress.
+          if (effectiveLevel !== "distress") showHelplines();
+          emit("guidance", {
+            segment_id: "seg-ask-back",
+            kind: "reflection",
+            basis: "none",
+            text: FIXED_REPLIES.what_do_you_mean[lang],
             passage_ids: [],
             lang,
             ai_generated: false,

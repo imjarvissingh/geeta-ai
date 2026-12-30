@@ -46,6 +46,7 @@ Citation checks alone do not show that a claim is supported. Ten separate contro
 
 | Control | Method | On failure |
 |---|---|---|
+| No man's or woman's voice | In Hindi and Hinglish the AI does not speak of itself with a verb form of either, such as "keh paungi" (ADR-038). Not checked in a paragraph on a verse | Reject segment |
 | Language | Written in the language of the question. Counts everyday words of each language, and only a clear miss fails | Reject segment |
 | Evidence listed | Every explanation has a claim, every claim has passage IDs | Reject segment |
 | Citation exists | Passage ID is in this request's bundle | Reject segment |

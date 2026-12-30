@@ -169,6 +169,8 @@ That fix made a new fault: the writer's own anger at a relative was taken for th
 | A mind that settles now | 3 of 3 |
 | A mind that does not settle now | 3 of 3 |
 
+**Changed since, and not measured.** On 2026-12-31 the prompt got one more matter, for a message too broken to read or that could be good news or trouble. All figures above come from the wording before it.
+
 On the same call, Granite 4.0 Micro named 24 of 36 matters and Llama 3.1 8B 22, so Gemma 4 does it. Usual time 0.9 to 1.1 seconds from outside Cloudflare, but 1 in 20 took over 2.5 seconds in one run and over 11 in another, which is why there is a second try and a limit.
 
 ## Acceptance criteria
