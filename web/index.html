@@ -19,7 +19,17 @@
     <!-- One of four museum paintings. art.ts hangs it here. -->
     <div id="art" class="art"></div>
 
+    <canvas class="lotus" id="lotus" aria-hidden="true"></canvas>
     <div class="sheet">
+      <div class="mast">
+        <div class="signature">
+          <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M32 43Q13 28 32 3Q51 28 32 43ZM32 43Q10 43 10 12Q30 18 32 43Q34 18 54 12Q54 43 32 43ZM32 43Q8 46 2 25Q22 25 32 43Q42 25 62 25Q56 46 32 43Z"/>
+          </svg>
+          <span lang="hi">गीता AI</span>
+        </div>
+        <a class="help-link" href="/support"><span data-t="help">मदद</span></a>
+      </div>
       <header class="top" id="top">
         <button type="button" id="back-btn" class="btn" hidden><span data-t="back">वापस</span></button>
         <a class="btn" href="/support" data-t="help">मदद</a>
@@ -31,11 +41,14 @@
       <main id="main-content" tabindex="-1">
         <!-- First visit: one question, answered in the reader's own script -->
         <section id="view-language" class="view view-language" aria-labelledby="lang-title" hidden>
-          <p class="mark"><span lang="hi">गीता AI</span> · Geeta AI</p>
+          <p class="overline" lang="en">The Bhagavad Gita</p>
+          <p class="wordmark" lang="en">Geeta <i>AI</i></p>
           <h1 id="lang-title" class="lang-title"><span lang="hi">अपनी भाषा चुनिए</span> <span lang="en">Choose your language</span></h1>
+          <div class="languages">
           <button type="button" class="lang-tile" data-lang="hi" lang="hi">हिन्दी</button>
           <button type="button" class="lang-tile" data-lang="hinglish" lang="hi-Latn">Hinglish</button>
           <button type="button" class="lang-tile" data-lang="en" lang="en">English</button>
+          </div>
           <p class="small" data-t="noFear">यहाँ कुछ बिगड़ेगा नहीं। न लॉगिन, न पैसे।</p>
         </section>
 
@@ -93,6 +106,10 @@
         <a href="/support" class="tabs-help" data-t="help">मदद</a>
         <a href="#more" data-tab="more" data-t="navMore">सेटिंग</a>
       </nav>
+      <div class="scene-controls">
+        <button id="sound" type="button" aria-pressed="false" hidden><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-t="sound">ध्वनि</span></button>
+        <button id="motion" type="button" hidden><span aria-hidden="true"></span></button>
+      </div>
       <footer id="art-credit"></footer>
     </div>
 

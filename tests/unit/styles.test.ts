@@ -34,7 +34,7 @@ const SHEET = rules(readFileSync("web/src/styles.css", "utf8").replace(/\/\*[\s\
 const WIDE = "(min-width: 60rem), (min-width: 36rem)";
 
 /** What the style sheet gives `.art` or `.sheet`, right under a body in this state. */
-function given(target: "art" | "sheet", body: Record<string, string>, wide: boolean, property: string): string | undefined {
+function given(target: "art" | "sheet" | "lotus", body: Record<string, string>, wide: boolean, property: string): string | undefined {
   const bodyFits = (part: string) =>
     part.replace(/^body/, "").replace(/:where\(([^)]*)\)/g, "$1").replace(/\[data-([a-z]+)="([^"]*)"\]/g, (all, k: string, v: string) => (body[k] === v ? "" : all)).replace(/\[data-([a-z]+)\]/g, (all, k: string) => (k in body ? "" : all)) === "";
   const weight = (selector: string) => {
@@ -57,10 +57,12 @@ function given(target: "art" | "sheet", body: Record<string, string>, wide: bool
 const STATES = ["start", "talk"].flatMap((stage) => ["full", "band", "none"].flatMap((frame) => ["ask", "read", "today"].map((view) => ({ view, stage, frame }))));
 
 describe("The painting beside the words, on a computer or a phone on its side", () => {
-  it.each(STATES)("has the full height on every screen ($view, $stage, $frame)", (body) => {
+  it.each(STATES)("keeps the frame height and shows only the active artwork ($view, $stage, $frame)", (body) => {
     expect(given("art", body, true, "height")).toBe("100svh");
     expect(given("art", body, true, "min-height")).toBe("0");
-    expect(given("art", body, true, "display")).toBe("block");
+    const opening = body.frame === "full";
+    expect(given("art", body, true, "display")).toBe(opening ? "none" : "block");
+    expect(given("lotus", body, true, "display")).toBe(opening ? "block" : "none");
     expect(given("sheet", body, true, "min-height")).toBe("100svh");
   });
 

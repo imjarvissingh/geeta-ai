@@ -7,6 +7,9 @@ type Words = Record<LangCode, string>;
 
 export const COPY = {
   // Shell
+  sound: { en: "Sound", hi: "ध्वनि", hinglish: "Sound" },
+  pauseMotion: { en: "Pause animation", hi: "एनीमेशन रोकें", hinglish: "Animation rokein" },
+  playMotion: { en: "Play animation", hi: "एनीमेशन चलाएँ", hinglish: "Animation chalayen" },
   help: { en: "Get help", hi: "मदद", hinglish: "Madad" },
   navAsk: { en: "Ask", hi: "पूछें", hinglish: "Poochein" },
   navToday: {
@@ -39,7 +42,7 @@ export const COPY = {
     hinglish: "Geeta AI. Jawab AI likhta hai, Gita ke aadhar par. Ye swayam Shri Krishna nahi hain.",
   },
   noFear: {
-    en: "You can’t break anything here. No sign-in, no payment.",
+    en: "Free to use. No sign-in needed.",
     hi: "यहाँ कुछ बिगड़ेगा नहीं। न लॉगिन, न पैसे।",
     hinglish: "Yahan kuch bigdega nahi. Na login, na paise.",
   },

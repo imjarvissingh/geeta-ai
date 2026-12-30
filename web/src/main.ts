@@ -1,5 +1,6 @@
 // Geeta AI — the page: which screen is showing, asking, and answers as they arrive (UX_SPEC.md, SEC-01, PRV-04, PRV-05)
 // Renders all corpus and AI text strictly via textContent (never innerHTML) to satisfy SEC-01.
+import { setScene } from "./lotus.js";
 import { readsHindi } from "../../src/shared/hindi-meanings.js";
 import { fitHistory } from "../../src/shared/history.js";
 import { noticeWords } from "../../src/shared/notices.js";
@@ -130,7 +131,7 @@ function show(view: View, stage: "start" | "talk" = "start", frame: Frame = "non
   for (const v of VIEWS) byId(`view-${v}`).hidden = v !== view;
   byId("view-ask").dataset.stage = stage;
   byId("tabs").hidden = view === "language";
-  // The opening screen has the same words at its foot. Everywhere else, Back and Help stay at the top.
+  // The opening mast has its own Help link. Reading screens keep Back and Help together.
   const opening = stage === "start" && (view === "ask" || view === "language");
   byId("top").hidden = opening;
   byId("back-btn").hidden = opening;
@@ -142,9 +143,15 @@ function show(view: View, stage: "start" | "talk" = "start", frame: Frame = "non
   document.title = `${t(TITLES[view])} · Geeta AI`;
   if (changed) window.scrollTo(0, 0);
 
-  const painting = view === "language" && settings.art === "auto" ? "ocean" : paintingFor(step, settings.art);
+  setScene(opening);
+  if (opening) {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",
+      document.documentElement.dataset.theme === "light" ? "#fff8e9" : "#060b14");
+    return;
+  }
+  const painting = paintingFor(step, settings.art);
   hang(painting, stage === "talk");
-  credit(byId("art-credit"), painting, !opening);
+  credit(byId("art-credit"), painting, true);
 }
 
 function route(): void {
