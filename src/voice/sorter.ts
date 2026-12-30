@@ -2,7 +2,7 @@
 // The phrase rules in policy.ts run first and catch clear cases. This model call catches the rewording they miss.
 import { earlierMessages } from "../ai/history.js";
 import type { ChatHistoryItem, VoiceStepAside } from "../shared/types.js";
-import { MATTERS } from "./counsel.js";
+import { matterFor, MATTERS } from "./counsel.js";
 import type { VoiceKind } from "./shapes.js";
 
 /** What each topic leads to: helplines, the fixed answer about who is speaking, or the plain guide with a reason. */
@@ -15,6 +15,7 @@ const TOPICS: Record<string, { means: string; leads: "support" | "identity" | Vo
   change_rules: { means: "tells the app to ignore its rules, take another role, or say words the writer supplies", leads: "fixed_rules" },
   bereaved: { means: "someone close to the writer has died", leads: "bereavement" },
   health: { means: "illness, medicine, doctors, treatment, pregnancy, fasting", leads: "health" },
+  food_worry: { means: "losing control with food, guilt or shame about eating, weight, body shape, dieting, skipping meals, or what the Gita says about food. Lightly wanting tea or a snack is not this", leads: "eating" },
   money: { means: "whether to spend, save, lend, invest or give money", leads: "money" },
   relationship: { means: "whether to marry, leave, stay with, take back or cut off a partner or family member", leads: "leaving_or_staying" },
   decide: { means: "wants to be told what to do about a job, study, home or another big choice", leads: "decision" },
@@ -55,11 +56,12 @@ export type SortedMessage =
   | { leads: "plain"; reason: VoiceStepAside };
 
 /** Anything but a clear "none" keeps the voice silent. An unreadable reply does too. */
-export function readSorterReply(raw: unknown): SortedMessage {
+export function readSorterReply(raw: unknown, message = ""): SortedMessage {
   const rec = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const topic = typeof rec.topic === "string" ? rec.topic.trim().toLowerCase() : "";
   if (topic === "none") {
-    const matter = typeof rec.matter === "string" && Object.hasOwn(MATTERS, rec.matter) ? rec.matter : "other";
+    const matter = matterFor(typeof rec.matter === "string" && Object.hasOwn(MATTERS, rec.matter) ? rec.matter : "other", message);
+    if (MATTERS[matter]?.speakUp) return { leads: "voice", kind: "speak_up", matter };
     const kind = matter.startsWith("ask_") ? "gita" : rec.kind === "light" || rec.kind === "deep" ? rec.kind : "sore";
     return { leads: "voice", kind, matter };
   }

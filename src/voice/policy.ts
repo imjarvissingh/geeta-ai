@@ -43,6 +43,28 @@ const TOPICS: { reason: VoiceStepAside; patterns: RegExp[] }[] = [
     ],
   },
   {
+    // Losing control with food, guilt after eating, weight, and skipped meals. A light word about a snack is not here.
+    reason: "eating",
+    patterns: [
+      words(
+        "bing(?:e|es|ed|eing|ing)(?!\\s*-?\\s*watch\\w*)", "over-?eat(?:s|ing)?", "overate", "calori\\w*", "diet(?:s|ing)?", "anorexi\\w*", "bulimi\\w*", "purg(?:e|es|ed|ing)", "body\\s+shape",
+        "(?:lose|losing|lost|gain|gained|gaining|my|body|over)\\s*-?\\s*weight", "overweight", "underweight", "(?:i\\s*am|i'?m|feel(?:ing)?|look(?:ing)?|so|too|getting)\\s+(?:so\\s+|too\\s+)?(?:fat|skinny)",
+        "(?:skip|skips|skipped|skipping)\\s+(?:\\w+\\s+){0,2}(?:meals?|breakfast|lunch|dinner|food)", "starv(?:e|es|ed|ing)", "(?:stop|control|controlling)\\s+(?:\\w+\\s+)?eating",
+        "(?:whole|entire|full)\\s+(?:packet|pack|box|tub|cake|jar|bag|family\\s+pack)", "(?:guilty|ashamed|disgust\\w*|hate\\s+myself)\\s+(?:\\w+\\s+){0,4}(?:eat(?:ing)?|ate|food|meals?)",
+        "(?:eat(?:ing)?|ate|food)\\b[^.!?]*\\b(?:guilt\\w*|ashamed|disgust\\w*|hate\\s+myself|out\\s+of\\s+control|too\\s+much|so\\s+much|can'?t\\s+stop)",
+        "(?:can'?t|cannot|couldn'?t|don'?t|not|stopped)\\s+(?:stop\\s+)?(?:eat|eating)"
+      ),
+      words(
+        "mota(?:pa)?", "moti", "vajan", "wajan", "dubl[aei]", "patl[aei]\\s+ho\\w*", "(?:poora|pura|saara)\\s+(?:packet|dabba|cake)", "khaa?na\\s+(?:chh?od|skip|band)\\w*", "bhook[ha]*\\s+(?:nahi|maar)\\w*",
+        "(?:zyada|jyada|bahut)\\s+kha\\w*", "kha(?:ne|a?kar|\\s*ke)\\s+(?:ke\\s+)?(?:baad|bad)?\\s*(?:guilt\\w*|sharm|bura|pachh?ta\\w*)", "kha(?:na|ne)\\s+(?:pe|par)\\s+(?:control|kaabu)\\w*", "khata\\s+hi\\s+(?:rehta|jaata)", "khati\\s+hi\\s+(?:rehti|jaati)"
+      ),
+      words(
+        "मोटा(?:पा)?", "मोटी", "वज़न", "वजन", "दुबल[ाीे]", "डाइट\\S*", "डायट\\S*", "कैलोरी", "पूर[ाे]\\s*(?:पैकेट|डिब्ब[ाे]|केक)", "खाना\\s*(?:छोड़|छोड|बंद)\\S*", "भूख\\s*(?:नहीं|मार)\\S*",
+        "(?:ज़्यादा|ज्यादा|बहुत)\\s*खा\\S*", "खा(?:ने|कर)\\s*(?:के\\s*बाद\\s*)?(?:\\S+\\s*){0,2}(?:शर्म|बुरा|पछता\\S*|गिल्ट)", "खाने\\s*(?:पर|पे)\\s*(?:काबू|क़ाबू|कंट्रोल)", "खात[ाीे]\\s*ही\\s*(?:रहत|जात)\\S*"
+      ),
+    ],
+  },
+  {
     reason: "money",
     patterns: [
       words(
@@ -154,6 +176,14 @@ export function sensitiveTopic(raw: string): VoiceStepAside | null {
     if (verseSetAside({ chapter, verse_no: Number(m[2]) })) return "verse_needs_context";
   }
   return null;
+}
+
+/** 6.5: be a friend to yourself. A search would bring up 6.16, which speaks of those who eat too much. */
+export const KIND_VERSE = "6.5";
+
+/** Also for those who chose the plain guide. A question about what the Gita says on food still gets its own verses. */
+export function isFoodWorry(message: string, reason?: VoiceStepAside): boolean {
+  return (reason === "eating" || sensitiveTopic(message) === "eating") && !/\b(?:gita|geeta)\b|गीता/i.test(message);
 }
 
 /**

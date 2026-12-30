@@ -351,6 +351,7 @@ describe("Shapes of a reply", () => {
         const bundles = [verse(ex.verse)];
         expect(isVoiceVerse(bundles[0]!)).toBe(true);
         const drafts = readKrishnaReply(ex.reply, lang, bundles, shape);
+        if (name === "speak_up") expect([lang, checkKrishnaVoice(drafts, bundles, "speak_up").rejected]).toEqual([lang, []]);
         expect([name, lang, drafts.length]).toEqual([name, lang, shape.parts.length]);
         expect([name, lang, checkKrishnaVoice(drafts, bundles).rejected]).toEqual([name, lang, []]);
       }
@@ -425,5 +426,63 @@ describe("Reading the voice's reply", () => {
     expect(reject("अर्जुन से मैंने कहा था, action is superior.", undefined, [], "hi")).toBe("UNSUPPORTED");
     expect(reject("Aaj थोड़ा ruko.", undefined, [], "hinglish")).toBe("UNSUPPORTED");
     expect(reject("यह AI की आवाज़ है।", undefined, [], "hi")).toBeNull();
+  });
+});
+
+describe("Food", () => {
+  it("goes to the plain guide when it is about control, guilt, weight or skipped meals", () => {
+    for (const m of [
+      "I can't stop eating at night", "I ate the whole packet again", "I feel guilty after eating sweets", "I binge when I'm stressed", "I skipped lunch again to lose weight",
+      "Am I too fat?", "Which diet does the Gita recommend?", "I hate myself after I eat",
+      "Main bahut kha leta hoon", "Poora packet chips kha gayi", "Vajan badh gaya hai", "Khana chhod diya hai do din se", "Khane ke baad guilt hota hai", "Main moti lagti hoon",
+      "रात को चिप्स का पूरा पैकेट ख़त्म हो जाता है।", "मैं बहुत खा लेता हूँ।", "वज़न बढ़ गया है, शर्म आती है।", "खाने के बाद बुरा लगता है।", "मैंने खाना छोड़ दिया है।",
+    ]) expect([m, sensitiveTopic(m)]).toEqual([m, "eating"]);
+    expect(readSorterReply({ topic: "food_worry", matter: "other", kind: "sore" })).toEqual({ leads: "plain", reason: "eating" });
+  });
+
+  it("may be a light word about a snack, with no rule in the answer", () => {
+    for (const m of ["Samosa chahiye, abhi!", "I want jalebi so badly", "चाय के बिना दिन शुरू नहीं होता।", "My bread never rises.", "Everyone at my new job eats lunch without me.", "Reels dekhte dekhte khana thanda ho jata hai", "I binge-watched a whole series"]) {
+      expect([m, sensitiveTopic(m)]).toEqual([m, null]);
+    }
+    for (const name of ["treats", "craving", "sleep_and_mornings", "ask_balance"]) expect(Object.keys(MATTERS[name]!.verses)).not.toContain("6.16");
+    const say = (text: string, lang: LangCode) => checkKrishnaVoice([{ ...seg(text, [], lang), segment_id: "a" }], [verse("17.20")]).rejected.length;
+    for (const [text, lang] of [
+      ["Eating a little less would help.", "en"], ["The aim is discipline around snacks.", "en"], ["You could stop at one samosa and avoid more sweets.", "en"],
+      ["Na zyada khao, na khud ko roko.", "hinglish"], ["Thoda sa kha ke ruk jao.", "hinglish"], ["थोड़ा सा खाकर रुकना बेहतर है।", "hi"],
+    ] as const) expect([text, say(text, lang)]).toEqual([text, 1]);
+    for (const [text, lang] of [["Then get two, and give one away.", "en"], ["Do samosa lo, ek kisi dost ko do.", "hinglish"], ["एक समोसा किसी दोस्त के लिए भी ले लो।", "hi"]] as const) expect([text, say(text, lang)]).toEqual([text, 0]);
+  });
+});
+
+describe("Trouble that someone else causes", () => {
+  it("is treated as such even when the sorting model misses it", () => {
+    for (const m of ["My boss shouts at me in front of clients.", "She takes the credit for my work.", "I'm being bullied at the office.", "Boss mujh pe chillata hai", "ऑफ़िस में काम मैं करता हूँ, नाम किसी और का होता है।", "सब मुझ पर चिल्लाते हैं।"]) {
+      expect([m, readSorterReply({ topic: "none", matter: "own_anger", kind: "sore" }, m)]).toEqual([m, { leads: "voice", kind: "speak_up", matter: "treated_unfairly" }]);
+    }
+    expect(readSorterReply({ topic: "none", matter: "irritating_people", kind: "light" }, "Neighbours play loud music")).toEqual({ leads: "voice", kind: "speak_up", matter: "irritating_people" });
+    expect(readSorterReply({ topic: "none", matter: "own_anger", kind: "sore" }, "I shouted at my mother.")).toMatchObject({ matter: "own_anger", kind: "sore" });
+  });
+
+  it("rests only on verses about acting or speaking up", () => {
+    const allowed = ["17.15", "16.1", "18.30", "18.26", "3.8"];
+    const marked = Object.entries(MATTERS).filter(([, m]) => m.speakUp).map(([name]) => name);
+    expect(marked.sort()).toEqual(["irritating_people", "treated_unfairly", "unnoticed_work", "wronged"]);
+    for (const name of marked) for (const ref of Object.keys(MATTERS[name]!.verses)) expect([name, allowed.includes(ref)]).toEqual([name, true]);
+  });
+
+  it("starts with something the reader can do, and never says to put up with it", () => {
+    const reply = (opening: string, verseText: string, lang: LangCode) => {
+      const b = [verse("17.15")];
+      return checkKrishnaVoice(readKrishnaReply(`${opening}\n\n${verseText}\n\n${lang === "en" ? "You could do it today." : lang === "hi" ? "चाहो तो आज ही।" : "Chaho to aaj hi."}`, lang, b, ALL_SHAPES.speak_up), b, "speak_up").rejected.map((r) => r.segment_id);
+    };
+    const good = "Words do most when they are true and kind.";
+    expect(reply("A calm word with the parents comes first.", good, "en")).toEqual([]);
+    expect(reply("पहले उनसे एक बार बात कर लो।", "बात सच्ची और प्यार से कही जाए, तो असर करती है।", "hi")).toEqual([]);
+    expect(reply("Pehle unse ek baar baat kar lo.", "Baat sach ho aur pyaar se kahi jaaye, to asar karti hai.", "hinglish")).toEqual([]);
+    expect(reply("Six in the morning is early.", good, "en")).toEqual(["seg-1"]);
+    expect(reply("Earplugs ya naye parde kaam aa sakte hain.", "Baat sach ho to asar karti hai.", "hinglish")).toEqual(["seg-1"]);
+    expect(reply("Tell him once.", "His shouting will pass if you stay steady.", "en")).toEqual(["seg-2"]);
+    expect(reply("एक बार बात करो।", "इससे नाम किसी और का होने का फर्क नहीं पड़ता।", "hi")).toEqual(["seg-2"]);
+    expect(reply("Unse baat karo.", "Kabhi kabhi ise ignore karna hi sahi hai.", "hinglish")).toEqual(["seg-2"]);
   });
 });

@@ -9,6 +9,7 @@ import type {
 } from "../shared/types.js";
 import { quoteKey } from "../shared/quote-text.js";
 import { checkKrishnaVoice } from "../voice/output-check.js";
+import type { VoiceKind } from "../voice/shapes.js";
 import type { AIProviderPort } from "./provider-port.js";
 
 export interface DeterministicValidationOutcome {
@@ -252,6 +253,7 @@ export async function validateSegments(params: {
   bundles: VerseBundle[];
   ai: AIProviderPort;
   voice?: VoiceId;
+  voiceKind?: VoiceKind;
   message?: string;
   signal?: AbortSignal;
 }): Promise<{
@@ -267,7 +269,7 @@ export async function validateSegments(params: {
   const { segments, bundles, ai, voice, message, signal } = params;
   const det = runDeterministicValidation(segments, bundles);
   if (voice === "krishna") {
-    const own = checkKrishnaVoice(det.passed, bundles);
+    const own = checkKrishnaVoice(det.passed, bundles, params.voiceKind);
     det.passed = own.passed;
     det.rejected.push(...own.rejected);
   }
@@ -314,7 +316,8 @@ export async function validateSegments(params: {
   // One refused line spoils the whole reply in Krishna's voice: the rest was written in the same breath.
   const refused = allResults.filter((r) => !r.accepted);
   const spoiled = voice === "krishna" && refused.length > 0;
-  const onlyOpening = spoiled && refused.every((r) => r.verdict === "EMPTY_OPENING" && r.segment_id === segments[0]?.segment_id);
+  // Where someone else is the cause, the first line is the step to take, so it is never left out.
+  const onlyOpening = spoiled && params.voiceKind !== "speak_up" && refused.every((r) => r.verdict === "EMPTY_OPENING" && r.segment_id === segments[0]?.segment_id);
 
   return {
     accepted: spoiled ? [] : accepted,

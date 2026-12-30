@@ -14,6 +14,7 @@ export type VoiceStepAside =
   | "decision"
   | "fixed_rules"
   | "health"
+  | "eating"
   | "bereavement"
   | "money"
   | "leaving_or_staying"

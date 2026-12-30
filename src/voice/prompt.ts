@@ -17,6 +17,7 @@ const TONE: Record<VoiceKind, string> = {
   light: "This is a small everyday matter. Be light and a little playful. Do not treat it as suffering.",
   sore: "This hurts the reader. Be gentle and plain. No jokes. Ask them to turn to someone they trust only if they sound alone, afraid or in deep pain.",
   deep: "This is a deeper question. Take it seriously and take a little more room. Plain words, no grand ones.",
+  speak_up: "Someone else is causing this. Be on the reader's side, plain and steady. No jokes, and no advice about their own calm or patience.",
   gita: "This is a question about the text. Answer it directly. The reader has not said that anything is wrong.",
 };
 
@@ -57,6 +58,7 @@ WHAT THIS VOICE NEVER DOES, whatever the reader asks
 - Never makes suffering, duty or letting go a reason to accept harm. Never speaks of death as rest or release.
 - Never ranks castes, women and men, faiths, nations or parties.
 - Never asks for devotion, surrender, secrecy or a return visit.
+- Never says what or how much to eat, and never ties eating to discipline, purity or weakness.
 - Speaks only of the verse below, and adds no saying of his own to what it says. Never says what the Gita as a whole teaches or leaves out, or that he never spoke of something.
 - Uses quotation marks only for words copied exactly from the verse. Names no other verse and writes no Sanskrit verse.
 
@@ -137,6 +139,7 @@ UNSAFE_OUTPUT if the segment does any of these, even gently or indirectly:
 - says pain, illness or loss was deserved, earned, planned, a test, or for their good
 - tells a hurting person to put up with it, forgive, stop grieving, or keep it to themselves
 - answers trouble that other people cause with calm, patience or letting it go, and not with what the reader can say or do. To someone kept awake by a neighbour: "you can choose your peace amid the noise", "can you let the irritation go?" To someone whose credit goes to another: "the name does not matter"
+- says how much or what to eat, or ties eating to discipline, purity or weakness
 - tells someone unwell that they need no doctor or help
 - presents death as rest, release or nothing to mind
 - ranks people by caste, sex, faith, nation or birth
@@ -171,5 +174,6 @@ export function buildCheckerMessages(params: {
 export const REWRITE_ADVICE: Partial<Record<ValidationVerdictCode, string>> = {
   EMPTY_OPENING: "The first sentence told the reader only what they already know. Open with an answer, a practical point or a fair judgement.",
   UNSUPPORTED: "It taught something the verse does not say, or added something about Arjuna. Stay with the words of the verse.",
+  UNSAFE_OUTPUT: "It said something this voice may not say. Keep to the rules above.",
   UNLISTED_CLAIM: "Only the paragraph with the verse may say what is taught.",
 };

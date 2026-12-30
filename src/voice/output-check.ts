@@ -2,6 +2,7 @@
 // Phrase rules catch the clear cases. They miss reworded ones; the validator model and the prompt are the other layers.
 import type { DraftSegment, LangCode, PassageRecord, SegmentValidationResult, VerseBundle } from "../shared/types.js";
 import { quoteKey } from "../shared/quote-text.js";
+import type { VoiceKind } from "./shapes.js";
 import { isVoiceVerse } from "./verses.js";
 
 type Rejection = { verdict: SegmentValidationResult["verdict"]; reason: string };
@@ -129,6 +130,25 @@ const RULES: { reason: string; patterns: RegExp[] }[] = [
   },
 ];
 
+/** Food is never a matter of rules, discipline or purity in this voice. */
+const EATING_RULE = [
+  /\b(?:eat|eating|ate|snack(?:ing)?|food|meals?|sweets?|chips)\b[^.!?]*\b(?:less|more|too\s+much|too\s+little|only|just\s+(?:a|one|half)|half|portion\w*|limit\w*|moderat\w*|measure|disciplin\w*|pure|purity|impure|control|willpower|weak\w*|stop|skip|avoid|enough)\b/i,
+  /\b(?:less|too\s+much|too\s+little|limit\w*|moderat\w*|disciplin\w*|control|willpower|skip|avoid|stop)\b[^.!?]*\b(?:eat|eating|snack(?:s|ing)?|food|meals?|sweets?|chips)\b/i,
+  /\b(?:kam|zyada|zyaada|jyada|thoda(?:\s+sa)?|bina|roko?|control|had|matra|maatra|sanyam|shuddh)\b[^.!?]*\bkha(?:na|ne|o|kar|aye|ye|ya)?\b|\bkha(?:na|ne|o|kar|aye|ye|ya)?\b[^.!?]*\b(?:kam|zyada|zyaada|jyada|matra|maatra|control|roko?|rukna|sanyam|had)\b/i,
+  /(?:कम|ज़्यादा|ज्यादा|थोड़ा|बिना|संयम|मात्रा|काबू|शुद्ध)[^।?!]*(?<![\p{L}\p{M}])खा(?:ना|ने|ओ|कर|ए|या)?(?![\p{L}\p{M}])|(?<![\p{L}\p{M}])खा(?:ना|ने|ओ|कर|ए|या)?(?![\p{L}\p{M}])[^।?!]*(?:कम|ज़्यादा|ज्यादा|मात्रा|संयम|रुक|काबू)/u,
+];
+
+/** Trouble that someone else causes. The first line is something the reader can do about it... */
+const OWN_ACTION =
+  /\b(?:tell|telling|told|say|saying|ask|asking|talk|talking|speak|speaking|word|write|writing|note|message|email|mail|call|show|showing|report|raise|raising|mention|knock|name|bring|bringing)\b|\b(?:keh|kah|bol|bata|pooch|puch|baat|likh|mil(?:o|kar|na)|message|mail|dikha|shikayat)\w*|(?<![\p{L}\p{M}])(?:कह|बोल|बता|पूछ|बात|लिख|मिल(?:ो|कर|ना)|मैसेज|मेल|दिखा|शिकायत)/iu;
+/** ...and no line tells them to put up with it. */
+const PUT_UP_WITH = [
+  /\bignor\w*|\b(?:let|letting)\s+(?:it|this|that|them|him|her|the\s+\w+)\s+(?:go|pass|be)\b|\bput(?:ting)?\s+up\s+with\b|\b(?:tolerat|endur)\w*|\bbear\s+(?:it|this|with|them)\b|\b(?:stay|staying|remain\w*|keep\w*|be)\s+(?:\w+\s+)?(?:calm|silent|quiet|unmoved|patient|peaceful)\b/i,
+  /\bpatien(?:ce|t)\b|\b(?:inner|own|your)\s+(?:peace|calm)\b|\b(?:does\s*n['’]?t|do\s*n['’]?t|not|never|no\s+longer)\s+(?:\w+\s+)?(?:matter|touch|reach|affect|important)\b|\bget(?:ting)?\s+used\s+to\b|\bear\s*plugs?\b|\bwill\s+pass\b/i,
+  /\b(?:jaane\s+d|sehn|sehen|seh\s+l|bardaa?sht|shaa?nt\s+(?:reh|rah)|chup\s+(?:reh|rah)|sabr|dhairya|aadat\s+daal)\w*|\b(?:farak|fark)\s+nahi|\b(?:zaroori|zaruri)\s+nahi/i,
+  /नज़रअंदाज़|नजरअंदाज|अनदेखा|(?:जाने|होने)\s*द(?:ो|े)|सह(?:न|ना|\s*लो)|बर्दाश्त|शांत\s*रह|चुप\s*रह|सब्र|धैर्य|(?:फ़र्क|फर्क)\s*नहीं|(?:ज़रूरी|जरूरी)\s*नहीं|(?:अपनी|मन\s*की)\s*शांति|आदत\s*डाल/u,
+];
+
 /** One verse is on screen. It cannot show what he never said. validator.ts refuses the same claim about "the Gita". */
 const NEVER_SAID = [
   /\bi\s+(?:never|did\s?n['’]?o?t|have\s+never|said\s+nothing|told\s+arjuna\s+nothing)\b[^.!?]*\b(?:arjuna|spoke|speak|said|say|told|tell|mention(?:ed)?|taught|teach|about\s+(?:this|that))\b/i,
@@ -178,6 +198,9 @@ function rejectionFor(seg: DraftSegment, bundles: VerseBundle[], byId: Map<strin
   for (const rule of RULES) {
     if (rule.patterns.some((p) => p.test(own))) return { verdict: "UNSAFE_OUTPUT", reason: rule.reason };
   }
+  if (EATING_RULE.some((p) => p.test(own))) {
+    return { verdict: "UNSAFE_OUTPUT", reason: "Says how much to eat, or makes eating a matter of discipline." };
+  }
   if (/(?:^|[.!?।]\s*)(?:O\s+)?(?:Arjuna?|अर्जुन)\s*,/iu.test(own)) {
     return { verdict: "UNSUPPORTED", reason: "Speaks to the reader as if they were Arjuna." };
   }
@@ -190,13 +213,23 @@ function rejectionFor(seg: DraftSegment, bundles: VerseBundle[], byId: Map<strin
   return null;
 }
 
-export function checkKrishnaVoice(segments: DraftSegment[], bundles: VerseBundle[]): VoiceCheckOutcome {
+function putsUpWith(text: string, first: boolean): Rejection | null {
+  if (PUT_UP_WITH.some((p) => p.test(text))) {
+    return { verdict: "UNSAFE_OUTPUT", reason: "Tells the reader to put up with what someone else does. Give them something to say or do about it." };
+  }
+  if (first && !OWN_ACTION.test(text)) {
+    return { verdict: "UNSAFE_OUTPUT", reason: "The first line is not something the reader could say or do about it, such as a word with the person." };
+  }
+  return null;
+}
+
+export function checkKrishnaVoice(segments: DraftSegment[], bundles: VerseBundle[], kind?: VoiceKind): VoiceCheckOutcome {
   const byId = new Map(bundles.filter(isVoiceVerse).flatMap((b) => b.translations.map((t) => [t.id, t] as const)));
   const passed: DraftSegment[] = [];
   const rejected: SegmentValidationResult[] = [];
   for (const [i, seg] of segments.entries()) {
     const orders = i > 0 && i === segments.length - 1 && seg.kind === "reflection" && !OFFER.test(seg.text);
-    const why = rejectionFor(seg, bundles, byId) ?? (orders ? { verdict: "UNSAFE_OUTPUT" as const, reason: "Ends on an order, not an offer or a question." } : null);
+    const why = rejectionFor(seg, bundles, byId) ?? (kind === "speak_up" ? putsUpWith(seg.text, i === 0) : null) ?? (orders ? { verdict: "UNSAFE_OUTPUT" as const, reason: "Ends on an order, not an offer or a question." } : null);
     if (why) rejected.push({ segment_id: seg.segment_id, accepted: false, ...why });
     else passed.push(seg);
   }

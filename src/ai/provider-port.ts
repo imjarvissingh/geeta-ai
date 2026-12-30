@@ -584,7 +584,7 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
       max_tokens: 60,
       temperature: 0,
     });
-    return { sorted: readSorterReply(extractJsonObject(res.text)), usage: res.usage };
+    return { sorted: readSorterReply(extractJsonObject(res.text), params.message), usage: res.usage };
   }
 
   async generateGuidance(params: {

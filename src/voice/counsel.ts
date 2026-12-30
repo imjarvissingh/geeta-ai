@@ -5,6 +5,11 @@
 export interface Matter {
   /** For the sorting model. */
   means: string;
+  /**
+   * Someone else is the cause. These carry only verses about acting or speaking up, and output-check.ts refuses a reply
+   * that does not start with something the reader can do, or that tells them to put up with it.
+   */
+  speakUp?: true;
   /** Verse, and what it can change for someone with this matter. The note is for the writing model and is never shown. */
   verses: Record<string, string>;
 }
@@ -24,7 +29,7 @@ export const MATTERS: Record<string, Matter> = {
     means: "oversleeping, alarms, waking late, staying up late",
     verses: {
       "6.17": "a morning is made the night before, by when the day is allowed to end",
-      "6.16": "the aim is a middle amount of sleep, not punishing early hours",
+      "18.33": "holding to one hour for getting up is easier than arguing with it each morning",
       "3.8": "getting up is one small act, and the first foot on the floor does most of it",
       "6.36": "the hour can be moved a little at a time, with effort put where it helps, such as the evening",
     },
@@ -89,13 +94,12 @@ export const MATTERS: Record<string, Matter> = {
     },
   },
   put_down: {
-    means: "scolded, laughed at, criticised, insulted, passed over",
+    means: "laughed at, criticised, passed over, not taken seriously",
     verses: {
-      "12.18": "being shamed in front of people and being praised in front of them say equally little about who they are",
-      "14.24": "their own measure of what they did can stay the same whether it is praised or run down",
-      "6.7": "honour and insult can both be met by the same calm person, who then decides what part of it is true",
       "6.5": "someone else was hard on them, and they need not join in",
+      "14.24": "their own measure of what they did can stay the same whether it is praised or run down",
       "17.15": "if they answer, a true and calm sentence serves them better than a sharp one",
+      "18.26": "they can bring the idea or the work again, firm and confident",
     },
   },
   embarrassed: {
@@ -109,12 +113,23 @@ export const MATTERS: Record<string, Matter> = {
   },
   wronged: {
     means: "lied to, cheated, used, a secret told, credit stolen, a line crossed",
+    speakUp: true,
     verses: {
-      "17.15": "they can say plainly what happened and what it did, truthfully and without cruelty",
+      "17.15": "they can say plainly to that person what happened and what it did, truthfully and without cruelty",
       "16.1": "being straightforward is on their side: they can name what was done without hinting or hiding",
-      "18.30": "they can work out what is theirs to do about it and what is not",
-      "18.63": "there is no hurry: they can think it through fully and then decide how close to keep this person",
-      "2.63": "the anger is fair, and waiting until it is less loud lets them say exactly what they mean",
+      "18.30": "they can work out what is theirs to do about it, and do that",
+      "18.26": "they can say it once, firm and confident, whatever the answer is",
+    },
+  },
+  treated_unfairly: {
+    means: "shouted at by a boss, bullied, blamed for others, left with everyone's work, treated worse than others",
+    speakUp: true,
+    verses: {
+      "17.15": "they can say, in a true and steady sentence, what they will and will not be spoken to like",
+      "16.1": "fearlessness and being straightforward come first here: naming it to the person, or to someone who can act",
+      "18.30": "good judgement knows this is something to act on, and not something to take",
+      "18.26": "they can raise it firmly, with dates and facts",
+      "3.8": "doing one thing about it, such as writing down what happened, is better than doing nothing",
     },
   },
   distant_friend: {
@@ -138,12 +153,12 @@ export const MATTERS: Record<string, Matter> = {
   },
   irritating_people: {
     means: "noisy neighbours, a roommate or sibling who takes things, pushing, rude strangers",
+    speakUp: true,
     verses: {
-      "17.15": "a request that is true, polite and clear is more use than putting up with it or shouting",
+      "17.15": "a request that is true, polite and clear can be made to the people themselves",
       "16.1": "being straightforward means telling the person themselves, once and plainly",
-      "6.32": "the other person may not know how it lands, just as they would want to be told",
-      "2.63": "said in anger, the point gets lost, and said calmly it can be heard",
-      "18.30": "they can tell which part of this needs a word and which part is not worth the evening",
+      "18.30": "this is worth a word, and they can choose a good moment for it",
+      "3.8": "one short talk does more than another week of waiting",
     },
   },
   children: {
@@ -176,12 +191,21 @@ export const MATTERS: Record<string, Matter> = {
     },
   },
   craving: {
-    means: "tea, sweets, snacks, shopping urges, a habit they can't stop",
+    means: "shopping urges, biting nails, a habit they can't stop that is not about food",
     verses: {
       "2.70": "an urge can arrive and go without being followed",
-      "6.16": "the aim is a middle amount, not giving it all up",
+      "2.62": "the habit begins with a look or a thought, so that is the easiest place to change it",
       "5.22": "the pleasure is real and short, which is why it asks to be repeated",
       "6.36": "one small change in the routine around the habit does more than willpower alone",
+    },
+  },
+  treats: {
+    means: "wanting tea, sweets or a snack, said lightly",
+    verses: {
+      "17.20": "a treat is a good thing to share, with nothing wanted back",
+      "6.32": "someone nearby probably wants one too",
+      "12.13": "being friendly can be as small as asking who else would like some",
+      "6.9": "a shared plate is an easy way to sit with a friend or a stranger",
     },
   },
   thankless: {
@@ -195,6 +219,7 @@ export const MATTERS: Record<string, Matter> = {
   },
   unnoticed_work: {
     means: "good work at a job or at home that nobody notices, or that someone else gets the credit for",
+    speakUp: true,
     verses: {
       "17.15": "they can say plainly, to the person who decides, which part was their work, and that is true and not boasting",
       "16.1": "being straightforward includes being straight about their own work, with a name and a date on it",
@@ -358,11 +383,11 @@ export const MATTERS: Record<string, Matter> = {
     },
   },
   ask_balance: {
-    means: "what the Gita says about food, sleep, moderation or staying calm",
+    means: "what the Gita says about sleep, rest, moderation or staying calm",
     verses: {
-      "6.17": "it speaks of measure in food, play, work and sleep",
-      "6.16": "it says that neither too much nor too little helps",
+      "6.17": "it speaks of measure in work, play, sleep and waking",
       "2.48": "it calls evenness yoga",
+      "2.56": "it describes someone whom neither trouble nor pleasure carries away",
       "6.7": "it describes someone who is the same in cold and heat, honour and dishonour",
     },
   },
@@ -397,7 +422,6 @@ export const PLAIN_MEANING: Record<string, string> = {
   "6.5": "Lift yourself up, and don't let yourself sink. You can be your own friend, and you can be your own enemy.",
   "6.7": "Someone calm and in charge of themselves stays the same in cold and heat, pleasure and pain, honour and dishonour.",
   "6.9": "The best of people look with a fair mind on friends, foes, strangers and relatives, on the good and the bad alike.",
-  "6.16": "This path isn't for someone who eats too much or too little, or sleeps too much or too little.",
   "6.17": "With measure in food, play, work, sleep and waking, this practice takes away pain.",
   "6.19": "A steady mind is like a lamp where no wind blows. It doesn't flicker.",
   "6.25": "Let the mind grow quiet little by little, with patience and steadiness.",
@@ -439,6 +463,19 @@ const RECENT = 19;
  * its four or five verses.
  * `recent` holds verse numbers only. Each running copy of the app has its own, so the count is per copy.
  */
+const word = (list: string) => new RegExp(`(?<![\\p{L}\\p{M}])(?:${list})(?![\\p{L}\\p{M}])`, "iu");
+const TREATED_UNFAIRLY = [
+  word("bull(?:y|ies|ied|ying)|harass\\w*|unfair(?:ly)?|(?:shouts?|shouted|shouting|yells?|yelled|yelling|screams?|screamed)\\s+at\\s+(?:me|us)|(?:takes?|took|taking|stole|steals?)\\s+(?:the\\s+|all\\s+the\\s+|my\\s+)?credit|blam(?:e|es|ed|ing)\\s+(?:me|us)"),
+  word("(?:mujh|hum)\\s*(?:pe|par)\\s+chill\\w*|(?:mujhe|humein)\\s+(?:sabke\\s+saamne\\s+)?(?:daa?nt\\w*|sataa?t\\w*|taa?ne)|na-?insaafi|bhedbhaa?v|credit\\s+(?:koi\\s+aur|dusra|doosra|boss|wo|woh)\\s+(?:le|leta|leti)"),
+  word("(?:मुझ|हम)\\s*पर\\s*चिल्ला\\S*|नाइंसाफ़?ी|भेदभाव|(?:मुझे|हमें)\\s*(?:सबके\\s*सामने\\s*)?(?:डाँट\\S*|डांट\\S*|सता\\S*|ताने)|नाम\\s*(?:किसी\\s*और|दूसरे|बॉस)\\s*का"),
+];
+
+/** The sorting model names the matter. A message that plainly speaks of unfair treatment is not left to it. */
+export function matterFor(sorted: string, message: string): string {
+  if (Object.hasOwn(MATTERS, sorted) && MATTERS[sorted]!.speakUp) return sorted;
+  return TREATED_UNFAIRLY.some((p) => p.test(message.normalize("NFC"))) ? "treated_unfairly" : sorted;
+}
+
 export function pickVerse(matter: string, message: string, recent: string[]): { ref: string; use: string } | null {
   if (!Object.hasOwn(MATTERS, matter)) return null;
   const all = Object.keys(MATTERS[matter]!.verses);

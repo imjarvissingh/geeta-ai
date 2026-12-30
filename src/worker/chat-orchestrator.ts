@@ -61,7 +61,7 @@ import {
 } from "../ai/pricing.js";
 import { buildPlainMessages } from "../ai/plain-guide.js";
 import { validateSegments } from "../ai/validator.js";
-import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive } from "../voice/policy.js";
+import { asksWhoIsAnswering, chooseVoice, isFoodWorry, KIND_VERSE, mayNotWantToLive } from "../voice/policy.js";
 import { isVoiceVerse } from "../voice/verses.js";
 import { KRISHNA_VOICE_LABEL, PLAIN_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../voice/copy.js";
 import { buildKrishnaMessages, REWRITE_ADVICE } from "../voice/prompt.js";
@@ -811,7 +811,7 @@ export async function handleChatRequest(
             ai: deps.ai,
             skipSemantic: isRefOnly || usedPool === "safety",
             prefer: voice === "krishna" ? { accept: isVoiceVerse, limit: 1 } : undefined,
-            chosen: voice === "krishna" ? chosenVerses : undefined,
+            chosen: voice === "krishna" ? chosenVerses : isFoodWorry(cleanMessage, stepAside) ? [KIND_VERSE] : undefined,
             signal: requestAbort.signal,
           });
           if (retrieval.embeddingUsage?.reliable) recordUsage(retrieval.embeddingUsage);
@@ -1037,6 +1037,7 @@ export async function handleChatRequest(
               bundles: retrieval.bundles,
               ai: deps.ai,
               voice,
+              voiceKind,
               message: cleanMessage,
               signal: valAbort.signal,
             });

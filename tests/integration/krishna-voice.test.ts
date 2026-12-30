@@ -210,6 +210,25 @@ describe("Krishna voice, end to end", () => {
     }
   });
 
+  it("answers a worry about food through the plain guide, and never shows the verse on eating too much", async () => {
+    for (const voice of ["krishna", "plain"] as const) {
+      const e = await ask("I can't stop eating at night and feel guilty.", { ai: scripted({}), voice });
+      expect(shown(e).map((b) => b.ref)).toEqual(["6.5"]);
+      expect(of(e, "guidance").every((g) => g.voice === "plain")).toBe(true);
+    }
+  });
+
+  it("gives an answer to unfair treatment only if it starts with something the reader can do", async () => {
+    const good = "Tell your boss once, in private.\n\nWords do most when they are true and kind.\n\nYou could name the day it happened.";
+    const meek = "Bosses do shout.\n\nIt will pass if you stay calm.\n\nYou could count to ten.";
+    const message = "My boss shouts at me in front of everyone.";
+    const first = await ask(message, { ai: scripted({ voice: (n) => (n ? good : meek) }) });
+    expect(of(first, "guidance").map((g) => g.voice)).toEqual(["krishna", "krishna", "krishna"]);
+    const never = await ask(message, { ai: scripted({ voice: () => meek }) });
+    expect(of(never, "guidance").every((g) => g.voice === "plain")).toBe(true);
+    expect(of(never, "guidance").length).toBeGreaterThan(0);
+  });
+
   it("rewrites an empty first line once, and then leaves the line out", async () => {
     const empty = "You have an exam, and you are worried.";
     const [, ...rest] = GOOD.split("\n\n");

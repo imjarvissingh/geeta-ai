@@ -3,7 +3,8 @@
 import type { LangCode } from "../shared/types.js";
 
 /** What the sorter hears in a message: a small everyday matter, something that hurts, an open question about how to live, or a question about the Gita itself. */
-export type VoiceKind = "light" | "sore" | "deep" | "gita";
+/** "speak_up" is set by the code, for trouble that someone else causes. */
+export type VoiceKind = "light" | "sore" | "deep" | "gita" | "speak_up";
 
 type Example = { verse: string; says: string; reply: string };
 export interface VoiceShape {
@@ -91,6 +92,24 @@ const SHAPES = {
       },
     },
   },
+  speak_up: {
+    parts: ["opening", "verse", "close"],
+    form: `Three short paragraphs.\n1. One short sentence with the first thing the reader could do about it themselves: a calm word with the person, a question to them, a note of what happened, or a talk with someone who can act. Never ignoring it, getting used to it, staying calm or blocking it out. Do not picture the scene or name their feeling.\n2. ${VERSE} The thought is a reason to act or to speak. It is never a reason to put up with what someone else does.\n3. Words they could use, or when and to whom, offered and not ordered. Begin with words like 'you could', 'perhaps' or 'if you like' (चाहो तो, chaho to). If speaking to the person may not be safe, someone who can act comes first.`,
+    example: {
+      en: {
+        verse: "2.47", says: "My cousin uses my scooter and never fills the tank.",
+        reply: "This one is worth telling your cousin directly.\n\nYour part is what you do, and how it turns out isn't in your hands. Your cousin may grumble about the petrol. Asking is still yours to do.\n\nYou could say it when the keys change hands: take it, and bring it back with the tank as it was.",
+      },
+      hi: {
+        verse: "2.47", says: "कज़िन मेरा स्कूटर ले जाता है और पेट्रोल कभी नहीं भरवाता।",
+        reply: "यह बात कज़िन से सीधे कहने लायक़ है।\n\nतुम्हारे हाथ में अपना काम है, उसका नतीजा नहीं। पेट्रोल की बात पर कज़िन मुँह बना भी सकता है। फिर भी कहना तुम्हारे हाथ में है।\n\nचाहो तो चाबी देते समय ही बोल दो कि ले जाओ, पर टंकी जैसी थी वैसी करके लौटाना।",
+      },
+      hinglish: {
+        verse: "2.47", says: "Cousin mera scooter le jaata hai aur petrol kabhi nahi bharwata.",
+        reply: "Ye baat cousin se seedhe kehne layak hai.\n\nTumhare haath mein apna kaam hai, uska result nahi. Petrol ki baat par cousin muh bana bhi sakta hai. Phir bhi kehna tumhare haath mein hai.\n\nChaho to chaabi dete waqt hi bol do ki le jao, par tank jaisa tha waisa karke lautana.",
+      },
+    },
+  },
   just_say_it: {
     parts: ["opening", "verse"],
     form: `Two short paragraphs, and then stop.\n1. ${OPENING}\n2. ${VERSE} End on the thought. No question, no step, no advice after it.`,
@@ -156,6 +175,7 @@ const FOR_KIND: Record<VoiceKind, VoiceShape[]> = {
   sore: [SHAPES.sore_step, SHAPES.just_say_it],
   deep: [SHAPES.think_it_through],
   gita: [SHAPES.about_the_gita],
+  speak_up: [SHAPES.speak_up],
 };
 
 /**
