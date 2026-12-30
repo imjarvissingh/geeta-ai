@@ -183,7 +183,7 @@ body:not([data-place="lotus"]) .top { border-bottom: 1px solid var(--line); marg
 .cred a { color: inherit; }
 
 /* The talk */
-.turn { scroll-margin-top: 4.5rem; }
+.turn, #search-results { scroll-margin-top: 4.5rem; }
 .turn + .turn { margin-top: 3.2rem; }
 .you { margin-bottom: 1rem; }
 .you .small { font-size: 1rem; }
@@ -479,7 +479,7 @@ body[data-place="lotus"][data-stage="talk"] .sheet > main { max-width: 38rem; }
   body[data-place="lotus"] > .sheet { display: block; min-height: calc(100svh - 3.4rem - var(--lotus)); margin: 0; padding: .6rem var(--edge) 5rem; }
   body[data-place="lotus"] .sheet > :is(main, .tabs, .note, footer) { width: 100%; max-width: 35rem; margin-inline: auto; }
   /* The question stays on one line, unless the reader asked for larger letters. */
-  :root:not([data-size="l"], [data-size="xl"]):is(:lang(en), :lang(hi-Latn)) > body[data-place="lotus"] .view-ask[data-stage="start"] h1 { font-size: min(2rem, 9vw); }
+  :root:not([data-size="l"], [data-size="xl"]):is(:lang(en), :lang(hi-Latn)) > body[data-place="lotus"] .view-ask[data-stage="start"] h1 { font-size: min(1.95rem, 8.5vw); }
   body[data-place="lotus"] .top { padding-top: max(.35rem, env(safe-area-inset-top)); }
   [data-place="lotus"] .mark { font-size: 1.2rem; }
   [data-place="lotus"] .mark svg { width: 2.2rem; }

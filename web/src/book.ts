@@ -3,6 +3,7 @@ import type { ConceptNode, VerseBundle } from "../../src/shared/types.js";
 import { CHAPTERS, DAILY_REFS, TOPICS } from "./copy.js";
 import { add, button, el, reading, t, tag } from "./dom.js";
 import { keepPlace, keptPlace } from "./keep.js";
+import { calm } from "./motion.js";
 import { renderVerse, sanskritLines, verseWaits } from "./verse.js";
 
 export interface BookActions {
@@ -191,8 +192,12 @@ export function showContents(home: HTMLElement, act: BookActions): void {
   add(form, label, line, note);
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (input.value.trim()) void search(input.value.trim(), results, act);
-    else input.focus();
+    const q = input.value.trim();
+    if (!q) return input.focus();
+    // The keyboard goes, and the page moves to where the verses will be. On a phone they are below the first screen.
+    input.blur();
+    void search(q, results, act);
+    results.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
   });
   add(home, form, results);
 

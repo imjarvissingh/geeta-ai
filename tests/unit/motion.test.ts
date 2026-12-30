@@ -360,3 +360,19 @@ describe("The painting", () => {
     }
   });
 });
+
+describe("Finding a verse", () => {
+  it("moves the page to where the verses will be, since on a phone they are below the first screen", async () => {
+    const page = await openPage(async (url) => new Response(JSON.stringify(url.endsWith("/search") ? { results: [] } : { concepts: [] })));
+    await page.go("read");
+    const form = page.$("search-input").parent!.parent!;
+    const moved = vi.spyOn(page.$("search-results"), "scrollIntoView");
+    form.fire("submit");
+    expect(moved).not.toHaveBeenCalled();
+    page.$("search-input").value = "anger";
+    form.fire("submit");
+    expect(moved).toHaveBeenCalledTimes(1);
+    await settle();
+    expect(page.$("search-results").textContent).not.toBe("");
+  });
+});
