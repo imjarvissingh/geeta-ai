@@ -275,19 +275,19 @@
   "sha256": "e3b0585f9d0d81a9600b5b2e422837dbb9e26cb0a757606bb8fa33cef5fdb05a"
  },
  {
-  "path": "web/looks/voice/assets/index--2oMIBfN.js",
-  "size": 84907,
-  "sha256": "0b81098bf18d7080aa856f4a14e4e5fbc7ff72330c976f5fd7932d2b910240cf"
+  "path": "web/looks/voice/assets/index-BoehzHZS.css",
+  "size": 13207,
+  "sha256": "b71a3f78e34a25ea18568de084e921508ebeedc7163c5aaa50a0f69ab2ca6379"
  },
  {
-  "path": "web/looks/voice/assets/index-mPqiS6RY.css",
-  "size": 13158,
-  "sha256": "a0c19dd0aaaa910ebd8f4d9e57ae844419df3771c280ac195ed812689dffd2c6"
+  "path": "web/looks/voice/assets/index-CDBexNud.js",
+  "size": 85534,
+  "sha256": "11395bc642fc43791d86b12370ed1d4f75d5496019061dcc01cd14767c8f802b"
  },
  {
   "path": "web/looks/voice/index.html",
   "size": 6825,
-  "sha256": "826f4df8ef48dcaae78f3a0e6d22497284193493f5d92f4d1fa2e09221595931"
+  "sha256": "029bf8285402f83593553798773149d56acc38788ebbb55038334473ba67196d"
  },
  {
   "path": "web/looks/voice/replies.js",
