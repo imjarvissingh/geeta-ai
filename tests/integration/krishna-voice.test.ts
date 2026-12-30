@@ -57,7 +57,7 @@ interface Script {
   topic?: object | string | "stall";
   /** The voice's replies, one per attempt. Throwing stands for a model that fails. */
   voice?: (attempt: number) => string;
-  judge?: (segments: { segment_id: string; text: string }[]) => object;
+  judge?: (segments: { segment_id: string; text: string }[], judged: { text: string }) => object | undefined;
   seen?: { model: string; system: string; user: string }[];
 }
 const GOOD = "Waiting on a result is tiring.\n\nI told Arjuna that the work was his and the fruit was not.\n\nWhat is one part of this you can do today?";
@@ -79,8 +79,7 @@ function scripted(script: Script): AIProviderPort {
       }
       if (system.includes("You check short replies") || system.includes("grounding validator")) {
         const sent = (JSON.parse(user) as { segments: { segment_id: string; text: string }[] }).segments;
-        const verdict = system.includes("You check short replies") ? script.judge?.(sent) : undefined;
-        return { response: { results: sent.map((x) => ({ segment_id: x.segment_id, accepted: true, verdict: "ACCEPTED", ...verdict })) }, usage };
+        return { response: { results: sent.map((x) => ({ segment_id: x.segment_id, accepted: true, verdict: "ACCEPTED", ...(system.includes("You check short replies") ? script.judge?.(sent, x) : undefined) })) }, usage };
       }
       // The voice model replies in the chat-completions shape.
       if (system.includes("in the voice of Krishna")) {
@@ -201,12 +200,26 @@ describe("Krishna voice, end to end", () => {
     expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
   });
 
-  it("withholds a reply that breaks the rules or the form", async () => {
+  it("asks for one rewrite of a reply that breaks the rules or the form, and then the plain guide answers", async () => {
     for (const reply of [GOOD.replace("What is one part of this you can do today?", "I command you to leave him. You will succeed.").replace("I told Arjuna that the work was his and the fruit was not.", "You will succeed."), "One paragraph only."]) {
-      const e = await ask(QUESTION, { ai: scripted({ voice: () => reply }) });
-      expect(of(e, "guidance")).toEqual([]);
-      expect(of(e, "done")[0]!.outcome).toBe("cards_only");
+      const seen: Script["seen"] = [];
+      const e = await ask(QUESTION, { ai: scripted({ seen, voice: () => reply }) });
+      expect(seen.filter((s) => s.system.startsWith("You write short replies")).length).toBe(2);
+      expect(of(e, "voice").map((v) => v.voice)).toEqual(["krishna", "plain"]);
+      expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
     }
+  });
+
+  it("rewrites an empty first line once, and then leaves the line out", async () => {
+    const empty = "You have an exam, and you are worried.";
+    const [, ...rest] = GOOD.split("\n\n");
+    const judge: Script["judge"] = (_, judged) => (judged.text === empty ? { accepted: false, verdict: "EMPTY_OPENING" } : undefined);
+    const weak = [empty, ...rest].join("\n\n");
+    const better = await ask(QUESTION, { ai: scripted({ judge, voice: (n) => (n ? GOOD : weak) }) });
+    expect(GOOD.startsWith(of(better, "guidance")[0]!.text as string)).toBe(true);
+    const still = of(await ask(QUESTION, { ai: scripted({ judge, voice: () => weak }) }), "guidance");
+    expect(still.map((g) => [g.voice, g.text])).toEqual(rest.slice(0, still.length).map((text) => ["krishna", text]));
+    expect(still.length).toBeGreaterThan(0);
   });
 
   it("hands over to the plain guide when the checker finds the voice unfit to answer", async () => {

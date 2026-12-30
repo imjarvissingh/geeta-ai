@@ -52,10 +52,10 @@ export const MATTERS: Record<string, Matter> = {
   result_worry: {
     means: "waiting for a result, afraid that work or an exam will come to nothing",
     verses: {
-      "2.47": "today's share is the work itself, and the result is not a task they can do tonight",
-      "2.48": "they can aim for the same quality of work whether it goes well or not",
+      "2.47": "their part was the work, and it is done; the result is not a task they can do tonight",
+      "2.48": "whichever way it goes, the next piece of work will need the same steady person",
       "5.12": "being tied to the result is what takes the peace out of the work",
-      "18.23": "for this hour they can do the work for its own sake and leave the score out",
+      "18.26": "they can stand by the care they put in, whatever the paper or the post says",
     },
   },
   losing: {
@@ -118,13 +118,13 @@ export const MATTERS: Record<string, Matter> = {
     },
   },
   distant_friend: {
-    means: "left out by friends, a friend cancelling or growing distant, no reply to messages",
+    means: "left out by friends, a friend cancelling, moving away or growing distant, no reply to messages",
     verses: {
-      "17.15": "a simple true sentence, such as that they would have liked to come, says more than silence",
+      "17.15": "a simple true sentence, such as that they would have liked to come or that they miss the talks, says more than silence",
       "16.1": "asking the friend straight is kinder to both than guessing",
-      "6.5": "they can be the friend to themselves that others were not today",
+      "12.13": "a friendly word can start from their side, with no score of who wrote last",
       "18.63": "there is time to think over how much to expect from this friend, and it is theirs to decide",
-      "6.32": "knowing how this feels, they may notice who else gets left out",
+      "6.32": "the friend may be missing the same thing, so one can write what one would like to receive",
     },
   },
   alone_in_a_new_place: {
@@ -140,9 +140,10 @@ export const MATTERS: Record<string, Matter> = {
     means: "noisy neighbours, a roommate or sibling who takes things, pushing, rude strangers",
     verses: {
       "17.15": "a request that is true, polite and clear is more use than putting up with it or shouting",
-      "5.23": "they can let the first flash of irritation pass and then deal with it",
+      "16.1": "being straightforward means telling the person themselves, once and plainly",
       "6.32": "the other person may not know how it lands, just as they would want to be told",
       "2.63": "said in anger, the point gets lost, and said calmly it can be heard",
+      "18.30": "they can tell which part of this needs a word and which part is not worth the evening",
     },
   },
   children: {
@@ -192,6 +193,24 @@ export const MATTERS: Record<string, Matter> = {
       "5.12": "waiting for the thanks keeps them tied to someone else's manners",
     },
   },
+  unnoticed_work: {
+    means: "good work at a job or at home that nobody notices, or that someone else gets the credit for",
+    verses: {
+      "17.15": "they can say plainly, to the person who decides, which part was their work, and that is true and not boasting",
+      "16.1": "being straightforward includes being straight about their own work, with a name and a date on it",
+      "18.26": "they can stand by their work with confidence and say that it is theirs",
+      "18.30": "they can tell which piece of work is worth speaking up about, and start with that one",
+    },
+  },
+  pleasing_everyone: {
+    means: "says sorry or yes too easily, can't say no, hides what they think",
+    verses: {
+      "6.5": "being a friend to themselves includes not taking a blame that is not theirs",
+      "17.15": "a no can be true and kind in the same sentence",
+      "18.30": "it helps to tell apart what is theirs to answer for and what is not",
+      "16.1": "being straightforward means saying what they think, in a normal voice",
+    },
+  },
   hurt_someone: {
     means: "shouted at or hurt someone, broke a promise, feels guilty",
     verses: {
@@ -224,9 +243,9 @@ export const MATTERS: Record<string, Matter> = {
     means: "heat, cold, tiredness, a bad day, a long wait",
     verses: {
       "2.14": "this kind of discomfort really does pass, like the weather",
-      "6.7": "the same person is there under the hot day and the cool one",
+      "6.17": "work has its measure and so has rest, and today has had its share of work",
       "5.20": "a bad day does not have to set the mood for the evening",
-      "2.56": "they can be uncomfortable without being knocked off balance",
+      "2.56": "it can be a bad day and nothing more, with nothing to be decided in it",
     },
   },
   good_news: {
@@ -408,7 +427,7 @@ export const PLAIN_MEANING: Record<string, string> = {
   "18.33": "Firmness is keeping the mind and the senses steady, without wavering.",
   "18.37": "Some joy is like poison at first and like nectar at the end. That is the pure kind.",
   "18.38": "Pleasure from the senses is like nectar at first and like poison at the end.",
-  "18.63": "You have heard what I know. Think it over fully, and then do as you choose.",
+  "18.63": "Think it over fully, and then do as you choose. The choice is left to the one who asked.",
 };
 
 const RECENT = 19;

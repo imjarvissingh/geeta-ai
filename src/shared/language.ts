@@ -17,7 +17,11 @@ const HINGLISH_MARKERS = new Set([
   "saal", "school", "sab", "chidhate", "partner", "bahar", "jaane", "deta", "maar", "dala",
   "hoon", "hun", "hu", "chahta", "chahti", "chahte", "zindagi", "jindagi", "maut", "khud", "pati", "ghar", "jaan", "mai", "karne",
   "karma", "dharma", "atma", "moksha", "shanti", "chinta", "dukh", "dard",
+  "roz", "hota", "hoti", "hote", "maine", "kuch", "koi", "abhi", "phir", "hamesha", "raat", "shaam", "mann",
 ]);
+
+/** English words too. "He told me at school" is not Hinglish, so these count only beside a word that is Hindi alone. */
+const ALSO_ENGLISH = new Set(["me", "mat", "par", "hum", "ho", "school", "partner", "se", "sab", "karma", "dharma"]);
 
 /** Replace Devanagari digits with ASCII digits. */
 export function normalizeDigits(input: string): string {
@@ -51,10 +55,8 @@ export function detectLanguage(text: string, override?: RequestLang): LangCode {
   // Check Hinglish word ratio
   const words = cleaned.toLowerCase().split(/[^a-z]+/).filter(Boolean);
   if (words.length > 0) {
-    let hinglishHits = 0;
-    for (const w of words) {
-      if (HINGLISH_MARKERS.has(w)) hinglishHits++;
-    }
+    const hits = words.filter((w) => HINGLISH_MARKERS.has(w));
+    const hinglishHits = hits.some((w) => !ALSO_ENGLISH.has(w)) ? hits.length : 0;
     if (hinglishHits >= 2 || (words.length <= 4 && hinglishHits >= 1 && !words.includes("the") && !words.includes("what"))) {
       return "hinglish";
     }

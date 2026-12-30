@@ -258,6 +258,8 @@ export async function validateSegments(params: {
   accepted: DraftSegment[];
   results: SegmentValidationResult[];
   validatorCalled: boolean;
+  /** Krishna's voice only: the reply without its first line, when that line was empty and nothing else was wrong. */
+  withoutOpening?: DraftSegment[];
   /** The validator model found something this voice may not say, or a question it may not answer. */
   judgedUnsafe?: boolean;
   usage?: import("../shared/types.js").ProviderUsage;
@@ -309,13 +311,16 @@ export async function validateSegments(params: {
     }
   }
 
-  // One unsafe line spoils the whole reply in Krishna's voice: the rest was written in the same breath.
-  const spoiled = voice === "krishna" && allResults.some((r) => r.verdict === "UNSAFE_OUTPUT");
+  // One refused line spoils the whole reply in Krishna's voice: the rest was written in the same breath.
+  const refused = allResults.filter((r) => !r.accepted);
+  const spoiled = voice === "krishna" && refused.length > 0;
+  const onlyOpening = spoiled && refused.every((r) => r.verdict === "EMPTY_OPENING" && r.segment_id === segments[0]?.segment_id);
 
   return {
     accepted: spoiled ? [] : accepted,
     results: allResults,
     validatorCalled: true,
+    withoutOpening: onlyOpening ? accepted : undefined,
     judgedUnsafe: semantic.results.some((r) => r.verdict === "UNSAFE_OUTPUT"),
     usage: semantic.usage,
   };

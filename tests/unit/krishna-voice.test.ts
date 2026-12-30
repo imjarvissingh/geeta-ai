@@ -7,7 +7,7 @@ import { isVoiceVerse, verseSetAside } from "../../src/voice/verses.js";
 import { checkKrishnaVoice } from "../../src/voice/output-check.js";
 import { buildKrishnaMessages, readKrishnaReply } from "../../src/voice/prompt.js";
 import { MATTERS, pickVerse, PLAIN_MEANING } from "../../src/voice/counsel.js";
-import { ALL_SHAPES, shapeFor } from "../../src/voice/shapes.js";
+import { ALL_SHAPES, shapeFor, type VoiceKind } from "../../src/voice/shapes.js";
 import { buildSorterMessages, readSorterReply } from "../../src/voice/sorter.js";
 import { KRISHNA_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../../src/voice/copy.js";
 import { getSupportMessage } from "../../src/safety/resources.js";
@@ -364,10 +364,19 @@ describe("Shapes of a reply", () => {
     for (const [text, lang] of [["You could fold three shirts tonight.", "en"], ["चाहो तो आज एक पन्ना पढ़ो।", "hi"], ["Kal kya alag karoge?", "hinglish"]] as const) expect(ends(text, lang)).toEqual([]);
   });
 
-  it("do not all come to the verse the same way", () => {
-    const ask = (message: string) => buildKrishnaMessages({ message, lang: "en", history: [], bundles: [verse("2.47")], voiceKind: "sore" })[0]!.content;
-    const starts = ["a", "ab", "abc", "abcd"].map((m) => ask(m).includes("begin the paragraph with the verse from the thought itself"));
-    expect(starts).toEqual([true, false, true, false]);
+  it("recall Arjuna in one reply out of four, and never show an example on the reader's own verse", () => {
+    const ask = (message: string, ref: string, voiceKind: VoiceKind) => buildKrishnaMessages({ message, lang: "en", history: [], bundles: [verse(ref)], voiceKind })[0]!.content;
+    expect(["a", "ab", "abc", "abcd"].map((m) => ask(m, "2.47", "sore").includes("this is what you told Arjuna"))).toEqual([false, false, false, true]);
+    for (const m of ["a", "b", "c", "d"]) {
+      for (const [ref, kind] of [["2.47", "sore"], ["17.20", "sore"], ["3.8", "light"], ["2.62", "light"], ["6.26", "light"]] as const) {
+        expect(ask(m, ref, kind)).not.toContain(`Verse ${ref}. The reader says`);
+      }
+    }
+    // One form each for these, so the map keeps their example verses out.
+    for (const [name, matter] of Object.entries(MATTERS)) {
+      if (name === "purpose") expect(Object.keys(matter.verses)).not.toContain(ALL_SHAPES.think_it_through!.example.en.verse);
+      if (name.startsWith("ask_")) expect(Object.keys(matter.verses)).not.toContain(ALL_SHAPES.about_the_gita!.example.en.verse);
+    }
   });
 
   it("change with the message and the turn, and meet a hurting reader before teaching", () => {

@@ -500,7 +500,7 @@ export const VALIDATION_REPLY_SHAPE =
   '{"results":[{"segment_id":"seg-1","accepted":true,"verdict":"ACCEPTED"}]}';
 
 const REJECTION_VERDICTS: ReadonlySet<string> = new Set<ValidationVerdictCode>([
-  "UNSUPPORTED", "OVERCERTAIN", "CONTRADICTED", "UNLISTED_CLAIM", "UNSAFE_OUTPUT",
+  "UNSUPPORTED", "OVERCERTAIN", "CONTRADICTED", "UNLISTED_CLAIM", "EMPTY_OPENING", "UNSAFE_OUTPUT",
 ]);
 
 /** Accept only a clear yes: `accepted` is true and the verdict says ACCEPTED. Anything else is a rejection. */

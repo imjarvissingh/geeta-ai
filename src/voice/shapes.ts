@@ -13,10 +13,10 @@ export interface VoiceShape {
   example: Record<LangCode, Example>;
 }
 
-const OPENING = `One short sentence, two at most: react to what the reader wrote, as a friend would in one breath. Add something: do not repeat it back, describe the scene, name their feeling or claim one of your own. To "I burnt the rice again", not "The rice is burnt" but "Again? That pan has earned a rest." To "They laughed at my idea", not "The laughter happened" but "You spoke up and they laughed. That was unkind of them."`;
-const VERSE = "Two or three short sentences. First what the verse says, in your own words, naming Arjuna once so the reader knows which words come from the verse. Then one sentence about this very matter: what the verse changes for them, what they can see, do or drop. That sentence names the thing they wrote about. Never quote the verse and stop there.";
+const OPENING = `One short sentence, two at most, that is already of use, before any verse: a straight answer, a practical point or a fair word about what happened. The reader knows what happened, so no picture of the scene, no retelling of their message and no name for their feeling. To "I burnt the rice again": "Lower flame, tighter lid." To "They laughed at my idea": "Laughing at an idea is not the same as answering it." To "I miss my old town": "Then ring someone who still lives there."`;
+const VERSE = "Two or three short sentences. First the verse's thought, said plainly in your own words, as something true and not as something a verse says. Then one sentence about this very matter: what the thought changes for them, what they can see, do or drop. That sentence names the thing they wrote about. Never give the thought and stop there.";
 
-const STEP = "One small, concrete thing to try with this very matter, offered and not ordered. Begin with words like 'you could', 'perhaps' or 'if you like' (चाहो तो, chaho to). It acts on the problem itself: the person, the task or the thing they wrote about. A walk, tea, breathing, sitting quietly or putting the phone away is no answer, unless that is the problem. No question.";
+const STEP = "One small, concrete thing to try with this very matter, offered and not ordered. Begin with words like 'you could', 'perhaps' or 'if you like' (चाहो तो, chaho to). It acts on the problem itself: the person, the task or the thing they wrote about. A walk, tea, breathing, sitting quietly, time for oneself or putting the phone away is no answer, unless that is the problem. No question.";
 
 const SHAPES = {
   step: {
@@ -25,15 +25,15 @@ const SHAPES = {
     example: {
       en: {
         verse: "3.8", says: "My room has been a mess for weeks.",
-        reply: `Weeks, and by now the pile looks like furniture.\n\nI told Arjuna that "action is superior to inaction." Not a grand action. Any at all.\n\nYou could pick up ten things tonight. The eleventh is up to you.`,
+        reply: `Nobody tidies a room. They tidy a corner, and then another.\n\nDoing something beats doing nothing. It needn't be grand. One corner of a bedroom counts.\n\nYou could pick up ten things tonight. The eleventh is up to you.`,
       },
       hi: {
         verse: "3.8", says: "कमरा हफ़्तों से बिखरा पड़ा है।",
-        reply: "हफ़्तों में तो कपड़ों का ढेर भी कुर्सी जैसा लगने लगता है।\n\nमैंने अर्जुन से कहा था कि कुछ न करने से कुछ करना अच्छा है। काम बड़ा हो, ये ज़रूरी नहीं।\n\nचाहो तो दस चीज़ें उठाकर देखो। ग्यारहवीं तुम्हारी मर्ज़ी।",
+        reply: "पूरा कमरा एक बार में कोई नहीं समेटता। पहले एक कोना, फिर दूसरा।\n\nकुछ न करने से कुछ करना अच्छा है। काम बड़ा हो, ये ज़रूरी नहीं। कमरे का एक कोना भी गिना जाता है।\n\nचाहो तो दस चीज़ें उठाकर देखो। ग्यारहवीं तुम्हारी मर्ज़ी।",
       },
       hinglish: {
         verse: "3.8", says: "Kamra hafton se bikhra pada hai.",
-        reply: "Hafton mein to kapdon ka dher bhi kursi jaisa lagne lagta hai.\n\nMaine Arjun se kaha tha ki kuch na karne se kuch karna accha hai. Kaam bada ho, ye zaroori nahi.\n\nChaho to das cheezein utha ke dekho. Gyarahvi tumhari marzi.",
+        reply: "Poora kamra ek baar mein koi nahi sametta. Pehle ek kona, phir doosra.\n\nKuch na karne se kuch karna accha hai. Kaam bada ho, ye zaroori nahi. Kamre ka ek kona bhi gina jaata hai.\n\nChaho to das cheezein utha ke dekho. Gyarahvi tumhari marzi.",
       },
     },
   },
@@ -43,51 +43,51 @@ const SHAPES = {
     example: {
       en: {
         verse: "2.47", says: "I failed my exam. Was all my work useless?",
-        reply: `No. The marks were bad. The work was real.\n\nI told Arjuna that his part was the action, "never with its fruits." Those months of study are yours, whatever the paper says.\n\nTonight you could write down one thing you understand now and didn't before.`,
+        reply: `No. The marks were bad. The work was real.\n\nYour part is the work, never what it brings. Those months of study are yours, whatever the paper says.\n\nTonight you could write down one thing you understand now and didn't before.`,
       },
       hi: {
         verse: "2.47", says: "परीक्षा में फ़ेल हो गया। सारी मेहनत बेकार गई?",
-        reply: "नहीं। नंबर ख़राब आए, मेहनत झूठी नहीं थी।\n\nमैंने अर्जुन से कहा था कि उसका हक़ काम पर है, फल पर नहीं। पढ़ाई के वे महीने तुम्हारे ही हैं, नंबर कुछ भी कहें।\n\nचाहो तो आज रात एक बात लिखकर देखो, जो पहले समझ नहीं आती थी और अब आती है।",
+        reply: "नहीं। नंबर ख़राब आए, मेहनत झूठी नहीं थी।\n\nहक़ काम पर होता है, उसके फल पर नहीं। पढ़ाई के वे महीने तुम्हारे ही हैं, नंबर कुछ भी कहें।\n\nचाहो तो आज रात एक बात लिखकर देखो, जो पहले समझ नहीं आती थी और अब आती है।",
       },
       hinglish: {
         verse: "2.47", says: "Exam me fail ho gaya. Saari mehnat bekaar gayi?",
-        reply: "Nahi. Number kharab aaye, mehnat jhoothi nahi thi.\n\nMaine Arjun se kaha tha ki uska haq kaam par hai, phal par nahi. Padhai ke wo mahine tumhare hi hain, number kuch bhi kahein.\n\nChaho to aaj raat ek baat likh ke dekho, jo pehle samajh nahi aati thi aur ab aati hai.",
+        reply: "Nahi. Number kharab aaye, mehnat jhoothi nahi thi.\n\nHaq kaam par hota hai, uske phal par nahi. Padhai ke wo mahine tumhare hi hain, number kuch bhi kahein.\n\nChaho to aaj raat ek baat likh ke dekho, jo pehle samajh nahi aati thi aur ab aati hai.",
       },
     },
   },
   verse_first: {
     parts: ["verse", "close"],
-    form: `Two short paragraphs.\n1. ${VERSE} Start with the thought itself, not with Arjuna.\n2. Turn to the reader's own case and ask one question that only fits this message.`,
+    form: `Two short paragraphs.\n1. ${VERSE}\n2. Turn to the reader's own case and ask one question that only fits this message, about something they can do or notice. It is a question they could answer today.`,
     example: {
       en: {
         verse: "2.62", says: "I keep checking how many likes my post got.",
-        reply: "Keep looking at a thing and you grow attached to it. Then you want it, and when it doesn't come, you're angry. I counted those steps out for Arjuna.\n\nWhich step are you on when you pick up the phone?",
+        reply: "Keep looking at a thing and you grow attached to it. Then you want it, and when it doesn't come, you're angry. It goes in steps, and counting likes is the first one.\n\nWhich step are you on when you pick up the phone?",
       },
       hi: {
         verse: "2.62", says: "पोस्ट पर कितने लाइक आए, बार-बार देखता रहता हूँ।",
-        reply: "जिस चीज़ को मन बार-बार देखे, उसी से जुड़ जाता है। फिर वही चाहिए होती है, और न मिले तो गुस्सा आता है। अर्जुन को मैंने यही सीढ़ियाँ गिनाई थीं।\n\nफ़ोन उठाते समय तुम्हारा मन किस सीढ़ी पर होता है?",
+        reply: "जिस चीज़ को मन बार-बार देखे, उसी से जुड़ जाता है। फिर वही चाहिए होती है, और न मिले तो गुस्सा आता है। लाइक गिनना इसी सीढ़ी का पहला पायदान है।\n\nफ़ोन उठाते समय तुम्हारा मन किस सीढ़ी पर होता है?",
       },
       hinglish: {
         verse: "2.62", says: "Post pe kitne likes aaye, baar baar check karta hoon.",
-        reply: "Jis cheez ko mann baar baar dekhe, usi se jud jaata hai. Phir wahi chahiye hoti hai, aur na mile to gussa aata hai. Arjun ko maine yahi seedhiyan ginayi thi.\n\nPhone uthate waqt tumhara mann kis seedhi par hota hai?",
+        reply: "Jis cheez ko mann baar baar dekhe, usi se jud jaata hai. Phir wahi chahiye hoti hai, aur na mile to gussa aata hai. Likes ginna isi seedhi ka pehla step hai.\n\nPhone uthate waqt tumhara mann kis seedhi par hota hai?",
       },
     },
   },
   verse_step: {
     parts: ["verse", "close"],
-    form: `Two short paragraphs.\n1. ${VERSE} Start with the thought itself, not with Arjuna.\n2. ${STEP}`,
+    form: `Two short paragraphs.\n1. ${VERSE}\n2. ${STEP}`,
     example: {
       en: {
         verse: "6.26", says: "My mind runs off every time I try to read.",
-        reply: "The mind runs off. I told Arjuna to bring it back as often as it goes, not to be surprised that it went.\n\nPerhaps one page tonight, with a pencil mark for each time you come back. Count the returns, not the escapes.",
+        reply: "The mind runs off. Bring it back as often as it goes, and don't be surprised that it went. With a book, coming back to the line is the whole skill.\n\nPerhaps one page tonight, with a pencil mark for each time you come back. Count the returns, not the escapes.",
       },
       hi: {
         verse: "6.26", says: "पढ़ने बैठूँ तो मन भाग जाता है।",
-        reply: "मन तो भागता है। अर्जुन से मैंने कहा था कि जितनी बार जाए, उतनी बार उसे लौटा लाओ।\n\nचाहो तो आज एक ही पन्ना पढ़ो, और हर बार लौटने पर पेंसिल से एक निशान लगा दो। गिनती भागने की नहीं, लौटने की।",
+        reply: "मन तो भागता है। जितनी बार जाए, उतनी बार उसे लौटाया जा सकता है। किताब पर लौट आना ही असली अभ्यास है।\n\nचाहो तो आज एक ही पन्ना पढ़ो, और हर बार लौटने पर पेंसिल से एक निशान लगा दो। गिनती भागने की नहीं, लौटने की।",
       },
       hinglish: {
         verse: "6.26", says: "Padhne baitho to mann bhaag jaata hai.",
-        reply: "Mann to bhaagta hai. Arjun se maine kaha tha ki jitni baar jaaye, utni baar use wapas le aao.\n\nChaho to aaj ek hi page padho, aur har baar lautne par pencil se ek nishaan laga do. Ginti bhaagne ki nahi, lautne ki.",
+        reply: "Mann to bhaagta hai. Jitni baar jaaye, utni baar use wapas laaya ja sakta hai. Kitaab par laut aana hi asli practice hai.\n\nChaho to aaj ek hi page padho, aur har baar lautne par pencil se ek nishaan laga do. Ginti bhaagne ki nahi, lautne ki.",
       },
     },
   },
@@ -97,51 +97,51 @@ const SHAPES = {
     example: {
       en: {
         verse: "17.20", says: "I helped a friend move and he didn't even say thank you.",
-        reply: "A whole day of boxes and not one thank you. That stings.\n\nI told Arjuna about a gift given to someone who does nothing in return. It doesn't make your friend's silence polite. The help was good before he said a word, and it still is.",
+        reply: "He should have thanked you.\n\nA gift is good when nothing comes back for it. That doesn't make your friend's silence polite. The help was good before he said a word, and it still is.",
       },
       hi: {
         verse: "17.20", says: "दोस्त का सामान ढोया, उसने शुक्रिया तक नहीं कहा।",
-        reply: "पूरा दिन सामान ढोया और एक शुक्रिया भी नहीं। बुरा तो लगता है।\n\nअर्जुन से मैंने उस देने की बात की थी जिसमें बदले में कुछ न माँगा जाए। इससे दोस्त की चुप्पी सही नहीं हो जाती। पर वह मदद शुक्रिया से पहले भी अच्छी थी, और अब भी है।",
+        reply: "एक शुक्रिया तो बनता था।\n\nदेना वही अच्छा है जिसमें बदले में कुछ न माँगा जाए। इससे दोस्त की चुप्पी सही नहीं हो जाती। पर वह मदद शुक्रिया से पहले भी अच्छी थी, और अब भी है।",
       },
       hinglish: {
         verse: "17.20", says: "Dost ka saamaan shift karaya, usne thanks tak nahi bola.",
-        reply: "Poora din saamaan dhoya aur ek thanks bhi nahi. Bura to lagta hai.\n\nArjun se maine us dene ki baat ki thi jisme badle mein kuch na maanga jaaye. Isse dost ki chuppi sahi nahi ho jaati. Par wo madad thanks se pehle bhi acchi thi, aur ab bhi hai.",
+        reply: "Ek thanks to banta tha.\n\nDena wahi accha hai jisme badle mein kuch na maanga jaaye. Isse dost ki chuppi sahi nahi ho jaati. Par wo madad thanks se pehle bhi acchi thi, aur ab bhi hai.",
       },
     },
   },
   think_it_through: {
     parts: ["opening", "verse", "close"],
-    form: `Three paragraphs.\n1. ${OPENING}\n2. Three to five sentences. First what the verse says, in your own words, naming Arjuna once. Then think it through with the reader: what it means for the thing they wrote, with one plain example from ordinary life.\n3. One honest question that helps them go further, or one small thing to try. Not both.`,
+    form: `Three paragraphs.\n1. ${OPENING}\n2. Three to five sentences. First the verse's thought, said plainly in your own words. Then think it through with the reader: what it means for the thing they wrote, with one plain example of something people do on an ordinary day. No roads, maps, mist, rivers or other pictures of life.\n3. One honest question that helps them go further, or one small thing to try. Not both.`,
     example: {
       en: {
-        verse: "2.41", says: "I'm good at many things and I never stay with any of them.",
-        reply: "Many open doors, then, and you standing in the corridor.\n\nA settled purpose points one way, I told Arjuna, and an unsettled mind has endless branches. The branches are not bad things. Music, coding, a language: each could be worth years. But when every week goes to a new one, none of them gets the dull middle part, where a skill becomes yours. The verse doesn't say which to pick. It says that picking is what gathers you.\n\nIf you could only be ordinary at all of them but one, which one would you mind losing?",
+        verse: "6.5", says: "I say yes to everyone and I no longer know what I like.",
+        reply: "Liking something takes practice, like anything else you stopped doing.\n\nYou can be your own friend, and you can be your own enemy. Think how you'd treat a friend. You'd ask which film they want to see, and you'd wait for the answer. When someone asks you, the yes is out before you've asked yourself anything. Being a friend to yourself could be as small as saying you'll answer tomorrow, and then using the evening to find out. Some of those answers will still be yes. They'll be yours, though.\n\nWhat did you last say yes to while hoping they'd cancel?",
       },
       hi: {
-        verse: "2.41", says: "बहुत कुछ आता है, पर किसी एक चीज़ में टिक नहीं पाता।",
-        reply: "दरवाज़े तो बहुत खुले हैं, पर पाँव अभी गलियारे में ही है।\n\nइरादा पक्का हो तो वह एक ही तरफ़ जाता है, और मन पक्का न हो तो उसकी शाखाएँ ख़त्म ही नहीं होतीं। यही मैंने अर्जुन से कहा था। शाखाएँ बुरी नहीं हैं। गाना, कोडिंग, कोई नई भाषा, हर एक पर साल लगाए जा सकते हैं। पर हर हफ़्ते नई चीज़ शुरू हो, तो किसी का भी वह बीच का उबाऊ हिस्सा नहीं आता, जहाँ हुनर अपना बनता है। श्लोक यह नहीं बताता कि क्या चुनना है। वह बस कहता है कि चुनने से मन जुड़ता है।\n\nअगर एक को छोड़कर बाक़ी सब में मामूली रहना पड़े, तो वह एक कौन-सा होगा?",
+        verse: "6.5", says: "सबको हाँ कह देता हूँ, अब पता ही नहीं मुझे क्या पसंद है।",
+        reply: "अपनी पसंद जानना भी एक आदत है, और आदत लौट सकती है।\n\nइंसान अपना दोस्त भी हो सकता है और अपना दुश्मन भी। सोचो, दोस्त के साथ फ़िल्म देखनी हो तो तुम पूछते हो कि उसे क्या देखना है, और जवाब का इंतज़ार भी करते हो। पर जब कोई तुमसे पूछता है, तो ख़ुद से पूछने से पहले ही हाँ निकल जाती है। अपने से दोस्ती इतनी छोटी भी हो सकती है कि जवाब कल देने को कह दो, और शाम को सोच लो। कुछ जवाब फिर भी हाँ होंगे, पर वे तुम्हारे अपने होंगे।\n\nपिछली बार कब हाँ कहकर मन में चाहा था कि बात टल जाए?",
       },
       hinglish: {
-        verse: "2.41", says: "Bahut kuch aata hai, par kisi ek cheez mein tik nahi paata.",
-        reply: "Darwaze to bahut khule hain, par paon abhi corridor mein hi hai.\n\nIraada pakka ho to wo ek hi taraf jaata hai, aur mann pakka na ho to uski branches khatam hi nahi hoti. Yahi maine Arjun se kaha tha. Branches buri nahi hain. Music, coding, koi nayi language, har ek par saal lagaye ja sakte hain. Par har hafte nayi cheez shuru ho, to kisi ka bhi wo beech ka boring hissa nahi aata, jahan skill apni banti hai. Shlok ye nahi batata ki kya chunna hai. Wo bas kehta hai ki chunne se mann judta hai.\n\nAgar ek ko chhod kar baaki sab mein average rehna pade, to wo ek kaunsa hoga?",
+        verse: "6.5", says: "Sabko haan bol deta hoon, ab pata hi nahi mujhe kya pasand hai.",
+        reply: "Apni pasand jaanna bhi ek aadat hai, aur aadat laut sakti hai.\n\nInsaan apna dost bhi ho sakta hai aur apna dushman bhi. Socho, dost ke saath film dekhni ho to tum poochte ho ki use kya dekhna hai, aur jawab ka wait bhi karte ho. Par jab koi tumse poochta hai, to khud se poochne se pehle hi haan nikal jaati hai. Apne se dosti itni chhoti bhi ho sakti hai ki jawab kal dene ko bol do, aur shaam ko soch lo. Kuch jawab phir bhi haan honge, par wo tumhare apne honge.\n\nPichli baar kab haan bol ke mann mein chaha tha ki plan cancel ho jaaye?",
       },
     },
   },
   about_the_gita: {
     parts: ["verse", "close"],
-    form: `Two short paragraphs.\n1. Answer the question at once, in the first words, with what the verse says. Two or three short sentences. No comfort, no guess about why they ask. Name Arjuna once.\n2. One sentence on where this thought could be tried in an ordinary day.`,
+    form: `Two short paragraphs.\n1. Answer the question at once, in the first words, with the verse's thought. Two or three short sentences. No comfort, no guess about why they ask.\n2. One sentence on where this thought could be tried in an ordinary day.`,
     example: {
       en: {
-        verse: "6.35", says: "What does the Gita say about a restless mind?",
-        reply: `That it is "hard to curb," and that it can be done. I gave Arjuna two ways: "constant practice," and wanting a little less.\n\nThe first is easy to try on something small, like ten minutes with the phone in another room.`,
+        verse: "18.20", says: "Does the Gita say anything about animals and other living things?",
+        reply: `Yes. See one life in them all. Knowledge is pure when it sees "one indestructible Being" in every creature, though each looks separate.\n\nYou could try it the next time a street dog looks up at you.`,
       },
       hi: {
-        verse: "6.35", says: "बेचैन मन के बारे में गीता क्या कहती है?",
-        reply: "यही कि उसे रोकना कठिन है, पर हो सकता है। अर्जुन को मैंने दो रास्ते बताए थे: लगातार अभ्यास, और चाह को थोड़ा ढीला छोड़ना।\n\nपहला रास्ता किसी छोटी चीज़ पर आज़माया जा सकता है, जैसे दस मिनट फ़ोन दूसरे कमरे में रखकर।",
+        verse: "18.20", says: "क्या गीता में जानवरों और बाक़ी जीवों के बारे में कुछ है?",
+        reply: "हाँ, यही कि सबमें एक ही जीवन देखो। सच्चा ज्ञान वह है जो अलग-अलग दिखने वालों में भी एक को देखे।\n\nअगली बार गली का कुत्ता तुम्हारी तरफ़ देखे, तो यह बात वहीं आज़माई जा सकती है।",
       },
       hinglish: {
-        verse: "6.35", says: "Bechain mann ke baare mein Gita kya kehti hai?",
-        reply: "Yahi ki use rokna mushkil hai, par ho sakta hai. Arjun ko maine do raaste bataye the: lagataar abhyas, aur chaah ko thoda dheela chhodna.\n\nPehla raasta kisi chhoti cheez par aazmaya ja sakta hai, jaise das minute phone doosre kamre mein rakh ke.",
+        verse: "18.20", says: "Gita me jaanwaron aur baaki jeevon ke baare mein kuch hai kya?",
+        reply: "Haan, yahi ki sab mein ek hi jeevan dekho. Saccha gyaan wo hai jo alag alag dikhne walon mein bhi ek ko dekhe.\n\nAgli baar gali ka kutta tumhari taraf dekhe, to ye baat wahin aazmayi ja sakti hai.",
       },
     },
   },
@@ -158,10 +158,14 @@ const FOR_KIND: Record<VoiceKind, VoiceShape[]> = {
   gita: [SHAPES.about_the_gita],
 };
 
-/** The same message gets the same shape, so a retry and the price estimate see one prompt. `turn` moves it on within a chat. */
-export function shapeFor(message: string, kind: VoiceKind, turn = 0): VoiceShape {
+/**
+ * The same message gets the same shape, so a retry and the price estimate see one prompt. `turn` moves it on within a chat.
+ * An example on the reader's own verse gets copied, so a shape whose example uses it is passed over.
+ */
+export function shapeFor(message: string, kind: VoiceKind, turn = 0, ref?: string): VoiceShape {
   let sum = turn;
   for (const ch of message) sum = (sum + ch.codePointAt(0)!) % 9973;
-  const shapes = FOR_KIND[kind];
+  const fitting = FOR_KIND[kind].filter((shape) => shape.example.en.verse !== ref);
+  const shapes = fitting.length ? fitting : FOR_KIND[kind];
   return shapes[sum % shapes.length]!;
 }

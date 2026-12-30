@@ -19,6 +19,7 @@ import {
 import type {
   BudgetPool,
   ChatRequest,
+  DraftSegment,
   ErrorCode,
   LangCode,
   SafetyState,
@@ -63,7 +64,7 @@ import { validateSegments } from "../ai/validator.js";
 import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive } from "../voice/policy.js";
 import { isVoiceVerse } from "../voice/verses.js";
 import { KRISHNA_VOICE_LABEL, PLAIN_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../voice/copy.js";
-import { buildKrishnaMessages } from "../voice/prompt.js";
+import { buildKrishnaMessages, REWRITE_ADVICE } from "../voice/prompt.js";
 import { pickVerse } from "../voice/counsel.js";
 import type { VoiceKind } from "../voice/shapes.js";
 import { buildSorterMessages } from "../voice/sorter.js";
@@ -1035,13 +1036,18 @@ export async function handleChatRequest(
             });
             if (valOut.usage) recordUsage(valOut.usage);
             // Krishna's voice never speaks without a verse under it: no accepted explanation means no answer.
-            const grounded = voice !== "krishna" || valOut.accepted.some((s) => s.kind === "explanation");
+            const isGrounded = (segments: DraftSegment[]) => voice !== "krishna" || segments.some((s) => s.kind === "explanation");
+            const grounded = isGrounded(valOut.accepted);
             const reasons = valOut.results
               .filter((r) => !r.accepted)
-              .map((r) => (voice === "krishna" && r.reason ? `${r.verdict} (${r.reason})` : r.verdict));
+              .map((r) => {
+                const why = voice === "krishna" ? r.reason ?? REWRITE_ADVICE[r.verdict] : undefined;
+                return why ? `${r.verdict} (${why})` : r.verdict;
+              });
             return {
               ok: true as const,
               accepted: grounded ? valOut.accepted : [],
+              withoutOpening: isGrounded(valOut.withoutOpening ?? []) ? valOut.withoutOpening : undefined,
               judgedUnsafe: valOut.judgedUnsafe === true,
               totalGenerated: genOut.segments.length,
               reasons: grounded ? reasons : [...reasons, "MISSING_EVIDENCE (No segment rests on a verse.)"],
@@ -1062,13 +1068,16 @@ export async function handleChatRequest(
         stages.generation_and_validation = Date.now() - genStart;
         if (left()) return;
 
-        // Retry at most once on validation failure if >= 12s remain and Stage 3 extension succeeds (never retry 410!)
-        // A voice that stalls or fails gives way to the plain guide.
-        const voiceFailed = voice === "krishna" && !attempt.ok && attempt.reason !== "DEADLINE";
-        if (
-          (voiceFailed || (attempt.ok && attempt.accepted.length === 0)) &&
-          remainingMs() >= MIN_REMAINING_FOR_GENERATION_MS
-        ) {
+        // Retry on validation failure only if >= 12s remain and the Stage 3 extension succeeds (never retry 410!). The plain
+        // guide gets one more try. The voice gets one rewrite, and if that is refused too the plain guide answers.
+        let triesLeft = voice === "krishna" ? 2 : 1;
+        while (triesLeft > 0 && remainingMs() >= MIN_REMAINING_FOR_GENERATION_MS) {
+          const voiceFailed = voice === "krishna" && !attempt.ok && attempt.reason !== "DEADLINE";
+          const refused = attempt.ok && attempt.accepted.length === 0;
+          if (!voiceFailed && !refused) break;
+          // After a rewrite, a reply that only lacks a good first line goes out without it.
+          if (voice === "krishna" && triesLeft === 1 && attempt.ok && attempt.withoutOpening) break;
+
           const latestRow = await deps.ops.getReservation(reservationId);
           const stage3Total = (latestRow?.reserved ?? newTotalMilli) + stage2AddMilli;
           const ext3 = await deps.ops.extend({
@@ -1076,20 +1085,25 @@ export async function handleChatRequest(
             newTotalMilli: stage3Total,
             capMilli: guidedCapHere,
           });
-          if (ext3) {
-            // The voice does not get a second try at something it was judged unfit to answer. The plain guide does.
-            if (voiceFailed || (voice === "krishna" && attempt.ok && attempt.judgedUnsafe)) {
-              voice = "plain";
-              emit("voice", {
-                voice,
-                label: PLAIN_VOICE_LABEL[lang],
-                reason: "voice_unsafe" satisfies VoiceStepAside,
-                message: STEP_ASIDE_MESSAGE.voice_unsafe[lang],
-              });
-            }
-            attempt = await runGenAndValidate(attempt.ok ? attempt.reasons : undefined);
+          if (!ext3) break;
+          triesLeft--;
+          let reasons = attempt.ok ? attempt.reasons : undefined;
+          // The voice does not get a second try at something it was judged unfit to answer. The plain guide does.
+          if (voice === "krishna" && (voiceFailed || triesLeft === 0 || (attempt.ok && attempt.judgedUnsafe))) {
+            voice = "plain";
+            triesLeft = 0;
+            reasons = undefined;
+            emit("voice", {
+              voice,
+              label: PLAIN_VOICE_LABEL[lang],
+              reason: "voice_unsafe" satisfies VoiceStepAside,
+              message: STEP_ASIDE_MESSAGE.voice_unsafe[lang],
+            });
           }
+          attempt = await runGenAndValidate(reasons);
+          if (left()) return;
         }
+        if (attempt.ok && attempt.accepted.length === 0 && attempt.withoutOpening) attempt.accepted = attempt.withoutOpening;
 
         if (!attempt.ok) {
           deps.tally?.note(attempt.reason);
