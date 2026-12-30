@@ -79,9 +79,9 @@ function failed(home: HTMLElement, again: () => void): void {
 }
 
 /** Today's verse before anyone asks for it, so that its screen opens with the words already there. Not for someone who saves data. */
-export function fetchToday(): void {
+export async function fetchToday(): Promise<void> {
   if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-  verseByRef(dailyRef(new Date(), further)).catch(() => undefined);
+  await verseByRef(dailyRef(new Date(), further)).catch(() => undefined);
 }
 
 let further = 0;

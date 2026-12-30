@@ -1,6 +1,6 @@
 // Geeta AI — "My Gita": what the reader keeps, how the page looks, and the facts about it.
 import type { LangCode } from "../../src/shared/types.js";
-import { credit, fetchAhead, LIGHT, ORDER, smallPicture, type PaintingName } from "./art.js";
+import { credit, fetchAhead, ORDER, smallPicture, type PaintingName } from "./art.js";
 import { carryOn, savedList, type BookActions } from "./book.js";
 import { THEMES, type CopyKey } from "./copy.js";
 import { add, button, el, reading, t } from "./dom.js";
@@ -88,7 +88,7 @@ function themes(now: Settings["art"], mood: Settings["mood"], pick: (name: Setti
     add(words, el("b", "", title[reading.lang]), el("span", "", time[reading.lang]));
     const look = el("span", "theme-look");
     look.dataset.hung = name;
-    look.dataset.theme = mood === "light" || (mood === "own" && LIGHT.includes(name)) ? "light" : "dark";
+    look.dataset.theme = mood === "light" ? "light" : "dark";
     add(look, smallPicture(name, 1), words);
     const label = one(name, look);
     label.addEventListener("pointerdown", () => void fetchAhead(name));
@@ -154,7 +154,7 @@ export function showMore(home: HTMLElement, act: MoreActions): void {
     home,
     saved,
     themes(s.art, s.mood, (name) => act.change({ art: name })),
-    choices("look", "mood", [["own", t("lookOwn")], ["light", t("lookLight")], ["dark", t("lookDark")]], s.mood, (mood) => act.change({ mood })),
+    choices("look", "mood", [["dark", t("lookDark")], ["light", t("lookLight")]], s.mood === "light" ? "light" : "dark", (mood) => act.change({ mood })),
     choices("textSize", "size", [["m", t("sizeM")], ["l", t("sizeL")], ["xl", t("sizeXl")]], s.size, (size) => act.change({ size })),
     tick(t("bolder"), "bold-toggle", s.bold, (bold) => act.change({ bold })),
     language,

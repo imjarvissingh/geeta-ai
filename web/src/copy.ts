@@ -7,6 +7,11 @@ type Words = Record<LangCode, string>;
 
 export const COPY = {
   // Shell
+  bookName: { en: "The Bhagavad Gita", hi: "श्रीमद्भगवद्गीता", hinglish: "Shrimad Bhagavad Gita" },
+  gitaShort: { en: "Geeta", hi: "गीता", hinglish: "Geeta" },
+  sound: { en: "Quiet sound", hi: "धीमी ध्वनि", hinglish: "Dheemi dhwani" },
+  pauseMotion: { en: "Stop the movement", hi: "हलचल रोकें", hinglish: "Hilna rokein" },
+  playMotion: { en: "Start the movement", hi: "हलचल चलाएँ", hinglish: "Hilna chalayein" },
   help: { en: "Get help", hi: "मदद", hinglish: "Madad" },
   navAsk: { en: "Ask", hi: "पूछें", hinglish: "Poochein" },
   navToday: { en: "Today", hi: "आज", hinglish: "Aaj" },
@@ -196,9 +201,9 @@ export const COPY = {
   theme: { en: "Painting and colours", hi: "चित्र और रंग", hinglish: "Painting aur rang" },
   themeAuto: { en: "Change with the time of day", hi: "दिन के समय के साथ बदलें", hinglish: "Din ke samay ke saath badlein" },
   themeAutoNote: {
-    en: "A light panel in the morning and by day, a dark one in the evening and at night.",
-    hi: "सुबह और दिन में उजला, शाम और रात में गहरा।",
-    hinglish: "Subah aur din me ujla, shaam aur raat me gehra.",
+    en: "Another painting in the morning, by day, in the evening and at night.",
+    hi: "सुबह, दिन, शाम और रात में अलग-अलग चित्र।",
+    hinglish: "Subah, din, shaam aur raat me alag painting.",
   },
   onPhone: { en: "What stays with you", hi: "आपके पास क्या रहता है", hinglish: "Aapke paas kya rehta hai" },
   onPhoneNote: {
@@ -217,9 +222,8 @@ export const COPY = {
   sizeXl: { en: "Very big", hi: "बहुत बड़े", hinglish: "Bahut bade" },
   bolder: { en: "Bolder letters", hi: "मोटे अक्षर", hinglish: "Mote akshar" },
   look: { en: "Dark or light", hi: "गहरा या उजला", hinglish: "Gehra ya ujla" },
-  lookOwn: { en: "As the painting", hi: "चित्र के साथ", hinglish: "Painting jaisa" },
-  lookLight: { en: "Light", hi: "उजला", hinglish: "Ujla" },
-  lookDark: { en: "Dark", hi: "गहरा", hinglish: "Gehra" },
+  lookLight: { en: "Day, light", hi: "दिन, उजला", hinglish: "Din, ujla" },
+  lookDark: { en: "Night, dark", hi: "रात, गहरा", hinglish: "Raat, gehra" },
   aboutArt: { en: "The paintings", hi: "ये चित्र", hinglish: "Ye paintings" },
   artNote: {
     en: "Four real paintings, made by hand in India more than 200 years ago. They are cropped to fit the screen. Nothing in them is redrawn, and none is made by AI. The museum has put all four in the public domain.",

@@ -44,8 +44,6 @@ interface Painting {
 export const ORDER: PaintingName[] = ["mountain", "flute", "storm", "ocean"];
 /** The hour at which each one's part of the day starts: morning, day, evening, night. */
 export const STARTS = [5, 11, 16, 20];
-/** In the morning and by day the words stand on a light panel, in the evening and at night on a dark one. */
-export const LIGHT: PaintingName[] = ["mountain", "flute"];
 
 /** The painting for this hour, by the reader's own clock. */
 export function paintingAt(now: Date): PaintingName {
@@ -62,7 +60,7 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     whole: { wide: 0.518, high: 0.54, x: 0.422, y: 0.27 },
     near: { wide: 0.304, high: 0.26, x: 0.536, y: 0.155 },
     edge: "#4d4144",
-    wall: "#30272a",
+    wall: "#0b1220",
     alt: {
       en: "A banyan branch on a dark ocean. The child Krishna lies on the top leaf, and the sage Markandeya leans from a lower one.",
       hi: "गहरे सागर पर बरगद की एक टहनी। ऊपर के पत्ते पर बालकृष्ण लेटे हैं, नीचे के पत्ते पर ऋषि मार्कण्डेय।",
@@ -85,7 +83,7 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     whole: { wide: 0.307, high: 0.66, x: 0.541, y: 0.425 },
     near: { wide: 0.307, high: 0.65, x: 0.541, y: 0.425 },
     edge: "#d34941",
-    wall: "#1e3142",
+    wall: "#0b1220",
     alt: {
       en: "Krishna, deep blue on a red ground, plays the flute. A brown cow lifts its head to him.",
       hi: "लाल रंग के सामने गहरे नीले कृष्ण बाँसुरी बजा रहे हैं। एक भूरी गाय सिर उठाकर उन्हें देख रही है।",
@@ -108,7 +106,7 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     whole: { wide: 0.300, high: 0.5, x: 0.300, y: 0.542 },
     near: { wide: 0.300, high: 0.48, x: 0.300, y: 0.542 },
     edge: "#4a4644",
-    wall: "#2b2a2a",
+    wall: "#0b1220",
     alt: {
       en: "Under a black sky with lightning, Krishna leans on his staff and plays the flute. Cows gather round him and more swim the river.",
       hi: "बिजली वाले काले आसमान के नीचे कृष्ण लाठी से टिककर बाँसुरी बजा रहे हैं। गायें उन्हें घेरे हैं, और कई नदी तैरकर आ रही हैं।",
@@ -131,7 +129,7 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     whole: { wide: 0.450, high: 0.75, x: 0.460, y: 0.48 },
     near: { wide: 0.360, high: 0.6, x: 0.442, y: 0.548 },
     edge: "#3a3b3b",
-    wall: "#18292c",
+    wall: "#0b1220",
     alt: {
       en: "Krishna holds a whole mountain up on one finger. Villagers and cows shelter under it, and Indra rides a white elephant in the storm above.",
       hi: "कृष्ण ने एक उँगली पर पूरा पर्वत उठा रखा है। गाँव के लोग और गायें उसके नीचे हैं, और ऊपर तूफ़ान में इन्द्र सफ़ेद हाथी पर हैं।",

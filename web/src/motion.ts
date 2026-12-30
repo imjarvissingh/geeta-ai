@@ -104,60 +104,8 @@ export function still(on: boolean): void {
   });
 }
 
-/* ---------- The first moment ---------- */
-
-/**
- * The page opens on its name, on the colour of the panel (index.html, settle.js). Then the wall slides down behind the
- * words like a curtain and the painting stands there, seen from close and moving back, while the name takes its place at
- * the top of the panel. Everything can be used from the start: the first touch or key ends the show.
- */
+/** A painting comes up softly when it can be drawn. Until then the wall behind it is the panel, going on. */
 export function openCurtain(seen: Promise<boolean>): void {
-  const root = document.documentElement;
-  const title = byId("opening");
   const wall = byId("curtain");
-  const moves: Animation[] = [];
-  let over = false;
-  const done = () => {
-    delete root.dataset.opening;
-    title.remove();
-  };
-  const end = () => {
-    if (over) return;
-    over = true;
-    moves.forEach((a) => a.finish());
-    wall.remove();
-    for (const type of ["pointerdown", "keydown", "wheel"]) removeEventListener(type, end, true);
-  };
-  // Later in the same visit there is no show. The painting only comes up softly when it can be drawn.
-  if (!root.dataset.opening || calm() || !title.animate) {
-    done();
-    return void seen.then(() => (calm() || !wall.animate ? wall.remove() : wall.animate([{ opacity: 1 }, { opacity: 0 }], 400).finished.then(() => wall.remove())));
-  }
-  for (const type of ["pointerdown", "keydown", "wheel"]) addEventListener(type, end, { capture: true, passive: true });
-
-  const mark = byId("mark").getBoundingClientRect();
-  const box = title.getBoundingClientRect();
-  // The name may still be arriving. Its place in the page, not where it is drawn just now, is where the flight starts.
-  const name = title.firstElementChild as HTMLElement;
-  const big = { left: name.offsetLeft, top: name.offsetTop, height: name.offsetHeight };
-  const slow = { easing: "cubic-bezier(.45, 0, .1, 1)", fill: "both" } as const;
-  const toMark = mark.width
-    ? `translate(${mark.left - box.left - big.left}px, ${mark.top - box.top - big.top}px) scale(${mark.height / big.height})`
-    : "translateY(-1.5rem)";
-  title.style.transformOrigin = `${big.left}px ${big.top}px`;
-  const landed = title.animate([{ transform: "none", opacity: 1 }, { opacity: mark.width ? 1 : 0, offset: 0.6 }, { transform: toMark, opacity: mark.width ? 1 : 0 }], { duration: 900, ...slow });
-  moves.push(landed);
-  document.querySelectorAll<HTMLElement>(".sheet > main > .view:not([hidden]) > *, .sheet > nav, .sheet > footer").forEach((part, i) => {
-    moves.push(part.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 520, delay: 260 + Math.min(i, 6) * 55, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" }));
-  });
-  landed.finished.then(done, done);
-  // The words may show themselves now. The name at the top waits for the large one to land on it.
-  root.dataset.opening = "going";
-  // The painting comes when it can really be drawn. On a slow line the words are there first, and nobody waits for it.
-  void seen.then(() => {
-    if (over) return;
-    const fall = wall.animate([{ transform: "none" }, { transform: "translateY(100%)" }], { duration: 1_100, ...slow });
-    moves.push(fall);
-    fall.finished.then(end, end);
-  });
+  void seen.then(() => (calm() || !wall.animate ? wall.remove() : wall.animate([{ opacity: 1 }, { opacity: 0 }], 400).finished.then(() => wall.remove())));
 }

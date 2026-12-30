@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ORDER, PAINTINGS, place } from "../../web/src/art.js";
+import { COPY } from "../../web/src/copy.js";
 
 interface Rule {
   media: string;
@@ -91,11 +92,18 @@ function contrast(a: string, b: string): number {
   return (high + 0.05) / (low + 0.05);
 }
 
-describe("The themes", () => {
+describe("Night and day", () => {
   const set = (selector: string) => SHEET.filter((r) => !r.media && r.selector === selector).reduce((all, r) => ({ ...all, ...r.set }), {} as Record<string, string>);
-  it.each(ORDER.flatMap((name) => [[name, "dark"], [name, "light"]] as const))("%s, %s: every letter stands out from its panel, for eyes of sixty too", (name, mood) => {
-    const own = { ...set(":root"), ...set(`[data-hung="${name}"]`), ...(mood === "light" ? { ...set('[data-theme="light"]'), ...set(`[data-theme="light"][data-hung="${name}"]`) } : {}) };
+  it.each([["night", ":root"], ["night, shown beside the other", '[data-theme="dark"]'], ["day", '[data-theme="light"]']])("%s: every letter stands out from its panel, for eyes of sixty too", (_, selector) => {
+    const own = { ...set(":root"), ...set(selector) };
     for (const ink of ["--ink", "--soft", "--tap", "--danger"]) expect(contrast(own["--panel"]!, own[ink]!), ink).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("The large words", () => {
+  it("have every letter in their own typeface, so no phone puts another one in their place", () => {
+    const cut = readFileSync("scripts/build-fonts.py", "utf8");
+    for (const key of ["gitaShort", "askTitle", "todayTitle", "readTitle", "cardTitle", "moreTitle"] as const) expect(cut, key).toContain(`"${COPY[key].hi}"`);
   });
 });
 

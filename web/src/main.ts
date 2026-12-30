@@ -7,7 +7,7 @@ import { parseVerseReference } from "../../src/shared/references.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import { helpLineFor, supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
 import type { ErrorCode, LangCode, VerseBundle } from "../../src/shared/types.js";
-import { credit, fetchAhead, hang, LIGHT, ORDER, paintingAt, PAINTINGS, type PaintingName } from "./art.js";
+import { credit, fetchAhead, hang, ORDER, paintingAt, PAINTINGS, type PaintingName } from "./art.js";
 import { fetchToday, showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
 import { renderCardMaker } from "./card.js";
 import { ERRORS, type CopyKey } from "./copy.js";
@@ -16,6 +16,7 @@ import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from 
 import { hush, listenButton } from "./listen.js";
 import { showMore, type Settings } from "./more.js";
 import { calm, move, openCurtain, still, wayBetween, type Way } from "./motion.js";
+import { arrivals, initPlace, nameControls, relight, stand } from "./place.js";
 import { renderSoftHelp, renderSupport } from "./support.js";
 import { fold, renderVerse, verseWaits } from "./verse.js";
 
@@ -79,7 +80,7 @@ function applySettings(): void {
   else delete root.dataset.bold;
   painting = settings.art === "auto" ? paintingAt(new Date()) : settings.art;
   root.dataset.hung = painting;
-  if (settings.mood === "light" || (settings.mood === "own" && LIGHT.includes(painting))) root.dataset.theme = "light";
+  if (settings.mood === "light") root.dataset.theme = "light";
   else delete root.dataset.theme;
 
   reading.lang = settings.lang;
@@ -90,6 +91,8 @@ function applySettings(): void {
   byId("send-word").textContent = t(state.busy ? "sending" : "send");
   byId<HTMLTextAreaElement>("chat-input").placeholder = state.busy ? "" : t("askHint");
   // Ready questions, for someone who would rather tap than write. Tomorrow others come first. A small screen shows one (styles.css).
+  nameControls();
+  relight();
   document.querySelectorAll<HTMLElement>("[data-pick]").forEach((example, i) => {
     const pick = `pick${((new Date().getDate() + i) % 4) + 1}` as CopyKey;
     example.dataset.pick = pick;
@@ -129,6 +132,7 @@ function navigate(way?: Way): void {
   const how = state.helplines && to === "talk" ? "none" : way ?? wayBetween(from, to);
   if (from && from !== to) {
     tops.set(from, window.scrollY ?? 0);
+    document.body.dataset.moved = "yes";
     hush();
   }
   current = to;
@@ -184,10 +188,17 @@ function show(view: View, stage: "start" | "talk" = "start", frame: Frame = "non
   });
   document.title = `${t(TITLES[view])} · Geeta AI`;
 
-  painted = hang(painting, close);
-  const bar = frame === "none" ? getComputedStyle(document.documentElement).getPropertyValue("--panel") : PAINTINGS[painting].edge;
+  // The opening, a wait and an answer are three views of one place, with the lotus. The reading rooms have a painting.
+  // Beside the helplines there is neither.
+  const pose = view !== "ask" && view !== "language" ? null : opening ? "home" : state.helplines ? null : state.busy ? "wait" : "answer";
+  body.place = pose ? "lotus" : view === "ask" ? "none" : "painting";
+  byId("scene-controls").hidden = pose !== "home";
+  stand(pose);
+  painted = body.place === "painting" ? hang(painting, close) : Promise.resolve(true);
+  const bar = body.place === "painting" && frame !== "none" ? PAINTINGS[painting].edge : getComputedStyle(document.documentElement).getPropertyValue("--panel");
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar);
-  credit(byId("art-credit"), painting, !opening);
+  byId("art-credit").textContent = "";
+  if (body.place === "painting") credit(byId("art-credit"), painting, true);
 }
 
 /** Resolves when the painting can be seen. */
@@ -258,10 +269,8 @@ function route(): Promise<void> | void {
   const talking = name === "talk" && byId("chat-feed").hasChildNodes();
   byId("last-answer").hidden = !byId("chat-feed").hasChildNodes();
   byId("ask-label").textContent = t(talking ? "askMore" : "askField");
-  show("ask", talking ? "talk" : "start", !talking ? "full" : state.helplines ? "none" : "band", !talking ? 0 : state.busy ? NEARING : 1);
+  show("ask", talking ? "talk" : "start", !talking ? "full" : state.helplines ? "none" : "band");
 }
-/** How near the painting is when the wait for an answer begins. From there it comes slowly closer (sendChatMessage). */
-const NEARING = 0.6;
 let pendingPlace = "";
 /** Counts the choices made in My Gita, so that only the newest theme is taken when two are picked quickly. */
 let choice = 0;
@@ -424,9 +433,6 @@ async function sendChatMessage(message: string): Promise<void> {
   state.busy = true;
   updateSendButton();
   go("talk");
-  const nearer = setTimeout(() => {
-    if (state.pending === request && location.hash === "#talk" && !state.helplines) void hang(painting, 1, { ms: 14_000, easing: "cubic-bezier(.4, .2, .4, 1)" });
-  }, 1_200);
   const long = setTimeout(() => wait.appendChild(el("p", "small", t("stillWorking"))), LONG_WAIT_MS);
   const note = (words: string) => turn.appendChild(el("p", "note", words));
   /** The question goes back into the box, so nobody has to write it twice. */
@@ -449,7 +455,8 @@ async function sendChatMessage(message: string): Promise<void> {
    */
   const settleReply = () => {
     wait.remove();
-    if (location.hash === "#talk" && !state.helplines) void hang(painting, 1);
+    // The flower opens again, seen from above, as the answer stands there.
+    if (location.hash === "#talk" && !state.helplines) stand("answer");
     turn.dataset.writing = "no";
     const found = verses;
     verses = [];
@@ -666,7 +673,6 @@ async function sendChatMessage(message: string): Promise<void> {
   } finally {
     clearTimeout(silence);
     clearTimeout(long);
-    clearTimeout(nearer);
     if (state.pending === request) {
       state.pending = null;
       state.busy = false;
@@ -775,9 +781,11 @@ function initApp(): void {
     });
   });
 
+  initPlace();
   navigate();
   openCurtain(painted);
-  setTimeout(fetchToday, 1_500);
+  // The flower opens with what is really arriving: the letters, today's verse, and this page itself.
+  arrivals([Promise.resolve(), document.fonts?.ready ?? Promise.resolve(), Promise.resolve(fetchToday())]);
 }
 
 initApp();

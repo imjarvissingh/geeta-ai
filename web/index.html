@@ -16,18 +16,18 @@
   <body data-view="language" data-stage="start" data-frame="full">
     <a class="skip-link" href="#main-content" data-t="navAsk">पूछें</a>
 
-    <!-- One of four museum paintings. art.ts hangs it here. -->
-    <!-- #art is the room it has on this screen. .hang stays where it is while the words move over it. -->
-    <div id="art" class="art"><div id="hang" class="hang"><div id="curtain" class="curtain"></div></div></div>
-
-    <!-- The first moment: the name, on the panel's own colour, until the page is ready (motion.ts). settle.js shows it once in a visit. -->
-    <div id="opening" class="opening" aria-hidden="true"><span lang="hi">गीता AI</span></div>
+    <!-- #art is the room this screen gives its picture. .hang stays where it is while the words move over it:
+         the lotus and its water (place.ts), or one of four museum paintings (art.ts). -->
+    <div id="art" class="art"><div id="hang" class="hang"><canvas id="lotus" class="lotus" aria-hidden="true"></canvas><div id="curtain" class="curtain"></div></div></div>
 
     <div class="sheet">
       <header class="top" id="top">
-        <p id="mark" class="mark"><span lang="hi">गीता AI</span></p>
+        <p id="mark" class="mark">
+          <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M32 43Q13 28 32 3Q51 28 32 43ZM32 43Q10 43 10 12Q30 18 32 43Q34 18 54 12Q54 43 32 43ZM32 43Q8 46 2 25Q22 25 32 43Q42 25 62 25Q56 46 32 43Z"/></svg>
+          <span lang="hi">गीता AI</span>
+        </p>
         <button type="button" id="back-btn" class="btn" hidden><span data-t="back">वापस</span></button>
-        <a class="btn" href="/support" data-t="help">मदद</a>
+        <a class="btn help-link" href="/support"><span data-t="help">मदद</span></a>
       </header>
 
       <div id="offline-banner" class="note banner-offline" role="status" data-t="offline" hidden></div>
@@ -36,10 +36,14 @@
       <main id="main-content" tabindex="-1">
         <!-- First visit: one question, answered in the reader's own script -->
         <section id="view-language" class="view view-language" aria-labelledby="lang-title" hidden>
+          <p class="overline"><span data-t="bookName">श्रीमद्भगवद्गीता</span></p>
+          <p class="wordmark"><span data-t="gitaShort">गीता</span> <i lang="en">AI</i></p>
           <h1 id="lang-title" class="lang-title"><span lang="hi">अपनी भाषा चुनिए</span> <span lang="en">Choose your language</span></h1>
+          <div class="languages">
           <button type="button" class="lang-tile" data-lang="hi" lang="hi">हिन्दी</button>
           <button type="button" class="lang-tile" data-lang="hinglish" lang="hi-Latn">Hinglish</button>
           <button type="button" class="lang-tile" data-lang="en" lang="en">English</button>
+          </div>
           <p class="small" data-t="noFear">यहाँ कुछ बिगड़ेगा नहीं। न लॉगिन, न पैसे।</p>
         </section>
 
@@ -103,6 +107,12 @@
         <i class="here"></i>
       </nav>
       <footer id="art-credit"></footer>
+    </div>
+
+    <!-- Stop the movement, or hear a quiet sound. Only where the lotus is. -->
+    <div class="scene-controls" id="scene-controls" hidden>
+      <button id="sound" type="button" aria-pressed="false" aria-label="ध्वनि" hidden><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+      <button id="motion" type="button" aria-label="एनीमेशन रोकें" hidden><span aria-hidden="true"></span></button>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

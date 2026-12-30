@@ -270,8 +270,8 @@ describe("Long questions", () => {
     ["the longest Hindi question", "क".repeat(1_500)],
   ])("sends requests the server accepts after %s", async (_n, long) => {
     const bodies: string[] = [];
-    const page = await openPage(async (_url, init) => {
-      bodies.push(String(init?.body));
+    const page = await openPage(async (url, init) => {
+      if (url === "/api/chat") bodies.push(String(init?.body));
       return answered();
     });
     for (let i = 0; i < 8; i++) {

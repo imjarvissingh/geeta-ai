@@ -1,7 +1,7 @@
 // The paintings (ADR-030): Krishna is never cut, whatever the shape of the screen.
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LIGHT, ORDER, PAINTINGS, paintingAt, place, placeAt, STARTS } from "../../web/src/art.js";
+import { ORDER, PAINTINGS, paintingAt, place, placeAt, STARTS } from "../../web/src/art.js";
 import { openPage } from "../support/page.js";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -63,7 +63,6 @@ describe("Paintings", () => {
     const list = (words: string[] | number[]) => JSON.stringify(words).replaceAll(",", ", ");
     expect(early).toContain(`var order = ${list(ORDER)};`);
     expect(early).toContain(`var starts = ${list(STARTS)};`);
-    expect(early).toContain(`var light = ${list(LIGHT)};`);
   });
 
   it("credits the painting on the screen, with the museum's page", async () => {

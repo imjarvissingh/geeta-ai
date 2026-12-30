@@ -1,4 +1,5 @@
 // Moving between screens, what a reader keeps, and reading aloud (ADR-034).
+import { growth } from "../../web/src/lotus.js";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -153,13 +154,13 @@ describe("My Gita", () => {
 describe("Themes", () => {
   const root = () => (globalThis as unknown as { document: { documentElement: { dataset: Record<string, string | undefined> } } }).document.documentElement.dataset;
   it.each([
-    ['{"lang":"en","art":"flute"}', "flute", "light"],
+    ['{"lang":"en","art":"flute"}', "flute", undefined],
     ['{"lang":"en","art":"ocean"}', "ocean", undefined],
     ['{"lang":"en","art":"flute","mood":"dark"}', "flute", undefined],
     ['{"lang":"en","art":"ocean","mood":"light"}', "ocean", "light"],
-    // Kept before there were themes: "light" was a choice, "dark" was only how it began.
+    // Kept before there were themes.
     ['{"lang":"en","art":"ocean","look":"light"}', "ocean", "light"],
-    ['{"lang":"en","art":"mountain","look":"dark"}', "mountain", "light"],
+    ['{"lang":"en","art":"mountain","look":"dark"}', "mountain", undefined],
   ])("%s gives the painting, its colours and its panel together", async (kept, hung, theme) => {
     await openPage(book, { saved: { geeta_ai_reading_v1: kept } });
     expect(root().hung).toBe(hung);
@@ -176,7 +177,7 @@ describe("Themes", () => {
 
 describe("The choice of theme", () => {
   it.each([
-    ["own", ["light", "light", "dark", "dark"]],
+    ["own", ["dark", "dark", "dark", "dark"]],
     ["light", ["light", "light", "light", "light"]],
     ["dark", ["dark", "dark", "dark", "dark"]],
   ])("shows every painting over the panel the reader would get (%s)", async (mood, panels) => {
@@ -226,26 +227,52 @@ describe("For older eyes and any device", () => {
   });
 });
 
-describe("The first moment", () => {
-  const open = (path: string, less = false, seen: string | null = null) => {
-    const root: { dataset: Record<string, string> } = { dataset: {} };
-    const kept: Record<string, string> = seen ? { geeta_ai_opened: seen } : {};
-    runInNewContext(readFileSync("web/public/settle.js", "utf8"), {
-      document: { documentElement: root }, localStorage: { getItem: () => null },
-      sessionStorage: { getItem: (k: string) => kept[k] ?? null, setItem: (k: string, v: string) => (kept[k] = v) },
-      matchMedia: () => ({ matches: less }), location: { origin: "", pathname: path }, addEventListener: () => {}, setTimeout,
-    });
-    return root.dataset.opening;
-  };
-  it("comes once in a visit, never before the helplines, and never for someone who asked for less motion", () => {
-    expect(open("/")).toBe("yes");
-    expect(open("/", false, "1")).toBeUndefined();
-    expect(open("/support")).toBeUndefined();
-    expect(open("/", true)).toBeUndefined();
+describe("The place with the lotus", () => {
+  const page = () => (globalThis as unknown as { document: { body: { dataset: Record<string, string> }; documentElement: { dataset: Record<string, string> } } }).document;
+  const helplines = 'event: support\ndata: {"v":1,"seq":1,"level":"acute_crisis","message":"m"}\n\nevent: done\ndata: {"v":1,"seq":2,"outcome":"support"}\n\n';
+
+  it("holds the opening and the answer, and the reading rooms have a painting", async () => {
+    const p = await openPage(book, { saved: { geeta_ai_reading_v1: '{"lang":"en"}' } });
+    expect(page().body.dataset.place).toBe("lotus");
+    expect(p.$("hang").all("img")).toHaveLength(0);
+    await p.go("today");
+    expect(page().body.dataset.place).toBe("painting");
+    expect(p.$("scene-controls").hidden).toBe(true);
+    await p.go("ask");
+    expect(page().body.dataset.place).toBe("lotus");
   });
 
-  it("never keeps the page hidden if its script does not come", () => {
-    expect(readFileSync("web/src/styles.css", "utf8")).toMatch(/\[data-opening="yes"\] \.sheet > \*[^}]*animation: anyway \.3s 7s forwards/);
+  it("is only a picture where the device cannot draw it, and the page works the same", async () => {
+    const p = await openPage(book, { saved: { geeta_ai_reading_v1: '{"lang":"en"}' } });
+    await settle();
+    expect(page().documentElement.dataset.flower).toBe("picture");
+    expect(p.$("motion").hidden).toBe(true);
+    for (const light of ["night", "day"]) expect(readFileSync(`web/public/art/lotus-${light}.webp`).length).toBeLessThan(60_000);
+  });
+
+  it("is not there beside the helplines, and its picture is not either", async () => {
+    const p = await openPage(async (url) => (url === "/api/chat" ? new Response(helplines) : new Response(null, { status: 204 })));
+    p.ask("words");
+    await settle();
+    expect(page().body.dataset.place).toBe("none");
+    expect(readFileSync("web/src/styles.css", "utf8")).toContain('body:not([data-place="lotus"]) .lotus { opacity: 0; visibility: hidden;');
+  });
+
+  it("is fetched after the words, never with them, and makes no sound by itself", () => {
+    const main = readFileSync("web/src/main.ts", "utf8");
+    expect(main).not.toContain("lotus.js");
+    const place = readFileSync("web/src/place.ts", "utf8");
+    expect(place).toContain('import("./lotus.js")');
+    expect(place).not.toMatch(/import \{[^}]*\} from "\.\/lotus/);
+    expect(place.match(/startSound\(\)/g)).toHaveLength(2);
+  });
+
+  it("grows the same flower every time: 36 petals, their threads and the seed head", () => {
+    const all = growth();
+    expect(all).toEqual(growth());
+    const rings = Array.from({ length: all.length / 8 }, (_, i) => all[i * 8 + 3]);
+    expect(rings.filter((r) => r! < 4)).toHaveLength(36);
+    expect(rings.filter((r) => r === 10)).toHaveLength(1);
   });
 });
 
@@ -278,9 +305,9 @@ describe("Danger", () => {
 describe("The painting", () => {
   it("never leaves the wall bare: a sharper file is made ready first, and one that does not come changes nothing", async () => {
     const waiting: { yes: () => void; no: () => void }[] = [];
-    const proto = FakeElement.prototype as unknown as { decode?: () => Promise<void>; getAnimations?: () => never[]; animate?: () => void };
+    const proto = FakeElement.prototype as unknown as { decode?: () => Promise<void>; getAnimations?: () => never[]; animate?: () => unknown };
     proto.getAnimations = () => [];
-    proto.animate = () => undefined;
+    proto.animate = () => ({ finished: Promise.resolve(), cancel: () => {} });
     proto.decode = () => new Promise((yes, no) => waiting.push({ yes, no: () => no(new Error("offline")) }));
     try {
       const page = await openPage(async () => Response.json({ concepts: [] }));
@@ -312,7 +339,7 @@ describe("The painting", () => {
     }
   });
 
-  it("gives a new theme its colours together with its painting, not before", async () => {
+  it("takes a new painting when it can be drawn, and only the last one picked", async () => {
     const waiting: (() => void)[] = [];
     const proto = FakeElement.prototype as unknown as { decode?: () => Promise<void> };
     const page = await openPage(book, { saved: { geeta_ai_reading_v1: '{"lang":"en","art":"ocean"}' } });

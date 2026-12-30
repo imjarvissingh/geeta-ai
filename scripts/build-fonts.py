@@ -5,6 +5,7 @@
 
 anek-*       two weights cut from the variable Anek. Every letter is kept, because answers and questions can hold any.
 tiro-verse   only what the Sanskrit verses need, found by shaping all 701 of them, so no joined letter goes missing.
+tiro-head-*  the same typeface for the large words: every Latin letter, and the Devanagari of the headings (HEADINGS).
 """
 import glob, io, json, re, sys
 import uharfbuzz as hb
@@ -60,6 +61,11 @@ def cut(path, texts, name):
 
 verses = [re.sub(r"[\u200b\ufeff]", "", v["sanskrit"]["text"]) for v in json.load(open("web/public/data/chapters.json"))["verses"]]
 cut(find("tiro-devanagari-hindi-devanagari-400"), verses, "tiro-verse")
+# The large words in web/src/copy.ts and web/index.html. tests/unit/styles.test.ts fails when a heading is not in this list.
+HEADINGS = ["गीता", "मन में क्या है?", "आज का श्लोक", "गीता पढ़ें", "आपका कार्ड", "मेरी गीता"]
+cut(find("tiro-devanagari-hindi-devanagari-400"), HEADINGS, "tiro-head-devanagari")
+latin = "".join(chr(c) for c in [*range(0x20, 0x7F), *range(0xA0, 0x100), 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2026])
+cut(find("tiro-devanagari-hindi-latin-400"), [c for c in latin] + ["Geeta AI What’s on your mind? Mann me kya hai? Read the Gita"], "tiro-head-latin")
 for script in ("latin", "devanagari"):
     for weight in (400, 600):
         font = instancer.instantiateVariableFont(TTFont(find(f"anek-{script}-{script}-wght")), {"wght": weight})
