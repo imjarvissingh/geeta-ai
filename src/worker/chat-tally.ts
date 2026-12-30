@@ -27,6 +27,7 @@ export class ChatTally {
   private reason: string | undefined;
   private provider: string | undefined;
   private wordSearchOnly = false;
+  private matterUnread = false;
 
   constructor(
     private readonly health: HealthRepository,
@@ -73,6 +74,11 @@ export class ChatTally {
     this.reason = `REJECTED_${VERDICTS.has(first) ? first : "OTHER"}`;
   }
 
+  /** Nobody could say what the message was about, so its verses came from the wording alone. */
+  noteMatterUnread(): void {
+    this.matterUnread = true;
+  }
+
   answered(): void {
     this.gotAnswer = true;
   }
@@ -110,6 +116,8 @@ export class ChatTally {
         ? { route: "chat", reason, providerCode: this.provider }
         : this.wordSearchOnly
         ? { route: "chat", reason: "LEXICAL_ONLY" }
+        : this.matterUnread
+        ? { route: "chat", reason: "MATTER_UNREAD" }
         : undefined,
     });
 

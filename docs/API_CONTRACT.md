@@ -65,7 +65,7 @@ If deterministic signals find an acute risk, the support response is returned wi
 1. Read at most 16,384 raw bytes, then validate the schema. This bounds all later work. A refused message is state C, because it was not assessed.
 2. Deterministic safety signals. A match sends `support` and `done`: state A.
 3. Address limit, Turnstile or session, then the attempt and turn limits. A refusal is state C.
-4. Reserve the safety assessment and embedding from the guided pool. If refused, reserve the assessment alone from the safety pool. If both refuse, state C.
+4. Reserve the safety assessment, the reading of what the message is about (ADR-035) and the embedding from the guided pool. If refused, reserve the assessment alone from the safety pool. If both refuse, state C.
 5. `status`, then the contextual assessment. If it fails, state C. If support is needed, `support` and `done`: state B.
 6. If step 4 used the safety pool, stop here with its refusal code and `safety: "ASSESSED"`. The exception is a message that is only a verse reference, which continues because it needs no more inference.
 7. Retrieval, then `citations`. A reference-only message ends with `done`.
@@ -95,7 +95,7 @@ A refusal for verification, capacity, budget or an unavailable assessment never 
 
 ### Shared deadline
 
-Each stage receives the smaller of its ceiling and the time left, minus 1 s kept for the final event and settlement. Ceilings: safety 4 s, embedding 2 s, vector 1 s, generation 20 s, validation 20 s. They are not additive: the 40 s limit always wins.
+Each stage receives the smaller of its ceiling and the time left, minus 1 s kept for the final event and settlement. Ceilings: safety 4 s, reading 4 s, embedding 2 s, vector 1 s, generation 20 s, validation 20 s. They are not additive: the 40 s limit always wins.
 
 - A database statement is given up on after 5 s, on every route. A write that was given up on may still have happened, so it is never repeated.
 - The stream ends with its last event. The cost is written down afterwards.
@@ -215,3 +215,20 @@ Returns `{ v, status: "ok"|"degraded", chat: "available"|"paused" }`. `degraded`
 ## Versioning
 
 Additive fields keep version 1. Removing or changing meaning needs version 2, served alongside version 1 for at least 7 days because installed web apps update late.
+
+## Guided reading (v1)
+
+GET `/api/browse/paths/restless-mind` needs no parameters, cookie or AI call.
+A 200 JSON response is public for 3600 seconds. Fields are `v` (1),
+`corpus_version` (string), `id` ("restless-mind"), `scholar_review` ("pending")
+and `steps` (ordered array). Each step has
+
+- `verse` — the same VerseBundle as the primary verse lookup result, including
+  ref, speaker, scheme, translations and attribution. Preserve source credits.
+- `prompt` — an object with string keys en, hi and hinglish. Show the selected
+  question separately as an editorial reflection pending scholar review.
+
+Open from any included verse by matching verse_id. Follow array order
+(6.34, 6.35, 6.26, 6.17) for the question, reply, practice and daily routine.
+Use array position for progress. On 503 UNAVAILABLE show retry and leave
+the original verse open. Missing steps never produce partial paths.

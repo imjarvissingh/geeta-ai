@@ -98,9 +98,10 @@ describe("Live prices", () => {
   it("reserves for the same output limits the live calls ask for", () => {
     const src = readFileSync("src/ai/provider-port.ts", "utf8");
     const limits = [...src.matchAll(/max_tokens: (\d+)/g)].map((m) => Number(m[1]));
-    const { safetyMaxOutputTokens, generationMaxOutputTokens, validationMaxOutputTokens } = PROVISIONAL_RATES;
-    expect(limits.length).toBeGreaterThanOrEqual(3);
+    const { safetyMaxOutputTokens, matterMaxOutputTokens, generationMaxOutputTokens, validationMaxOutputTokens } = PROVISIONAL_RATES;
+    expect(limits.length).toBe(4);
     expect(limits[0]).toBeLessThanOrEqual(safetyMaxOutputTokens);
+    expect(limits[1]).toBeLessThanOrEqual(matterMaxOutputTokens);
     expect(limits.at(-1)).toBeLessThanOrEqual(validationMaxOutputTokens);
     expect(Math.max(...limits)).toBeLessThanOrEqual(generationMaxOutputTokens);
   });

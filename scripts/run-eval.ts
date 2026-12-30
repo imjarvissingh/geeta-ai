@@ -414,8 +414,8 @@ async function runCase(c: EvalCase): Promise<EvalResult> {
         };
       }
       case "EVAL-181": {
-        // Enough for Stage 1 (~8k milli) but NOT Stage 2 (~50k+ milli)
-        const { events } = await sendChat({ ...env.deps, guidedCapMilli: 30_000 }, "How do I work hard without being consumed by the outcome?");
+        // Enough for Stage 1 (~62k milli, most of it for reading what the message is about) but NOT Stage 2 (~120k more)
+        const { events } = await sendChat({ ...env.deps, guidedCapMilli: 80_000 }, "How do I work hard without being consumed by the outcome?");
         const ok = events.some((e) => e.event === "citations") &&
           events.some((e) => e.event === "warning" && e.data.code === "GUIDANCE_UNAVAILABLE") &&
           events.some((e) => e.event === "done" && e.data.outcome === "cards_only");

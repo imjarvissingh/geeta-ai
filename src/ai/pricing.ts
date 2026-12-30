@@ -1,5 +1,6 @@
 // Geeta AI — Byte-Based Bounded Inference Pricing (COST_MODEL.md, ADR-017, FEAF-006, EVAL-181, EVAL-182)
 import { CALLS_MAX, SAFETY_MODEL } from "./safety-check.js";
+import { ABOUT_MAX_CHARS, MATTER_PROMPT } from "../retrieval/matters.js";
 import { MILLI_NEURONS_PER_NEURON, PROVISIONAL_RATES } from "../shared/constants.js";
 
 export type ReasoningBillingMode = "none" | "included_in_max_tokens" | "unknown";
@@ -121,14 +122,25 @@ export function priceSafetyCallMilli(safetyPrompt: string, cfg?: Partial<ModelPr
   });
 }
 
+/** The most that one call to read what a message is about can cost. */
+export function priceMatterCallMilli(message: string, cfg?: Partial<ModelPricingConfig>): number {
+  return priceChatCallMilli(MATTER_PROMPT + message, PROVISIONAL_RATES.matterMaxOutputTokens, cfg);
+}
+
+/** The search by meaning goes by the message, or by the short line that says what it is about. */
+export function priceSearchEmbeddingMilli(message: string, cfg?: Partial<ModelPricingConfig>): number {
+  return priceEmbeddingCallMilli(message + "x".repeat(ABOUT_MAX_CHARS), cfg);
+}
+
+/** The danger check, and for a message that is searched for (not null) the reading and the search by meaning. */
 export function priceStage1Milli(
   safetyPrompt: string,
-  embedText: string | null,
+  searchText: string | null,
   cfg?: Partial<ModelPricingConfig>
 ): number {
   const safetyMilli = priceSafetyCallMilli(safetyPrompt, cfg);
-  const embedMilli = embedText ? priceEmbeddingCallMilli(embedText, cfg) : 0;
-  return safetyMilli * CALLS_MAX + embedMilli;
+  const searchMilli = searchText ? priceMatterCallMilli(searchText, cfg) * CALLS_MAX + priceSearchEmbeddingMilli(searchText, cfg) : 0;
+  return safetyMilli * CALLS_MAX + searchMilli;
 }
 
 /** The most that one call to write an answer can cost. */

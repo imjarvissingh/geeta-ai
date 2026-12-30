@@ -303,6 +303,19 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: the 8-second limit for the check.
 - Review trigger: `VALIDATOR_UNAVAILABLE` or `PROVIDER_ERROR` rising in `failure_counts`, or answers that usually take longer than 5 seconds.
 
+## ADR-035: A short model call says what a message is about, and a fixed list gives the verses
+
+- Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / search, with the scripture reviewer for the list
+- Context: "mujhe kam me man nhi lag rha" found a weak verse. The verses are in the English of 1922 and in Sanskrit, so a feeling told in Hinglish, slang or bad spelling shares no word with the verse that fits it, and the live search by meaning does not close the gap: it put a fitting verse first for 11 of 90 such messages.
+- Alternatives, measured in [EVALUATION](EVALUATION.md#finding-the-verse-for-a-feeling-2026-12-30): keyword rules for each feeling (pull request 27; they fit the messages they were written for, miss new wordings and fire on "I don't get angry any more"); a plain-English line from the model, searched as before (33 of 90); the nearest of 87 example sentences by embedding, which costs almost nothing (51 of 90); smaller models for the same call (24 and 22 of 36, against 36). Asking for it in the safety check's own call would save most of the cost. It would also change the prompt that decides who is shown helplines, and nothing short of repeating the whole safety evaluation could show that this does no harm, so it was not done.
+- Decision: after the safety check has finished and let the message through, a second call names one of 29 matters and says in plain English what the message is about. The code takes up to three verses from `src/retrieval/matters.ts`. For a question about the text, or when no matter fits, the plain-English line is searched for instead of the message. Someone else's anger, such as a parent's or a husband's, is a matter with no verse: the answer is written without one. It may be the start of something worse at home, and neither a verse on the writer's own temper nor one on bearing it belongs there. The model never names a verse, and `harsh-verses.ts` still decides what may come up.
+- What stays as it was: the safety prompt, its model and its limits. A message that ends at helplines never reaches this call. A verse asked for by number, a session with no turns left and a day whose guided pool is spent do not make it either.
+- Consequences: about 6.3 Neurons more for an answer that costs about 21, so about 290 answers a day where there were about 380. About a second more before the verses, less the search by meaning that a feeling no longer needs. A stuck call is asked a second time after 1.5 seconds and given up after 4, and then the search goes by the message as before. The same feeling brings the same verses each time. Without AI, as in the Verse Browser or on a spent day, feelings in Hinglish are found as badly as before.
+- Known faults: "is it wrong to be angry?" gets the verses for one's own anger. Good news told in an unusual figure of speech can still be taken for trouble. Follow-ups are read without the messages before them.
+- Evidence: the evaluation above and `tests/integration/feelings.test.ts`, which plays back what the live model said. The code has not run on Cloudflare.
+- Condition: the choice of verses is AI-made. **No scholar has checked it** (the open scripture review).
+- Review trigger: `MATTER_UNREAD` rising in `failure_counts`, a reader for whom a verse was plainly wrong, or a reviewer who finds the list wrong.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.
