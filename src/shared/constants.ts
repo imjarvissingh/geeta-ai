@@ -37,8 +37,13 @@ export const STAGE_CEILINGS_MS = {
   embedding: 2_000,
   vector: 1_000,
   generation: 20_000,
-  validation: 8_000,
+  validation: 20_000, // was 8 s, until both tries at one check took 12 s and more (2026-12-30)
 } as const;
+
+// Now and then a model call gets stuck, and one stuck call used to cost the visitor the whole answer. A call that takes
+// longer than this is asked a second time, and whichever answers first is used. Usual times and stuck calls: ADR-033.
+export const SECOND_ANSWER_AFTER_MS = 5_000;
+export const SECOND_CHECK_AFTER_MS = 3_000;
 
 // Provisional Neuron rates per 1,000,000 tokens (COST_MODEL.md, example Gemma-4 / BGE-M3 rates)
 // Stored as milli-Neurons (1 Neuron = 1,000 milli-Neurons) in the budget ledger.
@@ -72,17 +77,5 @@ export const CHAPTER_VERSE_COUNTS_CH13_35: Readonly<Record<number, number>> = {
   13: 35,
 };
 
-export const AI_LABELS = {
-  en: {
-    explanation: "AI-assisted explanation",
-    reflection: "AI-assisted reflection",
-  },
-  hi: {
-    explanation: "AI-सहायता प्राप्त व्याख्या (AI-assisted explanation)",
-    reflection: "AI-सहायता प्राप्त चिंतन (AI-assisted reflection)",
-  },
-  hinglish: {
-    explanation: "AI-assisted explanation (vyakhya)",
-    reflection: "AI-assisted reflection (chintan)",
-  },
-} as const;
+/** The one label over everything an AI wrote. Naming each paragraph by its kind made a short answer look like a form. */
+export const AI_LABEL = { en: "Written by AI", hi: "AI का लिखा हुआ", hinglish: "AI ka likha hua" } as const;

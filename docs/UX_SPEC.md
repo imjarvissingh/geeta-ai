@@ -28,11 +28,13 @@ The places are words at the foot of each screen: Ask, Today's verse, Read, Setti
 
 1. The question. If the assessment found distress, one line under it with 14416 to tap and "More numbers", folded. It cannot leave the screen while the answer is being written.
 2. A waiting line, until the answer is there. No verses yet.
-3. AI-assisted explanation, labelled, with one or two reflections or small next steps the user may take or leave.
-4. The verse the answer rests on, in full: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme. It is the first passage in `passage_ids`. If the answer names none, it is the first in `citations`.
+3. AI-assisted explanation, in one card under one label, "Written by AI" in the reader's language, with one or two reflections or small next steps the user may take or leave.
+4. The verse the answer rests on, in full: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme. It is the first passage in `passage_ids`. If the answer names none, a verse that the question named is shown, and search results stay folded under "Verses you may want to read", because a verse in full would look like the source of the answer.
    For people who read Hindi, a modern Hindi meaning comes before the English translation, with its own label, credit and review note (ADR-020). Where the speaker is quoting someone else, as in 16.13 to 16.15, the card says whose words they are.
 5. Any other verses, folded under one line.
-6. Limits or uncertainty, when present.
+6. Limits or uncertainty, when present: one or two soft lines at the end of the answer's card, never above it.
+
+Notices come in the page's language, in plain words, from `src/shared/notices.ts`. A code, a numbering scheme's name or an English-only notice never reaches a reader, and `tests/unit/notices.test.ts` fails when a notice lacks one of the three languages.
 
 If no answer comes, every verse found stands open (ADR-031). Commentary stays collapsed until opened.
 
@@ -50,10 +52,10 @@ If no answer comes, every verse found stands open (ADR-031). Commentary stays co
 | Verified citations | Held back behind the waiting line until the answer is there, then shown under it | From `citations`; `passage_ids` in `guidance` says which one is shown in full |
 | Validated guidance | Complete paragraphs appear one at a time | From `guidance`; no token animation |
 | Commentary expansion | Tradition, commentator, translator, edition | Single-tradition disclosure when applicable |
-| Ambiguous reference | The verse shown plus the alternative numbering | For example 13.5 in the two schemes |
+| Ambiguous reference | The verse shown, and "Books number chapter 13 in two ways. In some of them, 13.5 is a different verse" | Names no scheme |
 | Ambiguous query | One clarifying question | |
 | No relevant sources | An honest statement and a link to browse | No invented verse |
-| Cards only | Verse cards, and "I could not write guidance this time" | `done` with `cards_only`. A useful result, not an error screen |
+| Cards only | One line that says why there is no answer, then "A search of the Gita found this" and every verse found | `done` with `cards_only`. A useful result, not an error screen |
 | Distress | One line above the answer: 14416 to tap, and "More numbers", folded | `SUPPORT_AVAILABLE`. The answer follows as usual |
 | Safety support | Support view | From `support`; focus moves to its heading |
 | Message not assessed | "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust", with contacts, then the cause | `SAFETY_UNAVAILABLE`. Shown before any cause message; input kept. Not for `VERIFICATION_REQUIRED` or `RATE_LIMITED`, below. Wording is a placeholder until SFT-01 |

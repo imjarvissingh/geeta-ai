@@ -46,7 +46,13 @@ export function makeObedientAI(options: ObedientAIOptions = {}): { binding: Ai; 
     if (/^First line: "Verses:"/m.test(system)) {
       const ref = options.citeRef ?? /\bVerse (\d{1,2}\.\d{1,3})\b/.exec(user)?.[1];
       if (!ref) throw new Error("The writing prompt carries no evidence to cite.");
-      return `Verses: ${ref}\n\nThat is a fair thing to wonder about.\n\nThe verse points to steady effort in your own work.\n\nWhat is one step you could take today?`;
+      // It writes in the language the prompt names, because an answer in another one is turned down.
+      const paragraphs = /^Write natural Hinglish/m.test(system)
+        ? "Ye sochne wali baat hai.\n\nYe shlok kehta hai ki apna kaam mann se karo.\n\nAaj aap kaunsa ek kadam le sakte hain?"
+        : /^Write natural spoken Hindi/m.test(system)
+          ? "यह सोचने वाली बात है।\n\nयह श्लोक कहता है कि अपना काम मन से करो।\n\nआज आप कौन-सा एक क़दम ले सकते हैं?"
+          : "That is a fair thing to wonder about.\n\nThe verse points to steady effort in your own work.\n\nWhat is one step you could take today?";
+      return `Verses: ${ref}\n\n${paragraphs}`;
     }
 
     const validation = exampleWith("results", system) as { results: Record<string, unknown>[] } | undefined;

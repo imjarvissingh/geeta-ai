@@ -1,7 +1,7 @@
 // Limits, time and cost (audit of December 2026, findings 5, 6, 8 and 12).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { countingAi, makeApp, readEvents } from "../support/app.js";
-import { priceEmbeddingCallMilli, priceSafetyCallMilli } from "../../src/ai/pricing.js";
+import { priceEmbeddingCallMilli, priceSafetyCallMilli, priceValidationCallMilli } from "../../src/ai/pricing.js";
 import { D1SqlAdapter } from "../../src/data/sqlite-adapter.js";
 
 const QUESTION = "How do I work hard without being consumed by the outcome?";
@@ -131,6 +131,24 @@ describe("A second safety call", () => {
     const two = await used(1);
     expect(two.used).toBe(one.used + two.bound);
     // Both were reserved for, so this can never look like a cost dispute.
+    expect(two.used).toBeLessThanOrEqual(two.reserved);
+    expect(two.discrepancy).toBe(0);
+  });
+});
+
+describe("A second call to write or check an answer", () => {
+  it.each(["generateGuidance", "validateSemantics"] as const)("is charged and stays within what was reserved: %s", async (call) => {
+    const row = async (unreportedCalls: number) => {
+      const mock = countingAi().ai;
+      const { ai } = countingAi({ [call]: async (p: never) => ({ ...(await mock[call](p)), unreportedCalls }) });
+      const { chat, opsRaw } = await makeApp({ ai });
+      await readEvents(await chat(QUESTION));
+      return opsRaw.prepare("SELECT used, reserved, discrepancy FROM budget_reservations").get() as Record<"used" | "reserved" | "discrepancy", number>;
+    };
+    const one = await row(0);
+    const two = await row(1);
+    // At least the price of an empty prompt. The real prompt is longer.
+    expect(two.used - one.used).toBeGreaterThan(priceValidationCallMilli("", { chatInputPerMillion: 9_091, chatOutputPerMillion: 27_273 }) / 2);
     expect(two.used).toBeLessThanOrEqual(two.reserved);
     expect(two.discrepancy).toBe(0);
   });

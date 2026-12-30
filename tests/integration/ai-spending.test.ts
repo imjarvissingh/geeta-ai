@@ -127,7 +127,7 @@ describe("One address and the day's budget (ADR-029)", () => {
     expect(v.calls).toEqual(["safety"]);
     expect(events.some((e) => e.event === "citations")).toBe(true);
     expect(events.at(-1)?.data.outcome).toBe("cards_only");
-    expect(JSON.stringify(events)).toContain("had its share of today's AI answers");
+    expect(JSON.stringify(events)).toContain('"notice":"share_used"');
     // Their own limit must not look like an outage to the owner.
     expect((await v.health.getAnswerHealth()).recent).toBe("");
     expect(await v.health.getDay(utcDayString())).toMatchObject({ refused_limit: 1 });
@@ -149,7 +149,7 @@ describe("One address and the day's budget (ADR-029)", () => {
     v.spend("guided", 3_970_000);
     const { events } = await v.ask();
     expect(events.at(-1)?.data.outcome).toBe("cards_only");
-    expect(JSON.stringify(events)).toContain("had its share of today's AI answers");
+    expect(JSON.stringify(events)).toContain('"notice":"share_used"');
     expect((await v.health.getAnswerHealth()).recent).toBe("");
   });
 

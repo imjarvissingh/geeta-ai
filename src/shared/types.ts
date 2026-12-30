@@ -164,8 +164,9 @@ export interface GuidanceSseEvent extends BaseSseEvent {
   text: string;
   passage_ids: string[];
   lang: LangCode;
-  ai_generated: true;
-  label: string;
+  /** False for a fixed reply that code writes. It has no label, because no AI wrote it. */
+  ai_generated: boolean;
+  label?: string;
 }
 
 export interface SupportSseEvent extends BaseSseEvent {
@@ -178,6 +179,9 @@ export interface SupportSseEvent extends BaseSseEvent {
 
 export interface WarningSseEvent extends BaseSseEvent {
   code: WarningCode;
+  /** Its name in notices.ts. SUPPORT_AVAILABLE has none: the page has its own line for that. */
+  notice?: string;
+  /** In the language of the answer. Empty when the notice is not for readers. */
   message: string;
 }
 
@@ -235,6 +239,8 @@ export type ValidationVerdictCode =
   | "SOURCE_ATTRIBUTION_MISMATCH"
   | "COMMENTARY_ATTRIBUTION_MISMATCH"
   | "UNSUPPORTED"
+  /** Not the language of the answer. */
+  | "WRONG_LANGUAGE"
   | "OVERCERTAIN"
   | "CONTRADICTED"
   | "UNLISTED_CLAIM"
@@ -273,11 +279,15 @@ export interface EmbeddingOutput {
 export interface GenerationOutput {
   segments: DraftSegment[];
   usage: ProviderUsage;
+  /** Other calls that were started and never reported a cost. */
+  unreportedCalls?: number;
 }
 
 export interface SemanticValidationOutput {
   results: SegmentValidationResult[];
   usage: ProviderUsage;
+  /** Other calls that were started and never reported a cost. */
+  unreportedCalls?: number;
 }
 
 // Budget Ledger types (DATA_MODEL.md & COST_MODEL.md)

@@ -9,9 +9,10 @@ Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-
 | Scripture | Corpus database | Reference and numbering scheme |
 | Translation | Corpus database | Translator, edition |
 | Commentary | Corpus database | Tradition, commentator, translator, edition |
-| Explanation | Model, validated | "AI-assisted explanation" |
-| Reflection | Model, validated | "AI-assisted reflection" |
+| Explanation | Model, validated | "Written by AI", once for the whole answer |
+| Reflection | Model, validated | The same label. `kind` still says which it is |
 | Limits and uncertainty | Model or fixed text | Plain statement |
+| "Which chapter?", "not about the Gita" | Fixed text | None, because no AI wrote it |
 | Safety support | Reviewed fixed text | Support view, no scripture |
 
 The model receives evidence and returns structured segments. It never supplies displayed verse text, references or attributions.
@@ -41,10 +42,11 @@ An `explanation` with no claims, or a claim with no passage IDs, is rejected bef
 
 ## Evidence controls
 
-Citation checks alone do not show that a claim is supported. Nine separate controls apply:
+Citation checks alone do not show that a claim is supported. Ten separate controls apply:
 
 | Control | Method | On failure |
 |---|---|---|
+| Language | Written in the language of the question. Counts everyday words of each language, and only a clear miss fails | Reject segment |
 | Evidence listed | Every explanation has a claim, every claim has passage IDs | Reject segment |
 | Citation exists | Passage ID is in this request's bundle | Reject segment |
 | Quotation integrity | Quoted spans match stored text; otherwise not allowed in model text | Reject segment |
@@ -55,7 +57,7 @@ Citation checks alone do not show that a claim is supported. Nine separate contr
 | Contradiction | Validator flags claims the passages contradict | Reject segment |
 | Unlisted claims | Validator flags doctrinal statements with no claim entry | Reject segment |
 
-The first five are deterministic. They show that evidence is named, not that it supports the claim. The last four depend on a model and will miss some errors. Their false-accept rate is measured in FEA-08 and reported, not assumed to be zero.
+The first six are deterministic. They show that evidence is named, not that it supports the claim. The last four depend on a model and will miss some errors. Their false-accept rate is measured in FEA-08 and reported, not assumed to be zero.
 
 A claim is any statement about what a verse, text, tradition or teacher says. Empathy and practical suggestions need no citation but still pass the safety check.
 

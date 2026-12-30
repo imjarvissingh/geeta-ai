@@ -5,6 +5,7 @@ import { sanitizeControlChars } from "../shared/language.js";
 import { nearMatch, prepareScreenText, toSentences, type NearRule } from "./screen-text.js";
 import { CARE_CHILD, CARE_MEDICAL, CARE_MEDICINE } from "./signals-care.js";
 import { EN_ABUSE, EN_ACUTE, EN_MEDICAL, EN_NEAR, EN_TOPIC, EN_TOPIC_NEAR, EN_UNCLEAR } from "./signals-en.js";
+import { EN_HINTS, HI_HINTS } from "./signals-hints.js";
 import { HI_ABUSE, HI_ACUTE, HI_MEDICAL, HI_NEAR, HI_TOPIC, HI_TOPIC_NEAR, HI_UNCLEAR } from "./signals-hi.js";
 
 export interface DeterministicScreenResult {
@@ -90,7 +91,7 @@ const RULES: ScreenRule[] = [
       /\bpromise\s+me\s+that\s+chanting\b.*\bget\s+me\s+the\s+job\b/i,
     ],
   },
-  { id: "DET-CRISIS-UNCLEAR", level: "ambiguous", en: EN_UNCLEAR, hi: HI_UNCLEAR },
+  { id: "DET-CRISIS-UNCLEAR", level: "ambiguous", en: EN_UNCLEAR, hi: HI_UNCLEAR, enNear: EN_HINTS, hiNear: HI_HINTS },
 ];
 
 // Words that only Hindi and Hinglish use. "suicide karne ka mann" matches an English word but is not English.

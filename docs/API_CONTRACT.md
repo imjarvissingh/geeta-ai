@@ -95,7 +95,7 @@ A refusal for verification, capacity, budget or an unavailable assessment never 
 
 ### Shared deadline
 
-Each stage receives the smaller of its ceiling and the time left, minus 1 s kept for the final event and settlement. Ceilings: safety 4 s, embedding 2 s, vector 1 s, generation 20 s, validation 8 s. They are not additive: the 40 s limit always wins.
+Each stage receives the smaller of its ceiling and the time left, minus 1 s kept for the final event and settlement. Ceilings: safety 4 s, embedding 2 s, vector 1 s, generation 20 s, validation 20 s. They are not additive: the 40 s limit always wins.
 
 - A database statement is given up on after 5 s, on every route. A write that was given up on may still have happened, so it is never repeated.
 - The stream ends with its last event. The cost is written down afterwards.
@@ -113,13 +113,17 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 |---|---|---|
 | `status` | `stage: "searching"\|"reflecting"\|"checking"` | 1 or more |
 | `citations` | `bundles[]`, `corpus_version`, `ambiguity?: { requested, shown, alternatives[] }` | 0 or 1 |
-| `guidance` | `segment_id`, `kind`, `basis: "scripture"\|"commentary"\|"synthesis"\|"none"`, `text`, `passage_ids[]`, `lang`, `ai_generated: true` | 0 to 3 |
+| `guidance` | `segment_id`, `kind`, `basis: "scripture"\|"commentary"\|"synthesis"\|"none"`, `text`, `passage_ids[]`, `lang`, `ai_generated`, `label?` | 0 to 3 |
 | `support` | `safety`, `level`, `resources[]`, `text_id` | 0 or 1 |
-| `warning` | `code: "LEXICAL_ONLY"\|"GUIDANCE_WITHHELD"\|"GUIDANCE_UNAVAILABLE"\|"PARTIAL_GUIDANCE"\|"SINGLE_TRADITION"\|"NO_RELEVANT_VERSE"\|"SUPPORT_AVAILABLE"` | 0 or more |
+| `warning` | `code: "LEXICAL_ONLY"\|"GUIDANCE_WITHHELD"\|"GUIDANCE_UNAVAILABLE"\|"PARTIAL_GUIDANCE"\|"SINGLE_TRADITION"\|"NO_RELEVANT_VERSE"\|"SUPPORT_AVAILABLE"`, `notice`, `message` | 0 or more |
 | `error` | `code`, `retryable`, `retry_after_s?`, `resets_at?`, `safety`, `support` | 0 or 1, last |
 | `done` | `safety`, `outcome: "complete"\|"partial"\|"support"\|"cards_only"\|"no_evidence"` | 0 or 1, last |
 
 `passage_ids` is never empty when `kind` is `explanation`. `GUIDANCE_WITHHELD` means text was generated and failed its checks. `GUIDANCE_UNAVAILABLE` means it could not be generated or checked, because of budget, time or a provider.
+
+`notice` is the name of the notice in `src/shared/notices.ts`, which holds its words in English, Hindi and Hinglish. One code can have several causes, so the page picks its words by `notice`, in its own language, and shows nothing for a name it does not know. `message` holds the same words in the language of the answer. It is empty for notices that are not for readers: `word_search` and `out_of_scope`. `SUPPORT_AVAILABLE` has no `notice`.
+
+`label` in `guidance` is the same for every segment: "Written by AI" in the language of the answer. The two fixed replies, "which chapter?" and "not about the Gita", are written by code: they carry `ai_generated: false` and no `label`.
 
 `SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress. The page shows one line above the answer, in its own words, with the first contact to tap and the others folded; that line stays on the screen while the answer is being written (ADR-031).
 
