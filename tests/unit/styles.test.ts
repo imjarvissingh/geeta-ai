@@ -66,12 +66,14 @@ describe("The room each screen gives the lotus, on a phone", () => {
   it("is large on the opening, a band in the rooms, a strip in a chapter, and nothing beside the helplines", () => {
     expect(room("body[data-place]")).toBe("min(40svh, 90vw)");
     expect(room('body[data-place]:not([data-stage="start"])')).toBe("min(36svh, 84vw)");
+    expect(room('body[data-place][data-stage="room"]')).toBe("min(29svh, 70vw)");
     expect(room('body[data-place][data-band="low"]')).toBe("4.4rem");
     expect(room('body[data-place="none"][data-stage]')).toBe("0rem");
   });
   it("lets the last of them win, since all but the first weigh the same", () => {
     const at = (selector: string) => phone.findIndex((r) => r.selector === selector && "--lotus" in r.set);
-    expect(at('body[data-place]:not([data-stage="start"])')).toBeLessThan(at('body[data-place][data-band="low"]'));
+    expect(at('body[data-place]:not([data-stage="start"])')).toBeLessThan(at('body[data-place][data-stage="room"]'));
+    expect(at('body[data-place][data-stage="room"]')).toBeLessThan(at('body[data-place][data-band="low"]'));
     expect(phone.filter((r) => "--lotus" in r.set).at(-1)!.selector).toBe('body[data-place="none"][data-stage]');
   });
 });
