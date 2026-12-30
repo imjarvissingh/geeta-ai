@@ -1,8 +1,8 @@
 # Geeta AI
 
-A planned open-source guide that helps people explore the Bhagavad Gita and its traditional commentaries in English, Hindi and Hinglish, with every reference traceable to a verified source.
+An open-source guide that helps people explore the Bhagavad Gita and its traditional commentaries in English, Hindi and Hinglish, with every reference traceable to a verified source.
 
-**Stage: G1 specifications frozen conditionally; G2 local foundation authorized. There is no application, demo, approved dataset or deployment yet.** See [G2 local authorization](docs/G2_LOCAL_APPROVAL.md). Everything below describes intent.
+**Stage: live at <https://geeta-ai.voidjarvis.workers.dev/>.** The outside safety, scripture and legal reviews are still open. See [status](docs/STATUS.md).
 
 ## Direction
 
@@ -14,7 +14,7 @@ A planned open-source guide that helps people explore the Bhagavad Gita and its 
 
 ## Known limits
 
-- No translation or commentary has been cleared for use.
+- One English translation (Annie Besant, 1922, public domain) and Hindi meanings for 594 of 701 verses (CC BY 4.0) are in use. No scholar has checked them. No commentary has been cleared for use.
 - Free capacity is small and unmeasured. No user figure is claimed until real use is measured.
 - Checks reduce unsupported statements. They cannot guarantee there are none.
 - Age eligibility and legal review are open.

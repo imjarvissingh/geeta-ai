@@ -45,7 +45,7 @@ The example rates above are not the live ones. The live models cost more, and th
 
 | Model | Used for | Neurons per million tokens, in / out |
 |---|---|---|
-| `@cf/google/gemma-4-26b-a4b-it` | Generation, validation (ADR-026) and safety assessment (ADR-027), not deployed yet | 9,091 / 27,273 |
+| `@cf/google/gemma-4-26b-a4b-it` | Generation, validation (ADR-026) and safety assessment (ADR-027), live since 2026-12-30 | 9,091 / 27,273 |
 | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | Generation until ADR-026 is deployed | 26,668 / 204,805 |
 | `@cf/meta/llama-3.1-8b-instruct-fast` | Safety assessment until ADR-027 is deployed | 4,119 / 34,868 |
 | `@cf/baai/bge-m3` | Embedding | 1,075 / none |

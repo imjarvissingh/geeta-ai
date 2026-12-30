@@ -1,5 +1,7 @@
 # Handoff — Geeta AI
 
+> This page records the state of 2026-12-24. The app has been live since 2026-12-27. For today's state, see [STATUS](STATUS.md).
+
 Version: 0.3 | Date: 2026-12-24
 
 ## Latest: G1 freeze and local G2 authorization

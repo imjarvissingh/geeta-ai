@@ -1,6 +1,6 @@
 # UX specification — Geeta AI
 
-Version: 0.5 | Status: matches the redesign draft (ADR-030), which is not deployed | Date: 2026-12-30
+Version: 0.5 | Status: matches the redesign (ADR-030), live since 2026-12-30 | Date: 2026-12-30
 
 The look and its reasons are in [DESIGN](DESIGN.md).
 

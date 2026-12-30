@@ -1,6 +1,8 @@
 # Go-live steps
 
-Date: 2026-12-29 | Status: written, not carried out | Applies to: the first deploy of `main` after 2026-12-27
+Date: 2026-12-29 | Status: carried out on 2026-12-30, except step 2 | Applies to: the first deploy of `main` after 2026-12-27
+
+> **What happened on 2026-12-30.** Steps 1 and 3 to 7 were carried out, through Cloudflare's API and not the commands below. Step 2 is still open, so no warning email goes out yet. The first question on the live app got verses and no answer. That was repaired the same day (ADR-033), and the next question was answered in about 9 seconds. The first hourly run after step 7 deleted the 3 session records that were waiting and nothing else. No real phone was used for the checks, and the ordinary question was tried by the owner in one language only. The text below is kept as it was written before that day.
 
 Merging does not deploy. These steps do, and they need the owner's yes on the day (OPS-02). They were written from a read-only look at the live setup on 2026-12-29, so look again first. Commands were tried only on a local copy.
 

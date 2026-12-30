@@ -1,6 +1,6 @@
 # Design — Geeta AI
 
-Version: 0.2 | Status: built in a draft, not deployed, not tried by outside readers | Date: 2026-12-30
+Version: 0.2 | Status: live since 2026-12-30, not tried by outside readers | Date: 2026-12-30
 
 The owner asked for a page that does not look made by AI, that young people come back to, and that a 60-year-old can use without fear. A first look was rejected as old and AI-made. Three new ones were shown, and the owner chose this one, "Painting", on 2026-12-30. This page says what the look is, why, and what must not change. Screens and states are in [UX_SPEC](UX_SPEC.md). The decision is ADR-030.
 
