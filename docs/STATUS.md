@@ -35,3 +35,7 @@ Production live on Cloudflare Workers (`https://geeta-ai.voidjarvis.workers.dev/
 | 2026-12-24 | Owner / coordinator | Conditional G1 freeze, PR #1 merged, local-only G2 authorized | [G2_LOCAL_APPROVAL](G2_LOCAL_APPROVAL.md), `defb5bd` |
 | 2026-12-27 | Grok Bot | Full G2 local product foundation, tests, 197-case eval runner, and Voidjarvis preview deploy | PR #6, commit `a3ef714` |
 | 2026-12-27 | Grok Bot | Production launch: real Turnstile, public-domain corpus (`SRC-15`, 701 verses), `@cf/baai/bge-m3` Vectorize, live Workers AI inference | Branch `feat/production-launch` |
+
+## UXR-02 · Give presses, verses and answers quick feedback
+
+Draft on astra/motion. Local mock verification only. No release changes.

@@ -3,7 +3,7 @@
 import { byId } from "./dom.js";
 
 /** Nothing may move: the person asked for less motion, or the helplines for danger stand on the page (`still`). */
-export const calm = (): boolean => document.documentElement.dataset.still === "yes" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const calm = (): boolean => document.hidden || document.documentElement.dataset.lightweight === "yes" || document.documentElement.dataset.still === "yes" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * How the next screen comes. "in" goes deeper and "out" comes back the same way. "next" and "prev" turn to a neighbour,
@@ -108,4 +108,23 @@ export function still(on: boolean): void {
 export function openCurtain(seen: Promise<boolean>): void {
   const wall = byId("curtain");
   void seen.then(() => (calm() || !wall.animate ? wall.remove() : wall.animate([{ opacity: 1 }, { opacity: 0 }], 400).finished.then(() => wall.remove())));
+}
+
+/** Pause looping CSS while away and settle short Web Animations and navigation. */
+export function watchMotion(): void {
+  const root = document.documentElement;
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  if (nav.connection?.saveData || (nav.deviceMemory ?? 8) <= 2 || (nav.hardwareConcurrency ?? 8) <= 2) {
+    root.dataset.lightweight = "yes";
+  }
+  const sync = () => {
+    if (!document.hidden) return void delete root.dataset.away;
+    root.dataset.away = "yes";
+    running?.skipTransition();
+    for (const animation of document.getAnimations?.() ?? []) {
+      if (animation.effect?.getComputedTiming().endTime !== Infinity && animation.playState === "running") animation.finish();
+    }
+  };
+  document.addEventListener?.("visibilitychange", sync);
+  sync();
 }

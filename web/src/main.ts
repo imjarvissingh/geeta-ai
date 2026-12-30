@@ -15,7 +15,7 @@ import { add, button, byId, el, reading, t, tag } from "./dom.js";
 import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
 import { hush, listenButton } from "./listen.js";
 import { showMore, type Settings } from "./more.js";
-import { calm, move, openCurtain, still, wayBetween, type Way } from "./motion.js";
+import { watchMotion, calm, move, openCurtain, still, wayBetween, type Way } from "./motion.js";
 import { arrivals, initPlace, nameControls, relight, stand } from "./place.js";
 import { renderSoftHelp, renderSupport } from "./support.js";
 import { fold, renderVerse, verseWaits } from "./verse.js";
@@ -684,6 +684,7 @@ async function sendChatMessage(message: string): Promise<void> {
 /* ---------- Start ---------- */
 
 function initApp(): void {
+  watchMotion();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
   loadSettings();

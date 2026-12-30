@@ -1,0 +1,27 @@
+/* The same gold as the controls, with a still press state on small devices. */
+body :is(button, summary, .tabs a, .choice, .theme):active {
+  background-color: color-mix(in srgb, var(--tap) 16%, transparent);
+  opacity: 1;
+}
+body .save[aria-pressed=true] { color: var(--tap); text-decoration: double underline; }
+@keyframes settle-in { from { opacity: .55; transform: translateY(5px); } }
+@keyframes seal { from { opacity: .45; transform: scale(.91); } }
+@media (prefers-reduced-motion: no-preference) {
+  body .turn > .you { animation: settle-in .16s ease-out; }
+  body .turn > .ai.arrive { animation: settle-in .24s ease-out; }
+  body .verse.unroll .sa span { animation-duration: .32s; }
+  body .verse.unroll .sa span:nth-child(n+2) { animation-delay: .07s; }
+  body .verse.unroll .sa span:nth-child(n+3) { animation-delay: .14s; }
+  body .save[data-fresh][aria-pressed=true] span { animation: seal .18s ease-out; }
+  body .row:active { transform: scale(.986); }
+}
+[data-lightweight] *, [data-lightweight] *::before, [data-lightweight] *::after {
+  animation: none !important; transition: none !important;
+}
+:is([data-still], [data-lightweight]) body :active { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  body :active { transform: none !important; }
+}
+[data-away] *, [data-away] *::before, [data-away] *::after {
+  animation-play-state: paused !important; transition: none !important;
+}
