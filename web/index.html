@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-art="ocean" data-hung="ocean">
+<html lang="hi" data-hung="ocean">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -17,10 +17,15 @@
     <a class="skip-link" href="#main-content" data-t="navAsk">पूछें</a>
 
     <!-- One of four museum paintings. art.ts hangs it here. -->
-    <div id="art" class="art"></div>
+    <!-- #art is the room it has on this screen. .hang stays where it is while the words move over it. -->
+    <div id="art" class="art"><div id="hang" class="hang"><div id="curtain" class="curtain"></div></div></div>
+
+    <!-- The first moment: the name, on the panel's own colour, until the page is ready (motion.ts). settle.js shows it once in a visit. -->
+    <div id="opening" class="opening" aria-hidden="true"><span lang="hi">गीता AI</span></div>
 
     <div class="sheet">
       <header class="top" id="top">
+        <p id="mark" class="mark"><span lang="hi">गीता AI</span></p>
         <button type="button" id="back-btn" class="btn" hidden><span data-t="back">वापस</span></button>
         <a class="btn" href="/support" data-t="help">मदद</a>
       </header>
@@ -31,7 +36,6 @@
       <main id="main-content" tabindex="-1">
         <!-- First visit: one question, answered in the reader's own script -->
         <section id="view-language" class="view view-language" aria-labelledby="lang-title" hidden>
-          <p class="mark"><span lang="hi">गीता AI</span> · Geeta AI</p>
           <h1 id="lang-title" class="lang-title"><span lang="hi">अपनी भाषा चुनिए</span> <span lang="en">Choose your language</span></h1>
           <button type="button" class="lang-tile" data-lang="hi" lang="hi">हिन्दी</button>
           <button type="button" class="lang-tile" data-lang="hinglish" lang="hi-Latn">Hinglish</button>
@@ -86,12 +90,12 @@
         </section>
       </main>
 
-      <nav class="tabs" id="tabs" aria-label="Geeta AI" hidden>
+      <nav class="tabs" id="tabs" aria-label="Geeta AI" data-at="0" hidden>
         <a href="#ask" data-tab="ask" data-t="navAsk">पूछें</a>
-        <a href="#today" data-tab="today" data-t="navToday">आज का श्लोक</a>
+        <a href="#today" data-tab="today" data-t="navToday">आज</a>
         <a href="#read" data-tab="read" data-t="navRead">पढ़ें</a>
-        <a href="/support" class="tabs-help" data-t="help">मदद</a>
-        <a href="#more" data-tab="more" data-t="navMore">सेटिंग</a>
+        <a href="#more" data-tab="more" data-t="navMore">मेरी गीता</a>
+        <i class="here"></i>
       </nav>
       <footer id="art-credit"></footer>
     </div>

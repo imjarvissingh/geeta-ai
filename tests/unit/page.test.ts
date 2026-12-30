@@ -523,14 +523,16 @@ describe("An ordinary reply", () => {
     await settle();
     const feed = page.$("chat-feed");
     expect(feed.textContent).not.toContain("Words of");
-    expect(feed.all("p").some((p) => p.className === "wait")).toBe(true);
+    expect(feed.all("div").some((d) => d.className === "wait")).toBe(true);
+    // It says what really happened so far, and what is happening now.
+    order(page, "Found in the Gita: 18.77 · 6.14 · 2.47", "Writing the answer");
     // Someone who sounds low has a number to call from the first moment.
     order(page, "my own words", "To talk to someone, call", "14416");
     open.push(says(4, "Here it is.", ["P-6.14-en"]) + done("complete"));
     open.end();
     await settle();
     order(page, "14416", "Here it is.", "Words of 6.14.");
-    expect(feed.all("p").some((p) => p.className === "wait")).toBe(false);
+    expect(feed.all("div").some((d) => d.className === "wait")).toBe(false);
   });
 
   it.each([

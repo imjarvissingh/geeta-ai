@@ -2,7 +2,8 @@
 import type { ConceptNode, VerseBundle } from "../../src/shared/types.js";
 import { CHAPTERS, DAILY_REFS, TOPICS } from "./copy.js";
 import { add, button, el, reading, t, tag } from "./dom.js";
-import { renderVerse } from "./verse.js";
+import { keepPlace, keptPlace } from "./keep.js";
+import { renderVerse, sanskritLines, verseWaits } from "./verse.js";
 
 export interface BookActions {
   go: (place: string) => void;
@@ -42,7 +43,20 @@ function chapterVerses(chapter: number): Promise<VerseBundle[]> {
   return verses;
 }
 
-export async function verseByRef(ref: string): Promise<VerseBundle> {
+const single = new Map<string, Promise<VerseBundle>>();
+
+/** One verse. It is asked for once in a visit. */
+export function verseByRef(ref: string): Promise<VerseBundle> {
+  let verse = single.get(ref);
+  if (!verse) {
+    verse = fetchVerse(ref);
+    single.set(ref, verse);
+    verse.catch(() => single.delete(ref));
+  }
+  return verse;
+}
+
+async function fetchVerse(ref: string): Promise<VerseBundle> {
   const [chapter, verse] = ref.split(".");
   try {
     return (await getJson<{ primary: VerseBundle }>(`/api/verses/${chapter}/${verse}`)).primary;
@@ -64,6 +78,12 @@ function failed(home: HTMLElement, again: () => void): void {
   add(home, el("p", "note", t("loadFailed")), button("btn", t("tryAgain"), again));
 }
 
+/** Today's verse before anyone asks for it, so that its screen opens with the words already there. Not for someone who saves data. */
+export function fetchToday(): void {
+  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  verseByRef(dailyRef(new Date(), further)).catch(() => undefined);
+}
+
 let further = 0;
 
 /** Each reading screen that opens gets a number. A slow answer for an earlier one is dropped. */
@@ -72,21 +92,23 @@ let opened = 0;
 export async function showToday(home: HTMLElement, act: BookActions, step = 0): Promise<void> {
   further += step;
   const ref = dailyRef(new Date(), further);
-  if (!home.hasChildNodes()) home.appendChild(el("p", "", t("loading")));
+  // A verse that is here already needs no waiting shape.
+  const late = setTimeout(() => {
+    if (step || !home.hasChildNodes()) {
+      home.textContent = "";
+      home.appendChild(verseWaits());
+    }
+  }, 120);
   try {
     const bundle = await verseByRef(ref);
-    const page = renderVerse(bundle, { ask: () => act.ask(ref) });
-    page.classList.add("arrive");
-    const more = el("div", "links");
-    add(
-      more,
-      button("btn", t("makeCard"), () => act.card(ref)),
-      button("btn", t("another"), () => void showToday(home, act, 1).then(() => window.scrollTo(0, 0)))
-    );
-    page.appendChild(more);
+    clearTimeout(late);
+    const page = renderVerse(bundle, { ask: () => act.ask(ref), card: () => act.card(ref) });
+    page.classList.add("arrive", "unroll");
+    page.appendChild(button("btn btn-main", t("another"), () => void showToday(home, act, 1).then(() => window.scrollTo(0, 0))));
     home.textContent = "";
     home.appendChild(page);
   } catch {
+    clearTimeout(late);
     failed(home, () => void showToday(home, act));
   }
 }
@@ -99,11 +121,53 @@ function row(words: HTMLElement[], onPress: () => void): HTMLButtonElement {
   return b;
 }
 
+/** The verse where they stopped, with its first words. */
+export function carryOn(act: BookActions): HTMLElement | null {
+  const ref = keptPlace();
+  if (!ref) return null;
+  const [chapter, verse] = ref.split(".").map(Number) as [number, number];
+  const place = `read-${chapter}-${verse}`;
+  const words = el("span", "chap-name");
+  const first = el("span", "", t("carryOn"));
+  const where = el("span", "", `${t("chapter")} ${chapter}, ${t("verse")} ${verse}`);
+  add(words, first, where);
+  const line = row([words], () => act.go(place));
+  line.className = "row carry-on";
+  void verseByRef(ref)
+    .then((b) => {
+      const start = b.sanskrit && sanskritLines(b.sanskrit.text).find((l) => !l.speaker);
+      if (start) words.appendChild(el("span", "sa", start.text)).lang = "sa";
+    })
+    .catch(() => undefined);
+  return line;
+}
+
+/** Their saved verses, the newest first. */
+export function savedList(refs: string[], act: BookActions): HTMLElement {
+  const list = el("div", "saved-list");
+  // For a few, their own small answers. For many, the whole book, which the phone keeps for reading offline anyway.
+  const find = (ref: string) => (refs.length > 6 ? savedBook().then((all) => all.find((v) => v.ref === ref) ?? verseByRef(ref)) : verseByRef(ref));
+  for (const ref of refs) {
+    const [chapter, verse] = ref.split(".");
+    const words = el("span", "chap-name");
+    const sanskrit = el("span", "sa");
+    sanskrit.lang = "sa";
+    add(words, sanskrit, el("span", "", `${t("gita")} ${ref}`));
+    list.appendChild(row([words], () => act.go(`read-${chapter}-${verse}`)));
+    void find(ref)
+      .then((b) => (sanskrit.textContent = (b.sanskrit && sanskritLines(b.sanskrit.text).find((l) => !l.speaker)?.text) ?? ""))
+      .catch(() => sanskrit.remove());
+  }
+  return list;
+}
+
 /** The front of the book: search, the 18 chapters, then topics. */
 export function showContents(home: HTMLElement, act: BookActions): void {
   opened++;
   home.textContent = "";
   home.appendChild(el("p", "", t("readSub")));
+  const on = carryOn(act);
+  if (on) home.appendChild(on);
 
   const form = el("form", "find");
   form.noValidate = true;
@@ -138,8 +202,12 @@ export function showContents(home: HTMLElement, act: BookActions): void {
     const second = el("span", "", reading.lang === "hi" ? ch.about.hi : ch.name);
     first.lang = tag(reading.lang);
     second.lang = "hi";
+    first.dataset.to = `read-${i + 1}`;
     add(name, first, second);
-    home.appendChild(row([el("span", "chap-num", String(i + 1)), name], () => act.go(`read-${i + 1}`)));
+    const line = row([el("span", "chap-num", String(i + 1)), name], () => act.go(`read-${i + 1}`));
+    // The finger is down before the tap is over. That is time enough to fetch most of a chapter.
+    line.addEventListener("pointerdown", () => void chapterVerses(i + 1).catch(() => undefined));
+    home.appendChild(line);
   });
 
   const title = el("h2", "section-title", t("topics"));
@@ -151,7 +219,9 @@ export function showContents(home: HTMLElement, act: BookActions): void {
     .then((all) =>
       all.forEach((c, i) => {
         if (c.verses.length === 0) return;
-        list.appendChild(row([el("span", "", topicName(c))], () => act.go(`topic-${i}`)));
+        const name = el("span", "", topicName(c));
+        name.dataset.to = `topic-${i}`;
+        list.appendChild(row([name], () => act.go(`topic-${i}`)));
       })
     )
     // Topics are an extra way in. Without them the chapters still work, so the heading just goes.
@@ -176,13 +246,14 @@ async function search(q: string, results: HTMLElement, act: BookActions): Promis
     results.appendChild(el("p", "note", found.length ? `${found.length} ${t("found")}` : t("notFound")));
     for (const b of found) results.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
   } catch {
-    results.textContent = t("loadFailed");
+    failed(results, () => void search(q, results, act));
   }
 }
 
 export async function showTopic(home: HTMLElement, index: number, act: BookActions): Promise<void> {
   const mine = ++opened;
-  home.textContent = t("loading");
+  home.textContent = "";
+  home.appendChild(verseWaits());
   try {
     topics ??= getJson<{ concepts: ConceptNode[] }>("/api/browse/concepts").then((d) => d.concepts);
     const topic = (await topics)[index];
@@ -191,6 +262,7 @@ export async function showTopic(home: HTMLElement, index: number, act: BookActio
     if (mine !== opened) return;
     home.textContent = "";
     const title = el("h2", "section-title", topicName(topic));
+    title.dataset.land = "";
     home.appendChild(title);
     for (const b of verses) home.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
   } catch {
@@ -204,7 +276,10 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
   const info = CHAPTERS[chapter - 1];
   if (!info) return act.go("read");
   const mine = ++opened;
-  if (!home.querySelector(".where")) home.textContent = t("loading");
+  if (!home.querySelector(".where")) {
+    home.textContent = "";
+    home.appendChild(verseWaits());
+  }
   try {
     const verses = await chapterVerses(chapter);
     if (mine !== opened) return;
@@ -215,8 +290,10 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
 
     const where = el("div", "where");
     const names = el("p");
-    const own = el("strong", "", `${t("chapter")} ${chapter}: ${info.about[reading.lang]}`);
-    names.appendChild(own);
+    // The same words as in the list of chapters, because they travel from there to here.
+    const own = el("strong", "", reading.lang === "hi" ? info.name : info.about[reading.lang]);
+    own.dataset.land = "";
+    add(names, el("span", "", `${t("chapter")} ${chapter}`), own);
     const pick = el("select");
     pick.id = "verse-pick";
     pick.setAttribute("aria-label", t("goTo"));
@@ -227,10 +304,13 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
       pick.appendChild(o);
     }
     pick.addEventListener("change", () => act.turn(`read-${chapter}-${pick.value}`));
-    add(where, names, pick);
+    // How far into the chapter this is, as a line: it fills as the verses go by.
+    const far = el("i", "far");
+    far.style.transform = `scaleX(${(at + 1) / verses.length})`;
+    add(where, names, pick, far);
 
     const page = renderVerse(bundle, { card: () => act.card(bundle.ref), ask: () => act.ask(bundle.ref) });
-    page.classList.add("arrive");
+    page.classList.add("unroll");
     const pager = el("div", "pager");
     const before = verses[at - 1];
     const after = verses[at + 1];
@@ -244,7 +324,47 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
         : el("span")
     );
     add(home, where, page, pager);
+    keepPlace(bundle.ref);
+    turnBySwipe(
+      page,
+      before && (() => act.turn(`read-${chapter}-${before.verse_no}`)),
+      after && (() => act.turn(`read-${chapter}-${after.verse_no}`))
+    );
   } catch {
     if (mine === opened) failed(home, () => void showChapter(home, chapter, verse, act));
   }
+}
+
+const SWIPE_PX = 80;
+
+/** A verse can be turned like a page. It follows the finger, and the words Previous and Next do the same. */
+function turnBySwipe(page: HTMLElement, back?: () => void, on?: () => void): void {
+  let from: { x: number; y: number } | null = null;
+  let across = 0;
+  const rest = () => {
+    from = null;
+    across = 0;
+    page.style.transform = "";
+  };
+  page.addEventListener("touchstart", (e) => {
+    const [one, two] = [e.touches[0], e.touches[1]];
+    // The phone's own Back gesture starts at the edge, and two fingers are a zoom.
+    from = one && !two && one.clientX > 28 && one.clientX < innerWidth - 28 ? { x: one.clientX, y: one.clientY } : null;
+  }, { passive: true });
+  page.addEventListener("touchmove", (e) => {
+    const one = e.touches[0];
+    if (!from || !one) return;
+    const x = one.clientX - from.x;
+    if (!across && Math.abs(one.clientY - from.y) > 12) return rest();
+    if (Math.abs(x) < 24 || !(x > 0 ? back : on)) return;
+    across = x;
+    page.style.transform = `translateX(${(x - Math.sign(x) * 24) * 0.6}px)`;
+  }, { passive: true });
+  page.addEventListener("touchend", () => {
+    const turn = Math.abs(across) > SWIPE_PX && !String(getSelection() ?? "") ? (across > 0 ? back : on) : undefined;
+    if (!turn) return rest();
+    from = null;
+    turn();
+  });
+  page.addEventListener("touchcancel", rest);
 }

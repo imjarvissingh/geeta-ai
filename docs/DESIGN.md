@@ -1,8 +1,8 @@
 # Design — Geeta AI
 
-Version: 0.2 | Status: built in a draft, not deployed, not tried by outside readers | Date: 2026-12-30
+Version: 0.3 | Status: 0.2 is live; what ADR-034 adds is built in a draft, not deployed, not tried by outside readers | Date: 2026-12-30
 
-The owner asked for a page that does not look made by AI, that young people come back to, and that a 60-year-old can use without fear. A first look was rejected as old and AI-made. Three new ones were shown, and the owner chose this one, "Painting", on 2026-12-30. This page says what the look is, why, and what must not change. Screens and states are in [UX_SPEC](UX_SPEC.md). The decision is ADR-030.
+The owner asked for a page that does not look made by AI, that young people come back to, and that a 60-year-old can use without fear. A first look was rejected as old and AI-made. Three new ones were shown, and the owner chose this one, "Painting", on 2026-12-30. This page says what the look is, why, and what must not change. Screens and states are in [UX_SPEC](UX_SPEC.md). The decisions are ADR-030 and, for themes and movement, ADR-034.
 
 ## The idea
 
@@ -19,20 +19,38 @@ The owner asked for a page that does not look made by AI, that young people come
 
 Four paintings from The Cleveland Museum of Art, all in the public domain, made in Basohli, Bundi, Kangra and the Pahari hills between about 1675 and 1790. Files, sources and rights are in `web/public/art/README.md`, and each one is credited on the screen where it hangs.
 
-- They take turns by the day, and the verse for today and the reading list show the next ones. Settings can keep one. The page does not promise a new painting, because there are four.
 - **Krishna is always whole.** `place()` in `web/src/art.ts` holds each painting by what must stay in view. A test tries it on some 4,600 screen shapes, with the slow drift added.
 - They are cropped and made smaller. They are never redrawn or recoloured, and no words go on them. On a low screen a painting's own side border shows, and past that the plain colour of the border.
 - No AI pictures of Krishna, ever.
 
-Each painting gives the panel its colour: the ocean's dark brown, Krishna's own blue beside the red of the flute painting, the storm cloud, the green-black of the Govardhan border.
+## Themes
+
+A theme is a painting with the colours it lends and a light or dark panel. It follows the reader's own clock, or stays the one they pick under My Gita. Each also has the other panel, for someone who always wants light or always dark.
+
+| Theme | When | Panel | Words to tap |
+|---|---|---|---|
+| Mountain | 5 to 11 | Light, the pale rock | The green of the hill |
+| Flute | 11 to 16 | Light, the pink of the lotus | The red ground |
+| Monsoon | 16 to 20 | Dark, the cloud | The rose of the lit cows |
+| Ocean | 20 to 5 | Dark, the deep water | The leaf |
+
+My Gita shows each theme as it will really look: its painting over its own panel, with its own letters.
+
+## Movement
+
+- **One painting is the place.** It stays through the whole visit. A deeper screen brings it closer to Krishna, and Back moves it away again. While an answer is being written it comes slowly nearer.
+- The panel slides to its new height, and the words come from deeper in, from the side, or back out. A chapter's name travels from the list to its page and home again. Lists keep your place.
+- The mark over the four places slides to the one you are on. A press is felt at once.
+- A verse comes line by line, as it is spoken. While it is on its way its room is kept, so nothing jumps.
+- Only opacity and transform move. Someone who asked their phone for less motion gets still pages. In danger nothing moves at all.
 
 ## For someone who fears the phone
 
 - The first screen asks only for the language, each in its own script.
 - Then one question and one line. One ready question sits below, for those who would rather tap.
-- The places are plain words, always in the same order: ask, today's verse, read, settings. Back and Help stay at the top of every other screen.
+- The places are four plain words that stay at the foot of the screen: Ask, Today, Read, My Gita. Help stands at the top right of every screen, and Back at the top left.
 - The phone's own Back button works everywhere, because each screen has an address.
-- Nothing hides behind a swipe or a long press. Text comes in three sizes, and the panel can be light with dark letters. A failed question goes back on the line.
+- Nothing hides behind a swipe or a long press: a verse can be turned with a swipe, and the words Previous and Next do the same. Text comes in three sizes, and the panel can be light with dark letters. A failed question goes back on the line.
 
 ## On a computer
 
@@ -40,7 +58,7 @@ The painting hangs on the left the whole time, nearly uncropped, and the words a
 
 ## Reasons to come back
 
-The painting of the day, a verse for today, and a card to send to family: a painting with the verse and its credits under it, never the AI's words. No streaks, counts, badges, reminders or endless feeds (UXR-06).
+The painting of the hour and a verse for today. Verses you saved. Reading on where you stopped. Hearing a meaning or an answer in the phone's own voice. A card to send to family: a painting with the verse and its credits under it, never the AI's words. No streaks, counts, badges, reminders or endless feeds (UXR-06).
 
 ## What must not change without a new decision
 
@@ -52,12 +70,12 @@ The painting of the day, a verse for today, and a card to send to family: a pain
 
 ## Weight
 
-One script (28 KB sent), one style sheet (4 KB), no library. A phone gets a painting of about 80 to 190 KB, chosen for its screen, after the words are already there. Typefaces are about 23 to 260 KB, by language and screen. Phones keep both after the first visit.
+One script (39 KB sent), one style sheet (5 KB), no library. A phone gets a painting of about 80 to 190 KB, chosen for its screen, after the words are already there. Typefaces are about 23 to 260 KB, by language and screen. Phones keep both after the first visit.
 
 ## Checked so far
 
-- Contrast of text on every panel, dark and light: at least 6.4 to 1.
-- Automated tests of asking, the human check, waiting, failing, clearing, reading, helplines and the paintings (`tests/unit/page.test.ts`, `tests/unit/art.test.ts`), on a stand-in for a browser.
+- Contrast of text on every panel, dark and light: at least 6 to 1, held by a test.
+- Automated tests of asking, the human check, waiting, failing, clearing, reading, helplines and the paintings (`tests/unit/page.test.ts`, `art.test.ts`, `motion.test.ts`, `styles.test.ts`), on a stand-in for a browser.
 - Every screen except the search results looked at in a real browser on a computer, in frames from 320 × 568 to 430 × 860, on a phone's shape turned sideways and at 1280 and 1500 wide, across Hindi, English and Hinglish, dark and light, and the largest text, though not every screen in every mix. The answers in those looks were samples, not the AI's.
 
 ## Not checked

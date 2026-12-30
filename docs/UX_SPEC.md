@@ -1,6 +1,6 @@
 # UX specification — Geeta AI
 
-Version: 0.5 | Status: matches the redesign draft (ADR-030), which is not deployed | Date: 2026-12-30
+Version: 0.6 | Status: 0.5 is live; the themes, movement, My Gita and Listen of ADR-034 are in a draft | Date: 2026-12-30
 
 The look and its reasons are in [DESIGN](DESIGN.md).
 
@@ -22,12 +22,12 @@ A museum painting, and words on a panel in its colour. Phone first, with the pai
 
 Language first, asked once in each script. Then one question with one box. The labelled AI answer comes first, then the verse it rests on in full, then optional feedback. There is no sign-in step. Any message can lead to the support view.
 
-The places are words at the foot of each screen: Ask, Today's verse, Read, Settings. Help is among them on the opening screen and at the top, beside Back, on all others. Each screen has its own address, so the phone's Back button returns to the one before. Turning to the next verse does not add a step to Back.
+The places are words that stay at the foot of the screen: Ask, Today, Read, My Gita. During an answer they stand at its end instead, so that the words have the room. Help is at the top right of every screen, and Back at the top left. Each screen has its own address, so the phone's Back button returns to the one before. Turning to the next verse does not add a step to Back.
 
 ## Response order
 
 1. The question. If the assessment found distress, one line under it with 14416 to tap and "More numbers", folded. It cannot leave the screen while the answer is being written.
-2. A waiting line, until the answer is there. No verses yet.
+2. What is happening, until the answer is there: the numbers of the verses found, then "Writing the answer" and "Checking it against the verse", each only when the server says so. No verses yet.
 3. AI-assisted explanation, in one card under one label, "Written by AI" in the reader's language, with one or two reflections or small next steps the user may take or leave.
 4. The verse the answer rests on, in full: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme. It is the first passage in `passage_ids`. If the answer names none, a verse that the question named is shown, and search results stay folded under "Verses you may want to read", because a verse in full would look like the source of the answer.
    For people who read Hindi, a modern Hindi meaning comes before the English translation, with its own label, credit and review note (ADR-020). Where the speaker is quoting someone else, as in 16.13 to 16.15, the card says whose words they are.
@@ -42,13 +42,17 @@ If no answer comes, every verse found stands open (ADR-031). Commentary stays co
 
 | State | What the user sees | Notes |
 |---|---|---|
-| First visit | Language choice with "no sign-in, no payment", then the question with its AI line and one ready question. What this is and what is kept are under Settings | Age wording waits for OD-01 |
+| First visit | Language choice with "no sign-in, no payment", then the question with its AI line and one ready question. What this is and what is kept are under My Gita | Age wording waits for OD-01 |
 | Guest chat | Composer with a character count near the limit | 1,500 characters |
-| Language selection | The language chosen on the first visit. Settings can change it, or have answers follow the language typed | UXR-07 |
-| Today | One verse under another painting, the same for everyone that day, with "Make a card" and "Another verse" | From a list of 24 in `web/src/copy.ts` |
+| Language selection | The language chosen on the first visit. My Gita can change it, or have answers follow the language typed | UXR-07 |
+| Today | One verse, the same for everyone that day, with Save, Listen, Copy, "Make a card" and "Another verse" | From a list of 24 in `web/src/copy.ts` |
 | Card | The verse under one of the four paintings, to save or send | Holds the verse and the credits only. Drawn on the phone |
 | Reading | 18 chapters, one verse at a time, topics and search | Works from the saved copy when offline |
-| Loading | Neutral text such as "Looking for relevant verses" | From `status`; announced politely to screen readers |
+| My Gita | Where they stopped reading, saved verses, theme, light or dark, text size, language, what is kept on the phone, and the facts | Saved verses and place stay on the phone, as numbers (ADR-034) |
+| Nothing saved | How to save, and a way to today's verse | |
+| Listening | "Stop" in place of "Listen" | Only with a voice on the phone itself. The AI label is read first. Ends on another screen or when the app is put away |
+| Opening | The app's name on the panel's colour, then the painting | Once in a visit, never before the helplines. A touch ends it |
+| Loading | A verse's room is kept with "Opening…". While an answer is written, the steps in the order above | From `status` and `citations`; announced politely to screen readers |
 | Verified citations | Held back behind the waiting line until the answer is there, then shown under it | From `citations`; `passage_ids` in `guidance` says which one is shown in full |
 | Validated guidance | Complete paragraphs appear one at a time | From `guidance`; no token animation |
 | Commentary expansion | Tradition, commentator, translator, edition | Single-tradition disclosure when applicable |

@@ -1,7 +1,7 @@
 // Geeta AI Service Worker (PRV-05, UX_SPEC.md: Offline support page, EVAL-157, EVAL-197)
 // Caches ONLY the app shell, approved static browse files, and the final /support page.
 // NEVER caches /api/ responses or redirected responses.
-const CACHE_NAME = "geeta-ai-static-v3";
+const CACHE_NAME = "geeta-ai-static-v4";
 const CORE_ASSETS = ["/", "/support", "/manifest.webmanifest", "/data/chapters.json"];
 
 self.addEventListener("install", (event) => {

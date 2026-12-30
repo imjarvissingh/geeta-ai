@@ -303,6 +303,24 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: the 8-second limit for the check.
 - Review trigger: `VALIDATOR_UNAVAILABLE` or `PROVIDER_ERROR` rising in `failure_counts`, or answers that usually take longer than 5 seconds.
 
+## ADR-034: One painting for a visit, themes by the time of day, and movement that says where you are
+
+- Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: after the look of ADR-030 went live, the owner found it simple, "like a web page". Looking at each screen on a phone and a computer showed why. Every screen hung another painting, so all colours changed at each tap and two paintings showed through each other. Screens replaced one another with no movement and lost the reader's place. Today's verse pushed the page down when it came. The places stood below 18 chapters. The settings were one long form. Nothing was kept that could bring someone back.
+- Alternatives: a motion library (rejected, about as heavy as the whole page, and the browser can do this); effects on single parts, such as particles, glass or 3D (rejected, they decorate and say nothing); the painting that pulls back as you scroll (tried on the test copy, not taken, because its closest view cuts Krishna at the waist); more themes in made-up colours (rejected, each colour has to come from a painting).
+- Decision:
+  1. **One painting is the place for the whole visit.** Going deeper, to an answer or a chapter, moves it closer to Krishna, and going back moves it away. `placeAt()` keeps him whole at every step between.
+  2. **A theme is a painting with its colours and a light or dark panel.** Mountain in the morning and Flute by day are light; Monsoon in the evening and Ocean at night are dark. They follow the reader's own clock, or the reader keeps one. Light or dark can be kept for all of them. This replaces the daily turn of ADR-030.
+  3. **Movement comes from the two addresses** (`wayBetween` in `web/src/motion.ts`), so back always mirrors forward. It uses the browser's view transitions, opacity and transform only. Without them, or with less motion asked for, the next screen is simply there.
+  4. **A first moment, once in a visit:** the name on the panel's colour, then the wall slides away and the painting stands there. It covers the time the page needs anyway. The first touch ends it, and it shows no progress.
+  5. **A wait that tells the truth:** what was found in the Gita, by number, and what is being done now, both from the server's own events. After 9 seconds the page says that it takes longer.
+  6. **Three things to come back for:** verses saved on the phone, reading on where one stopped, and listening. Listening uses only a voice that is on the phone itself, so no words leave it, and a phone without one shows no button.
+- Consequences: saved verses and the verse where someone stopped are kept in the browser (`geeta_ai_saved_v1`, `geeta_ai_place_v1`), numbers only, and one button erases both. Someone who shares a phone could be seen to have read a verse; the page says so where it lists what is kept. A reader who had picked "dark" before gets the theme's own panel, because "dark" was also what everyone began with. In danger nothing moves: running movement ends, and no new one starts until the talk is erased (UXR-05).
+- Evidence: `tests/unit/motion.test.ts`, `art.test.ts`, `styles.test.ts`, `page.test.ts`.
+- Supersedes: the turns of the paintings and the settings of ADR-030. Its rules for the paintings stay.
+- Condition: the new Hindi and Hinglish words need a fluent reader.
+- Review trigger: a reader who feels dizzy, waits for a movement to end, or cannot find a place.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

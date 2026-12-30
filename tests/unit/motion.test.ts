@@ -1,0 +1,226 @@
+// Moving between screens, what a reader keeps, and reading aloud (ADR-034).
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { forgetKept, isSaved, keepPlace, keptPlace, savedRefs, toggleSaved } from "../../web/src/keep.js";
+import { pieces } from "../../web/src/listen.js";
+import { move, wayBetween } from "../../web/src/motion.js";
+import { openPage, settle } from "../support/page.js";
+
+afterEach(() => vi.unstubAllGlobals());
+
+function store(first: Record<string, string> = {}, works = true) {
+  const kept = new Map(Object.entries(first));
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => kept.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      if (!works) throw new Error("off");
+      kept.set(k, v);
+    },
+    removeItem: (k: string) => void kept.delete(k),
+  });
+  return kept;
+}
+
+describe("The way between two screens", () => {
+  it.each([
+    ["ask", "talk"],
+    ["read", "read-2"],
+    ["read", "topic-3"],
+    ["today", "card-2-47"],
+    ["read-2-47", "card-2-47"],
+    ["more", "read-2-14"],
+  ])("goes in from %s to %s, and comes back out the same way", (a, b) => {
+    expect(wayBetween(a, b)).toBe("in");
+    expect(wayBetween(b, a)).toBe("out");
+  });
+
+  it.each([
+    ["ask", "today"],
+    ["today", "more"],
+    ["read-2", "read-2-2"],
+    ["read-2-9", "read-2-10"],
+    ["read-1-47", "read-2"],
+  ])("turns from %s on to %s, and back", (a, b) => {
+    expect(wayBetween(a, b)).toBe("next");
+    expect(wayBetween(b, a)).toBe("prev");
+  });
+
+  it("does not move for the place you are in, and changes the screen at once where the browser has no transitions", () => {
+    expect(wayBetween("ask", "ask")).toBe("none");
+    vi.stubGlobal("document", { hidden: false, documentElement: { dataset: {} } });
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
+    const change = vi.fn();
+    move("in", "ask", "talk", change);
+    expect(change).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives a still page to someone who asked for less motion, in the script and in the style sheet", () => {
+    const start = vi.fn();
+    vi.stubGlobal("document", { hidden: false, startViewTransition: start, documentElement: { dataset: {} } });
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: true }) });
+    const change = vi.fn();
+    move("in", "ask", "talk", change);
+    expect(change).toHaveBeenCalledTimes(1);
+    expect(start).not.toHaveBeenCalled();
+    const css = readFileSync("web/src/styles.css", "utf8");
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{ animation: none !important; transition: none !important/);
+  });
+});
+
+describe("What stays on the phone", () => {
+  it("saves a verse once, the newest first, and takes it out again", () => {
+    store();
+    expect(toggleSaved("2.47")).toBe(true);
+    expect(toggleSaved("6.5")).toBe(true);
+    expect(savedRefs()).toEqual(["6.5", "2.47"]);
+    expect(isSaved("2.47")).toBe(true);
+    expect(toggleSaved("6.5")).toBe(false);
+    expect(savedRefs()).toEqual(["2.47"]);
+  });
+
+  it("takes only verse numbers out of a damaged store", () => {
+    store({ geeta_ai_saved_v1: '["2.47","<b>","19.1",7,"2.47","18.78"]', geeta_ai_place_v1: '"javascript:1"' });
+    expect(savedRefs()).toEqual(["2.47", "18.78"]);
+    expect(keptPlace()).toBeNull();
+    store({ geeta_ai_saved_v1: "{nonsense" });
+    expect(savedRefs()).toEqual([]);
+  });
+
+  it("does not claim to have saved when the phone keeps nothing", () => {
+    store({}, false);
+    expect(toggleSaved("2.47")).toBe(false);
+  });
+
+  it("erases both at once", () => {
+    const kept = store();
+    toggleSaved("2.47");
+    keepPlace("3.8");
+    expect(keptPlace()).toBe("3.8");
+    forgetKept();
+    expect(kept.size).toBe(0);
+  });
+});
+
+describe("Reading aloud", () => {
+  it("reads in short pieces, and leaves out marks that have no sound", () => {
+    expect(pieces("पहला वाक्य। दूसरा वाक्य है! ॥ ।")).toEqual(["पहला वाक्य।", "दूसरा वाक्य है!"]);
+    expect(pieces("One. Two, still two? Three")).toEqual(["One.", "Two, still two?", "Three"]);
+  });
+});
+
+const verse = (ref: string) => ({
+  verse_id: `BG-${ref}`, chapter: Number(ref.split(".")[0]), verse_no: Number(ref.split(".")[1]), ref, scheme: "s", speaker: "Krishna", variant_note: null,
+  sanskrit: { id: `S-${ref}`, text: `क${ref} ।`, lang: "sa-Deva" }, transliteration: null,
+  translations: [{ id: `T-${ref}`, text: `Words of ${ref}.`, lang: "en", author: "A", translator: "B", published_year: 1922 }], commentaries: [],
+});
+const book = async (url: string) => {
+  const one = /\/api\/verses\/(\d+)\/(\d+)/.exec(url);
+  if (one) return Response.json({ primary: verse(`${one[1]}.${one[2]}`) });
+  if (url.startsWith("/api/browse/chapters/")) return Response.json({ verses: [1, 2, 3].map((n) => verse(`${url.split("/").pop()}.${n}`)) });
+  return Response.json({ concepts: [] });
+};
+const named = (page: Awaited<ReturnType<typeof openPage>>, id: string, words: string) => page.$(id).all("button").find((b) => b.textContent.includes(words))!;
+
+describe("My Gita", () => {
+  it("shows how to begin when nothing is saved, then the saved verse and the place where they stopped", async () => {
+    const page = await openPage(book);
+    await page.go("more");
+    expect(page.$("more-body").textContent).toContain("Nothing saved yet");
+    await page.go("read-2-2");
+    named(page, "read-body", "Save").fire("click");
+    await page.go("more");
+    expect(page.$("more-body").textContent).toContain("Gita 2.2");
+    expect(page.$("more-body").textContent).toContain("Carry on reading");
+    expect(page.$("more-body").textContent).toContain("Chapter 2, Verse 2");
+    await page.go("read");
+    expect(page.$("read-body").textContent).toContain("Carry on reading");
+  });
+
+  it("asks once more before it erases them", async () => {
+    const page = await openPage(book, { saved: { geeta_ai_reading_v1: '{"lang":"en"}', geeta_ai_saved_v1: '["2.47"]' } });
+    await page.go("more");
+    const erase = named(page, "more-body", "Erase saved verses");
+    erase.fire("click");
+    expect(page.storage.has("geeta_ai_saved_v1")).toBe(true);
+    expect(erase.textContent).toContain("Tap once more");
+    erase.fire("click");
+    expect(page.storage.has("geeta_ai_saved_v1")).toBe(false);
+    expect(page.$("more-body").textContent).toContain("Nothing saved yet");
+  });
+});
+
+describe("Themes", () => {
+  const root = () => (globalThis as unknown as { document: { documentElement: { dataset: Record<string, string | undefined> } } }).document.documentElement.dataset;
+  it.each([
+    ['{"lang":"en","art":"flute"}', "flute", "light"],
+    ['{"lang":"en","art":"ocean"}', "ocean", undefined],
+    ['{"lang":"en","art":"flute","mood":"dark"}', "flute", undefined],
+    ['{"lang":"en","art":"ocean","mood":"light"}', "ocean", "light"],
+    // Kept before there were themes: "light" was a choice, "dark" was only how it began.
+    ['{"lang":"en","art":"ocean","look":"light"}', "ocean", "light"],
+    ['{"lang":"en","art":"mountain","look":"dark"}', "mountain", "light"],
+  ])("%s gives the painting, its colours and its panel together", async (kept, hung, theme) => {
+    await openPage(book, { saved: { geeta_ai_reading_v1: kept } });
+    expect(root().hung).toBe(hung);
+    expect(root().theme).toBe(theme);
+    // The early script comes to the same answer before the page is drawn.
+    const early: { dataset: Record<string, string> } = { dataset: {} };
+    runInNewContext(readFileSync("web/public/settle.js", "utf8"), {
+      document: { documentElement: early }, localStorage: { getItem: () => kept }, sessionStorage: { getItem: () => "1" },
+      matchMedia: () => ({ matches: false }), location: { origin: "", pathname: "/" }, addEventListener: () => {}, setTimeout,
+    });
+    expect([early.dataset.hung, early.dataset.theme]).toEqual([hung, theme]);
+  });
+});
+
+describe("The choice of theme", () => {
+  it.each([
+    ["own", ["light", "light", "dark", "dark"]],
+    ["light", ["light", "light", "light", "light"]],
+    ["dark", ["dark", "dark", "dark", "dark"]],
+  ])("shows every painting over the panel the reader would get (%s)", async (mood, panels) => {
+    const page = await openPage(book, { saved: { geeta_ai_reading_v1: JSON.stringify({ lang: "en", mood }) } });
+    await page.go("more");
+    const looks = page.$("more-body").all("span").filter((s) => s.className === "theme-look");
+    expect(looks.map((l) => l.dataset.hung)).toEqual(["mountain", "flute", "storm", "ocean"]);
+    expect(looks.map((l) => l.dataset.theme)).toEqual(panels);
+  });
+});
+
+describe("The first moment", () => {
+  const open = (path: string, less = false, seen: string | null = null) => {
+    const root: { dataset: Record<string, string> } = { dataset: {} };
+    const kept: Record<string, string> = seen ? { geeta_ai_opened: seen } : {};
+    runInNewContext(readFileSync("web/public/settle.js", "utf8"), {
+      document: { documentElement: root }, localStorage: { getItem: () => null },
+      sessionStorage: { getItem: (k: string) => kept[k] ?? null, setItem: (k: string, v: string) => (kept[k] = v) },
+      matchMedia: () => ({ matches: less }), location: { origin: "", pathname: path }, addEventListener: () => {}, setTimeout,
+    });
+    return root.dataset.opening;
+  };
+  it("comes once in a visit, never before the helplines, and never for someone who asked for less motion", () => {
+    expect(open("/")).toBe("yes");
+    expect(open("/", false, "1")).toBeUndefined();
+    expect(open("/support")).toBeUndefined();
+    expect(open("/", true)).toBeUndefined();
+  });
+
+  it("never keeps the page hidden if its script does not come", () => {
+    expect(readFileSync("web/src/styles.css", "utf8")).toMatch(/\[data-opening="yes"\] \.sheet > \*[^}]*animation: anyway \.3s 7s forwards/);
+  });
+});
+
+describe("Danger", () => {
+  it("stops all movement before the numbers stand there, and the page stays still until the talk is erased", async () => {
+    const page = await openPage(async (url) => (url === "/api/chat" ? new Response('event: support\ndata: {"v":1,"seq":1,"level":"acute_crisis","message":"m"}\n\nevent: done\ndata: {"v":1,"seq":2,"outcome":"support"}\n\n') : new Response(null, { status: 204 })));
+    const root = (globalThis as unknown as { document: { documentElement: { dataset: Record<string, string | undefined> } } }).document.documentElement.dataset;
+    page.ask("words");
+    await settle();
+    expect(root.still).toBe("yes");
+    expect(page.$("chat-feed").textContent).toContain("14416");
+    expect(readFileSync("web/src/styles.css", "utf8")).toContain("[data-still] *, [data-still] *::before, [data-still] *::after { animation: none !important; transition: none !important; }");
+    await page.clear();
+    expect(root.still).toBeUndefined();
+  });
+});

@@ -9,17 +9,9 @@ export const COPY = {
   // Shell
   help: { en: "Get help", hi: "मदद", hinglish: "Madad" },
   navAsk: { en: "Ask", hi: "पूछें", hinglish: "Poochein" },
-  navToday: {
-    en: "Today’s verse",
-    hi: "आज का श्लोक",
-    hinglish: "Aaj ka shlok",
-  },
+  navToday: { en: "Today", hi: "आज", hinglish: "Aaj" },
   navRead: { en: "Read", hi: "पढ़ें", hinglish: "Padhein" },
-  navMore: {
-    en: "Settings",
-    hi: "सेटिंग",
-    hinglish: "Setting",
-  },
+  navMore: { en: "My Gita", hi: "मेरी गीता", hinglish: "Meri Gita" },
   back: { en: "Back", hi: "वापस", hinglish: "Wapas" },
   offline: {
     en: "You are offline. You can still read the Gita and see the helplines. Asking needs the internet.",
@@ -67,10 +59,23 @@ export const COPY = {
   searching: { en: "Looking in the Gita…", hi: "गीता में खोज रहे हैं…", hinglish: "Gita me khoj rahe hain…" },
   reflecting: { en: "Writing the answer…", hi: "जवाब लिखा जा रहा है…", hinglish: "Jawab likha ja raha hai…" },
   checking: { en: "Checking it against the verse…", hi: "श्लोक से मिलाकर देख रहे हैं…", hinglish: "Shlok se milakar dekh rahe hain…" },
+  foundVerses: { en: "Found in the Gita: {refs}", hi: "गीता में मिले: {refs}", hinglish: "Gita me mile: {refs}" },
+  stillWorking: {
+    en: "This one is taking a little longer. It is still being worked on.",
+    hi: "इसमें थोड़ा ज़्यादा समय लग रहा है। काम चल रहा है।",
+    hinglish: "Isme thoda zyada samay lag raha hai. Kaam chal raha hai.",
+  },
 
   // Answer
   aiExplains: AI_LABEL,
-  makeCard: { en: "Make a card to share", hi: "भेजने के लिए कार्ड बनाइए", hinglish: "Bhejne ke liye card banaiye" },
+  makeCard: { en: "Make a card", hi: "कार्ड बनाइए", hinglish: "Card banaiye" },
+  keepVerse: { en: "Save", hi: "सहेजिए", hinglish: "Save kijiye" },
+  saved: { en: "Saved ✓", hi: "सहेजा हुआ ✓", hinglish: "Saved ✓" },
+  copy: { en: "Copy", hi: "कॉपी", hinglish: "Copy" },
+  copied: { en: "Copied ✓", hi: "कॉपी हो गया ✓", hinglish: "Copy ho gaya ✓" },
+  notCopied: { en: "Could not copy", hi: "कॉपी नहीं हुआ", hinglish: "Copy nahi hua" },
+  listen: { en: "Listen", hi: "सुनिए", hinglish: "Suniye" },
+  stopListening: { en: "Stop", hi: "रोकिए", hinglish: "Rokiye" },
   helped: { en: "Did this help?", hi: "क्या इससे मदद मिली?", hinglish: "Kya isse madad mili?" },
   yes: { en: "Yes", hi: "हाँ", hinglish: "Haan" },
   no: { en: "Not really", hi: "ख़ास नहीं", hinglish: "Khaas nahi" },
@@ -178,39 +183,42 @@ export const COPY = {
   tryAgain: { en: "Try again", hi: "दोबारा कोशिश करें", hinglish: "Dobara koshish karein" },
 
   // More
-  moreTitle: {
-    en: "Settings and facts",
-    hi: "सेटिंग और जानकारी",
-    hinglish: "Setting aur jaankari",
+  moreTitle: { en: "My Gita", hi: "मेरी गीता", hinglish: "Meri Gita" },
+  carryOn: { en: "Carry on reading", hi: "जहाँ छोड़ा था, वहाँ से पढ़िए", hinglish: "Jahan chhoda tha, wahan se padhiye" },
+  savedTitle: { en: "Saved verses", hi: "सहेजे हुए श्लोक", hinglish: "Save kiye hue shlok" },
+  savedNone: {
+    en: "Nothing saved yet. Tap Save under any verse and it waits for you here.",
+    hi: "अभी कोई श्लोक नहीं सहेजा। किसी भी श्लोक के नीचे “सहेजिए” दबाइए, वह यहाँ मिलेगा।",
+    hinglish: "Abhi koi shlok save nahi kiya. Kisi bhi shlok ke neeche Save kijiye dabaiye, wo yahan milega.",
   },
+  savedAll: { en: "All saved verses ({n})", hi: "सहेजे हुए सारे श्लोक ({n})", hinglish: "Save kiye hue saare shlok ({n})" },
+  settingsTitle: { en: "Settings", hi: "सेटिंग", hinglish: "Setting" },
+  theme: { en: "Painting and colours", hi: "चित्र और रंग", hinglish: "Painting aur rang" },
+  themeAuto: { en: "Change with the time of day", hi: "दिन के समय के साथ बदलें", hinglish: "Din ke samay ke saath badlein" },
+  themeAutoNote: {
+    en: "A light panel in the morning and by day, a dark one in the evening and at night.",
+    hi: "सुबह और दिन में उजला, शाम और रात में गहरा।",
+    hinglish: "Subah aur din me ujla, shaam aur raat me gehra.",
+  },
+  onPhone: { en: "Kept on this phone", hi: "इस फ़ोन में क्या रहता है", hinglish: "Is phone me kya rehta hai" },
+  onPhoneNote: {
+    en: "Your saved verses, the verse where you stopped and your settings stay on this phone only. Anyone who uses it could see them.",
+    hi: "सहेजे हुए श्लोक, जहाँ पढ़ना छोड़ा था और आपकी सेटिंग सिर्फ़ इसी फ़ोन में रहते हैं। इस फ़ोन को चलाने वाला कोई भी इन्हें देख सकता है।",
+    hinglish: "Save kiye hue shlok, jahan padhna chhoda tha aur aapki setting sirf isi phone me rehte hain. Is phone ko chalane wala koi bhi inhe dekh sakta hai.",
+  },
+  forget: { en: "Erase saved verses and my place", hi: "सहेजे हुए श्लोक और मेरी जगह मिटाइए", hinglish: "Save kiye hue shlok aur meri jagah mitaiye" },
+  forgetSure: { en: "Tap once more to erase them", hi: "मिटाने के लिए एक बार और दबाइए", hinglish: "Mitane ke liye ek baar aur dabaiye" },
+  forgotten: { en: "Erased from this phone.", hi: "इस फ़ोन से मिटा दिया गया।", hinglish: "Is phone se mita diya gaya." },
   language: { en: "Language", hi: "भाषा", hinglish: "Bhasha" },
   matchMe: { en: "Answer in the language I write in", hi: "मैं जिस भाषा में लिखूँ, उसी में जवाब दें", hinglish: "Jis bhasha me likhun, usi me jawab dein" },
   textSize: { en: "Text size", hi: "अक्षर कितने बड़े", hinglish: "Akshar kitne bade" },
   sizeM: { en: "Normal", hi: "सामान्य", hinglish: "Normal" },
   sizeL: { en: "Big", hi: "बड़े", hinglish: "Bade" },
   sizeXl: { en: "Very big", hi: "बहुत बड़े", hinglish: "Bahut bade" },
-  look: {
-    en: "Dark or light",
-    hi: "गहरा या उजला",
-    hinglish: "Gehra ya ujla",
-  },
-  lookAuto: {
-    en: "Same as my phone",
-    hi: "मेरे फ़ोन जैसा",
-    hinglish: "Mere phone jaisa",
-  },
-  lookLight: {
-    en: "Light, with dark letters",
-    hi: "उजला, गहरे अक्षर",
-    hinglish: "Ujla, gehre akshar",
-  },
-  lookDark: {
-    en: "Dark, like the painting",
-    hi: "गहरा, चित्र जैसा",
-    hinglish: "Gehra, painting jaisa",
-  },
-  painting: { en: "Painting", hi: "चित्र", hinglish: "Painting" },
-  artTurn: { en: "Let the four take turns", hi: "चारों बारी-बारी से दिखें", hinglish: "Chaaron baari baari se dikhein" },
+  look: { en: "Dark or light", hi: "गहरा या उजला", hinglish: "Gehra ya ujla" },
+  lookOwn: { en: "As the painting", hi: "चित्र के साथ", hinglish: "Painting jaisa" },
+  lookLight: { en: "Light", hi: "उजला", hinglish: "Ujla" },
+  lookDark: { en: "Dark", hi: "गहरा", hinglish: "Gehra" },
   aboutArt: { en: "The paintings", hi: "ये चित्र", hinglish: "Ye paintings" },
   artNote: {
     en: "Four real paintings, made by hand in India more than 200 years ago. They are cropped to fit the screen. Nothing in them is redrawn, and none is made by AI. The museum has put all four in the public domain.",
@@ -336,6 +344,14 @@ export const COPY = {
   errOther: { en: "Something went wrong on our side, not yours. Please try again.", hi: "गड़बड़ी हमारी तरफ़ हुई है, आपकी तरफ़ नहीं। कृपया फिर कोशिश कीजिए।", hinglish: "Gadbadi hamari taraf hui hai, aapki taraf nahi. Please phir koshish kijiye." },
   botCheck: { en: "A quick check that you are a person", hi: "एक छोटी जाँच कि आप इंसान हैं", hinglish: "Ek chhoti jaanch ki aap insaan hain" },
 } satisfies Record<string, Words>;
+
+/** The name of each painting's theme: what it shows, and its part of the day. */
+export const THEMES: Record<"mountain" | "flute" | "storm" | "ocean", [Words, Words]> = {
+  mountain: [{ en: "Mountain", hi: "गोवर्धन", hinglish: "Govardhan" }, { en: "morning", hi: "सुबह", hinglish: "subah" }],
+  flute: [{ en: "Flute", hi: "बाँसुरी", hinglish: "Bansuri" }, { en: "day", hi: "दिन", hinglish: "din" }],
+  storm: [{ en: "Monsoon", hi: "घटा", hinglish: "Ghata" }, { en: "evening", hi: "शाम", hinglish: "shaam" }],
+  ocean: [{ en: "Ocean", hi: "सागर", hinglish: "Saagar" }, { en: "night", hi: "रात", hinglish: "raat" }],
+};
 
 export type CopyKey = keyof typeof COPY;
 
