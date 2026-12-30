@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { forgetKept, isSaved, keepPlace, keptPlace, savedRefs, toggleSaved } from "../../web/src/keep.js";
 import { pieces } from "../../web/src/listen.js";
 import { calm, move, wayBetween } from "../../web/src/motion.js";
-import { openPage, settle } from "../support/page.js";
+import { FakeElement, openPage, settle } from "../support/page.js";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -234,5 +234,43 @@ describe("Danger", () => {
     expect(readFileSync("web/src/styles.css", "utf8")).toContain("[data-still] *, [data-still] *::before, [data-still] *::after { animation: none !important; transition: none !important; }");
     await page.clear();
     expect(root.still).toBeUndefined();
+  });
+});
+
+describe("The painting", () => {
+  it("never leaves the wall bare: a sharper file is made ready first, and one that does not come changes nothing", async () => {
+    const waiting: { yes: () => void; no: () => void }[] = [];
+    const proto = FakeElement.prototype as unknown as { decode?: () => Promise<void>; getAnimations?: () => never[]; animate?: () => void };
+    proto.getAnimations = () => [];
+    proto.animate = () => undefined;
+    proto.decode = () => new Promise((yes, no) => waiting.push({ yes, no: () => no(new Error("offline")) }));
+    try {
+      const page = await openPage(async () => Response.json({ concepts: [] }));
+      const frame = page.$("art");
+      const room = (wide: number, high: number) => ([frame.clientWidth, frame.clientHeight] = [wide, high]);
+      room(300, 350);
+      await page.go("today");
+      const img = page.$("hang").all("img").at(-1)! as unknown as { sizes: string };
+      const first = img.sizes;
+      expect(first).toMatch(/px$/);
+      // It needs more dots of picture now: a wider frame does here what coming closer does on a phone.
+      room(900, 800);
+      await page.go("read-2");
+      expect(waiting).toHaveLength(1);
+      expect(img.sizes).toBe(first);
+      waiting[0]!.no();
+      await settle();
+      expect(img.sizes).toBe(first);
+      // The next screen asks once more.
+      await page.go("today");
+      expect(waiting).toHaveLength(2);
+      waiting[1]!.yes();
+      await settle();
+      expect(parseInt(img.sizes)).toBeGreaterThan(parseInt(first));
+    } finally {
+      delete proto.decode;
+      delete proto.getAnimations;
+      delete proto.animate;
+    }
   });
 });

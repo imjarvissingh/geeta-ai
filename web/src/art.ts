@@ -231,14 +231,34 @@ function settle(h: Hung, frame: HTMLElement): void {
   if (h.at.width <= h.asked * 1.15) return;
   // Two dots of picture to each dot of page is as sharp as old paint needs, even where the phone has three.
   const enough = Math.min(1, (h.close > 0.5 ? 1.4 : 2) / (window.devicePixelRatio || 1));
-  h.source.sizes = h.img.sizes = `${Math.round(h.at.width * enough)}px`;
-  if (!h.asked) {
-    h.source.srcset = files(h.name, "avif");
-    h.img.srcset = files(h.name, "webp");
-    h.img.src = `/art/${h.name}-${PAINTINGS[h.name].widths[1]}.webp`;
-  }
-  h.asked = h.at.width;
+  const sizes = `${Math.round(h.at.width * enough)}px`;
+  const first = !h.asked;
+  const [before, width] = [h.asked, (h.asked = h.at.width)];
+  if (first) return offer(h, h.source, h.img, sizes);
+  // A sharper file. It is fetched and made ready out of sight, or the bare wall would show for a moment in its place.
+  const [picture, source, img] = [el("picture"), el("source"), el("img")];
+  add(picture, source, img);
+  offer(h, source, img, sizes);
+  void ready(img).then((good) => {
+    if (h.asked !== width) return;
+    // Without a connection the painting that hangs there stays, and the next move asks again.
+    if (good) h.source.sizes = h.img.sizes = sizes;
+    else h.asked = before;
+  });
 }
+
+/** Offers the browser every file of a painting, to pick by width. */
+function offer(h: Hung, source: HTMLSourceElement, img: HTMLImageElement, sizes: string): void {
+  source.type = "image/avif";
+  source.sizes = img.sizes = sizes;
+  source.srcset = files(h.name, "avif");
+  img.srcset = files(h.name, "webp");
+  img.src = `/art/${h.name}-${PAINTINGS[h.name].widths[1]}.webp`;
+}
+
+/** Waits until a picture can be drawn at once. False when it did not come. */
+const ready = (img: HTMLImageElement): Promise<boolean> =>
+  img.decode ? img.decode().then(() => true, () => false) : Promise.resolve(true);
 
 /** Where the painting is on the screen at this moment, also halfway through a move. */
 function seenAt(h: Hung): Hung["at"] {
@@ -266,11 +286,11 @@ export function hang(name: PaintingName, close: number, { ms = 1_100, easing = "
   if (old?.name !== name) {
     const picture = el("picture");
     const source = el("source");
-    source.type = "image/avif";
     const img = el("img");
-    img.decoding = "async";
+    // It is always made ready first (below, and in settle), so drawing it costs nothing and it never blinks.
+    img.decoding = "sync";
     const seen = new Promise<boolean>((done) => {
-      img.addEventListener("load", () => done(true), { once: true });
+      img.addEventListener("load", () => void ready(img).then(() => done(true)), { once: true });
       img.addEventListener("error", () => done(false), { once: true });
     });
     img.style.transformOrigin = `${PAINTINGS[name].whole.x * 100}% ${PAINTINGS[name].whole.y * 100}%`;
