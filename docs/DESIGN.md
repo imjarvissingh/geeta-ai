@@ -34,7 +34,11 @@ A theme is a painting with the colours it lends and a light or dark panel. It fo
 | Monsoon | 16 to 20 | Dark, the cloud | The rose of the lit cows |
 | Ocean | 20 to 5 | Dark, the deep water | The leaf |
 
-My Gita shows each theme as it will really look: its painting over its own panel, with its own letters.
+My Gita shows each theme as it will really look: its painting over its own panel, with its own letters. The colours change together with the painting, once its file is ready. Behind a painting that does not fill its frame, and on a card, is the theme's dark panel, never a loud colour.
+
+"Bolder letters" is a choice of its own beside the text size. The verse keeps its one weight. The language choices are the only words in a box, because they are the first thing anyone taps.
+
+The helplines page uses the app's letters only if the device has them already (`font-display: optional`), so no line moves while someone is about to tap a number.
 
 ## Movement
 
@@ -47,7 +51,7 @@ My Gita shows each theme as it will really look: its painting over its own panel
 ## For someone who fears the phone
 
 - The first screen asks only for the language, each in its own script.
-- Then one question and one line. One ready question sits below, for those who would rather tap.
+- Then one question and one line. Ready questions sit below, for those who would rather tap: one on a small phone, two or three where a whole painting still fits above them.
 - The places are four plain words that stay at the foot of the screen: Ask, Today, Read, My Gita. Help stands at the top right of every screen, and Back at the top left.
 - The phone's own Back button works everywhere, because each screen has an address.
 - Nothing hides behind a swipe or a long press: a verse can be turned with a swipe, and the words Previous and Next do the same. Text comes in three sizes, and the panel can be light with dark letters. A failed question goes back on the line.

@@ -42,13 +42,13 @@ If no answer comes, every verse found stands open (ADR-031). Commentary stays co
 
 | State | What the user sees | Notes |
 |---|---|---|
-| First visit | Language choice with "no sign-in, no payment", then the question with its AI line and one ready question. What this is and what is kept are under My Gita | Age wording waits for OD-01 |
+| First visit | Language choice with "no sign-in, no payment", then the question with its AI line and one to three ready questions, as many as fit. What this is and what is kept are under My Gita | Age wording waits for OD-01 |
 | Guest chat | Composer with a character count near the limit | 1,500 characters |
 | Language selection | The language chosen on the first visit. My Gita can change it, or have answers follow the language typed | UXR-07 |
 | Today | One verse, the same for everyone that day, with Save, Listen, Copy, "Make a card" and "Another verse" | From a list of 24 in `web/src/copy.ts` |
 | Card | The verse under one of the four paintings, to save or send | Holds the verse and the credits only. Drawn on the phone |
 | Reading | 18 chapters, one verse at a time, topics and search | Works from the saved copy when offline |
-| My Gita | Where they stopped reading, saved verses, theme, light or dark, text size, language, what is kept on the phone, and the facts | Saved verses and place stay on the phone, as numbers (ADR-034) |
+| My Gita | Where they stopped reading, saved verses, theme, light or dark, text size, bolder letters, language, what is kept on the phone, and the facts | Saved verses and place stay on the phone, as numbers (ADR-034) |
 | Nothing saved | How to save, and a way to today's verse | |
 | Listening | "Stop" in place of "Listen" | Only with a voice on the phone itself. The AI label is read first. Ends on another screen or when the app is put away |
 | Opening | The app's name on the panel's colour, then the painting | Once in a visit, never before the helplines. A touch ends it |

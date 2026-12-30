@@ -11,6 +11,8 @@ export interface Settings {
   lang: LangCode;
   match: boolean;
   size: "m" | "l" | "xl";
+  /** Every letter a little thicker, for eyes that find thin ones hard. */
+  bold: boolean;
   /** A light or a dark panel: as the painting has it, or always the same. */
   mood: "own" | "light" | "dark";
   /** One painting with its colours, or the one for the hour. */
@@ -89,7 +91,7 @@ function themes(now: Settings["art"], mood: Settings["mood"], pick: (name: Setti
     look.dataset.theme = mood === "light" || (mood === "own" && LIGHT.includes(name)) ? "light" : "dark";
     add(look, smallPicture(name, 1), words);
     const label = one(name, look);
-    label.addEventListener("pointerdown", () => fetchAhead(name));
+    label.addEventListener("pointerdown", () => void fetchAhead(name));
     four.appendChild(label);
   }
   add(set, el("legend", "", t("theme")), one("auto", el("span", "", t("themeAuto"))), el("p", "small", t("themeAutoNote")), four);
@@ -154,6 +156,7 @@ export function showMore(home: HTMLElement, act: MoreActions): void {
     themes(s.art, s.mood, (name) => act.change({ art: name })),
     choices("look", "mood", [["own", t("lookOwn")], ["light", t("lookLight")], ["dark", t("lookDark")]], s.mood, (mood) => act.change({ mood })),
     choices("textSize", "size", [["m", t("sizeM")], ["l", t("sizeL")], ["xl", t("sizeXl")]], s.size, (size) => act.change({ size })),
+    tick(t("bolder"), "bold-toggle", s.bold, (bold) => act.change({ bold })),
     language,
     tick(t("matchMe"), "match-toggle", s.match, (match) => act.change({ match })),
     onPhone,

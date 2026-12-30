@@ -385,7 +385,7 @@ describe("Finding the way", () => {
     });
     page.ask("my private question");
     await settle();
-    expect(page.$("chat-feed").textContent).toContain("did not reach your phone");
+    expect(page.$("chat-feed").textContent).toContain("did not reach you");
     expect(page.$("chat-input").value).toBe("my private question");
     await page.clear();
     expect(page.$("chat-input").value).toBe("");

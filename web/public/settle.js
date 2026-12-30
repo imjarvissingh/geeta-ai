@@ -17,6 +17,7 @@
   if (order.indexOf(p.art) >= 0) now = p.art;
   root.dataset.hung = now;
   if (p.size === "l" || p.size === "xl") root.dataset.size = p.size;
+  if (p.bold === true) root.dataset.bold = "yes";
   var mood = p.mood || (p.look === "light" ? "light" : "own");
   if (mood === "light" || (mood !== "dark" && light.indexOf(now) >= 0)) root.dataset.theme = "light";
   // Once in a visit the page opens on its name. Someone who asked for less motion goes straight in.

@@ -11,6 +11,16 @@
   unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
 @font-face { font-family: Anek; font-weight: 600; src: url("/fonts/anek-devanagari-600.woff2") format("woff2"); font-display: swap;
   unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+/* The same letters for the helplines page. If they are on the device already they are used, and if not, its own letters stay:
+   the line someone is about to tap never moves. */
+@font-face { font-family: Kept; font-weight: 400; src: url("/fonts/anek-latin-400.woff2") format("woff2"); font-display: optional;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200E-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: Kept; font-weight: 600; src: url("/fonts/anek-latin-600.woff2") format("woff2"); font-display: optional;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+200E-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: Kept; font-weight: 400; src: url("/fonts/anek-devanagari-400.woff2") format("woff2"); font-display: optional;
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+@font-face { font-family: Kept; font-weight: 600; src: url("/fonts/anek-devanagari-600.woff2") format("woff2"); font-display: optional;
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
 @font-face { font-family: Tiro; src: url("/fonts/tiro-verse.woff2") format("woff2"); font-display: swap; }
 
 /* A theme is a painting and the colours it lends (ADR-034). Each has a dark panel and a light one. Every pair of letters
@@ -53,6 +63,9 @@ body {
   font: 400 1rem/1.55 var(--read);
   overflow-wrap: break-word;
 }
+/* Bolder letters, if the reader asks for them. The verse keeps its own: it has one weight, and a made-up one blurs its signs. */
+[data-bold] body, [data-bold] :is(.lang-title span, .report .btn, .soft-help summary) { font-weight: 600; }
+[data-bold] .sa { font-weight: 400; }
 /* Devanagari needs more air between lines, for the signs above and below (UXR-03). */
 :lang(hi):where(body, p), .sa { line-height: 1.7; }
 h1, h2, p, ul, fieldset { margin: 0; padding: 0; border: 0; }
@@ -116,7 +129,7 @@ main:focus, h1:focus, h2:focus { outline: none; }
 /* The question is the largest thing after the painting. On a low screen it gives way, so the line to write on stays in view. */
 .view-ask[data-stage="start"] h1 { font-size: clamp(1.5rem, 4.6svh, 2.15rem); line-height: 1.25; }
 .view-ask[data-stage="start"] .feed, .view-ask[data-stage="talk"] > h1,
-.view-ask[data-stage="talk"] .example, .view-ask[data-stage="talk"] #last-answer, .view-ask[data-stage="talk"] .ai-line { display: none; }
+.view-ask[data-stage="talk"] .examples, .view-ask[data-stage="talk"] #last-answer, .view-ask[data-stage="talk"] .ai-line { display: none; }
 .view-ask[data-stage="start"] .ask-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ask-label { display: block; font-size: 1.2rem; font-weight: 600; }
 .view-ask[data-stage="talk"] .ask-form { margin-top: 2.6rem; }
@@ -129,8 +142,13 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .write .btn { flex: none; font-size: 1.15rem; min-height: 52px; text-decoration: none; }
 .write .btn[aria-busy="true"] { cursor: progress; }
 ::placeholder { color: var(--soft); opacity: 1; }
-.example { display: block; min-height: 48px; padding: .55rem 0 .3rem; font-size: 1.05rem; line-height: 1.4; text-decoration: underline; text-decoration-color: var(--tap); text-underline-offset: .32em; }
-.example [data-t] { color: var(--soft); }
+.examples { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .55rem; font-size: 1.05rem; line-height: 1.4; }
+.examples > span { color: var(--soft); }
+.example { flex: 1 1 0; min-height: 48px; padding: .55rem 0 .3rem; text-decoration: underline; text-decoration-color: var(--tap); text-underline-offset: .32em; }
+/* More than one ready question only where there is room for it under a whole painting. */
+.example + .example { display: none; flex-basis: 100%; }
+@media (min-height: 44rem) { :root:not([data-size="l"], [data-size="xl"]) .example:nth-of-type(2) { display: block; } }
+@media (min-width: 60rem) and (min-height: 38rem) { .example + .example { display: block; } }
 .field-error { margin-top: .7rem; font-weight: 600; color: var(--danger); }
 /* Cloudflare's box may be ready before anyone asks. It stays out of sight until a question waits for it (main.ts). */
 .bot-check:not(.wanted) { height: 0; overflow: hidden; visibility: hidden; }
@@ -165,10 +183,14 @@ main:focus, h1:focus, h2:focus { outline: none; }
 /* First visit: three languages, each in its own script */
 .mark { font-size: 1.15rem; font-weight: 600; line-height: 1.4; }
 .mark span { display: block; }
-.lang-title { font-size: 1.3rem; margin: .1rem 0 .3rem; }
+.lang-title { font-size: 1.3rem; margin: .1rem 0 .8rem; }
 .lang-title span { display: block; line-height: 1.4; }
 .lang-title span + span { font-weight: 400; font-size: 1.1rem; }
-.lang-tile { display: block; width: 100%; min-height: 58px; color: var(--tap); font-size: 1.6rem; font-weight: 600; line-height: 1.4; }
+/* The first thing anyone taps here, so it has to look like a button at once. */
+.lang-tile { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 58px; padding: .2rem 1.1rem; border: 2px solid var(--tap); background: color-mix(in srgb, var(--tap) 10%, var(--panel)); font-size: 1.5rem; font-weight: 600; line-height: 1.4; }
+.lang-tile + .lang-tile { margin-top: .6rem; }
+.lang-tile::after { content: ""; width: .5em; height: .5em; border: solid var(--tap); border-width: 3px 3px 0 0; transform: rotate(45deg); }
+.view-language > .small { margin-top: .7rem; }
 
 /* The talk */
 .turn { scroll-margin-top: 4.5rem; }
@@ -288,7 +310,7 @@ details > * + * + * { margin-top: .6rem; }
 .pager { touch-action: manipulation; display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.8rem; }
 
 /* Card */
-.card-shot { display: block; width: min(100%, 22rem); aspect-ratio: 4 / 5; margin: .9rem 0; background: var(--panel); }
+.card-shot { display: block; width: min(100%, 22rem); aspect-ratio: 4 / 5; margin: .9rem 0; background: var(--panel); outline: 1px solid color-mix(in srgb, var(--ink) 32%, transparent); }
 .art-choices { display: flex; gap: .7rem; margin: .5rem 0 .6rem; }
 .art-choice { flex: 0 1 5rem; }
 .art-choice .art-small { width: 100%; aspect-ratio: 1 / 1.28; }
@@ -408,7 +430,7 @@ details > * + * + * { margin-top: .6rem; }
 }
 
 /* Helplines page (support.html): works with no script and no connection */
-.support-page { max-width: 38rem; margin: 0 auto; padding: .8rem var(--gutter) 2.5rem; }
+.support-page { font-family: Kept, "Noto Sans Devanagari", system-ui, sans-serif; max-width: 38rem; margin: 0 auto; padding: .8rem var(--gutter) 2.5rem; }
 .support-page h1 span { display: block; }
 /* On the narrowest phones the largest text grows a little less here, so 14416 and 112 both show without scrolling. */
 .support-page h1 { font-size: min(1.25rem, max(20px, 7.6vw)); }

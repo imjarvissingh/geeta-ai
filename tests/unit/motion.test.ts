@@ -188,6 +188,44 @@ describe("The choice of theme", () => {
   });
 });
 
+describe("For older eyes and any device", () => {
+  const root = () => (globalThis as unknown as { document: { documentElement: { dataset: Record<string, string | undefined> } } }).document.documentElement.dataset;
+  const css = readFileSync("web/src/styles.css", "utf8");
+
+  it("makes every letter bolder at once when asked, and again before the next visit is drawn", async () => {
+    const page = await openPage(book, { saved: { geeta_ai_reading_v1: '{"lang":"en"}' } });
+    await page.go("more");
+    expect(root().bold).toBeUndefined();
+    const tick = page.$("bold-toggle");
+    tick.checked = true;
+    tick.fire("change");
+    await settle();
+    expect(root().bold).toBe("yes");
+    const kept = localStorage.getItem("geeta_ai_reading_v1")!;
+    const early: { dataset: Record<string, string> } = { dataset: {} };
+    runInNewContext(readFileSync("web/public/settle.js", "utf8"), {
+      document: { documentElement: early }, localStorage: { getItem: () => kept }, sessionStorage: { getItem: () => "1" },
+      matchMedia: () => ({ matches: false }), location: { origin: "", pathname: "/" }, addEventListener: () => {}, setTimeout,
+    });
+    expect(early.dataset.bold).toBe("yes");
+  });
+
+  it("gives another ready question to each place on the opening screen", async () => {
+    await openPage(book, { saved: { geeta_ai_reading_v1: '{"lang":"en"}' } });
+    const words = [...(document.querySelectorAll("[data-pick]") as unknown as FakeElement[])].map((b) => b.textContent);
+    expect(words).toHaveLength(3);
+    expect(new Set(words).size).toBe(3);
+  });
+
+  it("moves nothing on the helplines page when its letters come late", () => {
+    const own = [...css.matchAll(/@font-face \{ font-family: Kept;[^}]*\}/g)].map((m) => m[0]);
+    expect(own).toHaveLength(4);
+    for (const face of own) expect(face).toContain("font-display: optional");
+    expect(css).toMatch(/\.support-page \{ font-family: Kept,/);
+    expect(readFileSync("web/support.html", "utf8")).not.toMatch(/<img|<script(?! src="\/settle\.js")/);
+  });
+});
+
 describe("The first moment", () => {
   const open = (path: string, less = false, seen: string | null = null) => {
     const root: { dataset: Record<string, string> } = { dataset: {} };
@@ -271,6 +309,29 @@ describe("The painting", () => {
       delete proto.decode;
       delete proto.getAnimations;
       delete proto.animate;
+    }
+  });
+
+  it("gives a new theme its colours together with its painting, not before", async () => {
+    const waiting: (() => void)[] = [];
+    const proto = FakeElement.prototype as unknown as { decode?: () => Promise<void> };
+    const page = await openPage(book, { saved: { geeta_ai_reading_v1: '{"lang":"en","art":"ocean"}' } });
+    const root = (globalThis as unknown as { document: { documentElement: { dataset: Record<string, string> } } }).document.documentElement.dataset;
+    const frame = page.$("art");
+    [frame.clientWidth, frame.clientHeight] = [390, 343];
+    await page.go("more");
+    proto.decode = () => new Promise((yes) => waiting.push(yes));
+    try {
+      page.$("art-flute").fire("change");
+      page.$("art-storm").fire("change");
+      await settle();
+      expect(root.hung).toBe("ocean");
+      waiting.forEach((yes) => yes());
+      await settle();
+      // Two picked quickly: the last one counts.
+      expect(root.hung).toBe("storm");
+    } finally {
+      delete proto.decode;
     }
   });
 });

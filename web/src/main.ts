@@ -7,7 +7,7 @@ import { parseVerseReference } from "../../src/shared/references.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import { helpLineFor, supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
 import type { ErrorCode, LangCode, VerseBundle } from "../../src/shared/types.js";
-import { credit, hang, LIGHT, ORDER, paintingAt, PAINTINGS, type PaintingName } from "./art.js";
+import { credit, fetchAhead, hang, LIGHT, ORDER, paintingAt, PAINTINGS, type PaintingName } from "./art.js";
 import { fetchToday, showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
 import { renderCardMaker } from "./card.js";
 import { ERRORS, type CopyKey } from "./copy.js";
@@ -46,7 +46,7 @@ const state = {
   lastLang: "en" as LangCode,
 };
 
-const settings: Settings = { lang: "hi", match: false, size: "m", mood: "own", art: "auto" };
+const settings: Settings = { lang: "hi", match: false, size: "m", bold: false, mood: "own", art: "auto" };
 let chosen = false;
 /** The one that hangs now, on every screen. Its theme gives the page its colours. */
 let painting: PaintingName = "ocean";
@@ -66,6 +66,7 @@ function loadSettings(): void {
     else if (saved.look === "light") settings.mood = "light";
     if (ORDER.includes(saved.art as PaintingName)) settings.art = saved.art!;
     settings.match = saved.match === true;
+    settings.bold = saved.bold === true;
   } catch {
     // Storage is off or damaged: start from the defaults.
   }
@@ -74,6 +75,8 @@ function loadSettings(): void {
 function applySettings(): void {
   const root = document.documentElement;
   root.dataset.size = settings.size;
+  if (settings.bold) root.dataset.bold = "yes";
+  else delete root.dataset.bold;
   painting = settings.art === "auto" ? paintingAt(new Date()) : settings.art;
   root.dataset.hung = painting;
   if (settings.mood === "light" || (settings.mood === "own" && LIGHT.includes(painting))) root.dataset.theme = "light";
@@ -86,10 +89,12 @@ function applySettings(): void {
   });
   byId("send-word").textContent = t(state.busy ? "sending" : "send");
   byId<HTMLTextAreaElement>("chat-input").placeholder = state.busy ? "" : t("askHint");
-  // One ready question, for someone who would rather tap than write. Tomorrow it is another one.
-  const pick = `pick${(new Date().getDate() % 4) + 1}` as CopyKey;
-  byId("example").dataset.pick = pick;
-  byId("example-words").textContent = t(pick);
+  // Ready questions, for someone who would rather tap than write. Tomorrow others come first. A small screen shows one (styles.css).
+  document.querySelectorAll<HTMLElement>("[data-pick]").forEach((example, i) => {
+    const pick = `pick${((new Date().getDate() + i) % 4) + 1}` as CopyKey;
+    example.dataset.pick = pick;
+    example.textContent = t(pick);
+  });
 }
 
 function changeSettings(next: Partial<Settings>): void {
@@ -227,13 +232,19 @@ function route(): Promise<void> | void {
       settings,
       change: (next) => {
         // The page takes its new light, words or size as one picture. The reader stays where they were, on the choice they made.
-        move("light", current, current, () => {
-          changeSettings(next);
-          route();
-          const [key, value] = Object.entries(next)[0]!;
-          document.getElementById(key === "match" ? "match-toggle" : `${key}-${value}`)?.focus({ preventScroll: true });
-          return painted;
-        });
+        const take = () =>
+          move("light", current, current, () => {
+            changeSettings(next);
+            route();
+            const [key, value] = Object.entries(next)[0]!;
+            document.getElementById(typeof value === "boolean" ? `${key}-toggle` : `${key}-${value}`)?.focus({ preventScroll: true });
+            return painted;
+          });
+        const mine = ++choice;
+        if (!next.art) return take();
+        // The colours come with their painting, not before it. On a slow line they wait a moment at most.
+        const ahead = fetchAhead(next.art === "auto" ? paintingAt(new Date()) : next.art);
+        void Promise.race([ahead, new Promise((r) => setTimeout(r, 1_200))]).then(() => mine === choice && take());
       },
       keepsHistory: () => state.localHistoryEnabled,
       keepHistory: (on) => {
@@ -252,6 +263,8 @@ function route(): Promise<void> | void {
 /** How near the painting is when the wait for an answer begins. From there it comes slowly closer (sendChatMessage). */
 const NEARING = 0.6;
 let pendingPlace = "";
+/** Counts the choices made in My Gita, so that only the newest theme is taken when two are picked quickly. */
+let choice = 0;
 
 /* ---------- What is kept ---------- */
 

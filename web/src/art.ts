@@ -62,7 +62,7 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     whole: { wide: 0.518, high: 0.54, x: 0.422, y: 0.27 },
     near: { wide: 0.304, high: 0.26, x: 0.536, y: 0.155 },
     edge: "#4d4144",
-    wall: "#b8401f",
+    wall: "#30272a",
     alt: {
       en: "A banyan branch on a dark ocean. The child Krishna lies on the top leaf, and the sage Markandeya leans from a lower one.",
       hi: "गहरे सागर पर बरगद की एक टहनी। ऊपर के पत्ते पर बालकृष्ण लेटे हैं, नीचे के पत्ते पर ऋषि मार्कण्डेय।",
@@ -85,7 +85,7 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     whole: { wide: 0.307, high: 0.66, x: 0.541, y: 0.425 },
     near: { wide: 0.307, high: 0.65, x: 0.541, y: 0.425 },
     edge: "#d34941",
-    wall: "#f1a404",
+    wall: "#1e3142",
     alt: {
       en: "Krishna, deep blue on a red ground, plays the flute. A brown cow lifts its head to him.",
       hi: "लाल रंग के सामने गहरे नीले कृष्ण बाँसुरी बजा रहे हैं। एक भूरी गाय सिर उठाकर उन्हें देख रही है।",
@@ -229,17 +229,12 @@ function settle(h: Hung, frame: HTMLElement): void {
   h.picture.style.left = `${h.at.left}px`;
   h.picture.style.top = `${h.at.top}px`;
   if (h.at.width <= h.asked * 1.15) return;
-  // Two dots of picture to each dot of page is as sharp as old paint needs, even where the phone has three.
-  const enough = Math.min(1, (h.close > 0.5 ? 1.4 : 2) / (window.devicePixelRatio || 1));
-  const sizes = `${Math.round(h.at.width * enough)}px`;
+  const sizes = dots(h.at.width, h.close);
   const first = !h.asked;
   const [before, width] = [h.asked, (h.asked = h.at.width)];
-  if (first) return offer(h, h.source, h.img, sizes);
+  if (first) return offer(h.name, h.source, h.img, sizes);
   // A sharper file. It is fetched and made ready out of sight, or the bare wall would show for a moment in its place.
-  const [picture, source, img] = [el("picture"), el("source"), el("img")];
-  add(picture, source, img);
-  offer(h, source, img, sizes);
-  void ready(img).then((good) => {
+  void outOfSight(h.name, sizes).then((good) => {
     if (h.asked !== width) return;
     // Without a connection the painting that hangs there stays, and the next move asks again.
     if (good) h.source.sizes = h.img.sizes = sizes;
@@ -247,13 +242,24 @@ function settle(h: Hung, frame: HTMLElement): void {
   });
 }
 
+/** Two dots of picture to each dot of page is as sharp as old paint needs, even where the phone has three. */
+const dots = (width: number, close: number): string => `${Math.round(width * Math.min(1, (close > 0.5 ? 1.4 : 2) / (window.devicePixelRatio || 1)))}px`;
+
 /** Offers the browser every file of a painting, to pick by width. */
-function offer(h: Hung, source: HTMLSourceElement, img: HTMLImageElement, sizes: string): void {
+function offer(name: PaintingName, source: HTMLSourceElement, img: HTMLImageElement, sizes: string): void {
   source.type = "image/avif";
   source.sizes = img.sizes = sizes;
-  source.srcset = files(h.name, "avif");
-  img.srcset = files(h.name, "webp");
-  img.src = `/art/${h.name}-${PAINTINGS[h.name].widths[1]}.webp`;
+  source.srcset = files(name, "avif");
+  img.srcset = files(name, "webp");
+  img.src = `/art/${name}-${PAINTINGS[name].widths[1]}.webp`;
+}
+
+/** Fetches the file that the page would pick for this width. Gives whether it can be drawn. */
+function outOfSight(name: PaintingName, sizes: string): Promise<boolean> {
+  const [picture, source, img] = [el("picture"), el("source"), el("img")];
+  add(picture, source, img);
+  offer(name, source, img, sizes);
+  return ready(img);
 }
 
 /** Waits until a picture can be drawn at once. False when it did not come. */
@@ -333,11 +339,11 @@ export function hang(name: PaintingName, close: number, { ms = 1_100, easing = "
   return now.seen;
 }
 
-/** Has the painting's file ready before someone picks its theme. */
-export function fetchAhead(name: PaintingName): void {
-  const img = el("img");
-  img.decoding = "async";
-  img.src = `/art/${name}-${PAINTINGS[name].widths[1]}.webp`;
+/** Has another painting's file ready before it hangs here. */
+export function fetchAhead(name: PaintingName): Promise<boolean> {
+  const { clientWidth: wide, clientHeight: high } = byId("art");
+  if (!hung || !wide || !high) return Promise.resolve(false);
+  return outOfSight(name, dots(placeAt(name, hung.close, wide, high).width, hung.close));
 }
 
 /** Who made it, when, and where it is kept. */
