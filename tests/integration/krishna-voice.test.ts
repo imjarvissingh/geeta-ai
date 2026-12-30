@@ -135,7 +135,7 @@ describe("Krishna voice, end to end", () => {
     const e = await ask("Should I invest all my savings to get peace of mind?");
     expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason: "money" });
     expect(of(e, "voice")[0]!.message as string).toContain("plain guide");
-    expect(of(e, "guidance").every((g) => g.voice === "plain" && String(g.label).startsWith("AI-assisted"))).toBe(true);
+    expect(of(e, "guidance").every((g) => g.voice === "plain" && String(g.label).startsWith("Written by AI"))).toBe(true);
   });
 
   it("does not speak from Arjuna's verse or from people Krishna quotes", async () => {

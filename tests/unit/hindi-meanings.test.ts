@@ -95,7 +95,7 @@ describe("What a Hindi reader sees", () => {
   });
 
   it("says so when a verse has no Hindi meaning, and stays silent for verses of another corpus", () => {
-    expect(hindiMeaningFor(file, "BG-13-01")).toEqual({ text: "इस श्लोक का हिन्दी अर्थ अभी उपलब्ध नहीं है।", notes: [] });
+    expect(hindiMeaningFor(file, "BG-13-01")).toEqual({ text: "इस श्लोक का हिन्दी अर्थ अभी उपलब्ध नहीं है।", missing: "none", notes: [] });
     expect(hindiMeaningFor(file, "V0094")).toBeNull();
   });
 

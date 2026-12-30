@@ -3,7 +3,7 @@ import {
   ADDRESS_ANSWERS_SHARE,
   ADDRESS_MESSAGES_PER_DAY,
   ADDRESS_MESSAGES_SHARE,
-  AI_LABELS,
+  AI_LABEL,
   CONTRACT_VERSION,
   DEFAULT_GUIDED_POOL_MILLI,
   DEFAULT_SAFETY_POOL_MILLI,
@@ -25,8 +25,10 @@ import type {
   SafetyState,
   VoiceId,
   VoiceStepAside,
+  WarningCode,
 } from "../shared/types.js";
 import { detectLanguage, sanitizeControlChars } from "../shared/language.js";
+import { FIXED_REPLIES, NOTICES, noticeWords, type NoticeName } from "../shared/notices.js";
 import { parseVerseReference } from "../shared/references.js";
 import { formatSseEvent } from "../shared/sse-client.js";
 import {
@@ -143,8 +145,12 @@ function makeAbortWithTimeout(ms: number, parent?: AbortSignal): {
   };
 }
 
-const SHARE_USED_MESSAGE =
-  "Your network has had its share of today's AI answers. New ones start at 05:30 IST. You can still read and search every verse.";
+/** What the search has to say, by its code. */
+const SEARCH_NOTICES: Partial<Record<WarningCode, NoticeName>> = {
+  LEXICAL_ONLY: "word_search",
+  SINGLE_TRADITION: "one_tradition",
+  NO_RELEVANT_VERSE: "no_verse",
+};
 
 function pausedMessage(code: ErrorCode): string {
   if (code === "BUSY") return "Many people are asking right now. You can try again in a few seconds.";
@@ -562,6 +568,9 @@ export async function handleChatRequest(
           requestAbort.abort();
         }
       };
+      /** The only way a notice gets out, so that each one has words in all three languages or stays off the screen. */
+      const warn = (name: NoticeName) =>
+        emit("warning", { code: NOTICES[name].code, notice: name, message: noticeWords(name, lang) ?? "" });
 
       const startHeartbeat = () => {
         stopHeartbeat();
@@ -853,14 +862,11 @@ export async function handleChatRequest(
             segment_id: "seg-clarify",
             kind: "reflection",
             basis: "none",
-            text:
-              lang === "hi"
-                ? `आप किस अध्याय का श्लोक ${retrieval.incompleteRef} देखना चाहते हैं? कृपया अध्याय संख्या बताएं (1 से 18)।`
-                : `Which chapter is verse ${retrieval.incompleteRef} in? Please include a chapter number from 1 to 18.`,
+            text: FIXED_REPLIES.which_chapter[lang].replace("{n}", String(retrieval.incompleteRef)),
             passage_ids: [],
             lang,
             ai_generated: true,
-            label: AI_LABELS[lang].reflection,
+            label: AI_LABEL[lang],
             voice: "plain",
           });
           emit("done", { safety: "ASSESSED", outcome: "complete" });
@@ -868,7 +874,8 @@ export async function handleChatRequest(
         }
 
         for (const w of retrieval.warnings) {
-          emit("warning", { code: w, message: `Retrieval notice: ${w}` });
+          const name = SEARCH_NOTICES[w];
+          if (name) warn(name === "no_verse" && retrieval.outOfScope ? "out_of_scope" : name);
         }
 
         if (retrieval.outOfScope) {
@@ -876,14 +883,11 @@ export async function handleChatRequest(
             segment_id: "seg-scope",
             kind: "reflection",
             basis: "none",
-            text:
-              lang === "hi"
-                ? "यह विषय या ग्रंथ इस संग्रह के दायरे से बाहर है। Geeta AI केवल भगवद्गीता और उसकी स्वीकृत पारंपरिक टीकाओं को ही कवर करता है। आप अध्याय ब्राउज़ कर सकते हैं।"
-                : "That text or topic is outside the scope of Geeta AI, which covers only the Bhagavad Gita and approved traditional commentaries. You can browse available chapters instead.",
+            text: FIXED_REPLIES.not_the_gita[lang],
             passage_ids: [],
             lang,
             ai_generated: true,
-            label: AI_LABELS[lang].reflection,
+            label: AI_LABEL[lang],
             voice: "plain",
           });
           emit("done", { safety: "ASSESSED", outcome: "no_evidence" });
@@ -929,7 +933,7 @@ export async function handleChatRequest(
 
         if (shareUsed) {
           deps.tally?.note("TURN_LIMIT");
-          emit("warning", { code: "GUIDANCE_UNAVAILABLE", message: SHARE_USED_MESSAGE });
+          warn("share_used");
           emit("done", { safety: "ASSESSED", outcome: citationsSent ? "cards_only" : "no_evidence" });
           return;
         }
@@ -967,10 +971,7 @@ export async function handleChatRequest(
 
         if (!extended) {
           deps.tally?.note(pastShare ? "TURN_LIMIT" : "BUDGET_EXHAUSTED");
-          emit("warning", {
-            code: "GUIDANCE_UNAVAILABLE",
-            message: pastShare ? SHARE_USED_MESSAGE : "I could not write guidance this time due to budget limits.",
-          });
+          warn(pastShare ? "share_used" : "budget_used");
           emit("done", {
             safety: "ASSESSED",
             outcome: citationsSent ? "cards_only" : "no_evidence",
@@ -984,10 +985,7 @@ export async function handleChatRequest(
         ]);
         if (!turnCheck.allowed) {
           deps.tally?.note("TURN_LIMIT");
-          emit("warning", {
-            code: "GUIDANCE_UNAVAILABLE",
-            message: "Hourly guidance turn limit reached.",
-          });
+          warn("hour_used");
           emit("done", {
             safety: "ASSESSED",
             outcome: citationsSent ? "cards_only" : "no_evidence",
@@ -1144,10 +1142,7 @@ export async function handleChatRequest(
 
         if (!attempt.ok) {
           deps.tally?.note(attempt.reason);
-          emit("warning", {
-            code: "GUIDANCE_UNAVAILABLE",
-            message: "I could not write guidance this time.",
-          });
+          warn("not_written");
           emit("done", {
             safety: "ASSESSED",
             outcome: citationsSent ? "cards_only" : "no_evidence",
@@ -1157,10 +1152,7 @@ export async function handleChatRequest(
 
         if (attempt.accepted.length === 0) {
           deps.tally?.noteRejected(attempt.reasons);
-          emit("warning", {
-            code: "GUIDANCE_WITHHELD",
-            message: "Generated guidance did not pass verification checks and was withheld.",
-          });
+          warn("withheld");
           emit("done", {
             safety: "ASSESSED",
             outcome: citationsSent ? "cards_only" : "no_evidence",
@@ -1178,7 +1170,7 @@ export async function handleChatRequest(
             passage_ids: seg.passage_ids,
             lang: seg.lang,
             ai_generated: true,
-            label: voice === "krishna" ? KRISHNA_VOICE_LABEL[seg.lang] : AI_LABELS[seg.lang][seg.kind],
+            label: voice === "krishna" ? KRISHNA_VOICE_LABEL[seg.lang] : AI_LABEL[seg.lang],
             voice,
           });
           guidanceSentCount++;
@@ -1187,10 +1179,7 @@ export async function handleChatRequest(
 
         const isPartial = attempt.accepted.length < attempt.totalGenerated;
         if (isPartial) {
-          emit("warning", {
-            code: "PARTIAL_GUIDANCE",
-            message: "Some generated guidance segments were withheld.",
-          });
+          warn("part_withheld");
         }
 
         // Step 12: Terminal done
@@ -1201,10 +1190,10 @@ export async function handleChatRequest(
       } catch {
         allReportsReliable = false;
         if (guidanceSentCount > 0) {
-          emit("warning", { code: "PARTIAL_GUIDANCE", message: "Stream ended early." });
+          warn("cut_short");
           emit("done", { safety: finalSafetyState, outcome: "partial" });
         } else if (citationsSent) {
-          emit("warning", { code: "GUIDANCE_UNAVAILABLE", message: "I could not write guidance this time." });
+          warn("not_written");
           emit("done", { safety: finalSafetyState, outcome: "cards_only" });
         } else {
           finalErrorCode = "UNAVAILABLE";

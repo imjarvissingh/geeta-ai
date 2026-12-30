@@ -116,13 +116,17 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 | `citations` | `bundles[]`, `corpus_version`, `ambiguity?: { requested, shown, alternatives[] }` | 0 or 1 |
 | `guidance` | `segment_id`, `kind`, `basis: "scripture"\|"commentary"\|"synthesis"\|"none"`, `text`, `passage_ids[]`, `lang`, `ai_generated: true`, `label`, `voice` | 0 to 3 |
 | `support` | `safety`, `level`, `resources[]`, `text_id` | 0 or 1 |
-| `warning` | `code: "LEXICAL_ONLY"\|"GUIDANCE_WITHHELD"\|"GUIDANCE_UNAVAILABLE"\|"PARTIAL_GUIDANCE"\|"SINGLE_TRADITION"\|"NO_RELEVANT_VERSE"\|"SUPPORT_AVAILABLE"` | 0 or more |
+| `warning` | `code: "LEXICAL_ONLY"\|"GUIDANCE_WITHHELD"\|"GUIDANCE_UNAVAILABLE"\|"PARTIAL_GUIDANCE"\|"SINGLE_TRADITION"\|"NO_RELEVANT_VERSE"\|"SUPPORT_AVAILABLE"`, `notice`, `message` | 0 or more |
 | `error` | `code`, `retryable`, `retry_after_s?`, `resets_at?`, `safety`, `support` | 0 or 1, last |
 | `done` | `safety`, `outcome: "complete"\|"partial"\|"support"\|"cards_only"\|"no_evidence"` | 0 or 1, last |
 
 `passage_ids` is never empty when `kind` is `explanation`. `GUIDANCE_WITHHELD` means text was generated and failed its checks. `GUIDANCE_UNAVAILABLE` means it could not be generated or checked, because of budget, time or a provider.
 
-`SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress. It is also sent once, just before the second `voice` event, when every draft in the Krishna voice was judged unsafe and the plain guide takes over. The page shows one line above the answer, in its own words, with the first contact to tap and the others folded; that line stays on the screen while the answer is being written (ADR-031).
+`notice` is the name of the notice in `src/shared/notices.ts`, which holds its words in English, Hindi and Hinglish. One code can have several causes, so the page picks its words by `notice`, in its own language, and shows nothing for a name it does not know. `message` holds the same words in the language of the answer. It is empty for notices that are not for readers: `word_search` and `out_of_scope`. `SUPPORT_AVAILABLE` has no `notice`.
+
+`label` in `guidance` is the same for every segment of an answer: "Written by AI" in its language, or the label of the Krishna voice.
+
+`SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress. It is also sent once when every draft in the Krishna voice was judged unsafe and the plain guide takes over, or when the message is about an addiction. Then `resources` also holds the de-addiction helpline, and the page shows it as a second line. The page shows one line above the answer, in its own words, with the first contact to tap and the others folded; that line stays on the screen while the answer is being written (ADR-031).
 
 | `outcome` | Meaning |
 |---|---|

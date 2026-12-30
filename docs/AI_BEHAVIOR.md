@@ -9,8 +9,8 @@ Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-
 | Scripture | Corpus database | Reference and numbering scheme |
 | Translation | Corpus database | Translator, edition |
 | Commentary | Corpus database | Tradition, commentator, translator, edition |
-| Explanation | Model, validated | "AI-assisted explanation" |
-| Reflection | Model, validated | "AI-assisted reflection" |
+| Explanation | Model, validated | "Written by AI", once for the whole answer |
+| Reflection | Model, validated | The same label. `kind` still says which it is |
 | Krishna voice | Model, validated, first person | "AI voice based on the Gita · not Lord Krishna's own words" |
 | Limits and uncertainty | Model or fixed text | Plain statement |
 | Safety support | Reviewed fixed text | Support view, no scripture |
