@@ -417,7 +417,7 @@ body[data-place][data-stage="room"] .sheet > .tabs {
 
 /* Sound, off until someone asks for it, and a way to stop the movement */
 .scene-controls { position: absolute; z-index: 2; left: 4.4vw; right: 4.4vw; bottom: max(1.5rem, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
-.scene-controls button { display: inline-flex; align-items: center; gap: .65rem; min-height: 48px; pointer-events: auto; }
+.scene-controls button { display: inline-flex; align-items: center; gap: .65rem; min-height: 48px; pointer-events: auto; font-size: clamp(18px, 1rem, 5.2vw); white-space: nowrap; }
 .wave { display: inline-flex; align-items: center; gap: 3px; height: 24px; color: var(--tap); }
 .wave i { width: 2px; height: 6px; background: currentColor; }
 .wave i:nth-child(even) { height: 13px; animation-delay: -.3s; }
@@ -435,6 +435,8 @@ body[data-place][data-stage="room"] > .sheet { padding-bottom: 0; }
 body[data-place="none"][data-stage][data-view] { background: var(--panel); }
 body[data-place]:not([data-stage="start"]) .sheet > main { max-width: 38rem; }
 [data-place] .soft-help { background: none; }
+/* On a small phone it can stand over the end of a long question until the answer comes, so it keeps its own ground that long. */
+[data-place] .turn:not([data-writing="no"]) > .soft-help { background: var(--panel); }
 /* Words that pass under Back give way to it. */
 [data-place]:not([data-stage="start"]) .top::before {
   content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 55vw; height: calc(100% + 1.4rem);

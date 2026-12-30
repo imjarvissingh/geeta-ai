@@ -58,6 +58,11 @@ describe("The top line and the help page", () => {
     expect(top).toMatch(/\.top \{[^}]*white-space: nowrap/);
     expect(top).toMatch(/max-width: 385px\)[^@]*\.top \{ flex-wrap: wrap/);
   });
+  it("keeps Sound and the lotus's own control in one line each, and the calm helpline readable over a long question", () => {
+    const css = readFileSync("web/src/styles.css", "utf8");
+    expect(css).toMatch(/\.scene-controls button \{[^}]*font-size: clamp\(18px, 1rem, 5\.2vw\); white-space: nowrap/);
+    expect(css).toContain('[data-place] .turn:not([data-writing="no"]) > .soft-help { background: var(--panel); }');
+  });
   it("shows Hindi and English to someone who never chose, and no Hinglish beside them", () => {
     const main = help.slice(help.indexOf("<main"), help.indexOf('id="support-language"')) + help.slice(help.indexOf("language-status"));
     expect(main).toMatch(/<p lang="hi">/);
