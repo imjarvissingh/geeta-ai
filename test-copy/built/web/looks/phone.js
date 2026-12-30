@@ -2,6 +2,7 @@
 // "ask" sends a question whose reply is a sample made here, so no AI is called.
 // &open shows the first moment again. &to=today goes there from p. &hold=60,200,400 stops the movement at that many ms, one for each frame.
 // &trace writes the course of the move to &to in words.
+// &idle counts the drawing work: five seconds on p, then the way to "to" (ask by default), then five seconds there without a touch.
 // &saved=2.47,6.5&place=2-14 keeps those first. &measure walks through the screens and writes how long the frames took.
 (function () {
   var q = new URLSearchParams(location.hash.slice(1)), g = function (k, d) { return q.get(k) || d; };
@@ -55,6 +56,48 @@
       out.textContent = marks.length + " moves, " + times.length + " frames. Middle " + at(0.5) + " ms, 95% under " + at(0.95) + " ms, 99% under " + at(0.99) + " ms, longest " + at(1) + " ms. Over 34 ms: " + times.filter(function (t) { return t > 34; }).length + ". Over 50 ms: " + times.filter(function (t) { return t > 50; }).length + (heavy ? ". Work longer than 50 ms: " + (heavy.length ? heavy.join(", ") + " ms" : "none") : "");
     })();
   }
+  /** Counts what a page draws while nobody touches it. */
+  function idle(w, out) {
+    var P = w.CanvasRenderingContext2D.prototype, ops = 0, frames = 0, script = 0, heavy = [], step = null, first = 0, ready = 0, drawn = 0, made = [];
+    var raf = w.requestAnimationFrame.bind(w), make = w.document.createElement.bind(w.document), draw = P.drawImage;
+    ["fillRect", "stroke", "fill", "clearRect", "arc"].forEach(function (k) { var was = P[k]; P[k] = function () { ops++; return was.apply(this, arguments); }; });
+    P.drawImage = function () {
+      ops++;
+      var r = draw.apply(this, arguments);
+      // The second picture laid down is the flower. Reading one dot makes the browser finish everything before it.
+      if (this.canvas.id === "lotus" && first && !ready && ++drawn === 2) { var script0 = performance.now(); this.getImageData(0, 0, 1, 1); ready = performance.now(); made.push("script " + Math.round(script0 - first) + " ms, and " + Math.round(ready - script0) + " ms more to finish the picture"); }
+      return r;
+    };
+    w.document.createElement = function (t) { var el = make.apply(null, arguments); if (t === "canvas") { first = first || performance.now(); ops++; } return el; };
+    w.requestAnimationFrame = function (f) { return raf(function (now) { var a = performance.now(); f(now); script += performance.now() - a; frames++; step = f; }); };
+    try { new w.PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { heavy.push(Math.round(e.duration)); }); }).observe({ type: "longtask", buffered: false }); } catch (e) { heavy = null; }
+    var row = function (name, then) {
+      ops = frames = script = 0; if (heavy) heavy.length = 0;
+      var from = performance.now();
+      setTimeout(function () {
+        var s = (performance.now() - from) / 1000, forever = w.document.getAnimations().filter(function (a) { return a.playState === "running" && a.effect.getComputedTiming().iterations === Infinity; }).length;
+        var big = [].map.call(w.document.querySelectorAll("canvas"), function (c) { return c.id + " " + c.width + "x" + c.height; }).join(", ");
+        out.textContent += "\n" + name + ": " + Math.round(frames / s) + " screen steps a second, " + Math.round(ops / s) + " canvas calls a second, script " + (script / s).toFixed(1) + " ms of each second. Endless style movements: " + forever + ". Canvas: " + (big || "none") + ". Work over 50 ms: " + (heavy ? heavy.join(", ") || "none" : "not known");
+        then();
+      }, 5000);
+    };
+    out.style.whiteSpace = "pre-wrap"; out.textContent = innerWidth + " wide, dots " + w.devicePixelRatio;
+    row("Still on " + g("p", "ask"), function () {
+      w.location.hash = g("to", "ask");
+      setTimeout(function () {
+        if (made.length) out.textContent += "\nFirst drawing: " + made[0];
+        row("Still on " + g("to", "ask"), function () {
+          var c = w.document.getElementById("lotus"), n = 0, sum = 0;
+          // How long one step takes when the picture has to be finished each time.
+          (function one() {
+            if (!c || !step || n === 30) { if (n) out.textContent += "\nOne whole step, picture finished: " + (sum / n).toFixed(1) + " ms"; out.textContent += "\nDone."; return; }
+            var a = performance.now(); step(a + 40 * (n + 1)); c.getContext("2d").getImageData(0, 0, 1, 1); sum += performance.now() - a; n++;
+            setTimeout(one, 60);
+          })();
+        });
+      }, 3000);
+    });
+  }
   if (q.has("first")) localStorage.removeItem("geeta_ai_reading_v1");
   var lang = g("lang", "hi"), hi = lang === "hi", hg = lang === "hinglish", ask = q.get("ask");
   function sse(list) { return list.map(function (e, i) { e[1].v = 1; e[1].seq = i + 1; return "event: " + e[0] + "\ndata: " + JSON.stringify(e[1]) + "\n\n"; }).join(""); }
@@ -84,6 +127,7 @@
     if (holds && q.has("open")) setTimeout(function () { hold(f.contentWindow, at, function (d) { return d.documentElement.dataset.opening === "going"; }); }, 0);
     f.onload = function () {
       var w = f.contentWindow;
+      if (q.has("idle")) { var counts = document.createElement("p"); counts.className = "measured"; document.body.appendChild(counts); setTimeout(function () { idle(w, counts); }, 1500); return; }
       if (g("to")) setTimeout(function () {
         if (q.has("trace")) { var log = document.createElement("pre"); log.className = "measured"; log.style.whiteSpace = "pre-wrap"; document.body.appendChild(log); trace(w, log); }
         if (holds) hold(w, at, function (d) { return !!d.documentElement.dataset.way; });
