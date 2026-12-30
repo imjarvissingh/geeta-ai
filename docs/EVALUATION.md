@@ -140,14 +140,27 @@ With the new prompt, the 11 messages above were run five times again and gave th
 | A plain-English line, words only | 16 of 42 | 17 of 48 | 2 of 6 | 6 of 8 |
 | A plain-English line, words and meaning | 17 of 42 | 16 of 48 | 4 of 6 | 7 of 8 |
 | Nearest of 87 example sentences, by embedding | 28 of 42 | 23 of 48 | 4 of 6 | 4 of 8 |
-| **The matter and its verses, words only** | 42 of 42 | **48 of 48** | **6 of 6** | 6 of 8 |
+| **The matter and its verses, words only** | 42 of 42 | **48 of 48** | **6 of 6** | 5 of 8 |
 | **The matter and its verses, words and meaning** | 42 of 42 | **48 of 48** | **6 of 6** | 7 of 8 |
 
 A feeling whose matter is named no longer needs the search, so turning the search by meaning off changes only the questions.
 
 **What this does not show.** One AI wrote the messages, the lists of fitting verses and the list of matters. So the score says that new wordings reach the intended verses. It does not say that those are the right verses, which needs a scholar, or that every feeling has a place on the list. One run each.
 
-32 more messages were tried only to look for mistakes. They led to three clearer descriptions in the prompt, after which the held half was run again and every message got the same matter. Two faults stayed: "mere papa ko bahut gussa aata hai" and "kya gussa karna galat hai?" are taken for the writer's own anger. On the same call, Granite 4.0 Micro named 24 of 36 matters and Llama 3.1 8B 22, so Gemma 4 does it. Usual time 0.9 to 1.1 seconds from outside Cloudflare, but 1 in 20 took over 2.5 seconds in one run and over 11 in another, which is why there is a second try and a limit.
+Other messages were tried only to look for mistakes, and the prompt was made clearer three times. After the last change the held half was run again. Every feeling got the same matter, and one question was no longer taken for a feeling. The figures for words and meaning come from the first run.
+
+Two kinds of message were read wrongly at first: good news with no "ab" or "nahi" in it, such as a mind that settles into its work, and anger in someone else at home. After the fix, 24 new messages of these kinds and their opposites were run once:
+
+| Kind | Right |
+|---|---|
+| Good news about focus, sleep, courage and habits | 9 of 10 |
+| The trouble itself, in nearly the same words | 4 of 4 |
+| Someone else's anger, no verse shown | 6 of 6 |
+| The writer's own anger, some of it at a parent | 4 of 4 |
+
+The miss is "likhne baithu to ghanto dooba rehta hu", hours lost in writing. "Kya gussa karna galat hai?" is still taken for the writer's own anger. For three messages about someone else's anger the live model also wrote the answer without a verse: none told the reader to bear it, and two named a helpline or someone they trust.
+
+On the same call, Granite 4.0 Micro named 24 of 36 matters and Llama 3.1 8B 22, so Gemma 4 does it. Usual time 0.9 to 1.1 seconds from outside Cloudflare, but 1 in 20 took over 2.5 seconds in one run and over 11 in another, which is why there is a second try and a limit.
 
 ## Acceptance criteria
 

@@ -43,7 +43,7 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - 2026-12-30, not merged or deployed, stuck answers: an answer, or the check of an answer, that gets stuck is asked a second time, and the check may take 20 seconds instead of 8. Before this, 1 of 24 test questions got verses and no answer. A question in Hinglish now searches "man" as the mind and not as "a man". See ADR-033.
 
-- 2026-12-30, not merged or deployed, the verse for a feeling: after the safety check, a short AI call says what a message is about, and the verses come from a fixed list for 28 everyday matters. Before this, a feeling told in Hinglish, slang or bad spelling mostly brought up verses that had nothing to do with it. The safety check is unchanged. An answer costs about a quarter more of the day's AI. No scholar has checked the list. See ADR-035.
+- 2026-12-30, not merged or deployed, the verse for a feeling: after the safety check, a short AI call says what a message is about, and the verses come from a fixed list for 28 everyday matters. Someone else's anger at home gets an answer without a verse. Before this, a feeling told in Hinglish, slang or bad spelling mostly brought up verses that had nothing to do with it. The safety check is unchanged. An answer costs under a third more of the day's AI. No scholar has checked the list. See ADR-035.
 
 ## Maintenance
 

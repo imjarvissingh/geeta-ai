@@ -188,6 +188,9 @@ export async function runHybridRetrieval(params: {
       // Nothing to tell the visitor: they still get verses.
     }
   }
+  if (reading?.noVerse) {
+    return { parsedRef, bundles: [], warnings: ["NO_RELEVANT_VERSE"], verseNotFound: false, matterCall, corpusVersion: meta.corpus_version };
+  }
   const fitting: VerseBundle[] = [];
   for (const ref of reading?.verses ?? []) {
     const [chapter, verse] = ref.split(".").map(Number);

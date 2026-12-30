@@ -5,7 +5,7 @@
 export interface Matter {
   /** For the model that reads the message. */
   means: string;
-  /** Best first. None is on the list of harsh verses, and none is in chapter 13, whose numbering is disputed. */
+  /** Best first. With an empty list no verse is shown at all. None is on the list of harsh verses, and none is in chapter 13, whose numbering is disputed. */
   verses: string[];
 }
 
@@ -18,12 +18,15 @@ export const MATTERS: Record<string, Matter> = {
   dull_routine: { means: "boring or pointless daily work", verses: ["18.9", "3.19", "9.27"] },
   overwork: { means: "too much to do, worn out", verses: ["6.17", "2.48", "5.10"] },
   unthanked: { means: "helps or works and is not thanked or noticed", verses: ["17.20", "18.9", "2.47"] },
-  own_anger: { means: "the writer loses their own temper", verses: ["2.63", "2.62", "5.23"] },
+  own_anger: { means: "the writer, and not someone else, loses their temper", verses: ["2.63", "2.62", "5.23"] },
   harsh_words: { means: "a quarrel, or regrets hurtful words", verses: ["17.15", "12.13", "16.2"] },
   hard_to_forgive: { means: "hurt or betrayed by someone, can't forgive", verses: ["12.13", "16.3", "6.9"] },
   insulted: { means: "laughed at, criticised, embarrassed", verses: ["6.5", "14.24", "12.18"] },
   // Never a verse on bearing it: someone who is treated badly must not be told to put up with it.
-  mistreated: { means: "someone cheats, bullies, blames, shouts at or uses them", verses: ["18.30", "16.1", "6.5"] },
+  mistreated: { means: "someone cheats, bullies, blames, shouts at or uses the writer", verses: ["18.30", "16.1", "6.5"] },
+  // It may be the start of something worse at home, so no verse is handed over: not one on the writer's own temper, and not
+  // one on bearing it. The answer is written without a verse.
+  others_anger: { means: "someone else, such as a parent, brother, partner or boss, is often angry, harsh, drunk or out of control", verses: [] },
   envy: { means: "jealous, compares with others", verses: ["4.22", "12.13", "2.71"] },
   pride: { means: "own ego, must be right or best", verses: ["3.27", "18.26", "2.71"] },
   greed: { means: "wants more money or things, never enough", verses: ["2.70", "2.71", "4.22"] },
@@ -38,7 +41,7 @@ export const MATTERS: Record<string, Matter> = {
   hard_choice: { means: "doesn't know what to choose or do with life", verses: ["18.63", "3.19", "18.47"] },
   bad_day: { means: "small things went wrong today", verses: ["2.14", "5.20"] },
   doubt: { means: "losing faith, prayer feels empty", verses: ["4.39", "9.22", "9.31"] },
-  better: { means: "says a trouble is over or they are calm, unafraid, glad or grateful", verses: ["2.65", "5.24", "6.27"] },
+  better: { means: "a trouble is over, or things go well: focused (mann lagta or ramta hai), sleeping well, calm, unafraid, glad, grateful", verses: ["2.65", "5.24", "6.27"] },
 };
 
 /** What a message is about. Never shown, stored or logged, and never used to judge whether someone is in danger. */
@@ -47,6 +50,8 @@ export interface Reading {
   about: string;
   /** Refs of the verses that fit the matter, best first. Empty for a question about the text, or when nothing fits. */
   verses: string[];
+  /** For this matter a verse would do harm or miss the point, so none is shown and none is searched for. */
+  noVerse?: true;
 }
 
 export const MATTER_PROMPT = [
@@ -56,7 +61,7 @@ export const MATTER_PROMPT = [
   "- question: asks what the Gita or Krishna says on a subject, and tells nothing about their own life",
   ...Object.entries(MATTERS).map(([name, m]) => `- ${name}: ${m.means}`),
   "- other: none of these",
-  "A trouble that is over is better, not the trouble.",
+  "First see whether the trouble is there at all. A small word like nahi, nhi or नहीं, or its absence, turns the meaning round. Something bad that is gone, or something good that is there, is better, never the trouble.",
   'Return ONLY JSON: {"about":"...","matter":"..."}',
 ].join("\n");
 
@@ -75,5 +80,7 @@ export function readMatterReply(raw: unknown): Reading | null {
   const about = typeof rec.about === "string" ? rec.about.trim().slice(0, ABOUT_MAX_CHARS) : "";
   const matter = typeof rec.matter === "string" ? rec.matter.trim().toLowerCase() : "";
   if (!about) return null;
-  return { about, verses: Object.hasOwn(MATTERS, matter) ? MATTERS[matter]!.verses : [] };
+  if (!Object.hasOwn(MATTERS, matter)) return { about, verses: [] };
+  const { verses } = MATTERS[matter]!;
+  return verses.length > 0 ? { about, verses } : { about, verses, noVerse: true };
 }

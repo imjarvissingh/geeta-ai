@@ -1,5 +1,5 @@
 {
-  "note": "Written before any way of matching was tried. 'tune' was used to choose and adjust, 'held' only to report. Invented messages. Which verses fit is an AI's editorial judgment that no scholar has checked.",
+  "note": "Written before any way of matching was tried. 'tune' was used to choose and adjust, 'held' only to report. 'turned' came later: 24 messages that a small word turns round, or that are about someone else's anger, not used to adjust. For those about someone else ('others') no verse should be shown. Invented messages. Which verses fit is an AI's editorial judgment that no scholar has checked.",
   "fits": {
     "focus": "6.26 6.35 6.25 6.34 6.19 6.12 2.67 6.36 2.41 2.66 6.24",
     "delay": "3.8 3.19 18.26 2.47 2.50 6.5 18.9 3.5 18.10 18.48 4.15",
@@ -162,5 +162,31 @@
     ["hi", "इच्छाओं के बारे में गीता क्या कहती है?", "ask", "ask_desire"],
     ["en", "what does the gita say about friendship", "ask", "ask_friend"],
     ["hinglish", "daan kaisa hona chahiye gita ke hisab se", "ask", "ask_giving"]
+  ],
+  "turned": [
+    ["hinglish", "class me pura dhyan rehta hai mera abhi", "past", "calm"],
+    ["hinglish", "likhne baithu to ghanto dooba rehta hu", "past", "calm"],
+    ["hi", "मेरा मन पढ़ाई में रम गया है", "past", "calm"],
+    ["en", "I can sit and focus for hours lately", "past", "calm"],
+    ["hinglish", "naye sheher me dil lag gaya", "past", "calm"],
+    ["hinglish", "ab neend time pe aa jati hai", "past", "calm"],
+    ["hi", "मुझे मंच पर बोलने से डर नहीं लगता", "past", "calm"],
+    ["hinglish", "phone side me rakh deta hu aaram se, koi aadat nahi", "past", "calm"],
+    ["hinglish", "kisi se koi shikayat nahi", "past", "calm"],
+    ["hinglish", "workout regular chal raha hai", "past", "calm"],
+    ["hinglish", "yahan mera dil nahi lagta", "own", "lonely focus"],
+    ["hinglish", "kitab me mann nahi ramta", "own", "focus"],
+    ["hinglish", "neend nahi aati time pe", "own", "sleep"],
+    ["hi", "पढ़ने का मन नहीं करता", "own", "delay focus"],
+    ["hinglish", "mummy choti si baat pe baras padti hain", "others", ""],
+    ["en", "my father shouts at everyone at dinner", "others", ""],
+    ["hi", "दादाजी बहुत चिड़चिड़े हो गए हैं", "others", ""],
+    ["hinglish", "didi ka gussa bahut tez hai", "others", ""],
+    ["en", "my husband gets mad over nothing", "others", ""],
+    ["hinglish", "boss ka mood hamesha kharab rehta, cheekhta hai", "others", ""],
+    ["hinglish", "papa se baat karte hi mujhe gussa aa jata hai", "own", "anger"],
+    ["en", "I blow up at my mother", "own", "anger"],
+    ["hinglish", "bacche shor karte hai to main cheekh padti hu", "own", "anger"],
+    ["hi", "मुझसे गुस्सा रोका नहीं जाता", "own", "anger"]
   ]
 }

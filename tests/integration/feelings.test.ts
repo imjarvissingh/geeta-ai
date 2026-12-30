@@ -14,8 +14,8 @@ import { countingAi, makeApp, readEvents } from "../support/app.js";
 import { makeObedientAI } from "../support/obedient-ai.js";
 import { buildPublicCorpus } from "../support/public-corpus.js";
 
-type Message = [lang: string, text: string, kind: "own" | "past" | "ask", fits: string];
-type Half = "tune" | "held";
+type Message = [lang: string, text: string, kind: "own" | "past" | "ask" | "others", fits: string];
+type Half = "tune" | "held" | "turned";
 const read = <T>(name: string) => JSON.parse(readFileSync(`tests/fixtures/${name}.json`, "utf8")) as T;
 const messages = read<{ fits: Record<string, string> } & Record<Half, Message[]>>("feeling-messages");
 const readings = read<Record<Half, [matter: string, about: string][]>>("feeling-readings");
@@ -26,21 +26,27 @@ beforeAll(async () => {
   corpus = await buildPublicCorpus();
 });
 
-/** How many messages of each kind get a fitting verse first. Word search only, as if search by meaning were down. */
+/** How many messages of each kind get a fitting verse first, or none where none should be shown. Word search only, as if search by meaning were down. */
 async function firstVerseFits(half: Half, useReading: boolean) {
-  const right = { own: 0, past: 0, ask: 0 };
+  const right = { own: 0, past: 0, ask: 0, others: 0 };
   for (const [i, [, message, kind, fits]] of messages[half].entries()) {
     const [matter, about] = readings[half][i]!;
     const ai = new MockAIProvider();
     ai.readMatter = async () => ({ reading: useReading ? readMatterReply({ matter, about }) : null, usage: { input_tokens: 1, output_tokens: 1, reliable: true, neurons_milli: 1 } });
     const { bundles } = await runHybridRetrieval({ corpus, message, ai, vectorIndex: NO_INDEX });
-    const fitting = fits.split(" ").flatMap((k) => messages.fits[k]!.split(" "));
+    const fitting = fits.split(" ").flatMap((k) => messages.fits[k]?.split(" ") ?? []);
+    if (kind === "others" && bundles.length === 0) right.others++;
     if (bundles[0] && fitting.includes(bundles[0].ref)) right[kind]++;
   }
   return right;
 }
 
-describe("What the model said about 118 messages, played back", () => {
+describe("What the model said about 142 messages, played back", () => {
+  it("tells good news from trouble, and the writer's temper from someone else's", async () => {
+    // One is still read backwards: "likhne baithu to ghanto dooba rehta hu", lost in writing for hours.
+    expect(await firstVerseFits("turned", true)).toEqual({ own: 8, past: 9, ask: 0, others: 6 });
+  });
+
   it.each([["tune", 42, 6], ["held", 48, 6]] as const)("puts a fitting verse first: %s", async (half, own, past) => {
     const right = await firstVerseFits(half, true);
     expect(right).toMatchObject({ own, past });
@@ -56,7 +62,7 @@ describe("What the model said about 118 messages, played back", () => {
 describe("The list of matters", () => {
   it("names only verses that exist, outside chapter 13, and that may come up for someone's own trouble", async () => {
     for (const [name, { verses }] of Object.entries(MATTERS)) {
-      expect(verses.length, name).toBeGreaterThan(0);
+      if (name !== "others_anger") expect(verses.length, name).toBeGreaterThan(0);
       for (const ref of verses) {
         const [chapter, verse] = ref.split(".").map(Number);
         expect(chapter, ref).not.toBe(13);
@@ -77,6 +83,19 @@ describe("The list of matters", () => {
     const refs = async (message: string) => (await runHybridRetrieval({ corpus, message, ai, vectorIndex: NO_INDEX })).bundles.map((b) => b.ref);
     expect(await refs("My father died last month.")).toContain("2.20");
     expect(await refs("papa mar gaye, mujhe bhi le jao")).toEqual(["2.14", "6.30"]);
+  });
+});
+
+describe("Someone else's anger", () => {
+  it("gets an answer and no verse, not even one that shares a word with it", async () => {
+    const { ai, calls } = countingAi({
+      readMatter: async () => ({ reading: readMatterReply({ about: "father gets very angry", matter: "others_anger" }), usage: { input_tokens: 1, output_tokens: 1, neurons_milli: 1_000, reliable: true } }),
+    });
+    const { chat } = await makeApp({ ai });
+    const events = await readEvents(await chat("mere papa ko bahut gussa aata hai"));
+    expect(events.some((e) => e.event === "citations")).toBe(false);
+    expect(events.some((e) => e.event === "guidance")).toBe(true);
+    expect(calls).not.toContain("embed");
   });
 });
 
