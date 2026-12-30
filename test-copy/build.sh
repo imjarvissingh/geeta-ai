@@ -13,6 +13,8 @@ npx esbuild test-copy/worker.ts --bundle --format=esm --target=es2022 --minify-s
 mkdir -p test-copy/built/web/looks && cp -r test-copy/looks-close test-copy/built/web/looks/close
 # Recorded samples of Krishna's voice (draft 17), on the copy only: /looks/voice/. It asks no AI.
 cp -r test-copy/looks-voice test-copy/built/web/looks/voice
+# Recorded samples of the plainer notices (draft 21), the same way: /looks/notices/.
+cp -r test-copy/looks-notices test-copy/built/web/looks/notices
 mkdir test-copy/built/migrations && cp migrations/ops/*.sql test-copy/built/migrations/
 sed -i 's/"name": "Geeta AI[^"]*"/"name": "Geeta AI (test version)"/; s/"short_name": "Geeta AI"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest
 printf '  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet\n' >> test-copy/built/web/_headers
