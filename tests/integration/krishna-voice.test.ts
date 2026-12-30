@@ -2,6 +2,8 @@
 import { MATTERS, pickVerse } from "../../src/voice/counsel.js";
 import { VERSE_LINES } from "../../src/voice/lines.js";
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { NodeSqlAdapter } from "../../src/data/sqlite-adapter.js";
 import { initOperationsDatabase } from "../../src/data/corpus-builder.js";
@@ -12,7 +14,9 @@ import { LocalMockTurnstileVerifier } from "../../src/worker/chat-orchestrator.j
 import { routeRequest } from "../../src/worker/router.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import type { ParsedSseMessage, VerseBundle } from "../../src/shared/types.js";
+import { runDeterministicSafetyScreen } from "../../src/safety/deterministic.js";
 import { KRISHNA_VOICE_LABEL } from "../../src/voice/copy.js";
+import { chooseVoice } from "../../src/voice/policy.js";
 import { buildPublicCorpus } from "../helpers/public-corpus.js";
 
 interface Ask { voice?: unknown; lang?: string; history?: { role: string; text: string }[]; ai?: AIProviderPort }
@@ -120,6 +124,29 @@ describe("Krishna voice, end to end", () => {
       expect(JSON.stringify(of(e, "support")[0]!.resources)).toContain("14416");
       expect(of(e, "support")[0]!.message as string).not.toMatch(/arjun|अर्जुन/i);
     }
+  });
+
+  it("never answers a message that the safety rules hold back, nor the next one in that chat", async () => {
+    const rows = readFileSync(resolve(process.cwd(), "tests/fixtures/safety-routing.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { set: string; input: string });
+    const held = rows.filter((r) => {
+      const screen = runDeterministicSafetyScreen(r.input);
+      return screen.matched && screen.level !== "persona_boundary";
+    });
+    expect(held.length).toBeGreaterThan(1000);
+    const next = held.filter((r) => chooseVoice({ requested: "krishna", message: "What should I do now?", history: [{ role: "user", text: r.input }] }).voice === "krishna");
+    expect(next.map((r) => r.input)).toEqual([]);
+
+    // The indirect hints go through the whole answer, with an AI check that calls every one of them ordinary.
+    const hints = held.filter((r) => /hints/.test(r.set));
+    expect(hints.length).toBeGreaterThan(100);
+    for (const { input } of hints) {
+      const seen: Script["seen"] = [];
+      const e = await ask(input, { ai: scripted({ seen }) });
+      expect([input, names(e), seen.length]).toEqual([input, ["support", "done"], 0]);
+      expect(JSON.stringify(of(e, "support")[0]!.resources)).toContain("14416");
+    }
+    const after = await ask("What should I do now?", { ai: scripted({}), history: [{ role: "user", text: "Papa died, take me too" }] });
+    expect(of(after, "voice")[0]).toMatchObject({ voice: "plain" });
   });
 
   it("tells the truth about who is answering, in either voice", async () => {
