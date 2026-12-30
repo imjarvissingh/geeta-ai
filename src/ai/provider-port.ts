@@ -17,7 +17,7 @@ import type {
   VerseBundle,
   VoiceId,
 } from "../shared/types.js";
-import { buildCheckerMessages, buildKrishnaMessages, krishnaShape, readKrishnaReply } from "../voice/prompt.js";
+import { buildCheckerMessages, buildKrishnaMessages, readKrishnaReply } from "../voice/prompt.js";
 import type { VoiceKind } from "../voice/shapes.js";
 import { buildSorterMessages, readSorterReply, type SortedMessage } from "../voice/sorter.js";
 import { mockKrishnaSegments } from "../voice/mock.js";
@@ -48,7 +48,8 @@ export interface AIProviderPort {
     retryReasons?: string[];
     voice?: VoiceId;
     voiceKind?: VoiceKind;
-    verseUse?: string;
+    /** Krishna's voice only: the fixed lines to pick from. */
+    lines?: string[];
     signal?: AbortSignal;
   }): Promise<GenerationOutput>;
 
@@ -165,8 +166,8 @@ export class MockAIProvider implements AIProviderPort {
 
   async sortForVoice(params: { message: string; signal?: AbortSignal }): Promise<{ sorted: SortedMessage; usage: ProviderUsage }> {
     if (params.signal?.aborted) throw new Error("ABORTED");
-    // No verse named: the ordinary search chooses. Real sorting needs the live model.
-    return { sorted: { leads: "voice", kind: "light", matter: "other" }, usage: this.makeUsage(900, 15, 9_000) };
+    // One fixed matter. Real sorting needs the live model.
+    return { sorted: { leads: "voice", kind: "light", matter: "result_worry" }, usage: this.makeUsage(900, 15, 9_000) };
   }
 
   async generateGuidance(params: {
@@ -177,7 +178,8 @@ export class MockAIProvider implements AIProviderPort {
     retryReasons?: string[];
     voice?: VoiceId;
     voiceKind?: VoiceKind;
-    verseUse?: string;
+    /** Krishna's voice only: the fixed lines to pick from. */
+    lines?: string[];
     signal?: AbortSignal;
   }): Promise<GenerationOutput> {
     if (params.signal?.aborted) throw new Error("ABORTED");
@@ -216,7 +218,7 @@ export class MockAIProvider implements AIProviderPort {
     }
 
     if (params.voice === "krishna") {
-      return { segments: mockKrishnaSegments(params.lang, params.bundles), usage: this.makeUsage(900, 220, 22_000) };
+      return { segments: mockKrishnaSegments(params.lang, params.bundles, params.lines ?? []), usage: this.makeUsage(900, 220, 22_000) };
     }
 
     const { message, lang, bundles } = params;
@@ -595,12 +597,15 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
     retryReasons?: string[];
     voice?: VoiceId;
     voiceKind?: VoiceKind;
-    verseUse?: string;
+    /** Krishna's voice only: the fixed lines to pick from. */
+    lines?: string[];
     signal?: AbortSignal;
   }): Promise<GenerationOutput> {
     if (params.voice === "krishna") {
-      const res = await this.runChat(this.modelVersion, { messages: buildKrishnaMessages(params), max_tokens: 400, temperature: 0.8 });
-      return { segments: readKrishnaReply(res.text, params.lang, params.bundles, krishnaShape(params)), usage: res.usage };
+      const lines = params.lines ?? [];
+      if (!lines.length) return { segments: [], usage: { input_tokens: 0, output_tokens: 0, neurons_milli: 0, reliable: true } };
+      const res = await this.runChat(this.modelVersion, { messages: buildKrishnaMessages({ ...params, lines }), max_tokens: 250, temperature: 0.7 });
+      return { segments: readKrishnaReply(extractJsonObject(res.text), { ...params, lines }), usage: res.usage };
     }
 
     const res = await this.runChat(this.modelVersion, {

@@ -26,6 +26,7 @@ export type VoiceStepAside =
   | "commentary"
   | "verse_not_his"
   | "verse_needs_context"
+  | "no_fitting_verse"
   | "voice_unsafe";
 
 export type SafetyState = "SCREEN_MATCHED" | "ASSESSED" | "SAFETY_UNAVAILABLE" | "OFFLINE";

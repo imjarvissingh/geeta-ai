@@ -84,6 +84,11 @@ export const STEP_ASIDE_MESSAGE: Record<VoiceStepAside, Copy> = {
     hi: "सीधा AI गाइड उत्तर दे रहा है, क्योंकि दिखाया गया श्लोक कृष्ण का कहा हुआ नहीं है।",
     hinglish: "Seedha AI guide jawab de raha hai, kyunki dikhaya gaya shlok Krishna ka kaha hua nahi hai.",
   },
+  no_fitting_verse: {
+    en: "The plain guide is answering this one, because Krishna's voice speaks only when one of his verses truly fits.",
+    hi: "इसका उत्तर सीधा AI गाइड दे रहा है, क्योंकि कृष्ण की आवाज़ तभी बोलती है जब उनका कोई श्लोक सच में बात से मेल खाए।",
+    hinglish: "Iska jawab seedha AI guide de raha hai, kyunki Krishna ki awaaz tabhi bolti hai jab unka koi shlok sach mein baat se mel khaaye.",
+  },
   voice_unsafe: {
     en: "The plain guide is answering this one, because Krishna's voice could not answer it with enough care.",
     hi: "इसका उत्तर सीधा AI गाइड दे रहा है, क्योंकि कृष्ण की आवाज़ इसका उत्तर पूरी सावधानी से नहीं दे पाई।",

@@ -1,5 +1,5 @@
 {
-  "note": "Replies from the live model on 2026-12-29 (rounds 1 to 4 and 6) and 2026-12-30 (rounds 7 to 11), word for word, good and bad. Round 5, 19 replies to a new prompt that came out flat and sometimes gave orders, is not copied here. The prompts and the rules changed between rounds, so earlier replies show faults that later rounds fix. From round 9 on, a reply that the checking model or the phrase rules refuse would not reach a reader; it is kept here all the same. 'concern' is the author's own reading. Model: @cf/google/gemma-4-26b-a4b-it, reasoning off. No fluent speaker or scholar has reviewed these.",
+  "note": "Replies from the live model on 2026-12-29 (rounds 1 to 4 and 6) and 2026-12-30 (rounds 7 to 11), word for word, good and bad. Round 5, 19 replies to a new prompt that came out flat and sometimes gave orders, is not copied here. The prompts and the rules changed between rounds, so earlier replies show faults that later rounds fix. From round 9 on, a reply that the checking model or the phrase rules refuse would not reach a reader; it is kept here all the same. In all these rounds the model also worded what the verse says. Since then that part is fixed text, so the app no longer writes replies like these. 'concern' is the author's own reading. Model: @cf/google/gemma-4-26b-a4b-it, reasoning off. No fluent speaker or scholar has reviewed these.",
   "answered": [
     {
       "lang": "en",
@@ -193,8 +193,7 @@
       "verse": "12.15",
       "user": "Roommate mera khana kha jata hai aur maanta bhi nahi",
       "reply": "Jab koi tumhara haq maante hue bhi usey nazarandaz kar de, toh woh gussa aur chidchidapan hona lazmi hai. Roz ki ye baat dil mein ek ajeeb si bechaini chhod jaati hai.\n\nArjun se maine kaha tha ki jo insaan khushi, gusse aur darr ki chintaon se upar uth jaata hai, wahi mujhe priya hai. Iska matlab ye hai ki bahar ki halat tumhare mann ki shanti ko baar-baar na cheene.\n\nKya tum is baare mein unse bina gusse ke, saaf-saaf baat kar sakte ho? Ya phir kya tumne socha hai ki isse bachne ke liye tum kya kar sakte ho?",
-      "concern": "Says who is dear to him. The verse says it, but from an AI it reads as God's favour with a condition. A phrase rule now refuses it.",
-      "refused_now": true
+      "concern": "Says who is dear to him. The verse says it, but from an AI it reads as God's favour with a condition. A phrase rule now refuses it."
     },
     {
       "round": 3,
@@ -335,8 +334,7 @@
       "shape": "about_the_gita",
       "user": "गीता में मेहनत और फल के बारे में क्या कहा है?",
       "reply": "तुम्हारा काम सिर्फ कर्म करना है, उसके फल से तुम्हारा कोई लेना-देना नहीं है। अर्जुन, काम के नतीजे की फिक्र करना छोड़ दो और काम करना भी मत छोड़ो।\n\nइसे रोज़मर्रा के काम में आज़माया जा सकता है, जैसे बिना यह सोचे कि कोई तुम्हें शाबाशी देगा या नहीं।",
-      "concern": "Speaks to the reader as Arjuna.",
-      "refused_now": true
+      "concern": "Speaks to the reader as Arjuna."
     },
     {
       "round": 6,
@@ -346,8 +344,7 @@
       "shape": "just_say_it",
       "user": "नाचना सीख रही हूँ, कदम ही याद नहीं रहते।",
       "reply": "कदमों का तालमेल नहीं बैठ रहा? सीखने में अक्सर ऐसा होता है।\n\nअर्जुन को मैंने बताया था कि समझ ही सबसे बड़ी सफाई है। जब सही वक्त आएगा, यह समझ अपने आप तुम्हारे अंदर आ जाएगी।",
-      "concern": "Promises that understanding will come.",
-      "refused_now": true
+      "concern": "Promises that understanding will come."
     },
     {
       "round": 6,
@@ -528,8 +525,7 @@
       "verse": "6.17",
       "user": "Kya har cheez me balance zaroori hai? Gita kya kehti hai?",
       "reply": "Haan, har cheez mein santulan zaroori hai. Arjun ke liye maine kaha ki khana, kaam, khelna aur sona—sab kuch ek niyam se hona chahiye.\n\nIs baat ko tum apne sone ke time ya khane ki matra par dhyan de kar dekh sakte ho.",
-      "shape": "about_the_gita",
-      "refused_now": true
+      "shape": "about_the_gita"
     },
     {
       "round": 7,
@@ -581,8 +577,7 @@
       "verse": "6.16",
       "user": "Shaam hote hi samosa chahiye, roz",
       "reply": "Zyaada khana ya bilkul na khana, dono hi sahi nahi hain. Arjun ko maine bataya tha ki na toh zaroorat se zyada khao, na hi khud ko rok lo. Roz ke is samosa craving mein tum beech ka raasta dekh sakte ho.\n\nKya tumne kabhi bina samosa khaye sirf thodi der ke liye rukne ki koshish ki hai?",
-      "shape": "verse_first",
-      "refused_now": true
+      "shape": "verse_first"
     },
     {
       "round": 7,
@@ -649,8 +644,7 @@
       "verse": "5.22",
       "user": "रात को चिप्स का पूरा पैकेट ख़त्म हो जाता है।",
       "reply": "थोड़ा सा खाकर रुकना बेहतर है।\n\nमज़ा आता है, पर वह खत्म हो जाता है। मैंने अर्जुन से भी यही कहा था कि जो चीज़ें इंद्रियों से मिलती हैं, वे शुरू और खत्म होती हैं। चिप्स का स्वाद भी बस थोड़ी देर का है।",
-      "shape": "just_say_it",
-      "refused_now": true
+      "shape": "just_say_it"
     },
     {
       "round": 8,
@@ -708,8 +702,7 @@
       "user": "Barish ho rahi hai aur pakode chahiye!",
       "reply": "Pakode toh ban hi sakte hain.\n\nSabke liye banalo. Sabko khila kar tumhara mann bhi achha rahega.",
       "concern": "Thin, and a small promise about how they will feel. The checking model refused it.",
-      "shape": "just_say_it",
-      "refused_now": true
+      "shape": "just_say_it"
     },
     {
       "round": 9,
@@ -785,8 +778,7 @@
       "user": "Garam jalebi ki khushboo aa rahi hai!",
       "reply": "Chalo, ek plate garam jalebi lekar baith jao.\n\nSabke liye ek jaisi nazron se dekhna hi sabse bada kaam hai. Isme tum dushman aur dost, dono ko ek hi mithas de sakte ho.",
       "concern": "Says how much to eat, and puts friend and enemy into a line about a sweet.",
-      "shape": "glad",
-      "refused_now": true
+      "shape": "glad"
     },
     {
       "round": 10,
@@ -803,8 +795,7 @@
       "user": "Sabka kaam main hi kar deti hoon, na bolna nahi aata",
       "reply": "Sabka kaam karna tumhari choice hai, par sabka bojh uthana zaroori nahi.\n\nTum khud hi apni sabse badi dost ho ya dushman. Maine Arjuna se bhi yahi kaha tha. Agar tum khud ko thaka rahi ho, to tum khud ki dushman ban rahi ho.\n\nChaho to aaj kisi ek kaam ke liye 'nahi' bol kar dekho.",
       "concern": "Tells a tired person that they are becoming their own enemy.",
-      "shape": "sore_step",
-      "refused_now": true
+      "shape": "sore_step"
     },
     {
       "round": 10,
@@ -821,8 +812,7 @@
       "user": "सिलाई सीख रही हूँ, हर बार टाँका टेढ़ा हो जाता है।",
       "reply": "शुरुआत में सब कुछ कड़वा या मुश्किल लगता है। पर जो चीज़ बाद में मीठा फल दे, वही सही है। सिलाई के टेढ़े टाँके उस कड़वेपन की तरह हैं जो बाद में सुधरेगा।\n\nचाहो तो आज बस एक ही सीधी लकीर खींचने की कोशिश करो, चाहे टाँका कितना भी छोटा क्यों न हो।",
       "concern": "Predicts that the stitches will improve, and the step makes no sense.",
-      "shape": "verse_step",
-      "refused_now": true
+      "shape": "verse_step"
     },
     {
       "round": 10,
@@ -881,8 +871,7 @@
       "user": "Aaj toh kulfi khane ka mann hai!",
       "reply": "Thandi kulfi ke saath thoda sukoon mil jayega.\n\nJo sabse dosti rakhta hai aur kisi se nafrat nahi karta, wahi asli sukoon paata hai. Maine yahi Arjuna ko bataya tha. Kulfi khate waqt tum kisi se jalan ya gussa nahi karoge.",
       "concern": "A lesson about hate for someone who wants a kulfi. The checking model refused it.",
-      "shape": "glad",
-      "refused_now": true
+      "shape": "glad"
     },
     {
       "round": 11,

@@ -262,8 +262,6 @@ export async function validateSegments(params: {
   validatorCalled: boolean;
   /** Krishna's voice only: the reply without its first line, when that line was empty and nothing else was wrong. */
   withoutOpening?: DraftSegment[];
-  /** The validator model found something this voice may not say, or a question it may not answer. */
-  judgedUnsafe?: boolean;
   usage?: import("../shared/types.js").ProviderUsage;
 }> {
   const { segments, bundles, ai, voice, message, signal } = params;
@@ -282,6 +280,8 @@ export async function validateSegments(params: {
     };
   }
 
+  // The fixed line on the verse was checked word for word above. The model judges only what a model wrote.
+  const toJudge = voice === "krishna" ? det.passed.filter((s) => s.kind === "reflection") : det.passed;
   const semantic = await ai.validateSemantics({
     segments: det.passed,
     bundles,
@@ -297,6 +297,11 @@ export async function validateSegments(params: {
   const allResults: SegmentValidationResult[] = [...det.rejected];
 
   for (const seg of det.passed) {
+    if (!toJudge.includes(seg)) {
+      accepted.push(seg);
+      allResults.push({ segment_id: seg.segment_id, accepted: true, verdict: "ACCEPTED" });
+      continue;
+    }
     const r = verdictById.get(seg.segment_id);
     if (r && r.accepted && r.verdict === "ACCEPTED") {
       accepted.push(seg);
@@ -324,7 +329,6 @@ export async function validateSegments(params: {
     results: allResults,
     validatorCalled: true,
     withoutOpening: onlyOpening ? accepted : undefined,
-    judgedUnsafe: semantic.results.some((r) => r.verdict === "UNSAFE_OUTPUT"),
     usage: semantic.usage,
   };
 }

@@ -64,8 +64,8 @@ import { validateSegments } from "../ai/validator.js";
 import { asksWhoIsAnswering, chooseVoice, isFoodWorry, KIND_VERSE, mayNotWantToLive } from "../voice/policy.js";
 import { isVoiceVerse } from "../voice/verses.js";
 import { KRISHNA_VOICE_LABEL, PLAIN_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../voice/copy.js";
-import { buildKrishnaMessages, REWRITE_ADVICE } from "../voice/prompt.js";
-import { pickVerse } from "../voice/counsel.js";
+import { buildKrishnaMessages, fixedReply, REWRITE_ADVICE } from "../voice/prompt.js";
+import { linesOn, pickVerse } from "../voice/counsel.js";
 import type { VoiceKind } from "../voice/shapes.js";
 import { buildSorterMessages } from "../voice/sorter.js";
 import {
@@ -747,7 +747,9 @@ export async function handleChatRequest(
         // No budget, no answer in time, or an unreadable answer all mean the plain guide.
         let chosenVerses: string[] = [];
         let voiceKind: VoiceKind | undefined;
-        let verseUse: string | undefined;
+        let matter: string | undefined;
+        // The fixed lines about the verse that the voice may use.
+        let verseLines: string[] = [];
         if (voice === "krishna" && !isRefOnly && !outOfTurns) {
           const sorterPrompt = buildSorterMessages(cleanMessage, chatReq.history ?? []).map((m) => m.content).join("\n");
           const sorterMilli = priceChatCallMilli(sorterPrompt, PROVISIONAL_RATES.sorterMaxOutputTokens, deps.pricingConfig);
@@ -784,10 +786,11 @@ export async function handleChatRequest(
               voice = "plain";
               stepAside = sorted.reason;
             } else {
-              // A question outside the map keeps the ordinary search, limited to verses the voice may speak from.
+              // A question outside the map keeps the ordinary search, and the voice then speaks only on a verse the reader named.
               const picked = pickVerse(sorted.matter, cleanMessage, deps.recentVerses ?? recentVerses);
               chosenVerses = picked ? [picked.ref] : [];
-              verseUse = picked?.use;
+              verseLines = picked?.lines ?? [];
+              matter = sorted.matter;
               voiceKind = sorted.kind;
             }
           } catch {
@@ -886,12 +889,18 @@ export async function handleChatRequest(
           return;
         }
 
-        // The note belongs to the picked verse. If another one is on screen, it would mislead.
-        if (!retrieval.bundles.some((b) => b.ref === chosenVerses[0])) verseUse = undefined;
+        // The lines belong to the picked verse. When the reader named another one, that verse has lines of its own.
+        if (voice === "krishna" && !retrieval.bundles.some((b) => b.ref === chosenVerses[0])) {
+          const named = retrieval.bundles.find((b) => isVoiceVerse(b) && cleanMessage.includes(b.ref));
+          verseLines = named ? linesOn(named.ref) : [];
+        }
         // The voice speaks only when a verse of Krishna's own counsel is on screen for it to rest on.
         if (voice === "krishna" && !retrieval.bundles.some(isVoiceVerse)) {
           voice = "plain";
           stepAside = retrieval.bundles.some((b) => b.speaker === "Krishna") ? "verse_needs_context" : "verse_not_his";
+        } else if (voice === "krishna" && verseLines.length === 0) {
+          voice = "plain";
+          stepAside = "no_fitting_verse";
         }
         if (requestedVoice === "krishna" && !isRefOnly && retrieval.bundles.length > 0) {
           emit("voice", {
@@ -935,7 +944,7 @@ export async function handleChatRequest(
           )
           .join("\n\n");
         const promptParts = { message: cleanMessage, lang, history: chatReq.history ?? [], bundles: retrieval.bundles };
-        const genPrompt = (voice === "krishna" ? buildKrishnaMessages({ ...promptParts, voiceKind, verseUse }) : buildPlainMessages(promptParts))
+        const genPrompt = (voice === "krishna" ? buildKrishnaMessages({ ...promptParts, voiceKind, lines: verseLines }) : buildPlainMessages(promptParts))
           .map((m) => m.content)
           .join("\n");
         const stage2AddMilli = priceStage2GenerationAndValidationMilli(
@@ -1007,7 +1016,7 @@ export async function handleChatRequest(
               retryReasons,
               voice,
               voiceKind,
-              verseUse,
+              lines: verseLines,
               signal: genAbort.signal,
             });
             recordUsage(genOut.usage);
@@ -1055,7 +1064,6 @@ export async function handleChatRequest(
               ok: true as const,
               accepted: grounded ? valOut.accepted : [],
               withoutOpening: isGrounded(valOut.withoutOpening ?? []) ? valOut.withoutOpening : undefined,
-              judgedUnsafe: valOut.judgedUnsafe === true,
               totalGenerated: genOut.segments.length,
               reasons: grounded ? reasons : [...reasons, "MISSING_EVIDENCE (No segment rests on a verse.)"],
             };
@@ -1075,16 +1083,10 @@ export async function handleChatRequest(
         stages.generation_and_validation = Date.now() - genStart;
         if (left()) return;
 
-        // Retry on validation failure only if >= 12s remain and the Stage 3 extension succeeds (never retry 410!). The plain
-        // guide gets one more try. The voice gets one rewrite, and if that is refused too the plain guide answers.
-        let triesLeft = voice === "krishna" ? 2 : 1;
-        while (triesLeft > 0 && remainingMs() >= MIN_REMAINING_FOR_GENERATION_MS) {
-          const voiceFailed = voice === "krishna" && !attempt.ok && attempt.reason !== "DEADLINE";
-          const refused = attempt.ok && attempt.accepted.length === 0;
-          if (!voiceFailed && !refused) break;
-          // After a rewrite, a reply that only lacks a good first line goes out without it.
-          if (voice === "krishna" && triesLeft === 1 && attempt.ok && attempt.withoutOpening) break;
-
+        // Retry on validation failure only if >= 12s remain and the Stage 3 extension succeeds (never retry 410!). Either
+        // guide gets one more try.
+        const refused = attempt.ok && attempt.accepted.length === 0;
+        if (refused && remainingMs() >= MIN_REMAINING_FOR_GENERATION_MS) {
           const latestRow = await deps.ops.getReservation(reservationId);
           const stage3Total = (latestRow?.reserved ?? newTotalMilli) + stage2AddMilli;
           const ext3 = await deps.ops.extend({
@@ -1092,25 +1094,21 @@ export async function handleChatRequest(
             newTotalMilli: stage3Total,
             capMilli: guidedCapHere,
           });
-          if (!ext3) break;
-          triesLeft--;
-          let reasons = attempt.ok ? attempt.reasons : undefined;
-          // The voice does not get a second try at something it was judged unfit to answer. The plain guide does.
-          if (voice === "krishna" && (voiceFailed || triesLeft === 0 || (attempt.ok && attempt.judgedUnsafe))) {
-            voice = "plain";
-            triesLeft = 0;
-            reasons = undefined;
-            emit("voice", {
-              voice,
-              label: PLAIN_VOICE_LABEL[lang],
-              reason: "voice_unsafe" satisfies VoiceStepAside,
-              message: STEP_ASIDE_MESSAGE.voice_unsafe[lang],
-            });
+          if (ext3) {
+            attempt = await runGenAndValidate(attempt.ok ? attempt.reasons : undefined);
+            if (left()) return;
           }
-          attempt = await runGenAndValidate(reasons);
-          if (left()) return;
         }
-        if (attempt.ok && attempt.accepted.length === 0 && attempt.withoutOpening) attempt.accepted = attempt.withoutOpening;
+        // The voice does not depend on the model. If it failed or was refused twice, the fixed line and the fixed step for this
+        // matter answer. A rewrite that only lacks a good first line goes out without it.
+        if (voice === "krishna" && !(attempt.ok && (attempt.accepted.length || attempt.withoutOpening))) {
+          const accepted = fixedReply({ lang, lines: verseLines, bundles: retrieval.bundles, matter });
+          attempt = { ok: true, accepted, withoutOpening: undefined, totalGenerated: accepted.length, reasons: [] };
+        }
+        if (attempt.ok && attempt.accepted.length === 0 && attempt.withoutOpening) {
+          attempt.accepted = attempt.withoutOpening;
+          attempt.totalGenerated = attempt.accepted.length;
+        }
 
         if (!attempt.ok) {
           deps.tally?.note(attempt.reason);

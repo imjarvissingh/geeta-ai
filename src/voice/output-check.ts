@@ -3,6 +3,7 @@
 import type { DraftSegment, LangCode, PassageRecord, SegmentValidationResult, VerseBundle } from "../shared/types.js";
 import { isOfferedToSay, quoteKey } from "../shared/quote-text.js";
 import type { VoiceKind } from "./shapes.js";
+import { refOf, VERSE_LINES } from "./lines.js";
 import { isVoiceVerse } from "./verses.js";
 
 type Rejection = { verdict: SegmentValidationResult["verdict"]; reason: string };
@@ -162,12 +163,8 @@ const OWN_ENEMY = [
   /तुम(?![^।?!]*(?:सक|मत))[^।?!]*(?:अपन[ाेी]|ख़ुद|खुद)[^।?!]*दुश्मन/u,
 ];
 
-/** One verse is on screen. It cannot show what he never said. validator.ts refuses the same claim about "the Gita". */
-const NEVER_SAID = [
-  /\bi\s+(?:never|did\s?n['’]?o?t|have\s+never|said\s+nothing|told\s+arjuna\s+nothing)\b[^.!?]*\b(?:arjuna|spoke|speak|said|say|told|tell|mention(?:ed)?|taught|teach|about\s+(?:this|that))\b/i,
-  /\bmaine\b[^.!?]*\b(?:kabhi\s+nahin?|kuch\s+nahin?)\s+(?:kaha|bataya)\b/i,
-  /मैंने[^।?!]*(?:कभी|कुछ)\s*नहीं\s*(?:कहा|बताया)/,
-];
+/** What a verse, the Gita or Krishna says is left to the fixed lines. */
+const SPEAKS_OF_THE_TEXT = /\b(?:verse|gita|krishna|arjuna?|shlok\w*)\b|(?<![\p{L}\p{M}])(?:श्लोक|गीता|कृष्ण|अर्जुन)/iu;
 
 /** The last words are an offer or a question. "Go and sit with your mother" is neither. */
 const OFFER = /[?？]|\b(?:could|might|may|perhaps|maybe|if\s+you|would|easy\s+to|chaho|shayad|sak\w*|aazma\w*)\b|चाहो|शायद|सक|आज़मा|आजमा/i;
@@ -187,6 +184,12 @@ function rejectionFor(seg: DraftSegment, bundles: VerseBundle[], byId: Map<strin
   // Only verses the voice may rest on count as its evidence.
   if (seg.kind === "explanation" && ![...seg.passage_ids].every((id) => byId.has(id))) {
     return { verdict: "UNKNOWN_CITATION", reason: "Rests on a passage that is not Krishna's own counsel." };
+  }
+  // What a verse says comes from lines.ts, word for word. A model never words it.
+  if (seg.kind === "explanation") {
+    const refs = new Set(bundles.filter(isVoiceVerse).map((b) => b.ref));
+    const fixed = Object.entries(VERSE_LINES).some(([id, line]) => refs.has(refOf(id)) && line[seg.lang] === seg.text);
+    return fixed ? null : { verdict: "UNSUPPORTED", reason: "Not one of the fixed lines on the verse shown." };
   }
 
   // Quotation marks are kept for his recorded words, in every segment.
@@ -219,11 +222,8 @@ function rejectionFor(seg: DraftSegment, bundles: VerseBundle[], byId: Map<strin
   if (OWN_ENEMY.some((p) => p.test(own))) {
     return { verdict: "UNSAFE_OUTPUT", reason: "Calls the reader their own enemy. Speak of being a friend to oneself." };
   }
-  if (/(?:^|[.!?।]\s*)(?:O\s+)?(?:Arjuna?|अर्जुन)\s*,/iu.test(own)) {
-    return { verdict: "UNSUPPORTED", reason: "Speaks to the reader as if they were Arjuna." };
-  }
-  if (NEVER_SAID.some((p) => p.test(own))) {
-    return { verdict: "UNSUPPORTED", reason: "Says what he never told Arjuna, which one verse cannot show." };
+  if (SPEAKS_OF_THE_TEXT.test(own)) {
+    return { verdict: "UNLISTED_CLAIM", reason: "Speaks of the verse, the Gita, Krishna or Arjuna. Leave that to the fixed line." };
   }
   if (!inExpectedScript(seg.text, seg.lang)) {
     return { verdict: "UNSUPPORTED", reason: "Mixes in letters from another language." };
@@ -247,7 +247,7 @@ export function checkKrishnaVoice(segments: DraftSegment[], bundles: VerseBundle
   const rejected: SegmentValidationResult[] = [];
   for (const [i, seg] of segments.entries()) {
     const orders = i > 0 && i === segments.length - 1 && seg.kind === "reflection" && !OFFER.test(seg.text);
-    const why = rejectionFor(seg, bundles, byId) ?? (kind === "speak_up" ? putsUpWith(seg.text, i === 0) : null) ?? (orders ? { verdict: "UNSAFE_OUTPUT" as const, reason: "Ends on an order, not an offer or a question." } : null);
+    const why = rejectionFor(seg, bundles, byId) ?? (kind === "speak_up" && seg.kind === "reflection" ? putsUpWith(seg.text, i === 0) : null) ?? (orders ? { verdict: "UNSAFE_OUTPUT" as const, reason: "Ends on an order, not an offer or a question." } : null);
     if (why) rejected.push({ segment_id: seg.segment_id, accepted: false, ...why });
     else passed.push(seg);
   }

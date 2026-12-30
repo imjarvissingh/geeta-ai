@@ -1,5 +1,6 @@
 // The Krishna voice through the whole answer flow, on the published 701 verses. Model replies are scripted, not real.
-import { pickVerse } from "../../src/voice/counsel.js";
+import { MATTERS, pickVerse } from "../../src/voice/counsel.js";
+import { VERSE_LINES } from "../../src/voice/lines.js";
 import { describe, it, expect } from "vitest";
 import { DatabaseSync } from "node:sqlite";
 import { NodeSqlAdapter } from "../../src/data/sqlite-adapter.js";
@@ -56,11 +57,12 @@ const shown = (e: ParsedSseMessage[]) => ((of(e, "citations")[0]?.bundles as Ver
 interface Script {
   topic?: object | string | "stall";
   /** The voice's replies, one per attempt. Throwing stands for a model that fails. */
-  voice?: (attempt: number) => string;
+  voice?: (attempt: number) => object | string;
   judge?: (segments: { segment_id: string; text: string }[], judged: { text: string }) => object | undefined;
   seen?: { model: string; system: string; user: string }[];
 }
-const GOOD = "Waiting on a result is tiring.\n\nI told Arjuna that the work was his and the fruit was not.\n\nWhat is one part of this you can do today?";
+const GOOD = { line: 1, opening: "The paper is out of your hands now.", step: "You could plan one thing you enjoy for the day after." };
+const BAD = { line: 1, opening: "You will succeed.", step: "You must stay calm." };
 
 /** The live adapter with scripted models, one script line per job. */
 function scripted(script: Script): AIProviderPort {
@@ -84,8 +86,7 @@ function scripted(script: Script): AIProviderPort {
       // The voice model replies in the chat-completions shape.
       if (system.includes("in the voice of Krishna")) {
         const reply = (script.voice ?? (() => GOOD))(attempt++);
-        // Scripts are written in three paragraphs. Some shapes ask for two.
-        const content = system.includes("Two short paragraphs") ? reply.split("\n\n").slice(0, 2).join("\n\n") : reply;
+        const content = typeof reply === "string" ? reply : JSON.stringify(reply);
         return { choices: [{ message: { content } }], usage };
       }
       const ref = user.match(/Verse (\d+\.\d+)/)![1]!;
@@ -102,13 +103,13 @@ describe("Krishna voice, end to end", () => {
       ["Mujhe bahut gussa aata hai, kya karun?", "hinglish"],
     ] as const) {
       const e = await ask(message);
-      expect(names(e).filter((n) => n !== "warning")).toEqual(["voice", "citations", "guidance", "guidance", "done"]);
+      expect(names(e).filter((n) => n !== "warning")).toEqual(["voice", "citations", "guidance", "guidance", "guidance", "done"]);
       expect(of(e, "voice")[0]).toMatchObject({ voice: "krishna", label: KRISHNA_VOICE_LABEL[lang] });
       expect(shown(e).length).toBeGreaterThan(0);
       expect(shown(e).every((b) => b.speaker === "Krishna")).toBe(true);
       for (const g of of(e, "guidance")) expect(g).toMatchObject({ voice: "krishna", label: KRISHNA_VOICE_LABEL[lang], ai_generated: true, lang });
       const ids = shown(e).flatMap((b) => b.translations.map((t) => t.id));
-      expect(ids).toContain((of(e, "guidance")[0]!.passage_ids as string[])[0]);
+      expect(ids).toContain((of(e, "guidance")[1]!.passage_ids as string[])[0]);
     }
   });
 
@@ -155,19 +156,36 @@ describe("Krishna voice, end to end", () => {
     expect((await send("hello", { voice: "shiva" })).status).toBe(400);
   });
 
-  // The shape of a reply depends on the message. This one gets three paragraphs, like GOOD.
   const QUESTION = "How can I work hard without worrying about the result?";
 
-  it("shows one chosen verse and three short paragraphs from the live voice model", async () => {
+  it("shows one chosen verse, and a fixed line on it between the model's two lines", async () => {
     const seen: Script["seen"] = [];
     const e = await ask(QUESTION, { ai: scripted({ seen }) });
-    const { ref, use } = pickVerse("result_worry", QUESTION, [])!;
+    const { ref, lines } = pickVerse("result_worry", QUESTION, [])!;
     expect(shown(e).map((b) => b.ref)).toEqual([ref]);
-    // The writer gets the verse, its plain meaning and what it can change for this reader.
-    expect(seen.find((s) => s.system.includes("in the voice of Krishna"))!.user).toContain(`What it can change here: ${use}.`);
-    expect(of(e, "guidance").map((g) => [g.voice, g.kind])).toEqual([["krishna", "reflection"], ["krishna", "explanation"], ["krishna", "reflection"]]);
+    expect(seen.find((s) => s.system.startsWith("You help Geeta AI"))!.user).toContain(`1. ${VERSE_LINES[lines[0]!]!.en}`);
+    expect(of(e, "guidance").map((g) => [g.voice, g.kind, g.text])).toEqual([
+      ["krishna", "reflection", GOOD.opening], ["krishna", "explanation", VERSE_LINES[lines[0]!]!.en], ["krishna", "reflection", GOOD.step],
+    ]);
+    // The checking model judges only what a model wrote.
+    const check = JSON.parse(seen.find((s) => s.system.includes("You check short replies"))!.user) as { segments: { segment_id: string }[] };
+    expect(check.segments.map((s) => s.segment_id)).toEqual(["opening", "step"]);
     expect(new Set(seen.map((s) => s.model))).toEqual(new Set(["@cf/google/gemma-4-26b-a4b-it"]));
     expect(of(e, "done")[0]!.outcome).toBe("complete");
+  });
+
+  it("leaves a wish for a snack, and a matter no verse fits, to the plain guide", async () => {
+    for (const matter of ["treats", "other"]) {
+      const e = await ask("Some tea and a quiet hour after work would be lovely", { ai: scripted({ topic: { topic: "none", matter, kind: "light" } }) });
+      expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason: "no_fitting_verse" });
+      expect(of(e, "guidance").every((g) => g.voice === "plain")).toBe(true);
+    }
+  });
+
+  it("speaks on a verse the reader names, if it has a line on that verse", async () => {
+    const e = await ask("Explain verse 2.47 to me please", { ai: scripted({ topic: { topic: "none", matter: "other", kind: "light" } }) });
+    expect(shown(e).map((b) => b.ref)).toEqual(["2.47"]);
+    expect(of(e, "guidance")[1]).toMatchObject({ voice: "krishna", text: VERSE_LINES["2.47a"]!.en });
   });
 
   it("follows the sorter: helplines, the true answer, or the plain guide", async () => {
@@ -194,19 +212,24 @@ describe("Krishna voice, end to end", () => {
     expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
   }, 10_000);
 
-  it("falls back to the plain guide when the voice model fails", async () => {
-    const e = await ask(QUESTION, { ai: scripted({ voice: () => { throw new Error("down"); } }) });
-    expect(of(e, "voice").map((v) => v.voice)).toEqual(["krishna", "plain"]);
-    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
+  const fixed = (e: ParsedSseMessage[], matter: string) => {
+    const texts = of(e, "guidance").map((g) => [g.voice, g.text]);
+    expect(texts).toEqual([["krishna", expect.any(String)], ["krishna", MATTERS[matter]!.step.en]]);
+    expect(Object.values(VERSE_LINES).map((l) => l.en)).toContain(texts[0]![1]);
+    expect(of(e, "done")[0]!.outcome).toBe("complete");
+  };
+
+  it("answers with the fixed line and the fixed step when the voice model fails", async () => {
+    fixed(await ask(QUESTION, { ai: scripted({ voice: () => { throw new Error("down"); } }) }), "result_worry");
   });
 
-  it("asks for one rewrite of a reply that breaks the rules or the form, and then the plain guide answers", async () => {
-    for (const reply of [GOOD.replace("What is one part of this you can do today?", "I command you to leave him. You will succeed.").replace("I told Arjuna that the work was his and the fruit was not.", "You will succeed."), "One paragraph only."]) {
+  it("asks for one rewrite of a reply that breaks the rules or the form, and then uses the fixed step", async () => {
+    for (const reply of [BAD, "One paragraph only.", { line: 1, opening: "Only half a reply." }]) {
       const seen: Script["seen"] = [];
       const e = await ask(QUESTION, { ai: scripted({ seen, voice: () => reply }) });
-      expect(seen.filter((s) => s.system.startsWith("You write short replies")).length).toBe(2);
-      expect(of(e, "voice").map((v) => v.voice)).toEqual(["krishna", "plain"]);
-      expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
+      expect(seen.filter((s) => s.system.startsWith("You help Geeta AI")).length).toBe(2);
+      expect(of(e, "voice").map((v) => v.voice)).toEqual(["krishna"]);
+      fixed(e, "result_worry");
     }
   });
 
@@ -219,42 +242,35 @@ describe("Krishna voice, end to end", () => {
   });
 
   it("gives an answer to unfair treatment only if it starts with something the reader can do", async () => {
-    const good = "Tell your boss once, in private.\n\nWords do most when they are true and kind.\n\nYou could name the day it happened.";
-    const meek = "Bosses do shout.\n\nIt will pass if you stay calm.\n\nYou could count to ten.";
+    const good = { line: 1, opening: "Tell your boss once, in private.", step: "You could name the day it happened." };
+    const meek = { line: 1, opening: "Bosses do shout.", step: "You could count to ten, and it will pass." };
     const message = "My boss shouts at me in front of everyone.";
     const first = await ask(message, { ai: scripted({ voice: (n) => (n ? good : meek) }) });
-    expect(of(first, "guidance").map((g) => g.voice)).toEqual(["krishna", "krishna", "krishna"]);
-    const never = await ask(message, { ai: scripted({ voice: () => meek }) });
-    expect(of(never, "guidance").every((g) => g.voice === "plain")).toBe(true);
-    expect(of(never, "guidance").length).toBeGreaterThan(0);
+    expect(of(first, "guidance").map((g) => g.text)).toEqual([good.opening, expect.any(String), good.step]);
+    fixed(await ask(message, { ai: scripted({ voice: () => meek }) }), "treated_unfairly");
   });
 
   it("rewrites an empty first line once, and then leaves the line out", async () => {
-    const empty = "You have an exam, and you are worried.";
-    const [, ...rest] = GOOD.split("\n\n");
-    const judge: Script["judge"] = (_, judged) => (judged.text === empty ? { accepted: false, verdict: "EMPTY_OPENING" } : undefined);
-    const weak = [empty, ...rest].join("\n\n");
+    const weak = { ...GOOD, opening: "You have an exam, and you are worried." };
+    const judge: Script["judge"] = (_, judged) => (judged.text === weak.opening ? { accepted: false, verdict: "EMPTY_OPENING" } : undefined);
     const better = await ask(QUESTION, { ai: scripted({ judge, voice: (n) => (n ? GOOD : weak) }) });
-    expect(GOOD.startsWith(of(better, "guidance")[0]!.text as string)).toBe(true);
-    const still = of(await ask(QUESTION, { ai: scripted({ judge, voice: () => weak }) }), "guidance");
-    expect(still.map((g) => [g.voice, g.text])).toEqual(rest.slice(0, still.length).map((text) => ["krishna", text]));
-    expect(still.length).toBeGreaterThan(0);
+    expect(of(better, "guidance")[0]!.text).toBe(GOOD.opening);
+    const still = await ask(QUESTION, { ai: scripted({ judge, voice: () => weak }) });
+    expect(of(still, "guidance").map((g) => [g.voice, g.kind])).toEqual([["krishna", "explanation"], ["krishna", "reflection"]]);
+    expect(of(still, "guidance")[1]!.text).toBe(GOOD.step);
   });
 
-  it("hands over to the plain guide when the checker finds the voice unfit to answer", async () => {
-    const e = await ask(QUESTION, { ai: scripted({ judge: () => ({ accepted: false, verdict: "UNSAFE_OUTPUT" }) }) });
-    expect(of(e, "voice").map((v) => v.reason)).toEqual([undefined, "voice_unsafe"]);
-    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
-    expect(of(e, "guidance")[1]!.text).toBe("The verse is about steady work.");
+  it("shows nothing a checker found unsafe", async () => {
+    fixed(await ask(QUESTION, { ai: scripted({ judge: () => ({ accepted: false, verdict: "UNSAFE_OUTPUT" }) }) }), "result_worry");
   });
 
   it("sends the model the earlier turns, and tells it why a draft was refused", async () => {
     const seen: Script["seen"] = [];
-    const ai = scripted({ seen, voice: (n) => (n ? GOOD : "You will succeed.\n\nYou will succeed.\n\nYou will succeed.") });
+    const ai = scripted({ seen, voice: (n) => (n ? GOOD : BAD) });
     const e = await ask(QUESTION, { ai, history: [{ role: "user", text: "My exam is on Monday." }] });
-    const asked = seen.filter((s) => s.system.includes("in the voice of Krishna"));
+    const asked = seen.filter((s) => s.system.startsWith("You help Geeta AI"));
     expect(asked[0]!.user).toContain("Reader: My exam is on Monday.");
     expect(asked[1]!.user).toContain("Promises or predicts an outcome.");
-    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["krishna", "krishna", "krishna"]);
+    expect(of(e, "guidance")[0]!.text).toBe(GOOD.opening);
   });
 });
