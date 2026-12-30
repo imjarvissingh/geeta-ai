@@ -4,7 +4,7 @@ import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { forgetKept, isSaved, keepPlace, keptPlace, savedRefs, toggleSaved } from "../../web/src/keep.js";
 import { pieces } from "../../web/src/listen.js";
-import { move, wayBetween } from "../../web/src/motion.js";
+import { calm, move, wayBetween } from "../../web/src/motion.js";
 import { openPage, settle } from "../support/page.js";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -212,6 +212,18 @@ describe("The first moment", () => {
 });
 
 describe("Danger", () => {
+  it("lets nothing move while the helplines stand, though the person never asked for less motion", () => {
+    const start = vi.fn();
+    vi.stubGlobal("document", { hidden: false, startViewTransition: start, documentElement: { dataset: { still: "yes" } } });
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
+    // The painting asks the same question before it comes closer (art.ts, hang).
+    expect(calm()).toBe(true);
+    const change = vi.fn();
+    move("in", "ask", "talk", change);
+    expect(change).toHaveBeenCalledTimes(1);
+    expect(start).not.toHaveBeenCalled();
+  });
+
   it("stops all movement before the numbers stand there, and the page stays still until the talk is erased", async () => {
     const page = await openPage(async (url) => (url === "/api/chat" ? new Response('event: support\ndata: {"v":1,"seq":1,"level":"acute_crisis","message":"m"}\n\nevent: done\ndata: {"v":1,"seq":2,"outcome":"support"}\n\n') : new Response(null, { status: 204 })));
     const root = (globalThis as unknown as { document: { documentElement: { dataset: Record<string, string | undefined> } } }).document.documentElement.dataset;

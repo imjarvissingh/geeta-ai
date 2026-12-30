@@ -2,7 +2,8 @@
 // opacity and transform move. Without them, or for someone who asked for less motion, the next screen is simply there.
 import { byId } from "./dom.js";
 
-export const calm = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Nothing may move: the person asked for less motion, or the helplines for danger stand on the page (`still`). */
+export const calm = (): boolean => document.documentElement.dataset.still === "yes" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * How the next screen comes. "in" goes deeper and "out" comes back the same way. "next" and "prev" turn to a neighbour,

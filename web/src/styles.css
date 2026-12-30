@@ -393,7 +393,9 @@ details > * + * + * { margin-top: .6rem; }
   .top { width: 100%; margin-inline: 0; padding-inline: 0; padding-top: 1rem; }
   /* The words stand in the middle of their side, and the places at its foot. */
   main { margin-block: auto; padding-block: 1rem; }
+  /* A few pixels wider than the words on both sides, so that no edge of a letter shows beside it as they pass under. */
   [data-frame] .tabs { position: sticky; inset: auto auto 0; width: 100%; margin: 1.5rem 0 0; padding: 0; order: 1; }
+  [data-frame] .tabs::before { content: ""; position: absolute; z-index: -1; inset: 0 -.5rem; background: var(--panel); }
   [data-frame] .here { left: 0; width: 25%; }
 }
 @media (min-width: 60rem) {
