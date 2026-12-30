@@ -163,7 +163,7 @@ export const HARSH_VERSES: HarshKind[] = [
     // Dying, leaving the body, what comes after, going where nobody returns from, and "do not grieve for the dead". To someone low these can sound like an
     // invitation. 5.23 is not here: it speaks of holding out in this life.
     refs: [
-      ...refs(2, [11, 13], [17, 30], 51, 72), ...refs(4, 9), ...refs(5, 17), ...refs(6, [41, 43]), ...refs(7, 29, 30), ...refs(8, 2, 5, 6, 10, 12, 13, 15, 16, 21, [23, 26]), ...refs(9, 19),
+      ...refs(2, [11, 13], [17, 30], 51, 72), ...refs(4, 5, 9), ...refs(5, 17), ...refs(6, [41, 43]), ...refs(7, 29, 30), ...refs(8, 2, 5, 6, 10, 12, 13, 15, 16, 21, [23, 26]), ...refs(9, 19),
       ...refs(10, 34), ...refs(13, 8, 23, 34), ...refs(14, 2, 14, 20), ...refs(15, 4, 6, 8),
     ],
     opens: aboutDeath,
