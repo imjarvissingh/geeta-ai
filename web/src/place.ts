@@ -116,7 +116,6 @@ function startSound(): void {
 export function nameControls(): void {
   byId("motion").setAttribute("aria-label", t(paused ? "playMotion" : "pauseMotion"));
   byId("motion").dataset.paused = String(paused);
-  byId("sound").setAttribute("aria-label", t("sound"));
 }
 
 export function initPlace(): void {

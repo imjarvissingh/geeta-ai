@@ -90,14 +90,12 @@ function applySettings(): void {
   });
   byId("send-word").textContent = t(state.busy ? "sending" : "send");
   byId<HTMLTextAreaElement>("chat-input").placeholder = state.busy ? "" : t("askHint");
-  // Ready questions, for someone who would rather tap than write. Tomorrow others come first. A small screen shows one (styles.css).
   nameControls();
   relight();
-  document.querySelectorAll<HTMLElement>("[data-pick]").forEach((example, i) => {
-    const pick = `pick${((new Date().getDate() + i) % 4) + 1}` as CopyKey;
-    example.dataset.pick = pick;
-    example.textContent = t(pick);
-  });
+  // A ready question, for someone who would rather tap than write. Tomorrow another one.
+  const pick = `pick${(new Date().getDate() % 4) + 1}` as CopyKey;
+  byId("example").dataset.pick = pick;
+  byId("example-words").textContent = t(pick);
 }
 
 function changeSettings(next: Partial<Settings>): void {
@@ -180,6 +178,8 @@ function show(view: View, stage: "start" | "talk" = "start", frame: Frame = "non
   byId("back-btn").hidden = opening;
   byId("mark").hidden = !opening;
   document.querySelectorAll<HTMLAnchorElement>("#tabs a").forEach((a, i) => {
+    // On the opening there is room for its whole name.
+    if (a.dataset.tab === "today") a.textContent = t((a.dataset.t = opening ? "todayTitle" : "navToday") as CopyKey);
     const here = a.dataset.tab === (view === "card" ? "today" : view);
     if (here) {
       a.setAttribute("aria-current", "page");
@@ -192,10 +192,10 @@ function show(view: View, stage: "start" | "talk" = "start", frame: Frame = "non
   // Beside the helplines there is neither.
   const pose = view !== "ask" && view !== "language" ? null : opening ? "home" : state.helplines ? null : state.busy ? "wait" : "answer";
   body.place = pose ? "lotus" : view === "ask" ? "none" : "painting";
-  byId("scene-controls").hidden = pose !== "home";
+  byId("scene-controls").hidden = !pose;
   stand(pose);
   painted = body.place === "painting" ? hang(painting, close) : Promise.resolve(true);
-  const bar = body.place === "painting" && frame !== "none" ? PAINTINGS[painting].edge : getComputedStyle(document.documentElement).getPropertyValue("--panel");
+  const bar = body.place === "painting" && frame !== "none" ? PAINTINGS[painting].edge : getComputedStyle(document.body).getPropertyValue("--panel");
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar);
   byId("art-credit").textContent = "";
   if (body.place === "painting") credit(byId("art-credit"), painting, true);

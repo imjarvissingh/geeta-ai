@@ -1,261 +1,247 @@
-// Geeta AI — what the lotus, its water and its light look like (WebGL 2, written for this app; ADR-035).
-// One petal is a flat grid. The vertex shader bends it: it grows out of the heart, curves up like a bowl and ends in a point.
-// Every petal, thread and the seed head is that one grid, drawn once for each with its own numbers.
+// Geeta AI — the few small programs that the phone's own graphics chip runs to draw the lotus (lotus.ts, ADR-035).
+// The petals, their fire, the halo and the dust are Astra's drawing, point for point, in units of a thousandth of its height.
+// Here they are kept in three dimensions, so the same flower can open, breathe, turn and answer a finger.
 
-/** The light of the place, night (0) to day (1), shared by the sky, the water and the petals. */
-const LIGHT = `
-uniform float uDay, uTime, uDim, uHalo;
-uniform vec3 uEye;
-const float TAU = 6.2831853;
-float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-`;
-
-/** Where a point of a petal is. a: angle, length, width, ring. b: lean, bend, bowl, own number. Ring 9 is a thread, ring 10 the seed head. */
-export const PETAL_VERTEX = `#version 300 es
+const COMMON = `#version 300 es
 precision highp float;
-layout(location=0) in vec2 grid;
-layout(location=1) in vec4 a;
-layout(location=2) in vec4 b;
-uniform mat4 uSee;
-uniform float uOpen, uTime, uFlip, uYaw;
-uniform vec4 uTouch;
-out vec3 vAt, vNormal;
-out vec2 vOn;
-flat out vec2 vKind;
-vec3 petal(vec2 p) {
-  float v = p.y, u = p.x;
-  if (a.w > 9.5) { // the seed head: a low dome
-    float r = v * a.z, w = u * 3.14159265;
-    return vec3(sin(w) * r, .2 + a.y * (1. - v * v * .5), cos(w) * r);
-  }
-  // Inner rings open last. Closed, every petal stands up and leans over the heart.
-  float mine = clamp(uOpen * 1.55 - (3. - min(a.w, 3.)) * .16 - b.w * .06, 0., 1.);
-  mine = mine * mine * (3. - 2. * mine);
-  float sway = sin(uTime * .55 + b.w * 40. + a.x * 2.) * .016 * uOpen;
-  float lean = mix(.62 - a.w * .05, b.x, mine) + sway;
-  float bend = mix(-1.05, b.y, mine);
-  float t = lean + bend * v;
-  float k = abs(bend) < .001 ? .001 : bend;
-  float out_ = a.y * (cos(lean) - cos(t)) / k;
-  float up = a.y * (sin(t) - sin(lean)) / k;
-  float broad = a.z * pow(sin(3.14159265 * pow(v, .82)), .86) * mix(.8, 1., mine);
-  float cup = b.z * u * u * broad;
-  vec2 rib = vec2(out_ + .05, up);
-  vec2 inward = vec2(-cos(t), sin(t));
-  rib += inward * cup;
-  float side = u * broad * (1. - .12 * u * u);
-  float s = sin(a.x - uYaw), c = cos(a.x - uYaw);
-  return vec3(s * rib.x + c * side, rib.y + .02, c * rib.x - s * side);
+uniform vec4 uAt;      // where the middle of the drawing is on the canvas, pixels in one unit, pixels in one point of the screen
+uniform vec4 uCam;     // turn, lean, how much nearer things are larger, light
+uniform vec4 uNow;     // time, how much has grown, how far the petals are open, thinking
+uniform vec4 uTouch;   // the last touch: where, when, how hard
+uniform vec4 uFinger;  // where the finger or mouse is now, and how much of it is felt; morning
+uniform vec4 uCanvas;  // width, height, how far the lights have flown, sharpness of what is far
+float hash(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }`;
+
+const VERTEX = `${COMMON}
+out float vLit;
+const float TURN = 6.2831853;
+/* A touch goes out as a ring through everything, as it would on water, and what it meets gives way. */
+vec2 meet(vec2 p) {
+  vec2 d = p - uTouch.xy;
+  float far = max(length(d), 1.), age = uNow.x - uTouch.z, dot1 = uAt.w;
+  float ring = exp(-pow((far / dot1 - age * 330.) / 46., 2.)) * exp(-age * 1.15) * uTouch.w * step(0., age);
+  vec2 f = p - uFinger.xy;
+  float near = exp(-dot(f, f) / pow(105. * dot1, 2.)) * uFinger.z;
+  vLit = ring * 1.5 + near * .8;
+  return p + d / far * ring * 20. * dot1 + f / max(length(f), 1.) * near * 11. * dot1;
+}
+/* From the flower's own space to the canvas. Seen as Astra drew it when the turn is nothing and the lean is .28. */
+vec3 stand(vec3 p) {
+  float c = cos(uCam.x), s = sin(uCam.x), up = sqrt(1. - uCam.y * uCam.y) / .96;
+  p.xz = vec2(p.x * c + p.z * s, p.z * c - p.x * s);
+  float near = p.z * up + p.y * uCam.y;
+  float m = 1. / (1. - uCam.z * near / 1500.);
+  return vec3(uAt.xy + uAt.z * m * vec2(p.x, 151. - p.y * up + p.z * uCam.y), near);
+}
+vec4 seen(vec2 p, float z) { return vec4(p.x / uCanvas.x * 2. - 1., 1. - p.y / uCanvas.y * 2., z, 1.); }`;
+
+const FRAGMENT = `${COMMON}
+in float vLit;
+out vec4 color;`;
+
+/** One petal, bent out of a flat grid. */
+export const PETAL_VERTEX = `${VERTEX}
+layout(location=0) in vec2 aAt;     // across -1 to 1, along 0 to 1
+layout(location=1) in vec4 aShape;  // angle, reach, height, width
+layout(location=2) in vec4 aOwn;    // ring, its own number, how late it opens
+out vec2 vAt;
+out vec2 vFrom;
+flat out vec4 vEnds;
+flat out vec4 vOwn;
+uniform float uPart;   // 0 the petals, 1 only what hangs below them
+flat out vec4 vFlat;   // the way across it on the canvas, how wide it is, how deep it is bent
+vec3 bend(float v, float u, float open) {
+  float ring = aOwn.x, a = aShape.x;
+  float spread = pow(sin(3.14159265 * v), 1.18);
+  // A closed petal stands up, narrow, around the middle.
+  float reach = mix(26. + ring * 16., aShape.y, open), height = mix(300. - ring * 26., aShape.z, open), width = aShape.w * mix(.42, 1., open);
+  float d = reach * v + 36. * spread * mix(1.5, 1., open), side = u * width * spread;
+  float y = height * v - spread * (26. - 62. * u * u + ring * 12.) * open + (1. - ring * .45) * 55. * pow(v, 5.) * open;
+  return vec3(sin(a) * d + cos(a) * side, y, cos(a) * d - sin(a) * side);
 }
 void main() {
-  vec2 p = grid;
-  vec3 at = petal(p);
-  float e = .012;
-  vec3 du = petal(p + vec2(p.x > .5 ? -e : e, 0.)) - at, dv = petal(p + vec2(0., p.y > .5 ? -e : e)) - at;
-  if (p.x > .5) du = -du;
-  if (p.y > .5) dv = -dv;
-  vNormal = normalize(cross(du, dv) + vec3(0., 1e-5, 0.));
-  // A finger on the water sends a ring out. It lifts each petal as it passes.
-  float far = length(at.xz - uTouch.xy), age = uTime - uTouch.z;
-  at.y += sin((far - age * 1.1) * 9.) * exp(-pow(far - age * 1.1, 2.) * 6.) * .035 * uTouch.w * exp(-age * .9) * smoothstep(0., .4, length(at.xz));
-  vAt = at;
-  vOn = grid;
-  vKind = vec2(a.w, b.w);
-  if (uFlip > .5) {
-    at.x += sin(at.y * 16. + uTime * 1.3) * .012 * at.y;
-    at.y = -at.y;
-  }
-  gl_Position = uSee * vec4(at, 1.);
-  // The flower always stands before its mirror image, so one clean depth buffer serves both.
-  gl_Position.z = gl_Position.z * .5 + (uFlip - .5) * gl_Position.w;
+  float open = clamp(uNow.z * 1.5 - aOwn.z * .5, 0., 1.);
+  open = open * open * (3. - 2. * open);
+  float grows = mix(.12, 1., smoothstep(.02, .75, uNow.y - aOwn.z * .12));
+  // It breathes, each petal a little after its neighbour.
+  open *= 1. - (.018 + .012 * aOwn.y) * (1. + sin(uNow.x * .62 + aOwn.y * 5. + aOwn.x)) * uNow.z;
+  vec3 at = stand(bend(aAt.y, aAt.x, open) * grows);
+  vec3 root = stand(bend(.0005, 0., open) * grows), tip = stand(bend(.9995, 0., open) * grows);
+  vec2 p = meet(at.xy);
+  vAt = aAt;
+  vFrom = at.xy;
+  vEnds = vec4(root.xy, tip.xy);
+  vOwn = vec4(aOwn.xyz, grows);
+  float turn = aShape.x + uCam.x, up = sqrt(1. - uCam.y * uCam.y) / .96;
+  vFlat = vec4(cos(turn), -sin(turn) * uCam.y, aShape.w * mix(.42, 1., open), 62. * open * up) * vec4(1., 1., vec2(uAt.z * grows));
+  // The outer rings stand before the inner ones, and the near petals of a ring before the far ones. Between two that are
+  // equally near, each lies over the next one's edge, so nothing jumps when the flower turns.
+  gl_Position = seen(p, ((2. - aOwn.x) + .5 - .36 * cos(turn) - .05 * aAt.x - at.z / 30000. - .012 * uPart) / 1.5 - 1.);
 }`;
 
-export const PETAL_FRAGMENT = `#version 300 es
-precision highp float;
-in vec3 vAt, vNormal;
-in vec2 vOn;
-flat in vec2 vKind;
-out vec4 color;
-uniform float uFlip, uOpen;
-${LIGHT}
-// A line that stays as thin as it should be, near or far.
-float line(float x, float wide) { float w = fwidth(x); return 1. - smoothstep(wide, wide + w * 1.4, abs(fract(x - .5) - .5)); }
-void main() {
-  vec3 eye = uFlip > .5 ? vec3(uEye.x, -uEye.y, uEye.z) : uEye;
-  vec3 toEye = normalize(eye - vAt);
-  vec3 n = normalize(vNormal);
-  bool inside = dot(n, toEye) > 0.;
-  if (!inside) n = -n;
-  float u = vOn.x, v = vOn.y;
-  float fres = pow(1. - max(dot(n, toEye), 0.), 2.6);
-  // The heart glows, and its light goes through the petals.
-  vec3 heart = vec3(0., .26, 0.);
-  float away = length(vAt - heart);
-  float warm = exp(-away * 2.5);
-  float lit = max(dot(n, normalize(heart - vAt)), 0.);
-  vec3 moon = normalize(vec3(-.55, .8, -.35));
-  float cool = max(dot(n, moon), 0.) + .45 * max(dot(-n, moon), 0.);
-  vec3 c;
-  if (vKind.x > 9.5) {
-    float holes = 1. - smoothstep(.08, .14, length(fract(vec2(u * 9., v * 3.2)) - .5) * .4);
-    c = mix(vec3(1., .62, .2), vec3(1., .86, .5), v) * (.75 - holes * .3);
-    c = mix(c, vec3(.86, .62, .2) * (.8 + .4 * cool), uDay);
-  } else if (vKind.x > 8.5) {
-    c = mix(vec3(.95, .5, .14), vec3(1., .85, .52), smoothstep(.55, 1., v)) * (.6 + v * .8);
-    c = mix(c, vec3(.9, .6, .16) * (.75 + .5 * v), uDay);
-  } else {
-    // Night: the petal is deep plum and lets the gold through. Day: a real lotus, white with a rose tip.
-    vec3 deep = mix(vec3(.17, .075, .13), vec3(.075, .06, .15), smoothstep(.1, .8, v));
-    vec3 night = deep * (.5 + cool * .9) + vec3(.16, .22, .42) * cool * .22 * smoothstep(.2, 1., v);
-    night += vec3(1., .42, .11) * (warm * (inside ? .55 + lit * .7 : .3 + .25 * v));
-    night += vec3(1., .5, .2) * .24 * smoothstep(.6, 1.02, v) * (inside ? 1. : .7);
-    vec3 day = mix(vec3(1., .93, .8), vec3(.98, .83, .78), smoothstep(.15, .7, v));
-    day = mix(day, vec3(.86, .4, .42), smoothstep(.55, 1.05, v) * .8);
-    day *= .66 + cool * .42 + warm * .25;
-    day += vec3(1., .7, .3) * warm * .22;
-    c = mix(night, day, uDay);
-    // Fine threads run from the heart to the point, as gold leaf is laid on a petal.
-    float reach = sin(3.14159265 * pow(v, .82));
-    float veins = line(u * 13., .035) * .55 + line(u * 39. + vKind.y, .05) * .2;
-    veins *= smoothstep(.02, .2, v) * (1. - smoothstep(.93, 1., v)) * (.42 + .5 * warm + .5 * v) * mix(1., .4, smoothstep(.2, .0, reach));
-    float rim = smoothstep(.93, .985, abs(u)) + smoothstep(.975, 1., v);
-    float dust = step(.975, hash(floor(vec2(u * 46., v * 90.) + vKind.y * 97.))) * hash(floor(vec2(v * 90., u * 46.)));
-    float glint = .82 + .18 * sin(uTime * .7 + vKind.y * 60. + v * 6.);
-    vec3 gold = mix(vec3(1., .67, .3), vec3(.72, .4, .16), uDay);
-    c += gold * (veins * (inside ? .75 : .7) + min(rim, 1.) * (.5 + .4 * v) * (inside ? 1. : .7) + dust * .5 * (1. - uDay)) * glint * mix(1., -.0, uDay);
-    c = mix(c, gold, (veins * .4 + min(rim, 1.) * .5) * uDay * .7);
-    // The night air catches the edge that turns away.
-    c += mix(vec3(.28, .42, .85), vec3(1., .9, .75) * .35, uDay) * fres * (.42 + .3 * cool);
-  }
-  // Petals below others stand in their shade.
-  float shade = mix(.5, 1., smoothstep(.0, .22, vAt.y + v * .1));
-  c *= mix(shade, 1., .25 + .3 * uDay);
-  if (uFlip > .5) {
-    float deepness = smoothstep(.0, 1.1, vAt.y);
-    vec3 water = mix(vec3(.02, .035, .075), vec3(.8, .83, .82), uDay);
-    c = mix(c * mix(.5, .85, uDay), water, .28 + deepness * .7);
-  }
-  color = vec4(c * uDim, 1.);
-}`;
-
-/** Sky, haze, halo and water in one picture behind the flower. Every pixel asks what its line of sight meets. */
-export const PLACE_VERTEX = `#version 300 es
-precision highp float;
-layout(location=0) in vec2 at;
-uniform vec3 uFront, uRight, uUp;
-out vec3 vTo;
-void main() {
-  vTo = uFront + uRight * at.x + uUp * at.y;
-  gl_Position = vec4(at, 1., 1.);
-}`;
-
-export const PLACE_FRAGMENT = `#version 300 es
-precision highp float;
-in vec3 vTo;
-out vec4 color;
-uniform vec4 uTouch;
-uniform float uOpen, uDrawn;
-${LIGHT}
-float ring(float r, float at, float wide) { float w = fwidth(r); return 1. - smoothstep(wide, wide + w * 1.5, abs(r - at)); }
-// The halo: Astra's ring of light with its fine marks, hanging behind the flower. It stands on the water, so it has a mirror image too.
-vec3 halo(vec3 from, vec3 to, float sharp) {
-  float t = (-1.35 - from.z) / to.z;
-  if (t <= 0. || uHalo < .01 || from.y + to.y * t < 0.) return vec3(0.);
-  vec2 p = (from + to * t).xy - vec2(0., .62);
-  float r = length(p), turn = atan(p.x, p.y), w = turn + uTime * .012;
-  // It grows from the water on both sides and closes at the top when everything is there.
-  float end = (1. - uDrawn) * 2.2, drawn = smoothstep(end - .02, end + .02, abs(turn));
-  float on = ring(r, 1.32, .004) * .9 + ring(r, 1.37, .0016) * .5 + ring(r, 1.72, .0016) * .55;
-  float marks = 180. / TAU, step_ = fract(w * marks) - .5, big = mod(floor(w * marks), 15.);
-  float mw = fwidth(w * marks);
-  on += (1. - smoothstep(.06, .06 + min(mw, .5) * 1.5, abs(step_))) * smoothstep(1.375, 1.38, r) * (1. - smoothstep(big < .5 ? 1.45 : 1.41, (big < .5 ? 1.45 : 1.41) + .006, r)) * .55 * (1. - smoothstep(.3, .9, mw));
-  float dust = step(.9, hash(floor(vec2(w * 90., r * 60.)))) * exp(-pow((r - 1.36) * 5.5, 2.)) * hash(floor(vec2(r * 60., w * 90.)));
-  on += dust * .5 * sharp;
-  on *= drawn;
-  on += exp(-pow((r - 1.32) * 26., 2.) - pow((abs(turn) - end) * 16., 2.)) * 1.6 * smoothstep(0., .12, uDrawn) * smoothstep(1., .9, uDrawn);
-  float air = drawn * exp(-pow((r - 1.34) * 4.5, 2.)) * .13;
-  return mix(vec3(1., .68, .32), vec3(-.32, -.5, -.6), uDay) * (on * .75 + air) * uHalo * mix(1., .55, uDay);
-}
-vec3 sky(vec3 from, vec3 to) {
-  float h = to.y;
-  vec3 night = mix(vec3(.052, .085, .165), vec3(.018, .027, .058), smoothstep(-.02, .62, h));
-  vec3 day = mix(vec3(.98, .88, .8), vec3(.84, .89, .93), smoothstep(-.02, .5, h));
-  vec3 c = mix(night, day, uDay);
-  // The glow the flower throws on the haze behind it
-  float near = max(dot(to, normalize(vec3(0., .34, 0.) - from)), 0.);
-  c += mix(vec3(.42, .17, .06) * .8, vec3(.12, .07, .03), uDay) * pow(near, 22.) * (.35 + .65 * uOpen);
-  c += mix(vec3(.08, .1, .2), vec3(.04, .02, .01), uDay) * pow(near, 5.) * .8;
-  return c;
+export const PETAL_FRAGMENT = `${FRAGMENT}
+in vec2 vAt;
+in vec2 vFrom;
+flat in vec4 vEnds;
+flat in vec4 vOwn;
+flat in vec4 vFlat;
+uniform float uPart;
+/* One thread of light: how bright times how thick, as Astra's pen drew it. */
+float thread(float j) {
+  float a = .06 + .32 * hash(vec2(j, vOwn.y * 91.)) + .45 * pow(min(abs(j) / 76., 1.), 8.);
+  return a * (abs(j) > 75.5 ? 1.7 : abs(j) > 76.5 ? 0. : .9 * hash(vec2(j + 200., vOwn.y * 57.)));
 }
 void main() {
-  vec3 to = normalize(vTo);
-  vec3 c;
-  float edge = to.y;
-  if (edge > -.002) c = sky(uEye, to);
-  else {
-    float t = -uEye.y / to.y;
-    vec3 p = uEye + to * t;
-    float far = length(p.xz), calm_ = 1. / (1. + t * .35);
-    // Slow, small waves, the ring round the flower, and the ring a finger makes
-    vec2 g = vec2(cos(p.x * 5.1 + p.z * 2.3 + uTime * .5) + .6 * cos(p.x * 11.3 - p.z * 7.1 - uTime * .8), cos(p.z * 6.7 - p.x * 1.9 + uTime * .42) + .6 * cos(p.z * 13.7 + p.x * 5.3 + uTime * .7)) * .011;
-    vec2 away = p.xz / max(far, .001);
-    g += away * cos(far * 17. - uTime * 1.1) * .02 * exp(-far * .85);
-    vec2 d = p.xz - uTouch.xy;
-    float r = length(d), age = uTime - uTouch.z, wave = r - age * 1.1;
-    g += d / max(r, .001) * cos(wave * 24.) * exp(-wave * wave * 14.) * exp(-age * .75) * .16 * uTouch.w;
-    vec3 n = normalize(vec3(-g.x * calm_ * 2., 1., -g.y * calm_ * 2.));
-    vec3 up = reflect(to, n);
-    up.y = abs(up.y);
-    float seen = .12 + .88 * pow(1. - max(dot(-to, n), 0.), 4.);
-    vec3 deep = mix(vec3(.012, .022, .05), vec3(.62, .74, .75), uDay);
-    vec3 mirrored = sky(p, up) + halo(p, up, 0.);
-    c = mix(deep, mirrored, mix(.25 + .75 * seen, .45 + .5 * seen, uDay));
-    c = mix(c, sky(uEye, normalize(vec3(to.x, .0, to.z))), smoothstep(5., 26., t));
-    // Light of the heart on the water
-    c += mix(vec3(1., .45, .14), vec3(.5, .25, .05), uDay) * exp(-far * 1.9) * .34 * (.3 + .7 * uOpen) * (1. + g.x * 14. + g.y * 10.);
-    c += mix(vec3(1., .7, .35), vec3(1.), uDay) * pow(max(dot(up, normalize(vec3(0., .5, 0.) - p)), 0.), 60.) * .3 * exp(-far * .5);
+  // The threads run out from the root first. The petal's own colour follows them.
+  float late = vOwn.z * .22, line = clamp((uNow.y - .04 - late * .5) / .3, 0., 1.) * 1.12, fill = smoothstep(.34 + late, .8 + late * .5, uNow.y);
+  if (vAt.y > line) discard;
+  vec2 axis = vEnds.zw - vEnds.xy;
+  float t = clamp(dot(vFrom - vEnds.xy, axis) / max(dot(axis, axis), 1.), 0., 1.);
+  vec3 low = vec3(1., .635, .224), warm = vec3(.486, .188, .129), dark = vec3(.224, .11, .153), high = vec3(1., .733, .349);
+  vec3 body = t < .32 ? mix(low, warm, t / .32) : t < .72 ? mix(warm, dark, (t - .32) / .4) : mix(dark, high, (t - .72) / .28);
+  // Astra's petals have a body only between their two edges. What hangs below them is threads alone, and light comes through.
+  float down = vFlat.w * pow(sin(3.14159265 * vAt.y), 1.18) * (1. - vAt.x * vAt.x), det = axis.x * vFlat.y - axis.y * vFlat.x;
+  det = abs(det) < 1. ? 1. : det;
+  float along = vAt.y - down * vFlat.x / det, side = vAt.x * vFlat.z * pow(sin(3.14159265 * vAt.y), 1.18) + axis.x * down / det;
+  float inside = along <= 0. || along >= 1. ? 0. : clamp(vFlat.z * pow(sin(3.14159265 * along), 1.18) - abs(side) + .5, 0., 1.);
+  if (inside < .5 != uPart > .5) discard;
+  fill *= 1. - uPart;
+  float x = vAt.x * 76.;
+  float many = max(length(vec2(dFdx(x), dFdy(x))), .02);   // threads in one pixel
+  float j = floor(x + .5), one = 0.;
+  for (float i = -1.; i <= 1.; i++) one += thread(j + i) * max(0., 1. - abs(x - j - i) / many);
+  float edge = pow(abs(vAt.x), 8.);
+  float all = many * (.099 + .2 * edge + .06 * (hash(vec2(floor(x / 5.), vOwn.y * 13.)) - .5));
+  float fire = mix(one, all, smoothstep(.75, 1.5, many)) * uAt.z;
+  // Light runs along the threads, from the root to the tip.
+  float run = fract(uNow.x * mix(.085, .3, uNow.w) + vOwn.y * .37 + vOwn.x * .16) * 1.9 - .3;
+  float wave = exp(-pow((vAt.y - run - .05 * hash(vec2(j, 3.))) * 6.5, 2.));
+  fire *= 1. + wave * (.4 + .9 * uNow.w) + vLit;
+  fire *= vOwn.w * vOwn.w;
+  fire += exp(-pow((vAt.y - line) * 26., 2.)) * (1. - fill) * .5;
+  // On paper the brightest gold would be lost, so there it stays deep.
+  fire = mix(fire, min(fire, .5), uFinger.w);
+  // Grains of gold on the threads. They catch the light one after the other.
+  float y = vAt.y * 60., tall = max(length(vec2(dFdx(y), dFdy(y))), .02);
+  vec2 cell = vec2(j, floor(y));
+  float grain = hash(cell + vOwn.y * 31.), wide1 = .55 + .5 * min(uAt.z, 1.6);
+  float spot = smoothstep(wide1, wide1 * .35, length(vec2((x - j) / many, (fract(y) - .5) / tall)));
+  float gold = step(.8, grain) * spot * (.3 + .7 * pow(.5 + .5 * sin(uNow.x * (.6 + grain) + grain * 90.), 3.)) * smoothstep(1.5, .8, many) * smoothstep(1.3, .6, tall);
+  vec3 c = body * fill + vec3(1., .6, .251) * fire + vec3(1., .784, .467) * gold * .62;
+  color = vec4(min(c, 1.), max(fill, min(1., fire) * uFinger.w)) * uCam.w;
+}`;
+
+/** The halo behind the flower, and the glow at its heart. One square, painted twice. */
+export const HALO_VERTEX = `${VERTEX}
+layout(location=0) in vec2 aAt;
+uniform vec4 uHalo;  // which of the two, its size, the light's turn, how much of the ring is drawn
+out vec2 vAt;
+void main() {
+  vAt = aAt * uHalo.y;
+  vec2 mid = uHalo.x < .5 ? uAt.xy : stand(vec3(0.)).xy;
+  gl_Position = seen(meet(mid + vAt * uAt.z), .999);
+  if (uHalo.x > .5) gl_Position.z = -.999;
+}`;
+
+export const HALO_FRAGMENT = `${FRAGMENT}
+in vec2 vAt;
+uniform vec4 uHalo;
+const float TURN = 6.2831853;
+vec4 sum;
+void glow(vec2 from, float size, vec3 c, float a) {
+  float k = max(0., 1. - length(vAt - from) / size);
+  sum += mix(vec4(c * a * k * k, a * k), vec4(vec3(1., .74, .44) * a * k * k, a * k * k), uFinger.w);
+}
+float ink(float d, float half1) { float px = .5 / uAt.z; return clamp((half1 + px - abs(d)) / (2. * px), 0., 1.) * min(1., half1 / px); }
+void main() {
+  float grown = uNow.y;
+  if (uHalo.x > .5) {
+    float k = max(0., 1. - length(vAt) / uHalo.y);
+    float a = .745 * k * (.86 + .14 * sin(uNow.x * .9) + uNow.w * .5) * smoothstep(0., .25, grown);
+    color = mix(vec4(vec3(1., .804, .447) * a * k, a), vec4(vec3(1., .86, .6) * a * k, a * k), uFinger.w) * uCam.w;
+    return;
   }
-  c += halo(uEye, to, 1.);
-  c *= uDim;
-  c += (hash(gl_FragCoord.xy + fract(uTime) * 60.) - .5) / 160.;
-  color = vec4(c, 1.);
+  sum = vec4(0.);
+  glow(vec2(0., 25.), 415., vec3(1., .533, .18), .385 * smoothstep(.3, 1., grown) * (1. + .3 * uNow.w));
+  float r = length(vAt), a = atan(vAt.x, -vAt.y) / TURN;   // 0 at the top, once round
+  float done = step(abs(a) * 2., uHalo.w);
+  float line = (ink(r - 306., .5) + ink(r - 316., .28) + ink(r - 395., .28)) * .333;
+  float turn = a + uHalo.z * .12;
+  float n = floor(turn * 180. + .5), off = (turn - n / 180.) * TURN * r;
+  float long1 = mod(n, 5.) < .5 ? 10. : 4.;
+  line += ink(off, .45) * step(312., r) * step(r, 312. + long1) * .55;
+  if (mod(n, 15.) < .5) line += ink(off, 2.) * ink(r - 395., 2.);
+  // A light goes round each ring, and faster while it thinks.
+  float inner = fract(a - uHalo.z), outer = fract(-a - uHalo.z * .7);
+  float comet = ink(r - 306., .9) * pow(inner, 22.) + ink(r - 395., .9) * pow(outer, 22.);
+  line = line * done + comet * grown * .9;
+  vec3 c = mix(vec3(1., .796, .525), vec3(.545, .29, .06), uFinger.w);
+  sum += vec4(c * line * (1. + vLit), line * uFinger.w);
+  for (int i = 0; i < 4; i++) {
+    float at = i < 2 ? 306. : 395., way = i == 0 || i == 2 ? -1. : 1., lit = smoothstep(.05, .4, uHalo.w - (way > 0. ? .55 : 0.));
+    glow(vec2(0., way * at), 26. * (1. + .12 * sin(uNow.x * 1.1 + float(i))), vec3(1., .6, .2), .6 * lit);
+    float d = clamp((4.5 - length(vAt - vec2(0., way * at))) * uAt.z, 0., 1.) * lit;
+    sum += vec4(vec3(1., .91, .686) * d, d);
+  }
+  color = sum * uCam.w;
 }`;
 
-/** Motes of light in the air, near and far. The near ones are large, faint and out of focus. */
-export const MOTE_VERTEX = `#version 300 es
-precision highp float;
-layout(location=0) in vec4 seed;
-uniform mat4 uSee;
-uniform float uTall, uGather, uYaw;
-out vec4 vTint;
-out float vBlur;
-${LIGHT}
+/** The gold dust that makes the halo. It comes together out of the dark, and goes round. */
+export const DUST_VERTEX = `${VERTEX}
+layout(location=0) in vec4 aOwn;  // round, how far out, size, light
+layout(location=1) in vec4 aFrom; // where it comes from, and when
+out float vShine;
 void main() {
-  float w = seed.x * TAU - uYaw + uTime * (.012 + .03 * seed.w) + uGather * (1.5 + seed.w * 3.);
-  float r = mix(.35 + pow(seed.y, .7) * 3.4, .12 + seed.y * .75, uGather * .8);
-  float y = fract(seed.z + uTime * (.006 + .012 * seed.w));
-  float fade = smoothstep(0., .12, y) * smoothstep(1., .8, y);
-  vec3 at = vec3(sin(w) * r, y * mix(2.6, 1.2, uGather) + .02 + sin(uTime * .3 + seed.w * 30.) * .05, cos(w) * r);
-  gl_Position = uSee * vec4(at, 1.);
-  float far = gl_Position.w, focus = length(uEye - vec3(0., .4, 0.));
-  vBlur = clamp(abs(far - focus) / focus * 1.7, 0., 1.);
-  float size = (.008 + .014 * seed.w * seed.w) * (1. + vBlur * vBlur * 5.);
-  gl_PointSize = clamp(size * uTall / far, 1.2, 90.);
-  float gold = step(.38, fract(seed.w * 7.3));
-  vec3 tint = mix(vec3(.42, .6, 1.), vec3(1., .72, .36), gold);
-  tint = mix(tint, vec3(1., .82, .5), uDay);
-  float twinkle = .65 + .35 * sin(uTime * (.5 + seed.w) + seed.x * 50.);
-  vTint = vec4(tint, fade * twinkle * mix(.85, .13, vBlur) * uDim * mix(1., .8, uDay));
+  float late = clamp(uNow.y * 1.6 - aFrom.w * .6, 0., 1.);
+  float here = 1. - pow(1. - late, 3.);
+  float a = aOwn.x + uNow.x * (.006 + .02 * aFrom.w) * (aFrom.w > .5 ? 1. : -.6) + (1. - here) * 2.4;
+  float r = aOwn.y + sin(uNow.x * .5 + aOwn.x * 7.) * 3.;
+  // While it thinks, the dust winds in to the flower and out again.
+  float pull = uNow.w * (.5 + .5 * sin(uNow.x * .9 + aFrom.w * TURN));
+  r *= 1. - .62 * pull * aFrom.w;
+  a += pull * 1.7;
+  vec3 far = (aFrom.xyz - .5) * vec3(2600., 1900., 1.);
+  vec2 p = mix(far.xy, vec2(sin(a), cos(a)) * r, here);
+  gl_Position = seen(meet(uAt.xy + p * uAt.z), .998);
+  float size = aOwn.z * uAt.z;
+  gl_PointSize = max(size, 1.);
+  vShine = aOwn.w * min(1., size * size) * (.62 + .38 * sin(uNow.x * (.5 + aFrom.w) + aFrom.x * 50.)) * smoothstep(0., .2, uNow.y + aFrom.w * .1) * uCanvas.w;
 }`;
 
-export const MOTE_FRAGMENT = `#version 300 es
-precision mediump float;
-in vec4 vTint;
-in float vBlur;
-out vec4 color;
+export const DUST_FRAGMENT = `${FRAGMENT}
+in float vShine;
 void main() {
-  float r = length(gl_PointCoord - .5) * 2.;
-  float soft = exp(-r * r * 4.5), disc = (1. - smoothstep(.82, 1., r)) * (.65 + .35 * r * r);
-  float a = mix(soft, disc, smoothstep(.25, .6, vBlur)) * vTint.a * (1. - smoothstep(.9, 1., r));
-  color = vec4(vTint.rgb * a, 0.);
+  float a = vShine * (1. + 2. * vLit);
+  color = vec4(mix(vec3(1., .753, .427), vec3(.6, .3, .05), uFinger.w) * a, a * uFinger.w) * uCam.w;
+}`;
+
+/** The lights in the air, over the whole screen, near and far. When the camera goes in, they stream past it. */
+export const STAR_VERTEX = `${VERTEX}
+layout(location=0) in vec2 aAt;
+layout(location=1) in vec4 aOwn;  // across, down, how near, its own number
+uniform vec4 uFly;  // how fast they pass; where the light turns to paper
+out vec2 vAt;
+out float vShine;
+void main() {
+  float q = fract(aOwn.z + uCanvas.z), old = q - uFly.x * .11;
+  vec2 all = uCanvas.xy, mid = mix(all * .5, uAt.xy, .5);
+  vec2 from = vec2(aOwn.x, fract(aOwn.y - uNow.x * .009 * (.2 + aOwn.w))) - .5;
+  vec2 p = mid + from * all * (.62 + .95 * q * q), before = mid + from * all * (.62 + .95 * max(old, 0.) * abs(old));
+  p = meet(p);
+  vec2 way = p - before;
+  float run = length(way), size = (.8 + q * q * 2.) * uAt.w;
+  vec2 along = run > .01 ? way / run : vec2(0., 1.);
+  float stretch = uFly.x > .01 ? run : 0.;
+  vAt = aAt;
+  p += along * aAt.y * (size + stretch) * .5 + vec2(-along.y, along.x) * aAt.x * size * .5;
+  gl_Position = seen(p, -.9995);
+  vShine = (.5 + .36 * sin(uNow.x * (.25 + aOwn.w) * 1.6 + aOwn.w * 80.)) * smoothstep(0., .12, q) * smoothstep(1., .9, q) * smoothstep(0., .3, uNow.y) / (1. + stretch / (size * 9.));
+}`;
+
+export const STAR_FRAGMENT = `${FRAGMENT}
+in vec2 vAt;
+in float vShine;
+void main() {
+  float a = vShine * smoothstep(1., .55, abs(vAt.x)) * smoothstep(1., .6, abs(vAt.y)) * (1. + vLit) * mix(1., .55, uFinger.w);
+  color = vec4(mix(vec3(1., .812, .573), vec3(.62, .36, .12), uFinger.w) * a, a * uFinger.w) * uCam.w;
 }`;

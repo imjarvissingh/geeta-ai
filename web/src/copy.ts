@@ -7,11 +7,9 @@ type Words = Record<LangCode, string>;
 
 export const COPY = {
   // Shell
-  bookName: { en: "The Bhagavad Gita", hi: "श्रीमद्भगवद्गीता", hinglish: "Shrimad Bhagavad Gita" },
-  gitaShort: { en: "Geeta", hi: "गीता", hinglish: "Geeta" },
-  sound: { en: "Quiet sound", hi: "धीमी ध्वनि", hinglish: "Dheemi dhwani" },
-  pauseMotion: { en: "Stop the movement", hi: "हलचल रोकें", hinglish: "Hilna rokein" },
-  playMotion: { en: "Start the movement", hi: "हलचल चलाएँ", hinglish: "Hilna chalayein" },
+  sound: { en: "Sound", hi: "ध्वनि", hinglish: "Sound" },
+  pauseMotion: { en: "Pause animation", hi: "एनीमेशन रोकें", hinglish: "Animation rokein" },
+  playMotion: { en: "Play animation", hi: "एनीमेशन चलाएँ", hinglish: "Animation chalayein" },
   help: { en: "Get help", hi: "मदद", hinglish: "Madad" },
   navAsk: { en: "Ask", hi: "पूछें", hinglish: "Poochein" },
   navToday: { en: "Today", hi: "आज", hinglish: "Aaj" },
@@ -36,7 +34,7 @@ export const COPY = {
     hinglish: "Geeta AI. Jawab AI likhta hai, Gita ke aadhar par. Ye swayam Shri Krishna nahi hain.",
   },
   noFear: {
-    en: "You can’t break anything here. No sign-in, no payment.",
+    en: "Free to use. No sign-in needed.",
     hi: "यहाँ कुछ बिगड़ेगा नहीं। न लॉगिन, न पैसे।",
     hinglish: "Yahan kuch bigdega nahi. Na login, na paise.",
   },

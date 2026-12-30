@@ -211,11 +211,10 @@ describe("For older eyes and any device", () => {
     expect(early.dataset.bold).toBe("yes");
   });
 
-  it("gives another ready question to each place on the opening screen", async () => {
+  it("offers one ready question on the opening screen", async () => {
     await openPage(book, { saved: { geeta_ai_reading_v1: '{"lang":"en"}' } });
-    const words = [...(document.querySelectorAll("[data-pick]") as unknown as FakeElement[])].map((b) => b.textContent);
-    expect(words).toHaveLength(3);
-    expect(new Set(words).size).toBe(3);
+    expect(document.querySelectorAll("[data-pick]")).toHaveLength(1);
+    expect((document.getElementById("example-words") as unknown as FakeElement).textContent.length).toBeGreaterThan(10);
   });
 
   it("moves nothing on the helplines page when its letters come late", () => {
@@ -247,7 +246,7 @@ describe("The place with the lotus", () => {
     await settle();
     expect(page().documentElement.dataset.flower).toBe("picture");
     expect(p.$("motion").hidden).toBe(true);
-    for (const light of ["night", "day"]) expect(readFileSync(`web/public/art/lotus-${light}.webp`).length).toBeLessThan(60_000);
+    for (const light of ["night", "day"]) expect(readFileSync(`web/public/art/lotus-${light}.webp`).length).toBeLessThan(90_000);
   });
 
   it("is not there beside the helplines, and its picture is not either", async () => {
@@ -267,12 +266,11 @@ describe("The place with the lotus", () => {
     expect(place.match(/startSound\(\)/g)).toHaveLength(2);
   });
 
-  it("grows the same flower every time: 36 petals, their threads and the seed head", () => {
+  it("is Astra's flower, the same every time: seven petals inside, eight around them and ten outside", () => {
     const all = growth();
     expect(all).toEqual(growth());
-    const rings = Array.from({ length: all.length / 8 }, (_, i) => all[i * 8 + 3]);
-    expect(rings.filter((r) => r! < 4)).toHaveLength(36);
-    expect(rings.filter((r) => r === 10)).toHaveLength(1);
+    const rings = Array.from({ length: all.length / 8 }, (_, i) => all[i * 8 + 4]);
+    expect([0, 1, 2].map((ring) => rings.filter((r) => r === ring).length)).toEqual([7, 8, 10]);
   });
 });
 

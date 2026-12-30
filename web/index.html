@@ -13,7 +13,7 @@
     <link rel="preload" href="/fonts/anek-devanagari-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
-  <body data-view="language" data-stage="start" data-frame="full">
+  <body data-view="language" data-stage="start" data-frame="full" data-place="lotus">
     <a class="skip-link" href="#main-content" data-t="navAsk">पूछें</a>
 
     <!-- #art is the room this screen gives its picture. .hang stays where it is while the words move over it:
@@ -36,8 +36,8 @@
       <main id="main-content" tabindex="-1">
         <!-- First visit: one question, answered in the reader's own script -->
         <section id="view-language" class="view view-language" aria-labelledby="lang-title" hidden>
-          <p class="overline"><span data-t="bookName">श्रीमद्भगवद्गीता</span></p>
-          <p class="wordmark"><span data-t="gitaShort">गीता</span> <i lang="en">AI</i></p>
+          <p class="overline" lang="en">The Bhagavad Gita</p>
+          <p class="wordmark" lang="en">Geeta <i>AI</i></p>
           <h1 id="lang-title" class="lang-title"><span lang="hi">अपनी भाषा चुनिए</span> <span lang="en">Choose your language</span></h1>
           <div class="languages">
           <button type="button" class="lang-tile" data-lang="hi" lang="hi">हिन्दी</button>
@@ -68,12 +68,7 @@
             <label id="turnstile-local-wrap" class="small" hidden><input type="checkbox" id="turnstile-mock" checked /> <span>Local test check (this computer only)</span></label>
           </form>
 
-          <div class="examples">
-            <span data-t="suchAs">जैसे:</span>
-            <button type="button" class="example" data-pick="pick2">नतीजे की चिंता लगी रहती है</button>
-            <button type="button" class="example" data-pick="pick3">समझ नहीं आता, क्या करूँ</button>
-            <button type="button" class="example" data-pick="pick4">मन एक जगह टिकता नहीं</button>
-          </div>
+          <button type="button" id="example" class="example" data-pick="pick2"><span data-t="suchAs">जैसे:</span> <span id="example-words">नतीजे की चिंता लगी रहती है</span></button>
           <button type="button" id="last-answer" class="btn" hidden><span data-t="lastAnswer">पिछला जवाब देखिए</span></button>
           <p id="ai-line" class="small ai-line" data-t="aiLine">गीता AI में जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं।</p>
         </section>
@@ -111,7 +106,7 @@
 
     <!-- Stop the movement, or hear a quiet sound. Only where the lotus is. -->
     <div class="scene-controls" id="scene-controls" hidden>
-      <button id="sound" type="button" aria-pressed="false" aria-label="ध्वनि" hidden><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+      <button id="sound" type="button" aria-pressed="false" hidden><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-t="sound">ध्वनि</span></button>
       <button id="motion" type="button" aria-label="एनीमेशन रोकें" hidden><span aria-hidden="true"></span></button>
     </div>
 

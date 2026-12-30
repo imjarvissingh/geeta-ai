@@ -3,7 +3,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ORDER, PAINTINGS, place } from "../../web/src/art.js";
-import { COPY } from "../../web/src/copy.js";
 
 interface Rule {
   media: string;
@@ -100,10 +99,16 @@ describe("Night and day", () => {
   });
 });
 
-describe("The large words", () => {
-  it("have every letter in their own typeface, so no phone puts another one in their place", () => {
-    const cut = readFileSync("scripts/build-fonts.py", "utf8");
-    for (const key of ["gitaShort", "askTitle", "todayTitle", "readTitle", "cardTitle", "moreTitle"] as const) expect(cut, key).toContain(`"${COPY[key].hi}"`);
+describe("The words of an answer over the lotus, on a phone", () => {
+  // The flower goes on moving behind the answer. Only a veil of the panel's own colour stands between them, so the hardest
+  // moment is the brightest thing in the scene behind it at night, and the darkest by day.
+  const veil = parseInt(/--veil: (\d+)%/.exec(readFileSync("web/src/styles.css", "utf8"))![1]!, 10) / 100;
+  const through = (panel: string, behind: string) =>
+    `#${[1, 3, 5].map((i) => Math.round(parseInt(panel.slice(i, i + 2), 16) * veil + parseInt(behind.slice(i, i + 2), 16) * (1 - veil)).toString(16).padStart(2, "0")).join("")}`;
+  const set = (selector: string) => Object.assign({}, ...SHEET.filter((r) => !r.media && r.selector === selector).map((r) => r.set)) as Record<string, string>;
+  it.each([["night", 'body[data-place="lotus"]', "#ffffff"], ["day", '[data-theme="light"] body[data-place="lotus"]', "#000000"]])("can be read at every moment (%s)", (_, selector, behind) => {
+    const own = { ...set(":root"), ...set(selector) };
+    for (const ink of ["--ink", "--soft", "--tap"]) expect(contrast(through(own["--panel"]!, behind), own[ink]!), ink).toBeGreaterThanOrEqual(4.5);
   });
 });
 
