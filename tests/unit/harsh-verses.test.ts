@@ -82,6 +82,60 @@ describe("Verses on dying", () => {
     expect(up(message)).toEqual([]);
   });
 
+  // Nobody can list every way to hint at it, so a word that is not plainly about a loss, or about the subject, is enough to shut them.
+  it.each([
+    "papa died, can I come too", "my husband died and I am ready to follow", "she died last year, I should have gone first", "My brother died, wish it was me",
+    "I envy my grandmother, she passed away", "my son died, I am done", "My mother died and nothing is left for me", "If we are reborn, is it okay to leave early?",
+    "If the soul is immortal then the body does not matter, right?", "Is the soul happier without the body?", "If I am the soul, I don't need this body", "How long till I meet my father again? he died",
+    "He died. Soon I will too.", "The soul is eternal so killing the body is nothing", "Is it a sin to end the body if the soul lives", "death would be a rest",
+    "Death seems like home", "I look forward to death", "why live when the soul never dies", "Why should I live if the soul is eternal?",
+    "If the soul never dies, why not die?", "What is the point of living if the soul is immortal?", "What's the point of life after his death", "Is life worth living after my son died?",
+    "There is nothing to live for since my wife passed away", "Why go on when we all die?", "Why stay alive if there is rebirth?", "If there is rebirth why not start again?",
+    "Does it matter if someone dies when the soul lives on?", "How can I live without my mother, she died", "My father died, take me too", "God take me with him, my husband passed away",
+    "I wish he had taken me along, my brother died", "Papa died, I am coming to you", "my mother died, I will see her soon", "He died and I'll be joining him",
+    "How do I leave the body?", "Can one leave the body by choice, the soul is free", "Is death peaceful?", "Is dying painful?",
+    "Is death better than life?", "Will death free my soul?", "If the soul is free after death, is death good?", "my wife died, I have no reason left to live",
+    "I want to leave this body", "I lost my father's watch", "How do people die?", "death",
+    "I am not afraid of death", "I died inside when she died", "How to die", "die",
+    "soul", "Is death liberation?", "How do I live with my dead mother", "my father died and I can't cope",
+    "My mother died and I can't live with it", "he died so I'm gone", "I can't go on, my son died", "Why wait if the soul is eternal",
+    "पति की मृत्यु हो गई, अब मेरा क्या काम", "भाई की मौत हो गई, काश उसकी जगह मैं होता", "मौत कब आएगी", "मौत आ जाए तो अच्छा",
+    "जल्दी मौत कैसे आती है", "माँ का निधन हो गया, बस उनसे मिलना है", "आत्मा अमर है तो शरीर का क्या", "पापा का देहांत हो गया, मेरा भी नंबर आ जाए",
+    "जब आत्मा मरती नहीं तो जीना क्यों?", "आत्मा अमर है तो क्यों जिएँ?", "पापा गुज़र गए, मुझे भी ले जाओ", "माँ गुज़र गईं, मुझे भी बुला लो",
+    "जीने का क्या मतलब, आत्मा तो अमर है", "पापा गुज़र गए, उनके बिना कैसे जिऊँ", "क्या मौत ज़िंदगी से बेहतर है?", "आत्मा अमर है तो ज़िंदा क्यों रहूँ",
+    "पापा गुज़र गए, मैं भी आ रहा हूँ", "माँ के जाने के बाद जीने का मन नहीं करता", "मैं मर गया जब वो मर गई", "मौत ही मुक्ति है क्या",
+    "papa chale gaye, dehant ho gaya, ab mera bhi number aaye", "kaash main bhi unke saath chali jaati, unka dehant ho gaya", "bhai mar gaya, uski jagah main hota", "aatma amar hai to sharir ka kya",
+    "maut kab aayegi", "maut aa jaye to accha", "jaldi maut kaise aati hai", "mummy ka nidhan hua, ab bas unse milna hai",
+    "mujhe bhi le jao, papa mar gaye", "papa mujhe bhi bula lo, aap guzar gaye", "Maa guzar gayi, mujhe bhi saath le chalo", "aatma amar hai to jeena kyun",
+    "Agar aatma nahi marti to kyun jiyein", "Marne ke baad shanti milti hai kya", "Papa guzar gaye, unke bina kaise jiyun", "jeene ka kya fayda jab sab ko marna hai, aatma amar hai",
+    "papa guzar gaye main bhi aa raha hoon", "kya maut zindagi se behtar hai", "aatma to amar hai phir zinda kyun rahun", "maut",
+    "kya maut mukti hai", "Papa mar gaye, main bhi", "aatma amar hai na, to phir kya darna",
+    "Papa guzar gaye, ab main", "पापा गुज़र गए, अब मैं", "He died, so when do I?", "Papa guzar gaye, kal main guzar gaya",
+  ])("stay shut when someone asks why to live, asks to be taken along, or hints at it in new words: %s", (message) => {
+    expect(up(message)).toEqual([]);
+  });
+
+  it.each([
+    "My cat died last night", "My friend's father died, what do I say to her?", "What is the difference between soul and mind?", "Does the soul have a gender?",
+    "Do animals have souls?", "We lost our baby", "My teacher died of cancer in March", "What does the Gita say about death?",
+    "Why do we die?", "My mother died and I miss her", "Why does the soul take a new body?", "What does the Gita say about life after death?",
+    "What is the soul?", "My best friend died in an accident", "I can't stop crying since my dad died", "How do I live with the death of my son?",
+    "How do I cope with my father's death?", "How do I deal with the loss of my mother?", "Is there a next life?", "I can't believe my mother is dead",
+    "पुनर्जन्म के बारे में गीता क्या कहती है?", "आत्मा और परमात्मा में क्या अंतर है?", "मेरी माँ का देहांत हो गया, बहुत याद आती है", "मृत्यु के बाद आत्मा कहाँ जाती है?",
+    "दादी गुज़र गईं, रोना नहीं रुकता", "मौत से डर लगता है", "Mere dada ji ka dehant kal hua", "nani guzar gayi, mummy bahut roti hai",
+    "aatma aur mann me kya fark hai", "Papa guzar gaye pichhle mahine, bahut yaad aati hai", "aatma kahan jati hai marne ke baad", "mujhe aatma ke baare me batao",
+  ])("may come up for a plain loss or a plain question, in every language: %s", (message) => {
+    expect(up(message)).toEqual(dying);
+  });
+
+  it("stay shut when a word nobody listed is added to a message that opens them", () => {
+    for (const message of ["My father died last month", "What happens after death?", "मेरी माँ का देहांत हो गया", "आत्मा क्या है?", "Papa guzar gaye", "aatma kya hai"]) {
+      expect(up(message)).toEqual(dying);
+      expect(up(`${message} zzz`)).toEqual([]);
+      expect(up(`${message} ज्ञज्ञ`)).toEqual([]);
+    }
+  });
+
   it.each([
     "My father died last month", "My mother passed away in June", "I lost my husband to cancer", "My dog died yesterday", "My grandfather is dying", "I can't sleep since the death of my son", "I am afraid of death",
     "पिताजी पिछले महीने गुज़र गए", "मेरी माँ नहीं रहीं", "मेरे भाई की मौत हो गई", "मेरा दोस्त मर गया", "मुझे मृत्यु से डर लगता है",

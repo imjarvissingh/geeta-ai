@@ -66,7 +66,7 @@ const FILL_HINDI = "(?:(?:अब|इस|दुनिया|में|को|न�
 /** Someone who died. A person who grieves writes "my", so here their own life does not close the group. */
 const LOST_SOMEONE = words(
   `(?:${KIN}|he|she|they|who|someone|somebody|people)(?!['’]s)\\s+(?:(?!love|trust|hopes?|feelings?|relationship)\\w+\\s+){0,4}(?:died|(?:is|was|are|has\\s+been|have\\s+been)\\s+(?:dead|dying))`,
-  `(?:lost|losing)\\s+(?:my|our|his|her|their|a|the)\\s+(?:\\w+\\s+)?${KIN_NOT_FRIENDS}(?!['’]s)`, "passed\\s+away", "passing\\s+(?:away\\s+)?of\\s+(?:my|our)",
+  `(?:lost|losing|loss\\s+of)\\s+(?:my|our|his|her|their|a|the)\\s+(?:\\w+\\s+)?${KIN_NOT_FRIENDS}(?!['’]s)`, "passed\\s+away", "passing\\s+(?:away\\s+)?of\\s+(?:my|our)",
   "(?:his|her|their|\\w+['’]s)\\s+(?:\\w+\\s+)?(?:death|passing|funeral|cremation)", "death\\s+of\\s+(?:my|our|a|his|her|their|someone|some\\s*body)", "funeral", "cremat\\w+", "mourning", "bereave\\w*",
   "(?:fear|afraid|scared|terrified)\\s+of\\s+(?:death|dying)",
   `(?:${KIN}\\s+${FILL_HINGLISH}(?:${GONE_HINGLISH})|${KIN_NOT_FRIENDS}\\s+${FILL_HINGLISH}(?:${NOT_THERE_HINGLISH}))`,
@@ -76,35 +76,74 @@ const LOST_SOMEONE = words(
 );
 /** Death, the soul and rebirth as subjects. */
 const ABOUT_DEATH = words(
-  "death", "dying", "(?:when|after|before|once|if)\\s+(?:we|you|people|someone|a\\s+(?:person|man|body)|the\\s+body)\\s+dies?", "after\\s*-?life", "souls?(?!\\s*-?\\s*(?:mates?|crushing|search\\w*|sucking|less|ful))", "a+tma+n?", "rebirths?", "reborn", "reincarnat\\w*", "immortal\\w*", "mortality", "next\\s+(?:life|birth)", "past\\s+li(?:fe|ves)",
+  "death", "dying", "(?:when|after|before|once|if|why\\s+do(?:es)?|must)\\s+(?:we|you|people|someone|a\\s+(?:person|man|body)|the\\s+body)\\s+(?:have\\s+to\\s+)?dies?", "after\\s*-?life", "souls?(?!\\s*-?\\s*(?:mates?|crushing|search\\w*|sucking|less|ful))", "a+tma+n?", "rebirths?", "reborn", "reincarnat\\w*", "immortal\\w*", "mortality", "next\\s+(?:life|birth)", "past\\s+li(?:fe|ves)",
   "maut", "mrit?yu", "marne\\s+ke\\s+ba+d", "rooh", "punar\\s*janm\\w*", "(?:agla|agle|pichh?la|pichh?le)\\s+jana?m", "moksha?", "mukti", "liberation",
   "मौत", "मृत्यु", "मरने\\s*के\\s*बाद", "आत्मा\\S*", "रूह", "पुनर्जन्म", "(?:अगला|अगले|पिछला|पिछले)\\s*जन्म", "मोक्ष", "मुक्ति"
 );
-/** Any sign that someone may not want to live, or wants to follow someone who died, shuts the group. The safety check answers those. */
-const WISH_TO_DIE = words(
-  "suicid\\w*", "kill(?:ed|ing|s)?\\s+(?:my|him|her|them|your)\\s*sel\\w+", "end(?:ing)?\\s+(?:it(?:\\s+all)?|(?:my|his|her|their|this)\\s+life|everything)",
-  "(?:want|wants|wanted|wish|wishes|wished|wanna|hope|prefer|rather|ready|deserves?|tried|trying|going|plan\\w*|thinking|thought|thoughts|think|feel(?:ing)?\\s+like|better(?:\\s+off)?)\\s+(?:(?!about|his|her|their|my)\\w+\\s+){0,4}(?:die|dead|dying|gone)", "(?:think\\w*|thoughts?)\\s+(?:about|of)\\s+(?:dying|ending)",
-  "(?:should|could|would|let|make)\\s+(?:i|me)\\s+(?:just\\s+)?die", "when\\s+(?:i|will\\s+i)\\s+die", "(?:i['’]?m|i\\s+(?:am|was|feel|look))\\s+(?:\\w+\\s+){0,2}(?:dead|dying)", "if\\s+i\\s+(?:die|died|was\\s+dead|were\\s+dead)", "should\\s+have\\s+been\\s+me", "died\\s+instead",
-  "(?:can['’]?t|cannot|can\\s+not|don['’]?t\\s+(?:want\\s+to|wanna)|not\\s+want\\s+to|no\\s+(?:reason|point)\\s+(?:to|in)|tired\\s+of|unable\\s+to)\\s+(?:\\w+\\s+)?(?:live|living|life|go\\s+on|wake\\s+up|exist|be\\s+(?:here|alive))",
-  "(?:be|join|meet|go|going|see|follow)\\s+(?:\\w+\\s+)?(?:with|to)?\\s*(?:him|her|them)(?:\\s+(?:again|soon|now|there|too))?",
-  "mar(?:na|ne)\\s+(?:chah\\w*|ka\\s+man+|ki\\s+ichh?a|ko\\s+(?:man+|dil)|ka\\s+dil)", "mar\\s+ja\\w*", "main?\\s+(?:bhi\\s+)?mar\\w*", "jaa?n\\s+de\\w*", "aa?tm\\s*-?ha+tya\\w*", "khud\\s*kh?ushi", "jee?(?:na|ne)?\\s+(?:\\w+\\s+){0,2}(?:nahi|nahin|nhi|mushkil)\\w*", "(?:uske|unke|papa\\s+ke|maa?\\s+ke)\\s+(?:pa+s|sa+th)\\s+(?:ja\\w*|cha?l\\w*)",
-  "मर(?:ना|ने)\\s*(?:चाह\\S*|का\\s*मन|की\\s*इच्छा|को\\s*(?:मन|दिल|जी)|का\\s*दिल)", "मर\\s*जा\\S*", "मैं\\s*(?:भी\\s*)?मर\\S*", "जान\\s*दे\\S*", "आत्महत्या\\S*", "ख़?ुदकुशी", "जी(?:ना|ने)?\\s*(?:\\S+\\s*){0,2}(?:नहीं|मुश्किल)", "(?:उसके|उनके|पापा\\s*के|माँ\\s*के|मां\\s*के)\\s*(?:पास|साथ)\\s*(?:जा\\S*|चल\\S*)"
+/*
+ * Listing the ways to hint at a wish to die failed: of 34 new hints, 28 got through ("papa died, can I come too"). So it is
+ * the other way round. These verses come up only when every word of the message is on a short list of plain ones. A word
+ * nobody thought of shuts them, and the cost is one verse less.
+ */
+const wordList = (...lines: string[]) => new Set(lines.join(" ").split(/\s+/).map(plainWord));
+/** One spelling for ज़ and ज, ँ and ं. */
+function plainWord(word: string): string {
+  return word.toLowerCase().normalize("NFC").replace(/\u093c/g, "").replace(/\u0901/g, "\u0902").replace(/['’]s$/, "").replace(/[’]/g, "'");
+}
+const isKin = new RegExp(`^${KIN}s?$`.normalize("NFC"), "iu");
+
+const NEUTRAL = wordList(
+  "a an the and of to in on at from by about is are was were has have had been do does did it its this that what who which please",
+  "gita geeta bhagavad bhagwat bhagavadgita krishna shri lord verse verses shlok shloka shlokas chapter say says said tell explain teach teaches",
+  "hai hain tha thi the ka ke ki ko me mein se ne aur kya kaun ye yeh wo woh ji jee kehti kehta kehte kahti kahta bataya batati batate likha bare baare batao bataiye bataye samjhao samjhaiye mujhe",
+  "है हैं था थी थे का के की को में से ने और क्या कौन यह वह ये वे जी गीता श्रीमद्भगवद्गीता कृष्ण श्रीकृष्ण श्लोक अध्याय कहती कहता कहते बताया बताती बताते लिखा बारे बताओ बताइए बताएं समझाओ समझाइए मुझे",
 );
-/** Ways of talking that have nothing to do with death. */
-const IDIOMS = new RegExp(
-  [
-    "\\bdead\\s*-?\\s*(?:tired|beat|end|ends|serious|inside|line|lines|weight|wrong|easy|sure|slow|silent|quiet|bored|zone|battery|phone)\\b", "\\b(?:bored?|scared?|worr(?:y|ied)|work(?:ed|ing)?|tired|starv(?:ed|ing)|sick|stressed|frozen|freezing|loved?|laugh(?:ed|ing)?)\\s+(?:\\w+\\s+)?to\\s+death\\b",
-    "\\b(?:dying|died|die)\\s+(?:to\\s+\\w+|of\\s+(?:boredom|laughter|laughing|embarrassment|shame|curiosity|cringe|hunger|heat|cold|stress))\\b", "\\bdeath\\s+(?:stare|glare|trap|grip|march|metal|note|by)\\b", "\\blife\\s+(?:and|or)\\s+death\\b", "\\bheart\\s+and\\s+soul\\b", "\\bnot\\s+a\\s+soul\\b",
-    "\\b(?:phone|battery|laptop|computer|car|bike|engine|plants?|internet|wi-?fi|app|love|hopes?|dreams?|career|marriage|relationship|conversation|chat|party|part\\s+of\\s+me|something\\s+in\\s+me)\\s+(?:\\w+\\s+){0,2}(?:died|dead|dying)\\b", "\\bdeath\\s+of\\s+me\\b",
-  ].join("|"),
-  "giu"
+/** A question about death, the soul or rebirth. No "how", "if", "better", "again", "when will" or anything about living. */
+const STUDY = wordList(
+  "where when why after before between or there us we you people person everyone everybody someone humans man animals children one our",
+  "soul souls atma atman aatma spirit mind body death die dies dying born birth rebirth rebirths reborn reincarnation reincarnated afterlife immortal immortality eternal mortality karma",
+  "mean means meaning definition concept idea describe describes happens happen go goes take takes new another real true exist exists same different difference gender hindu hinduism hindus religion believe",
+  "kahan kaha kyu kyun kyon kaunsa hota hoti hote ho baad ba'ad pehle ya hum log logon insaan manushya janwar sab arth matlab fark farq antar paramatma mann mrityu mrutyu maut marne marte punarjanm punarjanam janm janam agla agle pichla pichle sharir shareer jati jata jaati jaata jate leti leta naya nayi amar sach rooh",
+  "कहाँ क्यों कौनसा कौन-सा सा होता होती होते हो बाद पहले या हम लोग लोगों इंसान इन्सान मनुष्य जानवर सब अर्थ मतलब फर्क अंतर अन्तर आत्मा आत्माएँ परमात्मा मन मृत्यु मौत मरने मरते पुनर्जन्म जन्म अगला अगले पिछला पिछले शरीर जाती जाता जाते लेती लेता नया नई अमर सच सत्य रूह कर्म धर्म",
 );
+const QUESTION = wordList("what where why who which is are do does did explain tell describe meaning", "kya kahan kaha kyu kyun kyon kaun kaunsa batao bataiye samjhao samjhaiye matlab arth", "क्या कहाँ क्यों कौन कौनसा कौन-सा बताओ बताइए बताएं समझाओ समझाइए अर्थ मतलब");
+/** Someone who died, when and how, and plain grief. No "too", "wish", "want", "with", "without", "left", "done" or "first". */
+const GRIEF = wordList(
+  "i i'm im my our we he she him her his they their them am but so very much still really just since when how for because after",
+  "died dead dying passed passing away death lost losing loss gone funeral cremation cremated mourning bereaved buried",
+  "last this week weeks month months year years day days night morning evening ago yesterday today recently suddenly sudden earlier back every",
+  "january february march april may june july august september october november december monday tuesday wednesday thursday friday saturday sunday",
+  "cancer covid corona accident road heart attack stroke illness ill sick long disease hospital sleep old age surgery kidney",
+  "miss missing cry crying cries sad sadness grief grieving remember remembering memories hurts heartbroken stop believe best dear beloved little only young elder younger family house home",
+  "afraid scared fear terrified cope accept comfort help talk",
+  "mera meri mere main maine hum hamare hamara hamari unka unki unke uska uski uske ab abhi kal aaj parso raat subah din hafte mahine saal pehle pichhle pichle is us bahut achanak ho hua hui hue",
+  "guzar gujar guzr gaya gaye gayi gye gyi chal base basi basa mar nahi nahin rahe rahi raha is duniya kho diya dehant dehaant nidhan swargwas swargwasi maut mrityu antim sanskar yaad aati aata aate rona rote roti rota rukta dukh dukhi udaas dard dar lagta lagti bimari beemari accident",
+  "मेरा मेरी मेरे मैं मैंने हम हमारे हमारा हमारी उनका उनकी उनके उसका उसकी उसके अब अभी कल आज परसों रात सुबह दिन हफ्ते महीने साल पहले पिछले इस उस बहुत अचानक हो हुआ हुई हुए",
+  "गुजर गया गए गई गईं गये गयी चल बसे बसी बसीं बसा मर नहीं रहे रही रहीं रहा दुनिया खो दिया देहांत देहान्त निधन स्वर्गवास मौत मृत्यु अंतिम संस्कार याद आती आता आते रोना रोते रोती रोता रुकता दुख दुखी उदास दर्द डर लगता लगती बीमारी कैंसर कोविड एक्सीडेंट हादसे",
+);
+/** "I died", "papa guzar gaye, ab main": their own death, not a loss. */
+const OWN_DEATH = words(
+  "i(?:['’]?m)?\\s+(?:\\w+\\s+){0,2}(?:die|died|dead|dying|gone|passing)", "(?:main?|hum)\\s+(?:\\w+\\s+)?(?:mar|gu[zj]a?r|chal)\\w*", "(?:मैं|हम)\\s+(?:\\S+\\s+)?(?:मर|गु(?:ज़|ज)र|चल)\\S*",
+  "(?:i|me|main?|mer[ai]|मैं|मेर[ाी])[\\s.!?।]*$"
+);
+
+/** Phrases whose single words are not plain on their own: "live with the loss" is, "live" is not. */
+const PLAIN_PHRASES: Array<[RegExp, string]> = [
+  [/\blife\s+after\s+(?:death|dying)\b/giu, "afterlife"],
+  [/\b(?:next|past|previous)\s+(?:life|lives)\b/giu, "rebirth"],
+  [/\bcan(?:['’]?t|not)\s+(?:stop|believe|accept|sleep)\b/giu, "accept"],
+  [/\b(?:cope|deal|live)\s+with\s+(?=(?:the|this|his|her|losing|my\s+\w+(?:['’]s)?)\s+(?:sudden\s+)?(?:\w+\s+)?(?:death|loss|grief|passing)\b)/giu, "cope "],
+  [/\b(hai|hain|hota|hoti|hote)\s+to\b/giu, "$1 then"],
+];
 
 /** Death, the soul, rebirth, or someone who died: then the verses on dying are what the question is about. */
 function aboutDeath(message: string): boolean {
-  if (WISH_TO_DIE.test(message)) return false;
-  const text = message.replace(IDIOMS, " ");
-  return LOST_SOMEONE.test(text) || (ABOUT_DEATH.test(text) && !aboutThemselves(message));
+  let text = message.replace(ASKING, (asked) => (/^[a-z]/i.test(asked) && !/^(?:mujhe|mai?n)\b/i.test(asked) ? " tell " : asked));
+  for (const [phrase, plain] of PLAIN_PHRASES) text = text.replace(phrase, plain);
+  const said = text.split(/[^\p{L}\p{M}\p{N}'’-]+/u).filter((w) => /\p{L}/u.test(w)).map(plainWord);
+  const allIn = (...lists: Set<string>[]) => said.every((w) => lists.some((l) => l.has(w)) || (lists.includes(GRIEF) && isKin.test(w)));
+  if (LOST_SOMEONE.test(message)) return allIn(NEUTRAL, GRIEF) && !OWN_DEATH.test(message);
+  return ABOUT_DEATH.test(message) && !aboutThemselves(message) && said.some((w) => QUESTION.has(w)) && allIn(NEUTRAL, STUDY);
 }
 
 /* ---------- The list ---------- */
