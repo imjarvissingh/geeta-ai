@@ -186,7 +186,7 @@ export async function runHybridRetrieval(params: {
   // Semantic Vectorize (optional, 1s timeout, fallback to LEXICAL_ONLY on failure)
   let embeddingUsage: ProviderUsage | undefined;
   let embeddingTried = false;
-  if (!skipSemantic && vectorIndex && ai) {
+  if (!skipSemantic && vectorIndex && ai && !signal?.aborted) {
     try {
       embeddingTried = true;
       const emb = await withTimeout(
@@ -196,6 +196,7 @@ export async function runHybridRetrieval(params: {
       );
       embeddingUsage = emb.usage;
 
+      if (signal?.aborted) throw new Error("ABORTED");
       const vecMatches = await withTimeout(
         vectorIndex.query(emb.vector, 20, signal),
         STAGE_CEILINGS_MS.vector,
