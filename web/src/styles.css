@@ -375,7 +375,8 @@ body[data-place]:not([data-stage="room"]) .sheet > .tabs { display: flex; flex-w
 /* In a room for reading they stay at the foot of the words, however long the page is. */
 body[data-place][data-stage="room"] .sheet > .tabs {
   position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding-top: 1.6rem;
-  display: grid; grid-template-columns: repeat(4, 1fr); background: linear-gradient(transparent, var(--panel) 1.4rem);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border-image: linear-gradient(transparent, var(--panel) 1.4rem) fill 0 / 0 / 0 .5rem; /* a little wider than the words, whose first letters lean out */
 }
 [data-place][data-stage="room"] .here { top: 1.6rem; }
 [data-place][data-stage="room"] .tabs a { height: 3.6rem; border-top: 1px solid var(--line); }
@@ -477,7 +478,7 @@ body[data-place]:not([data-stage="start"]) .sheet > main { max-width: 38rem; }
   body[data-place][data-stage="room"] > .sheet { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
   body[data-place][data-stage="room"] .sheet > .tabs {
     position: fixed; inset: auto 0 0; z-index: 3; max-width: none; margin: 0; padding: 0 calc(var(--edge) / 2) env(safe-area-inset-bottom, 0px);
-    background: var(--panel); box-shadow: 0 -1px 0 color-mix(in srgb, var(--soft) 28%, transparent);
+    border-image: none; background: var(--panel); box-shadow: 0 -1px 0 color-mix(in srgb, var(--soft) 28%, transparent);
   }
   [data-place][data-stage="room"] .here { top: 0; left: calc(var(--edge) / 2); width: calc((100% - var(--edge)) / 4); }
   [data-place][data-stage="room"] .tabs a { height: 3.4rem; border: 0; }
