@@ -412,12 +412,12 @@
  {
   "path": "web/looks/world/art/lotus-day.webp.b64",
   "size": 27804,
-  "sha256": "a43e9dda0db2ba34ed3ab8da8200bfa242d244f610cb2378fe5006d82716d053"
+  "sha256": "a637e60f268b3b95a21cc75ee7ac9ad83435e06bceda9be59a0747e37b40f480"
  },
  {
   "path": "web/looks/world/art/lotus-night.webp.b64",
   "size": 58728,
-  "sha256": "16e20602d7100a447080b7850713e97a492dbea2cfe8dd05967e85b11fa08f3b"
+  "sha256": "f122f9df2a2f8fc5c06d3f0bd92cede9075dd053439e33346f520aa47d4008f8"
  },
  {
   "path": "web/looks/world/assets/lotus-D8JcBlCv.js",
@@ -425,14 +425,14 @@
   "sha256": "ef8fd3c79682ba185359f8e3f2dc5fcb2e45f0ad4871b16df58e90f07c6a9066"
  },
  {
-  "path": "web/looks/world/assets/main-DBtDjtwa.js",
+  "path": "web/looks/world/assets/main-DlnyLJft.js",
   "size": 114420,
   "sha256": "334ce2196c75ee531a8dfdbd9a52c5a9e342c25e3441e990c9bee25828d1b6d3"
  },
  {
-  "path": "web/looks/world/assets/styles-CHNG_ni8.css",
-  "size": 26074,
-  "sha256": "04a2185cf9d1b152478f44e0501a701ce9dce7df110e797dd4756ce12b91a716"
+  "path": "web/looks/world/assets/styles-CogwFU5P.css",
+  "size": 26228,
+  "sha256": "12de56e29a0775ca39ccd17add8679dee3ca191435a260316ba9c4a911dfde09"
  },
  {
   "path": "web/looks/world/fonts/tiro-head-devanagari.woff2.b64",
@@ -446,8 +446,8 @@
  },
  {
   "path": "web/looks/world/index.html",
-  "size": 8468,
-  "sha256": "72e2a2bb824ad365b12033f15543938dfb0674b2101b7333a5e211fb571f0a53"
+  "size": 8424,
+  "sha256": "2bda6df9e854b7e4683ff25543ad325d8f38f8f12c237208e566f52606393d87"
  },
  {
   "path": "web/looks/world/replies.js",
