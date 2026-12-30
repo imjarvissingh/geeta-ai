@@ -164,8 +164,9 @@ export interface GuidanceSseEvent extends BaseSseEvent {
   text: string;
   passage_ids: string[];
   lang: LangCode;
-  ai_generated: true;
-  label: string;
+  /** False for a fixed reply that code writes. It has no label, because no AI wrote it. */
+  ai_generated: boolean;
+  label?: string;
 }
 
 export interface SupportSseEvent extends BaseSseEvent {

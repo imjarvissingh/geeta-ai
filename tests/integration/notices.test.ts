@@ -23,7 +23,12 @@ describe("Fixed replies and notices", () => {
     ["hi", "आप किस अध्याय का श्लोक 47 देखना चाहते हैं?", "यह सिर्फ़ भगवद्गीता के बारे में जानता है।"],
     ["hinglish", "Aap kis adhyay ka shlok 47 dekhna chahte hain?", "Ye sirf Bhagavad Gita ke baare me jaanta hai."],
   ] as const)("answers in %s", async (lang, which, only) => {
-    const said = (events: Awaited<ReturnType<typeof ask>>) => events.filter((e) => e.event === "guidance").map((e) => e.data.text).join();
+    const said = (events: Awaited<ReturnType<typeof ask>>) => {
+      const reply = events.filter((e) => e.event === "guidance");
+      // Code wrote these, so they may not say that an AI did.
+      expect(reply.map((e) => [e.data.ai_generated, e.data.label])).toEqual([[false, undefined]]);
+      return String(reply[0]!.data.text);
+    };
     expect(said(await ask("verse 47", lang))).toContain(which);
     const outside = await ask("What does the Garuda Purana say?", lang);
     expect(said(outside)).toContain(only);

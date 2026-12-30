@@ -285,7 +285,7 @@ function renderQuestion(text: string): HTMLElement {
 
 function renderAi(label: string): HTMLElement {
   const card = el("section", "ai arrive");
-  card.appendChild(el("p", "ai-label", label));
+  if (label) card.appendChild(el("p", "ai-label", label));
   return card;
 }
 
@@ -529,7 +529,9 @@ async function sendChatMessage(message: string): Promise<void> {
           turn.appendChild(wait);
         } else if (msg.event === "guidance") {
           // The server's AI label stays at the top. It is the same for every paragraph, so an answer is one card.
-          const label = String(msg.data.label ?? t("aiExplains"));
+          // A fixed reply has none, because code wrote it.
+          const fixed = msg.data.ai_generated === false;
+          const label = fixed ? "" : String(msg.data.label ?? t("aiExplains"));
           if (!aiCard || label !== aiLabel) aiCard = renderAi(label);
           aiLabel = label;
           const card = aiCard;
@@ -538,7 +540,8 @@ async function sendChatMessage(message: string): Promise<void> {
           card.appendChild(el("p", "", text)).lang = tag(lang);
           add(turn, card, wait);
           restsOn.push(...((msg.data.passage_ids as string[] | undefined) ?? []));
-          assistantSummary += (assistantSummary ? " " : "") + text;
+          // What is kept comes back under the AI's label, so a fixed reply is not kept.
+          if (!fixed) assistantSummary += (assistantSummary ? " " : "") + text;
           state.lastLang = lang;
         } else if (msg.event === "warning") {
           const words = noticeWords(msg.data.notice, reading.lang);

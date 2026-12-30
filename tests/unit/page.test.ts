@@ -563,6 +563,17 @@ describe("An ordinary reply", () => {
     expect(page.$("chat-feed").textContent).not.toContain("raw");
   });
 
+  it("does not say that an AI wrote a fixed reply, now or when a kept chat opens again", async () => {
+    const page = await reply(event("guidance", { seq: 1, text: "Which chapter?", passage_ids: [], ai_generated: false, lang: "en" }) + done("complete", 2));
+    order(page, "my own words", "Which chapter?");
+    expect(page.$("chat-feed").textContent).not.toContain("Written by AI");
+    await page.go("more");
+    page.$("local-history-toggle").checked = true;
+    page.$("local-history-toggle").fire("change");
+    expect([...page.storage.values()].join()).toContain("my own words");
+    expect([...page.storage.values()].join()).not.toContain("Which chapter?");
+  });
+
   it("tells the two numberings of chapter 13 in plain words", async () => {
     const twice = (alternative: string) =>
       event("citations", {

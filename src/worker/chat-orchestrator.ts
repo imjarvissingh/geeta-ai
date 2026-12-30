@@ -767,8 +767,7 @@ export async function handleChatRequest(
             text: FIXED_REPLIES.which_chapter[lang].replace("{n}", String(retrieval.incompleteRef)),
             passage_ids: [],
             lang,
-            ai_generated: true,
-            label: AI_LABEL[lang],
+            ai_generated: false,
           });
           emit("done", { safety: "ASSESSED", outcome: "complete" });
           return;
@@ -787,8 +786,7 @@ export async function handleChatRequest(
             text: FIXED_REPLIES.not_the_gita[lang],
             passage_ids: [],
             lang,
-            ai_generated: true,
-            label: AI_LABEL[lang],
+            ai_generated: false,
           });
           emit("done", { safety: "ASSESSED", outcome: "no_evidence" });
           return;
