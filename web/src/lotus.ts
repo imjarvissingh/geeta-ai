@@ -153,10 +153,12 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
     const p = POSES[pose];
     const box = room.getBoundingClientRect();
     const [w, h] = [Math.max(innerWidth, 1), Math.max(innerHeight, 1)];
+    // The room starts at the top of the page. The name and Help stand over its first lines.
+    const mast = Math.min(56, box.height * 0.2);
     there = {
       wide: p.fit[0], tall: p.fit[1], pitch: p.pitch, yaw: p.yaw, high: p.high, gather: p.gather, dim: p.dim,
       open: p.open * ready, drawn: ready,
-      x: (box.left + box.width / 2) / w, y: (box.top + (window.scrollY ?? 0) + box.height / 2) / h, w: box.width / w, h: box.height / h,
+      x: (box.left + box.width / 2) / w, y: (mast + box.height) / 2 / h, w: box.width / w, h: (box.height - mast) / h,
       day: document.documentElement.dataset.theme === "light" ? 1 : 0,
       leanX: there?.leanX ?? 0, leanY: there?.leanY ?? 0,
     };
@@ -209,7 +211,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
     gl.viewport(0, 0, w, h);
     const use = (p: ReturnType<typeof program>) => {
       gl.useProgram(p.made);
-      const one: Record<string, number> = { uDay: e.day, uTime: clock, uDim: e.dim, uHalo: 1, uOpen: e.open, uGather: e.gather, uDrawn: e.drawn, uYaw: yaw, uTall: h / HALF_VIEW };
+      const one: Record<string, number> = { uDay: e.day, uTime: clock, uDim: e.dim + (1 - e.dim) * e.day, uHalo: 1, uOpen: e.open, uGather: e.gather, uDrawn: e.drawn, uYaw: yaw, uTall: h / HALF_VIEW };
       for (const [name, value] of Object.entries(one)) gl.uniform1f(p.at(name), value);
       gl.uniform3f(p.at("uEye"), ...eye);
       gl.uniform4f(p.at("uTouch"), touch[0]!, touch[1]!, touch[2]!, touch[3]!);

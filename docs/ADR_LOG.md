@@ -321,6 +321,26 @@ Proposed responsive web first; native app later. Pending audience research.
 - Condition: the new Hindi and Hinglish words need a fluent reader.
 - Review trigger: a reader who feels dizzy, waits for a movement to end, or cannot find a place.
 
+## ADR-035: Astra's night garden as the look, and one place in three dimensions for the opening and the answer
+
+- Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner compared two drafts, the painting themes of ADR-034 and Astra's golden lotus on dark blue (draft #30), and chose Astra's. They also shared the site they had in mind: one deep, dark place with light in it, a camera that never cuts, and an answer to every touch. Astra's lotus was a flat picture drawn 30 times a second for as long as the page was open, it answered only a mouse, and its headings used a typeface that Android phones do not have.
+- Alternatives: keep the flat drawing and only lighten it (rejected, it has no depth to move through); a 3D library such as three.js (not needed; the scene is a few hundred lines and about 8 KB on the wire); a film or ready-made 3D model (rejected, heavy, and it cannot answer a finger); two looks side by side (rejected, two of everything).
+- Decision:
+  1. **Astra's look is the look:** night blue with gold, and a light twin, the morning. Night is how the page opens at every hour. These colours replace the ones each painting lent in ADR-034. The four paintings stay in the reading rooms, whole, and still follow the clock.
+  2. **The opening, the wait and the answer are three views of one lotus on still water** (`web/src/lotus.ts`, WebGL 2, no library). The camera rises while the answer is prepared and ends above the open flower. Every petal is one small grid bent by its own numbers.
+  3. **Loading is real:** the flower opens and the ring closes as the letters, the page and today's verse arrive, and after four seconds in any case. The words and buttons are there before it, and never wait for it.
+  4. **It rests.** After 24 seconds without a touch the water slows down and nothing is drawn any more. It is not drawn when the words cover it or the page is hidden. If frames come slowly it first gets less sharp, then stands still.
+  5. **A still version** for less motion asked for (one finished drawing), and for data saver, little memory, strong system colours or no WebGL 2 (one picture of 15 or 38 KB, made by the same drawing).
+  6. **Danger:** no lotus, no picture, no sound and no movement beside the helplines, and nothing of it runs before them.
+  7. **Sound is off** until someone asks for it. It is made on the phone and stops when they leave the opening.
+  8. **Large words are set in Tiro Devanagari Hindi,** the typeface the verses already use, so Hindi and English look alike on every phone.
+- Consequences: there is no figure in the place, and nothing that could be taken for Krishna. He is shown only in the museum paintings. A device's own graphics chip decides how smooth it is, so it has to be seen on real phones.
+- Evidence: `tests/unit/motion.test.ts`, `styles.test.ts`.
+- Supersedes: the colours and the first moment of ADR-034. Its movement between screens, waiting steps and the three things to come back for stay.
+- Condition: seen on an ordinary Android phone and an iPhone before it goes live.
+- Review trigger: a phone that gets warm or slow, or a reader who cannot find where to write.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

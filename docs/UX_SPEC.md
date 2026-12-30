@@ -1,6 +1,6 @@
 # UX specification — Geeta AI
 
-Version: 0.6 | Status: 0.5 is live; the themes, movement, My Gita and Listen of ADR-034 are in a draft | Date: 2026-12-30
+Version: 0.6 | Status: 0.5 is live; the movement, My Gita and Listen of ADR-034 and the lotus of ADR-035 are in a draft | Date: 2026-12-30
 
 The look and its reasons are in [DESIGN](DESIGN.md).
 
@@ -48,10 +48,10 @@ If no answer comes, every verse found stands open (ADR-031). Commentary stays co
 | Today | One verse, the same for everyone that day, with Save, Listen, Copy, "Make a card" and "Another verse" | From a list of 24 in `web/src/copy.ts` |
 | Card | The verse under one of the four paintings, to save or send | Holds the verse and the credits only. Drawn on the phone |
 | Reading | 18 chapters, one verse at a time, topics and search | Works from the saved copy when offline |
-| My Gita | Where they stopped reading, saved verses, theme, light or dark, text size, bolder letters, language, what is kept on the phone, and the facts | Saved verses and place stay on the phone, as numbers (ADR-034) |
+| My Gita | Where they stopped reading, saved verses, painting, night or day, text size, bolder letters, language, what is kept on the phone, and the facts | Saved verses and place stay on the phone, as numbers (ADR-034) |
 | Nothing saved | How to save, and a way to today's verse | |
 | Listening | "Stop" in place of "Listen" | Only with a voice on the phone itself. The AI label is read first. Ends on another screen or when the app is put away |
-| Opening | The app's name on the panel's colour, then the painting | Once in a visit, never before the helplines. A touch ends it |
+| Opening | The words at once, and a lotus that opens as the page, its letters and today's verse arrive | Nothing waits for it. Never beside the helplines (ADR-035) |
 | Loading | A verse's room is kept with "Opening…". While an answer is written, the steps in the order above | From `status` and `citations`; announced politely to screen readers |
 | Verified citations | Held back behind the waiting line until the answer is there, then shown under it | From `citations`; `passage_ids` in `guidance` says which one is shown in full |
 | Validated guidance | Complete paragraphs appear one at a time | From `guidance`; no token animation |

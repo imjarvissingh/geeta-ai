@@ -213,7 +213,7 @@ body:not([data-place="lotus"]) .top { border-bottom: 1px solid var(--line); marg
 .lang-tile:hover { background: var(--tap); color: var(--panel); }
 .lang-tile:hover::after { background: var(--panel); }
 .view-language > .small { margin-top: .8rem; }
-@media (max-width: 26rem) { .lang-tile { flex: 1 1 auto; padding-inline: .8rem; } .lang-tile::after { display: none; } }
+@media (max-width: 26rem) { .languages { gap: .45rem; } .lang-tile { flex: 1 1 auto; padding-inline: .5rem; } .lang-tile::after { display: none; } }
 
 /* Stop the movement, or hear a quiet sound */
 .scene-controls { position: absolute; z-index: 2; right: calc(var(--gutter) - .3rem); top: calc(3.6rem + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: .5rem; }
@@ -399,21 +399,22 @@ body:not([data-moved]) .view > :nth-child(n+4) { animation-delay: .18s; }
 /* From one screen to the next. The painting is one picture that never leaves: art.ts moves it itself. The panel slides to its
    new height, and the words on it come from deeper in, from behind, or from the side, and go back the same way. */
 @media (prefers-reduced-motion: no-preference) {
-  .art { view-transition-name: art; }
+  .hang { view-transition-name: art; }
+  .lotus { view-transition-name: lotus; }
   .sheet { view-transition-name: sheet; }
   .top { view-transition-name: top; }
   .tabs { view-transition-name: tabs; }
   main { view-transition-name: page; }
   /* Another theme or language is one picture melting into another. */
-  [data-way="light"] :is(.art, .sheet, .top, .tabs, main) { view-transition-name: none; }
+  [data-way="light"] :is(.hang, .lotus, .sheet, .top, .tabs, main) { view-transition-name: none; }
 }
 ::view-transition { pointer-events: none; }
 ::view-transition-group(*) { animation-duration: .42s; animation-timing-function: var(--out); }
 ::view-transition-old(root) { animation: none; opacity: 0; }
 ::view-transition-new(root) { animation: none; }
-::view-transition-group(art) { animation: none; }
-::view-transition-old(art), ::view-transition-old(sheet), ::view-transition-old(tabs), ::view-transition-old(top) { animation: none; opacity: 0; }
-::view-transition-new(art), ::view-transition-new(sheet), ::view-transition-new(tabs), ::view-transition-new(top) { animation: none; opacity: 1; mix-blend-mode: normal; }
+::view-transition-group(art), ::view-transition-group(lotus) { animation: none; }
+::view-transition-old(art), ::view-transition-old(lotus), ::view-transition-old(sheet), ::view-transition-old(tabs), ::view-transition-old(top) { animation: none; opacity: 0; }
+::view-transition-new(art), ::view-transition-new(lotus), ::view-transition-new(sheet), ::view-transition-new(tabs), ::view-transition-new(top) { animation: none; opacity: 1; mix-blend-mode: normal; }
 ::view-transition-old(page) { animation: leave .14s ease-in both; mix-blend-mode: normal; }
 ::view-transition-new(page) { animation: enter .4s .05s var(--out) both; mix-blend-mode: normal; transform-origin: 50% 20vh; }
 ::view-transition-old(carried), ::view-transition-new(carried) { width: auto; height: 100%; }
