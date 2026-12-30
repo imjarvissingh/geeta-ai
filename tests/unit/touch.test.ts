@@ -1,4 +1,5 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { turnBySwipe } from "../../web/src/book.js";
 import { calm, watchMotion } from "../../web/src/motion.js";
 import { tapFelt } from "../../web/src/verse.js";
@@ -48,4 +49,21 @@ it("moves on a good phone that gives few cores, is still for someone who asked f
   doc.hidden = false;
   doc.dispatchEvent(new Event("visibilitychange"));
   expect(doc.documentElement.dataset).not.toHaveProperty("away");
+});
+
+describe("The top line and the help page", () => {
+  const top = readFileSync("web/src/language.css", "utf8");
+  const help = readFileSync("web/support.html", "utf8");
+  it("never breaks a word at the top, or pushes Help off a narrow screen with large letters", () => {
+    expect(top).toMatch(/\.top \{[^}]*white-space: nowrap/);
+    expect(top).toMatch(/max-width: 385px\)[^@]*\.top \{ flex-wrap: wrap/);
+  });
+  it("shows Hindi and English to someone who never chose, and no Hinglish beside them", () => {
+    const main = help.slice(help.indexOf("<main"), help.indexOf('id="support-language"')) + help.slice(help.indexOf("language-status"));
+    expect(main).toMatch(/<p lang="hi">/);
+    expect(main).not.toMatch(/<(?:p|span) lang="hi-Latn"/);
+  });
+  it("keeps the words under a number close to it once one language is chosen", () => {
+    expect(top).toMatch(/\[hidden\] \+ \[lang="en"\] br \{ display: none/);
+  });
 });

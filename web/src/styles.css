@@ -220,7 +220,8 @@ details > * + * + * { margin-top: .6rem; }
 /* Someone sounds low, not in danger: one line above the answer. While the answer is being written it cannot leave the screen. */
 .soft-help { margin: -.3rem 0 0; background: var(--panel); }
 .soft-help > p { line-height: 1.4; }
-.soft-help > p a { display: inline-flex; align-items: center; min-height: 48px; font-size: 1.35rem; font-weight: 600; }
+/* In the line and not a box of its own, so the full stop stays with the number. The padding makes it 48 px to a finger. */
+.soft-help > p a { padding-block: .6rem; font-size: 1.35rem; font-weight: 600; }
 .soft-help summary { font-weight: 400; }
 .soft-help .call b { font-size: 1.6rem; }
 .turn:not([data-writing="no"]) > .soft-help { position: sticky; top: calc(3.2rem + env(safe-area-inset-top, 0px)); bottom: 0; z-index: 1; }

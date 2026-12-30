@@ -13,6 +13,7 @@ import { renderCardMaker } from "./card.js";
 import { ERRORS, type CopyKey } from "./copy.js";
 import { add, button, byId, el, reading, t, tag } from "./dom.js";
 import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
+import { keepPlace } from "./keep-place.js";
 import { bindLanguage, markLanguage } from "./language.js";
 import { hush, listenButton } from "./listen.js";
 import { savedRefs } from "./keep.js";
@@ -141,6 +142,8 @@ function changeLanguage(lang: LangCode): void {
   const [place, y] = [current, window.scrollY];
   const folds = () => [...byId("main-content").querySelectorAll<HTMLDetailsElement>(".view:not([hidden]) details")];
   const open = folds().map((d) => d.open);
+  // At the top of a page there is nothing to hold on to.
+  const moved = y > 0 ? keepPlace(byId("main-content")) : () => 0;
   hush();
   changeSettings({ lang });
   redrawing = true;
@@ -151,6 +154,7 @@ function changeLanguage(lang: LangCode): void {
     const now = folds();
     if (now.length === open.length) now.forEach((d, i) => open[i] && (d.open = true));
     window.scrollTo(0, y);
+    window.scrollTo(0, y + moved());
     // Only the words change. The place behind them goes on as it was.
     if (!calm()) byId("main-content").animate?.([{ opacity: 0.4 }, { opacity: 1 }], 220);
   });
