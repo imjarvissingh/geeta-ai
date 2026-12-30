@@ -69,6 +69,9 @@ export class FakeElement {
   fire(type: string): void {
     for (const fn of this.listeners.get(type) ?? []) void fn({ preventDefault: () => {} });
   }
+  getBoundingClientRect() {
+    return { width: 0, height: 0, top: 0, bottom: 0, left: 0, right: 0 };
+  }
   focus(): void {}
   blur(): void {}
   scrollIntoView(): void {}
@@ -158,6 +161,7 @@ export async function openPage(
     turnstile: widget ? { reset: () => resets.count++ } : undefined,
   });
   vi.stubGlobal("navigator", { onLine: true, language: "en" });
+  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
   vi.stubGlobal("localStorage", {
     getItem: (k: string) => storage.get(k) ?? null,
     setItem: (k: string, v: string) => void storage.set(k, v),

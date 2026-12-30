@@ -1,7 +1,7 @@
 // The paintings (ADR-030): Krishna is never cut, whatever the shape of the screen.
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ORDER, PAINTINGS, paintingOfDay, place } from "../../web/src/art.js";
+import { ORDER, PAINTINGS, paintingAt, place, placeAt, STARTS } from "../../web/src/art.js";
 import { openPage } from "../support/page.js";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -44,10 +44,25 @@ describe("Paintings", () => {
     }
   });
 
-  it("takes turns by the day, in the order the early script knows too", () => {
-    const days = [0, 1, 2, 3].map((d) => paintingOfDay(new Date(2027, 0, 4 + d)));
-    expect(new Set(days).size).toBe(4);
-    expect(readFileSync("web/public/settle.js", "utf8")).toContain(`var order = ${JSON.stringify(ORDER).replaceAll(",", ", ")};`);
+  it("keeps Krishna whole on the way from far to near too", () => {
+    for (const name of ORDER) for (const [w, h] of [[360, 160], [360, 282], [390, 343], [390, 500], [430, 640], [593, 617], [883, 969]] as const) for (const close of [0.15, 0.3, 0.55, 0.6, 0.8]) {
+      const at = placeAt(name, close, w, h);
+      const [left, top, right, bottom] = PAINTINGS[name].krishna;
+      const high = at.width * PAINTINGS[name].tall;
+      const label = `${name} ${w}x${h} ${close}`;
+      expect(Math.min(at.left + left * at.width, at.top + top * high), label).toBeGreaterThanOrEqual(-1);
+      expect(at.left + right * at.width, label).toBeLessThanOrEqual(w + 1);
+      expect(at.top + bottom * high, label).toBeLessThanOrEqual(h + 1);
+    }
+  });
+
+  it("follows the day by the reader's own clock, and the early script knows the same hours", () => {
+    const at = (hour: number) => paintingAt(new Date(2027, 0, 4, hour, 30));
+    expect([4, 5, 10, 11, 15, 16, 19, 20, 23, 0].map(at)).toEqual(["ocean", "mountain", "mountain", "flute", "flute", "storm", "storm", "ocean", "ocean", "ocean"]);
+    const early = readFileSync("web/public/settle.js", "utf8");
+    const list = (words: string[] | number[]) => JSON.stringify(words).replaceAll(",", ", ");
+    expect(early).toContain(`var order = ${list(ORDER)};`);
+    expect(early).toContain(`var starts = ${list(STARTS)};`);
   });
 
   it("credits the painting on the screen, with the museum's page", async () => {

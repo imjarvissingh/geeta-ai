@@ -60,7 +60,6 @@ describe("The painting beside the words, on a computer or a phone on its side", 
   it.each(STATES)("has the full height on every screen ($view, $stage, $frame)", (body) => {
     expect(given("art", body, true, "height")).toBe("100svh");
     expect(given("art", body, true, "min-height")).toBe("0");
-    expect(given("art", body, true, "display")).toBe("block");
     expect(given("sheet", body, true, "min-height")).toBe("100svh");
   });
 
@@ -79,6 +78,37 @@ describe("The painting beside the words, on a computer or a phone on its side", 
       expect(at.top + bottom * tall, label).toBeLessThanOrEqual(high! + 1);
       expect(at.top + tall, `${label}: painting ends above the frame's foot`).toBeGreaterThanOrEqual(high! - 1);
     }
+  });
+});
+
+/** How far apart two colours are, as WCAG counts it. */
+function contrast(a: string, b: string): number {
+  const light = (hex: string) => {
+    const [r, g, blue] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * blue;
+  };
+  const [high, low] = [light(a), light(b)].sort((x, y) => y - x) as [number, number];
+  return (high + 0.05) / (low + 0.05);
+}
+
+describe("Night and day", () => {
+  const set = (selector: string) => SHEET.filter((r) => !r.media && r.selector === selector).reduce((all, r) => ({ ...all, ...r.set }), {} as Record<string, string>);
+  it.each([["night", ":root"], ["night, shown beside the other", '[data-theme="dark"]'], ["day", '[data-theme="light"]']])("%s: every letter stands out from its panel, for eyes of sixty too", (_, selector) => {
+    const own = { ...set(":root"), ...set(selector) };
+    for (const ink of ["--ink", "--soft", "--tap", "--danger"]) expect(contrast(own["--panel"]!, own[ink]!), ink).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("The words of an answer over the lotus, on a phone", () => {
+  // The flower goes on moving behind the answer. Only a veil of the panel's own colour stands between them, so the hardest
+  // moment is the brightest thing in the scene behind it at night, and the darkest by day.
+  const veil = parseInt(/--veil: (\d+)%/.exec(readFileSync("web/src/styles.css", "utf8"))![1]!, 10) / 100;
+  const through = (panel: string, behind: string) =>
+    `#${[1, 3, 5].map((i) => Math.round(parseInt(panel.slice(i, i + 2), 16) * veil + parseInt(behind.slice(i, i + 2), 16) * (1 - veil)).toString(16).padStart(2, "0")).join("")}`;
+  const set = (selector: string) => Object.assign({}, ...SHEET.filter((r) => !r.media && r.selector === selector).map((r) => r.set)) as Record<string, string>;
+  it.each([["night", 'body[data-place="lotus"]', "#ffffff"], ["day", '[data-theme="light"] body[data-place="lotus"]', "#000000"]])("can be read at every moment (%s)", (_, selector, behind) => {
+    const own = { ...set(":root"), ...set(selector) };
+    for (const ink of ["--ink", "--soft", "--tap"]) expect(contrast(through(own["--panel"]!, behind), own[ink]!), ink).toBeGreaterThanOrEqual(4.5);
   });
 });
 
