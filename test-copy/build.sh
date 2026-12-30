@@ -11,6 +11,8 @@ npx vite build -c test-copy/vite.config.ts
 npx esbuild test-copy/worker.ts --bundle --format=esm --target=es2022 --minify-syntax --minify-whitespace --outfile=test-copy/built/worker.js
 # A trial of the opening of today's verse, on the copy only: /looks/close/.
 mkdir -p test-copy/built/web/looks && cp -r test-copy/looks-close test-copy/built/web/looks/close
+# Recorded samples of Krishna's voice (draft 17), on the copy only: /looks/voice/. It asks no AI.
+cp -r test-copy/looks-voice test-copy/built/web/looks/voice
 mkdir test-copy/built/migrations && cp migrations/ops/*.sql test-copy/built/migrations/
 sed -i 's/"name": "Geeta AI[^"]*"/"name": "Geeta AI (test version)"/; s/"short_name": "Geeta AI"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest
 printf '  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet\n' >> test-copy/built/web/_headers

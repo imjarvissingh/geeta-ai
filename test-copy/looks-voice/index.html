@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="hi" data-art="ocean" data-hung="ocean">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>TEST · गीता AI · Ask, and read the Gita</title>
+    <meta name="description" content="Tell it what is on your mind and get an answer from the Bhagavad Gita in English, Hindi or Hinglish. Real verses from a published book, and AI answers that always say they are AI." />
+    <meta name="theme-color" content="#4d4144" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script src="/settle.js"></script>
+    <link rel="preload" href="/fonts/anek-devanagari-400.woff2" as="font" type="font/woff2" crossorigin />
+    <script src="/looks/voice/replies.js"></script>
+    <script type="module" crossorigin src="/looks/voice/assets/index--2oMIBfN.js"></script>
+    <link rel="stylesheet" crossorigin href="/looks/voice/assets/index-mPqiS6RY.css">
+    <meta name="robots" content="noindex, nofollow, noarchive" /><style>.test-banner{background:#8a1c1c;color:#fff;text-align:center;padding:.5rem .75rem;font-size:.9rem}</style>
+  </head>
+  <body data-view="language" data-stage="start" data-frame="full"><div role="note" class="test-banner"><strong>Test version, sample answers.</strong> Not the real Geeta AI. No AI is asked.</div>
+    <a class="skip-link" href="#main-content" data-t="navAsk">पूछें</a>
+
+    <!-- One of four museum paintings. art.ts hangs it here. -->
+    <div id="art" class="art"></div>
+
+    <div class="sheet">
+      <header class="top" id="top">
+        <button type="button" id="back-btn" class="btn" hidden><span data-t="back">वापस</span></button>
+        <a class="btn" href="/support" data-t="help">मदद</a>
+      </header>
+
+      <div id="offline-banner" class="note banner-offline" role="status" data-t="offline" hidden></div>
+      <noscript><p class="note">Geeta AI needs JavaScript. The helplines work without it: <a href="/support">मदद · Get help</a></p></noscript>
+
+      <main id="main-content" tabindex="-1">
+        <!-- First visit: one question, answered in the reader's own script -->
+        <section id="view-language" class="view view-language" aria-labelledby="lang-title" hidden>
+          <p class="mark"><span lang="hi">गीता AI</span> · Geeta AI</p>
+          <h1 id="lang-title" class="lang-title"><span lang="hi">अपनी भाषा चुनिए</span> <span lang="en">Choose your language</span></h1>
+          <button type="button" class="lang-tile" data-lang="hi" lang="hi">हिन्दी</button>
+          <button type="button" class="lang-tile" data-lang="hinglish" lang="hi-Latn">Hinglish</button>
+          <button type="button" class="lang-tile" data-lang="en" lang="en">English</button>
+          <p class="small" data-t="noFear">यहाँ कुछ बिगड़ेगा नहीं। न लॉगिन, न पैसे।</p>
+        </section>
+
+        <!-- Ask: the opening screen, and the talk that follows on the same form -->
+        <section id="view-ask" class="view view-ask" data-stage="start" aria-labelledby="ask-title" hidden>
+          <h1 id="ask-title" data-t="askTitle">मन में क्या है?</h1>
+
+          <div id="chat-feed" class="feed" aria-live="polite" aria-relevant="additions"></div>
+
+          <form id="chat-form" class="ask-form" novalidate>
+            <label for="chat-input" class="ask-label" id="ask-label" data-t="askField">आपका सवाल</label>
+            <div class="write">
+              <textarea id="chat-input" name="message" rows="1" maxlength="1500" enterkeyhint="send" aria-describedby="chat-error ai-line"></textarea>
+              <button type="submit" id="send-btn" class="btn"><span id="send-word" data-t="send">पूछिए</span></button>
+            </div>
+            <p id="char-count" class="small" aria-live="polite" hidden></p>
+            <p id="chat-error" class="field-error" role="alert" hidden></p>
+            <div id="turnstile-container" class="bot-check">
+              <!-- It draws itself only when Cloudflare wants a person to tick the box. -->
+              <div class="cf-turnstile"></div>
+            </div>
+            <label id="turnstile-local-wrap" class="small" hidden><input type="checkbox" id="turnstile-mock" checked /> <span>Local test check (this computer only)</span></label>
+          </form>
+
+          <button type="button" id="example" class="example" data-pick="pick2"><span data-t="suchAs">जैसे:</span> <span id="example-words">नतीजे की चिंता लगी रहती है</span></button>
+          <button type="button" id="last-answer" class="btn" hidden><span data-t="lastAnswer">पिछला जवाब देखिए</span></button>
+          <p id="ai-line" class="small ai-line" data-t="aiLineVoice">जवाब AI लिखता है, गीता में श्रीकृष्ण के बोलने के अंदाज़ पर। यह स्वयं श्रीकृष्ण नहीं हैं।</p>
+        </section>
+
+        <section id="view-today" class="view view-today" aria-labelledby="today-title" hidden>
+          <h1 id="today-title" class="quiet-title" data-t="todayTitle">आज का श्लोक</h1>
+          <div id="today-verse" aria-live="polite"></div>
+        </section>
+
+        <section id="view-read" class="view" aria-labelledby="read-title" hidden>
+          <h1 id="read-title" data-t="readTitle">गीता पढ़ें</h1>
+          <div id="read-body"></div>
+        </section>
+
+        <section id="view-card" class="view view-card" aria-labelledby="card-title" hidden>
+          <h1 id="card-title" data-t="cardTitle">आपका कार्ड</h1>
+          <div id="card-body"></div>
+        </section>
+
+        <section id="view-more" class="view" aria-labelledby="more-title" hidden>
+          <h1 id="more-title" data-t="moreTitle">सेटिंग और जानकारी</h1>
+          <div id="more-body"></div>
+        </section>
+      </main>
+
+      <nav class="tabs" id="tabs" aria-label="Geeta AI" hidden>
+        <a href="#ask" data-tab="ask" data-t="navAsk">पूछें</a>
+        <a href="#today" data-tab="today" data-t="navToday">आज का श्लोक</a>
+        <a href="#read" data-tab="read" data-t="navRead">पढ़ें</a>
+        <a href="/support" class="tabs-help" data-t="help">मदद</a>
+        <a href="#more" data-tab="more" data-t="navMore">सेटिंग</a>
+      </nav>
+      <footer id="art-credit"></footer>
+    </div>
+
+  </body>
+</html>
