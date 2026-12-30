@@ -100,6 +100,14 @@ export function normalizeForSearch(input: string): string {
 }
 
 /**
+ * Hinglish words that are spelled like an English word in the verses but mean something else. "Man nahi lag raha" is
+ * about the mind, and used to find verses about "a man". The verses are in English, so "man" is searched as "mind".
+ */
+const HINGLISH_FALSE_FRIENDS = new Set("the are so us is he do to sub mere ma mar sun age ye jan dost".split(" "));
+const hinglishTerms = (words: string[]) =>
+  words.filter((w) => !HINGLISH_FALSE_FRIENDS.has(w)).map((w) => (w === "man" || w === "mann" ? "mind" : w));
+
+/**
  * Build a safe parameterised FTS5 MATCH query from untrusted user input.
  * Every token is double-quoted so FTS5 operators (OR, NOT, NEAR, *, :, ^) are treated as literal terms.
  * Negation words are preserved as literal tokens (EVAL-193, EVAL-194).
@@ -121,7 +129,8 @@ export function buildSafeFtsQuery(rawInput: string, mode: "and" | "or" = "or"): 
     "है", "हैं", "था", "थे", "को", "का", "की", "के", "में", "से", "पर", "और", "क्या",
   ]);
 
-  const rawTokens = norm.split(" ").filter((t) => t.length > 0 && t.length <= 64);
+  const words = norm.split(" ").filter((t) => t.length > 0 && t.length <= 64);
+  const rawTokens = detectLanguage(rawInput) === "hinglish" ? hinglishTerms(words) : words;
   const filtered = rawTokens.filter((t) => !lightStopwords.has(t));
   const tokens = (filtered.length > 0 ? filtered : rawTokens).slice(0, 12);
 

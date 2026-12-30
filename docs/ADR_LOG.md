@@ -292,6 +292,17 @@ Proposed responsive web first; native app later. Pending audience research.
 - Condition: the choice of verses is AI-made. No scholar has read it (the open scripture review).
 - Review trigger: a reader hurt by a verse that came up, or a reviewer who finds the list wrong.
 
+## ADR-033: A stuck answer or answer check is asked a second time
+
+- Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / AI behaviour
+- Context: on the first day live, the app's first ordinary question got verses and "the AI could not write an answer this time". The failure count said that the answer check had run out of its 8 seconds. The answer itself had been written. Only the safety check had a second try (ADR-027), so one stuck call cost the visitor the whole answer.
+- Alternatives: longer limits alone (one live call took 33 seconds, so the visitor would wait and could still get nothing); showing an answer that nobody checked (rejected); another model (not tried, and the calls that get stuck are few).
+- Decision: an answer that has not come after 5 seconds, and a check that has not come after 3, is asked once more, and the first reply counts. A call that fails is asked again at once. The check may take 20 seconds, like the answer. The 40-second limit for the whole question stays.
+- Consequences: the reservation covers both tries, so an ordinary question holds about 185 Neurons instead of 99 until it ends, and then costs about 21 as before. A second try that was used is charged at the most the silent call can have cost. In a bad moment someone waits longer, but gets the answer.
+- Evidence: the deployed code and this change, each run on Cloudflare with the live model, eight everyday questions in three languages. The deployed code left 1 of 24 without an answer, and another took 25 seconds. With the second try and the old 8 seconds, 1 of 16 got none, because both checks took over 12 seconds. With this change all 24 were answered, in 6 to 12 seconds, one of them only through the second try. Usual times: 1.1 to 4.4 seconds for an answer, 0.5 to 3.7 for a check. A small sample on one afternoon. Tests: `tests/unit/live-provider.test.ts`, "A model call that gets stuck".
+- Supersedes: the 8-second limit for the check.
+- Review trigger: `VALIDATOR_UNAVAILABLE` or `PROVIDER_ERROR` rising in `failure_counts`, or answers that usually take longer than 5 seconds.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.
