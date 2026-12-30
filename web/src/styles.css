@@ -522,6 +522,8 @@ body[data-place="lotus"][data-stage="talk"] .sheet > main { max-width: 38rem; }
 /* A phone on its side */
 @media (max-height: 34rem) and (orientation: landscape) {
   body[data-place="lotus"][data-stage="start"] > .sheet { padding: 3.6rem 0 1rem; }
+  body[data-place="lotus"] .top { padding-top: .35rem; }
+  body[data-place="lotus"][data-stage="talk"] > .sheet { padding-top: 4rem; }
   body[data-place="lotus"][data-stage="start"] .sheet > .tabs { margin-top: .5rem; }
   .overline { display: none; }
   .wordmark { font-size: min(9.85vw, 19svh); }
