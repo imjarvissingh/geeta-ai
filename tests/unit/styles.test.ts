@@ -56,7 +56,7 @@ describe("The words of an answer, a chapter or a verse over the lotus, on a phon
   const set = (selector: string) => Object.assign({}, ...SHEET.filter((r) => !r.media && r.selector === selector).map((r) => r.set)) as Record<string, string>;
   it.each([["night", 'body[data-place]', "#ffffff"], ["day", '[data-theme="light"] body[data-place]', "#000000"]])("can be read at every moment (%s)", (_, selector, behind) => {
     const own = { ...set(":root"), ...set(selector) };
-    for (const ink of ["--ink", "--soft", "--tap"]) expect(contrast(through(own["--panel"]!, behind), own[ink]!), ink).toBeGreaterThanOrEqual(4.5);
+    for (const ink of ["--ink", "--soft", "--tap"]) expect(contrast(through(own["--panel"]!, behind), own[ink]!), ink).toBeGreaterThanOrEqual(6);
   });
 });
 

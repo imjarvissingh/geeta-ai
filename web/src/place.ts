@@ -129,7 +129,7 @@ function startSound(): void {
 }
 
 export function nameControls(): void {
-  byId("motion").setAttribute("aria-label", t(paused ? "playMotion" : "pauseMotion"));
+  byId("motion-word").textContent = t(paused ? "playMotion" : "pauseMotion");
   byId("motion").dataset.paused = String(paused);
 }
 

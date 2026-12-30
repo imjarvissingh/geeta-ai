@@ -568,11 +568,19 @@ describe("An ordinary reply", () => {
     expect((fold as unknown as { open?: boolean }).open).toBeFalsy();
   });
 
-  it("does not put a search result under an answer that names no verse, as if it were its source", async () => {
+  it("shows one verse in full under an answer that names none, and says that a search found it", async () => {
     const page = await reply(found + says(3, "I hear you.", []) + done("complete"));
-    order(page, "I hear you.", "Verses you may want to read (3)", "Words of 18.77.", "Words of 6.14.");
+    order(page, "I hear you.", "A search of the Gita found this.", "Words of 18.77.", "Verses you may want to read (2)", "Words of 6.14.");
+    // It is not the answer's source, so no step for today is hung on it.
+    expect(page.$("chat-feed").textContent).not.toContain("One small step");
+    // Beside a helpline a verse that nobody chose stays folded.
+    const sad = await reply(low + found + says(3, "I hear you.", []) + done("complete"));
+    order(sad, "I hear you.", "Verses you may want to read (3)", "Words of 18.77.");
+    expect(sad.$("chat-feed").textContent).not.toContain("A search of the Gita");
     const alone = event("citations", { seq: 1, corpus_version: "c", bundles: [verse("6.5")] }) + says(2, "I hear you.", []) + done("complete", 3);
-    order(await reply(alone), "I hear you.", "Verses you may want to read (1)", "Words of 6.5.");
+    const one = await reply(alone);
+    order(one, "I hear you.", "A search of the Gita found this.", "Words of 6.5.");
+    expect(one.$("chat-feed").textContent).not.toContain("Verses you may");
   });
 
   it("shows a verse that the question named, even when the answer names none", async () => {
@@ -580,6 +588,41 @@ describe("An ordinary reply", () => {
     const page = await reply(alone, "How do I live by Gita 6.5?");
     order(page, "I hear you.", "Words of 6.5.");
     expect(page.$("chat-feed").textContent).not.toContain("Verses you may");
+  });
+
+  it("goes on to the next step the moment the verses are found, and brings the next box only with the answer", async () => {
+    const open = openReply();
+    const page = await openPage(async (url) => (url === "/api/chat" ? open.response : new Response(null, { status: 204 })));
+    page.ask("my own words");
+    open.push(event("status", { seq: 1, stage: "searching" }) + found);
+    await settle();
+    order(page, "Found in the Gita: 18.77 · 6.14 · 2.47", "Writing the answer");
+    expect(page.$("chat-feed").textContent).not.toContain("Looking in the Gita");
+    expect(page.body.dataset.busy).toBe("yes");
+    open.push(says(4, "Here it is.", ["P-6.14-en"]) + done("complete"));
+    open.end();
+    await settle();
+    expect(page.body.dataset.busy).toBeUndefined();
+    const css = readFileSync("web/src/styles.css", "utf8");
+    // The box alone goes. The human check stands in the same form, and beside the helplines for danger nothing changes.
+    expect(css).toContain('[data-busy]:not([data-place="none"]) .view-ask[data-stage="talk"] :is(.ask-label, .write) { display: none; }');
+  });
+
+  it("keeps room for the calm helpline while someone waits, and gives it back with the answer", async () => {
+    const rooms = (page: Page) => page.$("chat-feed").all("div").filter((d) => d.className.includes("help-room"));
+    const open = openReply();
+    const page = await openPage(async (url) => (url === "/api/chat" ? open.response : new Response(null, { status: 204 })));
+    page.ask("my own words");
+    await settle();
+    expect(rooms(page)).toHaveLength(1);
+    expect(rooms(page)[0]!.getAttribute("aria-hidden")).toBe("true");
+    open.push(low);
+    await settle();
+    expect(rooms(page)).toHaveLength(0);
+    order(page, "my own words", "14416", "Looking in the Gita");
+    open.end();
+    expect(rooms(await reply(found + says(3, "I hear you.", []) + done("complete")))).toHaveLength(0);
+    expect(rooms(await reply(event("support", { seq: 1, level: "acute_crisis", message: "m" }) + done("support", 2)))).toHaveLength(0);
   });
 
   it("shows a calm waiting line, not a stack of verses, while the answer is being written", async () => {
@@ -728,7 +771,7 @@ describe("Another language in one tap", () => {
     expect(page.$("language-status").textContent).toContain("Hinglish");
     const said = page.$("chat-feed").textContent;
     for (const kept of ["My own words", "Written by AI", "Do the work itself.", "Words of 2.47."]) expect(said.split(kept)).toHaveLength(2);
-    for (const turned of ["Aapne poocha", "Card banaiye", "Hindi arth", "Aaj ka ek chhota kadam", "Gita 2.47 ko roz ki zindagi", "Kya isse madad mili?"]) expect(said).toContain(turned);
+    for (const turned of ["Aapne poochha", "Card banaiye", "Hindi matlab", "Aaj ka ek chhota kadam", "Gita 2.47 ko roz ki zindagi", "Kya isse madad mili?"]) expect(said).toContain(turned);
     for (const old of ["You asked", "Make a card", "Did this help?", "One small step"]) expect(said).not.toContain(old);
     expect(page.$("chat-input").value).toBe("half a thought");
     expect(calls.filter((url) => url === "/api/chat")).toHaveLength(1);

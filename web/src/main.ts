@@ -13,6 +13,7 @@ import { renderCardMaker } from "./card.js";
 import { ERRORS, type CopyKey } from "./copy.js";
 import { add, button, byId, el, reading, t, tag } from "./dom.js";
 import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
+import { watchTyping } from "./typing.js";
 import { keepPlace } from "./keep-place.js";
 import { bindLanguage, markLanguage } from "./language.js";
 import { hush, listenButton } from "./listen.js";
@@ -21,7 +22,7 @@ import { showMore, type Settings } from "./more.js";
 import { calm, move, still, watchMotion, wayBetween, type Way } from "./motion.js";
 import { arrivals, initPlace, nameControls, relight, stand, type Pose, type Spot } from "./place.js";
 import { nextStep } from "./reflection.js";
-import { renderSoftHelp, renderSupport } from "./support.js";
+import { helpRoom, renderSoftHelp, renderSupport } from "./support.js";
 import { fold, renderVerse, verseWaits } from "./verse.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
@@ -392,6 +393,9 @@ function updateSendButton(): void {
   const send = byId<HTMLButtonElement>("send-btn");
   byId("offline-banner").hidden = navigator.onLine;
   send.disabled = !navigator.onLine;
+  // The box for the next question comes once this one has its answer (styles.css).
+  if (state.busy) document.body.dataset.busy = "yes";
+  else delete document.body.dataset.busy;
   if (state.busy) send.setAttribute("aria-busy", "true");
   else send.removeAttribute("aria-busy");
   byId("send-word").textContent = t(state.busy ? "sending" : "send");
@@ -486,10 +490,16 @@ async function sendChatMessage(message: string): Promise<void> {
   wait.setAttribute("role", "status");
   const now = el("p", "now", t("searching"));
   wait.appendChild(now);
+  // The calm line with 14416 may come while the reader waits. Its room is there from the start, so nothing moves when it does.
+  const room = helpRoom();
+  const stopWaiting = () => {
+    wait.remove();
+    room.remove();
+  };
   const waitFor = (words: string) => {
     if (now.textContent !== words) now.textContent = words;
   };
-  add(turn, renderQuestion(message), wait);
+  add(turn, renderQuestion(message), room, wait);
   feed.appendChild(turn);
   if (feed.children.length > 1) landOn = turn;
   state.busy = true;
@@ -502,7 +512,6 @@ async function sendChatMessage(message: string): Promise<void> {
     interrupted = true;
     const input = byId<HTMLTextAreaElement>("chat-input");
     if (!input.value) input.value = message;
-    grow(input);
     note(t(ERRORS[code as ErrorCode] ?? fallback));
     settleReply();
   };
@@ -517,7 +526,7 @@ async function sendChatMessage(message: string): Promise<void> {
    * If no answer came, they are what there is to read, so all of them stand open.
    */
   const settleReply = () => {
-    wait.remove();
+    stopWaiting();
     // The flower opens again, seen from above, as the answer stands there.
     if (location.hash === "#talk" && !state.helplines) stand("answer");
     turn.dataset.writing = "no";
@@ -526,13 +535,19 @@ async function sendChatMessage(message: string): Promise<void> {
     const draw = (b: VerseBundle) => renderVerse(b, { card: () => book.card(b.ref) });
     if (!aiCard) return found.forEach((b) => turn.appendChild(pageWords(() => draw(b))));
     const holds = (b: VerseBundle, id: string) => [b.sanskrit, b.transliteration, ...b.translations, ...b.commentaries].some((p) => p?.id === id);
-    // An answer may name no verse. A search result in full under it would look like its source, so those stay folded.
+    // An answer may name no verse. The first one the search found then stands open under it, and a line says that a search
+    // found it, so it does not read as the answer's source. Beside a helpline it stays folded.
     // A verse that the question itself named is what they asked to see.
     const asked = parseVerseReference(message).kind === "exact" ? found[0] : undefined;
     main = restsOn.map((id) => found.find((b) => holds(b, id))).find(Boolean) ?? asked;
     const best = main;
     if (best) turn.appendChild(pageWords(() => draw(best))).className += " arrive unroll";
-    const others = found.filter((b) => b !== best);
+    const first = best ?? (state.heavy ? undefined : found[0]);
+    if (first && !best) {
+      turn.appendChild(el("p", "small by-search", t("searchFound"))).dataset.t = "searchFound";
+      turn.appendChild(pageWords(() => draw(first))).className += " arrive unroll";
+    }
+    const others = found.filter((b) => b !== first);
     if (!others.length) return;
     turn.appendChild(
       pageWords(() => {
@@ -545,6 +560,7 @@ async function sendChatMessage(message: string): Promise<void> {
   /** In danger the numbers take the top of the screen: the painting goes, and the question moves under them. */
   const showHelplines = (panel: SupportPanel, cause?: CopyKey) => {
     state.heavy = true;
+    room.remove();
     if (!panel.takesFocus) return void turn.insertBefore(pageWords(() => renderSoftHelp(panel)), wait);
     still(true);
     hush();
@@ -643,7 +659,7 @@ async function sendChatMessage(message: string): Promise<void> {
       const code = errData?.error?.code;
       const panel = supportPanelFor("error", { ...errData });
       if (panel) {
-        wait.remove();
+        stopWaiting();
         showHelplines(panel, ERRORS[code as ErrorCode] ?? "errOther");
       } else {
         failed(code);
@@ -669,7 +685,7 @@ async function sendChatMessage(message: string): Promise<void> {
       onEvent(msg) {
         const panel = supportPanelFor(msg.event, msg.data);
         if (panel) {
-          if (panel.takesFocus) wait.remove();
+          if (panel.takesFocus) stopWaiting();
           showHelplines(panel);
         } else if (msg.event === "status") {
           const stage = String(msg.data.stage ?? "searching");
@@ -688,6 +704,8 @@ async function sendChatMessage(message: string): Promise<void> {
           verses = bundles;
           if (bundles.length) wait.insertBefore(el("p", "done", t("foundVerses").replace("{refs}", bundles.map((b) => b.ref).join(" · "))), now);
           turn.appendChild(wait);
+          // The search is over: the next step begins now, not when the server says so.
+          waitFor(t("reflecting"));
         } else if (msg.event === "guidance") {
           // The server's AI label stays at the top. It is the same for every paragraph, so an answer is one card.
           // A fixed reply has none, because code wrote it.
@@ -699,6 +717,7 @@ async function sendChatMessage(message: string): Promise<void> {
           const text = String(msg.data.text ?? "");
           const lang = (msg.data.lang as LangCode) ?? "en";
           card.appendChild(el("p", "", text)).lang = tag(lang);
+          room.remove();
           add(turn, card, wait);
           restsOn.push(...((msg.data.passage_ids as string[] | undefined) ?? []));
           // What is kept comes back under the AI's label, so a fixed reply is not kept.
@@ -759,6 +778,9 @@ async function sendChatMessage(message: string): Promise<void> {
       state.pending = null;
       state.busy = false;
       updateSendButton();
+      // A question that came back into the box has more lines than one, and only a box that is there can be measured.
+      const input = byId<HTMLTextAreaElement>("chat-input");
+      if (input.value) grow(input);
     }
   }
 }
@@ -775,6 +797,7 @@ function initApp(): void {
   applySettings();
   bindLanguage(changeLanguage);
   initHumanCheck();
+  watchTyping();
   openKeptChat();
 
   window.addEventListener("online", updateSendButton);

@@ -42,7 +42,7 @@ describe("The report button on a Hindi card", () => {
     for (const reply of [async () => new Response("{}", { status: 503 }), () => Promise.reject(new Error("offline"))]) {
       const { slot, button, tap } = await card("BG-02-47", reply);
       await tap();
-      expect(slot.textContent).toContain("दर्ज नहीं हो सकी");
+      expect(slot.textContent).toContain("नोट नहीं हो सकी");
       expect(slot.textContent).not.toContain("धन्यवाद");
       expect(button!.disabled).toBe(false);
       expect(button!.hidden).toBe(false);

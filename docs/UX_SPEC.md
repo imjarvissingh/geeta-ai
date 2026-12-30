@@ -27,9 +27,9 @@ The places are words that stay at the foot of the screen: Ask, Today, Read, My G
 ## Response order
 
 1. The question. If the assessment found distress, one line under it with 14416 to tap and "More numbers", folded. It cannot leave the screen while the answer is being written.
-2. What is happening, until the answer is there: the numbers of the verses found, then "Writing the answer" and "Checking it against the verse", each only when the server says so. No verses yet.
+2. What is happening, until the answer is there: the numbers of the verses found, then "Writing the answer" and "Checking it against the verse", and nothing says "looking" once they are found. No verses yet, and no box for another question. The distress line has its room from the start, so nothing moves when it comes.
 3. AI-assisted explanation, in one card under one label, "Written by AI" in the reader's language, with one or two reflections or small next steps the user may take or leave.
-4. The verse the answer rests on, in full: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme. It is the first passage in `passage_ids`. If the answer names none, a verse that the question named is shown, and search results stay folded under "Verses you may want to read", because a verse in full would look like the source of the answer.
+4. The verse the answer rests on, in full: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme. It is the first passage in `passage_ids`. If the answer names none, a verse that the question named is shown. Otherwise the first verse found stands open under the line "A search of the Gita found this", so that it does not look like the source of the answer. Beside a helpline it stays folded.
    For people who read Hindi, a modern Hindi meaning comes before the English translation, with its own label, credit and review note (ADR-020). Where the speaker is quoting someone else, as in 16.13 to 16.15, the card says whose words they are.
 5. Any other verses, folded under one line.
 6. Limits or uncertainty, when present: one or two soft lines at the end of the answer's card, never above it.

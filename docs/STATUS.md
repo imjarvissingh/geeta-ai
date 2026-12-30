@@ -18,7 +18,7 @@ Production live on Cloudflare Workers (`https://geeta-ai.voidjarvis.workers.dev/
 
 ## In draft, not merged and not live
 
-Every page round the lotus (ADR-037), and another language in one tap, quicker answers to a touch, and one small step after an answer (ADR-038). Tested with fixtures only. Real phones and screen readers are still to come.
+Every page round the lotus (ADR-037), and another language in one tap, quicker answers to a touch, and one small step after an answer (ADR-038). Also the faults that a phone recording showed (ADR-039). Tested with fixtures only. Real phones and screen readers are still to come.
 
 ## Remaining Human Sign-Offs
 

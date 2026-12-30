@@ -375,6 +375,24 @@ Proposed responsive web first; native app later. Pending audience research.
 - Condition: seen on an ordinary Android phone and an iPhone, and heard with a screen reader.
 - Review trigger: a reader who taps a language by mistake, or who feels pressed by the small step.
 
+## ADR-039: What a phone recording of the live look showed
+
+- Date / status / owner: 2026-12-31 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner recorded one question on an iPhone, and an outside review went through the recording second by second. Each point was checked in the code before anything changed.
+- Alternatives: write the answer word by word on the screen (rejected, it is checked against the verse before it shows); show a verse while the answer is being written (not now, the answer would then push it down under the reader's eyes).
+- Decision:
+  1. **The petals close and open softly,** together with the flower's size. They began at full speed before.
+  2. **One thing at a time.** "Looking in the Gita" gives way the moment the verses are found. The box for the next question comes with the answer.
+  3. **The calm line with 14416 has its room from the start,** so nothing moves when it comes. It comes no later than before, and the screen for danger is as it was.
+  4. **An answer that names no verse shows the first one found, open,** under "A search of the Gita found this". This replaces the folding of ADR-031 for that case. Verses that condemn or threaten do not come up by themselves (ADR-032). No small step for today is hung on it, and beside a helpline it stays folded.
+  5. **The places at the foot of the page stand aside while the keyboard is up.** The last things on the page can be scrolled clear of the bar that Safari lays over it.
+  6. **The control that stops the lotus says so in words.** The veil over the flower is denser, and every letter keeps 6:1.
+  7. **Plainer Hindi and Hinglish.** The helpline and safety lines are word for word as they were. A verse says who speaks and to whom.
+- Consequences: a gap the height of the calm line stands under the question while an answer is on its way.
+- Evidence: `tests/unit/page.test.ts`, `typing.test.ts`, `styles.test.ts`.
+- Condition: seen on the same iPhone, above all the keyboard and Safari's bar.
+- Review trigger: a reader who takes the open verse for the answer's source.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

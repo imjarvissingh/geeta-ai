@@ -10,7 +10,7 @@ Version: 0.3 | Date: 2026-12-24
 
 ## Draft of December 31: every page round the lotus, language, touch and a next step
 
-- Built on `267261a`. Decisions: ADR-037 and ADR-038. Tests: `page.test.ts`, `touch.test.ts`, `settle.test.ts`.
+- Built on `267261a`. Decisions: ADR-037 to ADR-039. Tests: `page.test.ts`, `touch.test.ts`, `settle.test.ts`.
 - To check before release: an Android phone, an iPhone, and a screen reader when the language changes in a long talk.
 
 ## Next assignment

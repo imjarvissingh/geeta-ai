@@ -85,7 +85,7 @@ The painting of the hour and a verse for today. Verses you saved. Reading on whe
 ## What must not change without a new decision
 
 1. The AI label stays at the top of each AI answer.
-2. The real verse an answer rests on stands under it in full, with its source. Other verses are folded. If no answer comes, all of them stand open (ADR-031).
+2. The real verse an answer rests on stands under it in full, with its source. Under an answer that names none, the first one the search found stands open, and a line says so (ADR-039). Other verses are folded. If no answer comes, all of them stand open (ADR-031).
 3. Helplines are one tap from every screen, and take over the answer in danger: the numbers open the screen, above every other word, and the lotus goes away. 14416 and 112 both show without scrolling on a 320 × 568 phone. No verse and no share button go in there. When someone sounds low but not in danger, it is one line above the answer, with 14416 to tap and the other numbers folded.
 4. The credit and the "no scholar has checked this yet" note stay on every Hindi meaning.
 5. Krishna is never cut, covered or altered, and each painting keeps its credit.
@@ -96,7 +96,7 @@ The page with its style sheet inside (10 KB sent), one script (40 KB), then the 
 
 ## Checked so far
 
-- Contrast of text on every panel, dark and light: at least 6 to 1, and at least 4.5 to 1 over the brightest thing that can pass behind an answer. Held by tests.
+- Contrast of text on every panel, dark and light: at least 6 to 1, over the brightest thing that can pass behind an answer too. Held by tests.
 - Automated tests of asking, the human check, waiting, failing, clearing, reading, helplines and the paintings (`tests/unit/page.test.ts`, `art.test.ts`, `motion.test.ts`, `styles.test.ts`), on a stand-in for a browser.
 - Every screen except the search results looked at in a real browser on a computer, in frames from 320 × 568 to 430 × 860, on a phone's shape turned sideways and at 1280 and 1500 wide, across Hindi, English and Hinglish, dark and light, and the largest text, though not every screen in every mix. The answers in those looks were samples, not the AI's.
 

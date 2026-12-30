@@ -22,8 +22,8 @@ const POSES: Record<Pose, { size: number; yaw: number; tilt: number; deep: numbe
   mine: { size: 0.88, yaw: 216, tilt: 0.33, deep: 0.25, open: 1, think: 0, fly: 0.012 },
 };
 type Eased = "x" | "y" | "size" | "yaw" | "tilt" | "deep" | "open" | "think" | "fly" | "day" | "leanX" | "leanY" | "finger" | "lamps" | "dial";
-/** How quickly each thing follows, per second. Slow, so that it has weight. */
-const PACE: Record<Eased, number> = { x: 3, y: 7, size: 2, yaw: 1.5, tilt: 1.7, deep: 1.6, open: 1.9, think: 2, fly: 1.8, day: 3, leanX: 2.1, leanY: 2.1, finger: 3.5, lamps: 1.6, dial: 1.8 };
+/** How quickly each thing follows, per second. Slow, so that it has weight. The petals and the size also start softly (glide). */
+const PACE: Record<Eased, number> = { x: 3, y: 7, size: 3.4, yaw: 1.5, tilt: 1.7, deep: 1.6, open: 3.4, think: 2, fly: 1.8, day: 3, leanX: 2.1, leanY: 2.1, finger: 3.5, lamps: 1.6, dial: 1.8 };
 /** The same direction on a round thing, by the shorter way from where it stands. */
 const nearest = (to: number, from: number, round: number): number => to + Math.round((from - to) / round) * round;
 
@@ -36,6 +36,16 @@ const GROWS_IN_S = 2.6;
 const SHARPNESS = [2, 1.5, 1.1, 0.8];
 const MOST_PIXELS = 2_600_000;
 
+/**
+ * One step of a movement that starts softly, ends softly and never goes past its goal. The petals close and open with it,
+ * together with the flower's size: easing that starts at full speed looked like a flower that snaps shut.
+ */
+export function glide(now: number, speed: number, goal: number, pace: number, dt: number): [number, number] {
+  const off = now - goal;
+  const push = (speed + pace * off) * dt;
+  const fade = Math.exp(-pace * dt);
+  return [goal + (off + push) * fade, (speed - pace * push) * fade];
+}
 /** The same small numbers every time, so that the flower always grows the same way. */
 function numbers(seed: number): () => number {
   return () => (seed = (seed * 16_807) % 2_147_483_647) / 2_147_483_647;
@@ -143,6 +153,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
   let count = 1;
   let here: Record<Eased, number> | null = null;
   let there: Record<Eased, number> | null = null;
+  const speeds = { open: 0, size: 0 };
   let ready = 0;
   let grown = 0;
   let turned = 0;
@@ -262,7 +273,10 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
     if (!here || !there) return left;
     for (const key of Object.keys(PACE) as Eased[]) {
       const gap = there[key] - here[key];
-      here[key] += gap * (1 - Math.exp(-PACE[key] * dt));
+      if (key === "open" || key === "size") {
+        [here[key], speeds[key]] = glide(here[key], speeds[key], there[key], PACE[key], dt);
+        left = Math.max(left, Math.abs(speeds[key]));
+      } else here[key] += gap * (1 - Math.exp(-PACE[key] * dt));
       left = Math.max(left, Math.abs(gap) / (key === "yaw" ? 40 : key === "x" || key === "y" ? 200 : 1));
     }
     return left;
@@ -318,6 +332,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
     // Standing still for someone who asked for it, or for a phone that cannot move it: the finished picture, once.
     if ((less() || tooSlow) && there) {
       here = { ...there, leanX: 0, leanY: 0, finger: 0, think: 0, open: 1, fly: 0 };
+      speeds.open = speeds.size = 0;
       grown = 1;
       return draw();
     }
