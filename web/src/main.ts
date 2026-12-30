@@ -512,7 +512,9 @@ async function sendChatMessage(message: string): Promise<void> {
 
     let assistantSummary = "";
     let aiLabel = "";
-    let unchecked: HTMLElement | null = null;
+    /** The soft last line of the AI's card, and why the plain guide took over from Krishna's voice, if it did. */
+    let foot: HTMLElement | null = null;
+    let whyPlain = "";
     const parser = new GeetaSseParser({
       onEvent(msg) {
         const panel = supportPanelFor(msg.event, msg.data);
@@ -523,8 +525,8 @@ async function sendChatMessage(message: string): Promise<void> {
           const stage = String(msg.data.stage ?? "searching");
           wait.textContent = t(stage === "searching" ? "searching" : stage === "reflecting" ? "reflecting" : "checking");
         } else if (msg.event === "voice") {
-          // The label comes with the answer. This says why the plain guide took over.
-          if (msg.data.message) add(turn, el("p", "note", String(msg.data.message)), wait);
+          // The label comes with the answer, and the reason goes under it: the answer is what they came for (ADR-031).
+          whyPlain = String(msg.data.message ?? "");
         } else if (msg.event === "citations") {
           const bundles = (msg.data.bundles as VerseBundle[]) ?? [];
           state.lastCorpusVersion = String(msg.data.corpus_version ?? "synthetic-v1");
@@ -540,11 +542,13 @@ async function sendChatMessage(message: string): Promise<void> {
           verses = bundles;
           turn.appendChild(wait);
         } else if (msg.event === "guidance") {
-          // The server's AI label stays at the top. Paragraphs under the same label share one card.
-          const label = String(msg.data.label ?? t("aiExplains"));
+          // An AI label stays at the top, and paragraphs under the same label share one card. The server names every paragraph
+          // of the plain guide by its kind. Three such labels made one short answer look like a form, so the page has one.
+          const plain = msg.data.voice === "plain";
+          const label = plain ? COPY.aiExplains[(msg.data.lang as LangCode) ?? "en"] : String(msg.data.label ?? t("aiExplains"));
           if (!aiCard || label !== aiLabel) {
             aiCard = renderAi(label);
-            unchecked = null;
+            foot = null;
           }
           aiLabel = label;
           const card = aiCard;
@@ -552,11 +556,12 @@ async function sendChatMessage(message: string): Promise<void> {
           const lang = (msg.data.lang as LangCode) ?? "en";
           const words = el("p", "", text);
           words.lang = tag(lang);
-          card.insertBefore(words, unchecked);
-          // Under everything said in Krishna's voice: who wrote it, and that no scholar has read it.
-          if (msg.data.voice === "krishna" && !unchecked) {
-            unchecked = card.appendChild(el("p", "unchecked", COPY.voiceUnchecked[lang]));
-            unchecked.lang = tag(lang);
+          card.insertBefore(words, foot);
+          // Under Krishna's voice: who wrote it, and that no scholar has read it. Under the plain guide: why it is not the voice.
+          const last = msg.data.voice === "krishna" ? COPY.voiceUnchecked[lang] : plain ? whyPlain : "";
+          if (last && !foot) {
+            foot = card.appendChild(el("p", "foot", last));
+            foot.lang = tag(lang);
           }
           add(turn, card, wait);
           restsOn.push(...((msg.data.passage_ids as string[] | undefined) ?? []));

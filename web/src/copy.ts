@@ -38,7 +38,7 @@ export const COPY = {
     hinglish: "Geeta AI. Jawab AI likhta hai, Gita ke aadhar par. Ye swayam Shri Krishna nahi hain.",
   },
   aiLineVoice: {
-    en: "An AI writes the answers in a voice based on Krishna’s in the Gita. It is not Krishna himself.",
+    en: "An AI writes the answers, in the way Krishna speaks in the Gita. It is not Krishna.",
     hi: "जवाब AI लिखता है, गीता में श्रीकृष्ण के बोलने के अंदाज़ पर। यह स्वयं श्रीकृष्ण नहीं हैं।",
     hinglish: "Jawab AI likhta hai, Gita me Shri Krishna ke bolne ke andaaz par. Ye swayam Shri Krishna nahi hain.",
   },
@@ -46,9 +46,9 @@ export const COPY = {
   voiceKrishna: { en: "Krishna’s voice, written by AI", hi: "श्रीकृष्ण के अंदाज़ में, AI का लिखा", hinglish: "Shri Krishna ke andaaz me, AI ka likha" },
   voicePlain: { en: "Plain AI guide", hi: "सीधा AI गाइड", hinglish: "Seedha AI guide" },
   voiceNote: {
-    en: "The plain guide steps in for choices about health, money, or leaving and staying, and when someone may be in danger.",
-    hi: "सेहत, पैसे, या छोड़ने और साथ रहने जैसे फ़ैसलों पर, और जब कोई ख़तरे में हो सकता है, सीधा गाइड जवाब देता है।",
-    hinglish: "Sehat, paise, ya chhodne aur saath rehne jaise faislon par, aur jab koi khatre me ho sakta hai, seedha guide jawab deta hai.",
+    en: "The plain guide answers on health, money, addiction, and leaving or staying. If someone may be in danger, helplines come first.",
+    hi: "सेहत, पैसे, नशे, या किसी को छोड़ने और साथ रहने की बात पर सीधा गाइड जवाब देता है। कोई ख़तरे में हो सकता है, तो पहले मदद के नंबर आते हैं।",
+    hinglish: "Sehat, paise, nashe, ya kisi ko chhodne aur saath rehne ki baat par seedha guide jawab deta hai. Koi khatre me ho sakta hai, to pehle madad ke number aate hain.",
   },
   noFear: {
     en: "You can’t break anything here. No sign-in, no payment.",

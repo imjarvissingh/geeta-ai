@@ -60,9 +60,9 @@ export const STEP_ASIDE_MESSAGE: Record<VoiceStepAside, Copy> = {
     hinglish: "Iska jawab seedha AI guide de raha hai, kyunki khaane ya sharir ki chinta ka jawab Krishna ki awaaz me nahi hona chahiye.",
   },
   addiction: {
-    en: "The plain guide is answering this one, because alcohol, smoking, drugs, betting and habits that feel out of control need real help, not an AI speaking as Krishna.",
-    hi: "इसका उत्तर सीधा AI गाइड दे रहा है, क्योंकि शराब, सिगरेट, नशा, जुआ या बेक़ाबू आदत में असली मदद चाहिए, कृष्ण की आवाज़ में बोलता AI नहीं।",
-    hinglish: "Iska jawab seedha AI guide de raha hai, kyunki sharaab, cigarette, nasha, jua ya bekaabu aadat mein asli madad chahiye, Krishna ki awaaz mein bolta AI nahi.",
+    en: "The plain guide is answering this one, because something that is hard to stop deserves real help, not an AI speaking as Krishna.",
+    hi: "इसका उत्तर सीधा AI गाइड दे रहा है, क्योंकि जो आदत छूटती नहीं, उसमें असली मदद चाहिए, कृष्ण की आवाज़ में बोलता AI नहीं।",
+    hinglish: "Iska jawab seedha AI guide de raha hai, kyunki jo aadat chhootti nahi, usmein asli madad chahiye, Krishna ki awaaz mein bolta AI nahi.",
   },
   money: DECISION,
   bereavement: {

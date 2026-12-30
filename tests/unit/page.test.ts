@@ -469,6 +469,28 @@ describe("Helplines on the page", () => {
     }
   });
 
+  it("puts the plain guide's answer under one label, and why it is not Krishna's voice after the answer", async () => {
+    const event = (name: string, data: object) => `event: ${name}\ndata: ${JSON.stringify({ v: 1, ...data })}\n\n`;
+    const say = (seq: number, label: string, text: string) => event("guidance", { seq, label, lang: "en", text, voice: "plain", passage_ids: [] });
+    const page = await openPage(async (url) =>
+      url === "/api/chat"
+        ? new Response(
+            event("voice", { seq: 1, voice: "plain", label: "Plain guide (AI)", reason: "addiction", message: "Why the plain guide." }) +
+              say(2, "AI-assisted reflection", "First.") + say(3, "AI-assisted explanation", "Second.") + say(4, "AI-assisted reflection", "Third.") +
+              event("done", { seq: 5, outcome: "complete" })
+          )
+        : new Response(null, { status: 204 })
+    );
+    page.ask("I can't stop");
+    await settle();
+    const text = page.$("chat-feed").textContent;
+    expect(text).not.toContain("AI-assisted");
+    expect(text.match(/Written by AI/g)).toHaveLength(1);
+    const at = ["Written by AI", "First.", "Second.", "Third.", "Why the plain guide."].map((w) => text.indexOf(w));
+    expect(at).toEqual([...at].sort((x, y) => x - y));
+    expect(at).not.toContain(-1);
+  });
+
   it("keeps the server's AI label at the top of the answer", async () => {
     const line = (seq: number, text: string) =>
       `event: guidance\ndata: {"v":1,"seq":${seq},"label":"AI label from the server","lang":"en","text":"${text}"}\n\n`;
