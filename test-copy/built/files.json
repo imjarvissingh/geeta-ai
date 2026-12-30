@@ -380,14 +380,14 @@
   "sha256": "93495a331ebc90a9770c30ae2ff87ed282d2ece1b2dfabc615479a3f83d9f288"
  },
  {
-  "path": "web/looks/rooms/assets/main-Djcjpm34.js",
+  "path": "web/looks/rooms/assets/main-6cOT_6Lw.js",
   "size": 111973,
   "sha256": "dcffa9b3a813f9a4097fb160c7c16a14526db833b862d0d7ad9f8fd6e07d8f5c"
  },
  {
   "path": "web/looks/rooms/index.html",
-  "size": 36562,
-  "sha256": "d29d676d1bedbc4287440d5e62f6f149315bf1a5d06f7edd6348244a28d4d127"
+  "size": 36997,
+  "sha256": "ff4f7cb5f22ebd074c2e0dcdde7d0f88f576c0c55019911e6960d65952ad9ff2"
  },
  {
   "path": "web/looks/rooms/replies.js",
