@@ -546,3 +546,9 @@ body[data-place]:not([data-stage="start"]) .sheet > main { max-width: 38rem; }
 .support-page .calls { margin-bottom: 1.2rem; }
 .support-page .source { font-size: .84rem; color: var(--soft); padding-bottom: .5rem; }
 
+
+/* After an answer: one small step, and a question to go on with (reflection.ts). */
+.next-step { margin-block: 1.8rem 1.2rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.next-step h3 { font-size: 1rem; font-weight: 600; color: var(--soft); }
+.next-step p { margin-block: .25rem .5rem; }
+.next-step .btn { text-align: start; line-height: 1.5; padding-block: .45rem; }

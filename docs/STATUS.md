@@ -16,9 +16,9 @@ Production live on Cloudflare Workers (`https://geeta-ai.voidjarvis.workers.dev/
 | Evaluation cases | 197 written; 197/197 passing locally against synthetic fixtures & mocked providers |
 | Audit findings | 26, each with a disposition in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md) |
 
-## UXR-07 · Switch languages in place from the app header
+## In draft, not merged and not live
 
-Draft on astra/language. Local mock verification only. No release changes.
+Every page round the lotus (ADR-037), and another language in one tap, quicker answers to a touch, and one small step after an answer (ADR-038). Tested with fixtures only. Real phones and screen readers are still to come.
 
 ## Remaining Human Sign-Offs
 

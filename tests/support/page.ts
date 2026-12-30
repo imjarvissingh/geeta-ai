@@ -54,6 +54,13 @@ export class FakeElement {
     if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this);
     this.parent = null;
   }
+  replaceWith(next: FakeElement): void {
+    if (!this.parent) return;
+    const home = this.parent;
+    home.children[home.children.indexOf(this)] = next;
+    next.parent = home;
+    this.parent = null;
+  }
   setAttribute(k: string, v: string): void {
     this.attributes.set(k, v);
   }

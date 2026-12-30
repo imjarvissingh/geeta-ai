@@ -1,9 +1,8 @@
 // Geeta AI — moving between screens (ADR-034). The browser's own view transitions do the work: no library, and only
 // opacity and transform move. Without them, or for someone who asked for less motion, the next screen is simply there.
 
-/** Nothing may move: the person asked for less motion, the phone is a weak one, or the helplines for danger stand on the page (`still`). */
-export const calm = (): boolean =>
-  document.documentElement.dataset.still === "yes" || document.documentElement.dataset.lightweight === "yes" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Nothing may move: the person asked for less motion, or the helplines for danger stand on the page (`still`). */
+export const calm = (): boolean => document.documentElement.dataset.still === "yes" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * How the next screen comes. "in" goes deeper and "out" comes back the same way. "next" and "prev" turn to a neighbour,
@@ -104,16 +103,9 @@ export function still(on: boolean): void {
   });
 }
 
-/**
- * A phone with very little memory. It keeps the picture of the flower (place.ts) and nothing on it moves. The number of cores
- * says nothing about that: some good phones hide theirs, and give a small number to everyone.
- */
-export const weak = (): boolean => ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) < 2;
-
 /** While the page is out of sight nothing on it moves. What had an end is already there when the reader comes back. */
 export function watchMotion(): void {
   const root = document.documentElement;
-  if (weak()) root.dataset.lightweight = "yes";
   const sync = () => {
     if (!document.hidden) return void delete root.dataset.away;
     root.dataset.away = "yes";

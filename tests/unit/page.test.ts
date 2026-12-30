@@ -492,6 +492,73 @@ describe("An ordinary reply", () => {
     expect(at).toEqual([...at].sort((a, b) => a - b));
   };
 
+  it("offers no next step after a support warning or an interrupted reply", async () => {
+    for (const stream of [low + found + says(3, "Example", ["P-2.47-en"]) + done("complete", 4), found + says(3, "Example", ["P-2.47-en"]) + done("complete", 7)]) {
+      expect((await reply(stream)).$("chat-feed").all("h3")).toHaveLength(0);
+    }
+  });
+
+  it("offers an editable follow-up without sending, and removes it before support", async () => {
+    let chats = 0;
+    const page = await openPage(async (url) => {
+      if (url !== "/api/chat") return new Response(null, { status: 204 });
+      return new Response(++chats === 1 ? found + says(3, "Example", ["P-2.47-en"]) + done("complete", 4)
+        : event("support", { seq: 1, level: "acute_crisis", message: "m" }) + done("support", 2));
+    });
+    page.ask("Example question");
+    await settle();
+    const feed = page.$("chat-feed");
+    const follow = feed.all("section").find((x) => x.className === "next-step")!.all("button")[0]!;
+    follow.fire("click");
+    expect(page.$("chat-input").value).toBe("Explain Gita 2.47 with an example from everyday life");
+    page.$("chat-input").value = "draft";
+    follow.fire("click");
+    expect(page.$("chat-input").value).toBe("draft");
+    expect(chats).toBe(1);
+    page.ask("another");
+    await settle();
+    expect(feed.textContent).toContain("14416");
+    expect(feed.all("h3")).toHaveLength(0);
+  });
+
+  it("invites nobody on for the rest of a talk that brought a helpline", async () => {
+    let chats = 0;
+    const plain = found + says(3, "Example", ["P-2.47-en"]) + done("complete", 4);
+    const page = await openPage(async (url) => (url === "/api/chat" ? new Response(++chats === 1 ? low + plain : plain) : new Response(null, { status: 204 })));
+    for (const words of ["a hard day", "and tomorrow?"]) {
+      page.ask(words);
+      await settle();
+    }
+    expect(chats).toBe(2);
+    expect(page.$("chat-feed").all("h3")).toHaveLength(0);
+    // Erased, it is a new talk.
+    await page.clear();
+    page.ask("something else");
+    await settle();
+    expect(page.$("chat-feed").all("h3")).toHaveLength(1);
+  });
+
+  it("keeps feedback attached to the original answer after another reply", async () => {
+    let chats = 0;
+    let rating;
+    const page = await openPage(async (url, init) => {
+      if (url === "/api/chat") {
+        const body = found + says(3, "Example", ["P-2.47-en"]) + done("complete", 4);
+        return new Response(++chats === 1 ? body : body.replace('"corpus_version":"c"', '"corpus_version":"new"').replaceAll('"lang":"en"', '"lang":"hi"'));
+      }
+      if (url === "/api/feedback") rating = JSON.parse(String(init?.body));
+      return new Response(null, { status: 204 });
+    });
+    page.ask("first");
+    await settle();
+    const yes = page.$("chat-feed").all("button").find((b) => b.textContent === "Yes")!;
+    page.ask("second");
+    await settle();
+    yes.fire("click");
+    await settle();
+    expect(rating).toMatchObject({ lang: "en", corpus_version: "c" });
+  });
+
   it("puts the answer first, then the verse it rests on in full, and folds the others", async () => {
     const page = await reply(found + says(3, "I hear you.", []) + says(4, "This verse speaks of work.", ["P-2.47-en"]) + done("complete"));
     order(page, "my own words", "Written by AI", "I hear you.", "This verse speaks of work.", "Words of 2.47.", "Other verses on this (2)", "Words of 18.77.", "Words of 6.14.", "Did this help");
@@ -616,6 +683,7 @@ describe("An ordinary reply", () => {
     order(page, "my own words", "14416", "More numbers", "112", "1098", "I hear you.", "Words of 18.77.");
     const feed = page.$("chat-feed");
     expect(feed.textContent).not.toContain("server words");
+    expect(feed.all("h3")).toHaveLength(0);
     const help = feed.all("section").find((s) => s.className === "soft-help")!;
     const [line, more] = help.children;
     expect(line!.all("a").map((a) => (a as unknown as { href: string }).href)).toEqual(["tel:14416"]);
@@ -627,18 +695,72 @@ describe("An ordinary reply", () => {
   });
 });
 
-it("switches the question label without resending or losing a draft", async () => {
-  let calls = 0;
-  const page = await openPage(async () => { calls++; return answered(); });
-  page.ask("A question");
-  await settle();
-  const before = calls;
-  page.$("chat-input").value = "draft";
-  page.$("quick-hinglish").fire("click");
-  await settle();
-  expect(document.documentElement.lang).toBe("hi-Latn");
-  expect(page.$("language-status").textContent).toContain("Hinglish");
-  expect(page.$("chat-feed").textContent).toContain("Aapne poocha");
-  expect(page.$("chat-input").value).toBe("draft");
-  expect(calls).toBe(before);
+describe("Another language in one tap", () => {
+  const event = (name: string, data: object) => `event: ${name}\ndata: ${JSON.stringify({ v: 1, ...data })}\n\n`;
+  const verse = {
+    verse_id: "V-2.47", chapter: 2, verse_no: 47, ref: "2.47", scheme: "701", speaker: "Krishna", variant_note: null,
+    translations: [{ id: "P-2.47-en", lang: "en", author: "Besant", translator: null, published_year: 1922, text: "Words of 2.47." }],
+    commentaries: [],
+  };
+  const answer = event("citations", { seq: 1, corpus_version: "c", bundles: [verse] })
+    + event("guidance", { seq: 2, text: "Do the work itself.", passage_ids: ["P-2.47-en"], label: "Written by AI", lang: "en" }) + event("done", { seq: 3, outcome: "complete" });
+  const openWith = async (chat: string) => {
+    const calls: string[] = [];
+    const page = await openPage(async (url) => {
+      calls.push(url);
+      if (url === "/api/chat") return new Response(chat);
+      if (url === "/api/verses/search") return Response.json({ results: [{ ref: "2.47" }] });
+      if (url === "/api/verses/2/47") return Response.json({ primary: verse });
+      return new Response(null, { status: 503 });
+    });
+    return { page, calls };
+  };
+
+  it("turns the page's own words and leaves the answer, the question and the draft as they were written", async () => {
+    const { page, calls } = await openWith(answer);
+    page.ask("My own words");
+    await settle();
+    page.$("chat-input").value = "half a thought";
+    page.$("quick-hinglish").fire("click");
+    await settle();
+    expect(document.documentElement.lang).toBe("hi-Latn");
+    expect(page.$("quick-hinglish").getAttribute("aria-pressed")).toBe("true");
+    expect(page.$("language-status").textContent).toContain("Hinglish");
+    const said = page.$("chat-feed").textContent;
+    for (const kept of ["My own words", "Written by AI", "Do the work itself.", "Words of 2.47."]) expect(said.split(kept)).toHaveLength(2);
+    for (const turned of ["Aapne poocha", "Card banaiye", "Hindi arth", "Aaj ka ek chhota kadam", "Gita 2.47 ko roz ki zindagi", "Kya isse madad mili?"]) expect(said).toContain(turned);
+    for (const old of ["You asked", "Make a card", "Did this help?", "One small step"]) expect(said).not.toContain(old);
+    expect(page.$("chat-input").value).toBe("half a thought");
+    expect(calls.filter((url) => url === "/api/chat")).toHaveLength(1);
+  });
+
+  it("turns the helplines too, once and in their place, without moving anything", async () => {
+    const { page, calls } = await openWith(event("support", { seq: 1, level: "acute_crisis", message: "server words" }) + event("done", { seq: 2, outcome: "support" }));
+    page.ask("words");
+    await settle();
+    page.$("quick-hi").fire("click");
+    await settle();
+    const panels = page.$("chat-feed").all("section").filter((s) => s.className === "support");
+    expect(panels).toHaveLength(1);
+    expect(panels[0]!.textContent).toMatch(/14416[\s\S]*112[\s\S]*1098/);
+    expect(panels[0]!.all("h2")[0]!.textContent).toMatch(/[\u0900-\u097f]/);
+    expect(document.documentElement.dataset.still).toBe("yes");
+    expect(page.body.dataset.place).toBe("none");
+    expect(calls.filter((url) => url === "/api/chat")).toHaveLength(1);
+  });
+
+  it("keeps what was searched for and found, and asks for nothing again", async () => {
+    const { page, calls } = await openWith(answer);
+    await page.go("read");
+    page.$("search-input").value = "work";
+    page.$("read-body").all("form")[0]!.fire("submit");
+    await settle();
+    const before = calls.length;
+    page.$("quick-hinglish").fire("click");
+    await settle();
+    expect(page.$("search-input").value).toBe("work");
+    expect(page.$("search-results").textContent).toContain("Words of 2.47.");
+    expect(page.$("search-results").textContent).toContain("Card banaiye");
+    expect(calls.slice(before).filter((url) => url.startsWith("/api/verses"))).toEqual([]);
+  });
 });

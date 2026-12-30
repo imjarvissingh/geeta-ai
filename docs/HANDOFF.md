@@ -8,9 +8,10 @@ Version: 0.3 | Date: 2026-12-24
 - State: PR #1 merged at `defb5bd`. Pull requests 2 and 3 remain independent evidence and are not to be merged as application code.
 - Open: owner decisions OD-01 to OD-06 and legal questions LR-01 to LR-04 in [RISKS](RISKS_AND_OPEN_QUESTIONS.md).
 
-## UXR-07 · Switch languages in place from the app header
+## Draft of December 31: every page round the lotus, language, touch and a next step
 
-The question label stayed in English after switching to Hinglish. Bind it to page copy and test the draft, language tag, announcement and request count. Past replies retain their original words. The standalone offline help sheet remains multilingual. Check on physical phones and with screen readers before release.
+- Built on `267261a`. Decisions: ADR-037 and ADR-038. Tests: `page.test.ts`, `touch.test.ts`, `settle.test.ts`.
+- To check before release: an Android phone, an iPhone, and a screen reader when the language changes in a long talk.
 
 ## Next assignment
 

@@ -19,6 +19,7 @@ import { savedRefs } from "./keep.js";
 import { showMore, type Settings } from "./more.js";
 import { calm, move, still, watchMotion, wayBetween, type Way } from "./motion.js";
 import { arrivals, initPlace, nameControls, relight, stand, type Pose, type Spot } from "./place.js";
+import { nextStep } from "./reflection.js";
 import { renderSoftHelp, renderSupport } from "./support.js";
 import { fold, renderVerse, verseWaits } from "./verse.js";
 
@@ -45,8 +46,10 @@ const state = {
   retry: null as HTMLElement | null,
   /** This talk has brought helplines. Until it is erased, nothing takes room above it, and nothing moves. */
   helplines: false,
-  lastCorpusVersion: "synthetic-v1",
-  lastLang: "en" as LangCode,
+  /** A helpline stands in this talk, for danger or beside an answer. Until it is erased, nothing invites anyone to go on. */
+  heavy: false,
+  /** The step and the question under the newest answer. They go when the next question is asked. */
+  step: null as HTMLElement | null,
 };
 
 const settings: Settings = { lang: "hi", match: false, size: "m", bold: false, mood: "own", art: "auto" };
@@ -89,7 +92,7 @@ function applySettings(): void {
   root.lang = tag(settings.lang);
   markLanguage();
   document.querySelectorAll<HTMLElement>("[data-t]").forEach((node) => {
-    node.textContent = t(node.dataset.t as CopyKey);
+    node.textContent = t(node.dataset.t as CopyKey).replace("{ref}", node.dataset.ref ?? "");
   });
   byId("send-word").textContent = t(state.busy ? "sending" : "send");
   byId<HTMLTextAreaElement>("chat-input").placeholder = state.busy ? "" : t("askHint");
@@ -109,8 +112,51 @@ function changeSettings(next: Partial<Settings>): void {
     // The choice still holds until the page closes.
   }
   applySettings();
-  if (next.lang) markLanguage(true);
+  if (!next.lang) return;
+  markLanguage(true);
+  // The talk is read out as it grows. The same words in another language are not news.
+  const feed = byId("chat-feed");
+  feed.setAttribute("aria-live", "off");
+  written.forEach((again) => again());
+  setTimeout(() => feed.setAttribute("aria-live", "polite"), 200);
 }
+
+/**
+ * What the page itself put into the talk, such as a verse with its buttons. In another language it is drawn again.
+ * The AI's words and the reader's own stay as they were written.
+ */
+let written: (() => void)[] = [];
+function pageWords<T extends HTMLElement>(draw: () => T): T {
+  let node = draw();
+  written.push(() => {
+    const next = draw();
+    node.replaceWith(next);
+    node = next;
+  });
+  return node;
+}
+
+/** Another language, from the top of any screen. The reader stays where they are, with what they opened, found and wrote. */
+function changeLanguage(lang: LangCode): void {
+  const [place, y] = [current, window.scrollY];
+  const folds = () => [...byId("main-content").querySelectorAll<HTMLDetailsElement>(".view:not([hidden]) details")];
+  const open = folds().map((d) => d.open);
+  hush();
+  changeSettings({ lang });
+  redrawing = true;
+  const ready = route();
+  redrawing = false;
+  void Promise.resolve(ready).then(() => {
+    if (place !== current || reading.lang !== lang) return;
+    const now = folds();
+    if (now.length === open.length) now.forEach((d, i) => open[i] && (d.open = true));
+    window.scrollTo(0, y);
+    // Only the words change. The place behind them goes on as it was.
+    if (!calm()) byId("main-content").animate?.([{ opacity: 0.4 }, { opacity: 1 }], 220);
+  });
+}
+/** The same place is being drawn again, so what the reader had there stays. */
+let redrawing = false;
 
 /* ---------- Moving between screens. Each has an address, so the phone's own Back button works. ---------- */
 
@@ -230,15 +276,16 @@ function route(): Promise<void> | void {
     byId("read-title").hidden = a !== undefined;
     if (name === "topic") return showTopic(home, chapter, book);
     if (a !== undefined) return showChapter(home, chapter, verse, book);
-    return showContents(home, book);
+    return showContents(home, book, redrawing);
   }
   if (name === "card" && a && b) {
     show("card", "room", "card", { low: true });
     const home = byId("card-body");
+    const picked = redrawing ? ORDER[[...home.querySelectorAll(".art-choice")].findIndex((c) => c.getAttribute("aria-pressed") === "true")] : undefined;
     home.textContent = "";
     home.appendChild(verseWaits());
     return verseByRef(`${Number(a)}.${Number(b)}`)
-      .then((bundle) => renderCardMaker(home, bundle, painting))
+      .then((bundle) => renderCardMaker(home, bundle, picked ?? painting))
       .catch(() => void (home.textContent = t("loadFailed")));
   }
   if (name === "more") {
@@ -313,6 +360,9 @@ async function clearChat(): Promise<boolean> {
   updateSendButton();
   state.history = [];
   state.localHistoryEnabled = false;
+  state.step = null;
+  state.heavy = false;
+  written = [];
   state.helplines = false;
   still(false);
   hush();
@@ -380,7 +430,7 @@ function helpLine(words: CopyKey): HTMLElement {
   return line;
 }
 
-function appendFeedback(home: HTMLElement): void {
+function appendFeedback(home: HTMLElement, lang: LangCode, corpusVersion: string): void {
   const box = el("div", "asked");
   box.appendChild(el("p", "", t("helped"))).dataset.t = "helped";
   const status = el("p", "small");
@@ -395,8 +445,8 @@ function appendFeedback(home: HTMLElement): void {
           v: 1,
           rating,
           ...(reason ? { reason } : {}),
-          lang: state.lastLang,
-          corpus_version: state.lastCorpusVersion,
+          lang,
+          corpus_version: corpusVersion,
           model_version: "mock-gemma-4-26b-a4b-it",
         }),
       });
@@ -414,6 +464,13 @@ function appendFeedback(home: HTMLElement): void {
 }
 
 async function sendChatMessage(message: string): Promise<void> {
+  state.step?.remove();
+  state.step = null;
+  // Each answer has its own, for "Did this help" and Listen, whatever is asked after it.
+  let answerLang: LangCode = settings.lang;
+  let corpusVersion = "synthetic-v1";
+  let interrupted = false;
+  let main: VerseBundle | undefined;
   const feed = byId("chat-feed");
   // One question at a time. An old "Try again" would send it twice.
   state.retry?.remove();
@@ -438,6 +495,7 @@ async function sendChatMessage(message: string): Promise<void> {
   const note = (words: string) => turn.appendChild(el("p", "note", words));
   /** The question goes back into the box, so nobody has to write it twice. */
   const failed = (code: string | undefined, fallback: CopyKey = "errOther") => {
+    interrupted = true;
     const input = byId<HTMLTextAreaElement>("chat-input");
     if (!input.value) input.value = message;
     grow(input);
@@ -462,22 +520,37 @@ async function sendChatMessage(message: string): Promise<void> {
     const found = verses;
     verses = [];
     const draw = (b: VerseBundle) => renderVerse(b, { card: () => book.card(b.ref) });
-    if (!aiCard) return found.forEach((b) => turn.appendChild(draw(b)));
+    if (!aiCard) return found.forEach((b) => turn.appendChild(pageWords(() => draw(b))));
     const holds = (b: VerseBundle, id: string) => [b.sanskrit, b.transliteration, ...b.translations, ...b.commentaries].some((p) => p?.id === id);
     // An answer may name no verse. A search result in full under it would look like its source, so those stay folded.
     // A verse that the question itself named is what they asked to see.
     const asked = parseVerseReference(message).kind === "exact" ? found[0] : undefined;
-    const main = restsOn.map((id) => found.find((b) => holds(b, id))).find(Boolean) ?? asked;
-    if (main) turn.appendChild(draw(main)).className += " arrive unroll";
-    const others = found.filter((b) => b !== main);
-    if (others.length) turn.appendChild(fold(t(main ? "moreVerses" : "maybeVerses").replace("{n}", String(others.length)), ...others.map(draw))).className = "more-verses";
+    main = restsOn.map((id) => found.find((b) => holds(b, id))).find(Boolean) ?? asked;
+    const best = main;
+    if (best) turn.appendChild(pageWords(() => draw(best))).className += " arrive unroll";
+    const others = found.filter((b) => b !== best);
+    if (!others.length) return;
+    turn.appendChild(
+      pageWords(() => {
+        const more = fold(t(best ? "moreVerses" : "maybeVerses").replace("{n}", String(others.length)), ...others.map(draw));
+        more.className = "more-verses";
+        return more;
+      })
+    );
   };
   /** In danger the numbers take the top of the screen: the painting goes, and the question moves under them. */
-  const showHelplines = (panel: SupportPanel, cause?: string) => {
-    if (!panel.takesFocus) return void turn.insertBefore(renderSoftHelp(panel), wait);
+  const showHelplines = (panel: SupportPanel, cause?: CopyKey) => {
+    state.heavy = true;
+    if (!panel.takesFocus) return void turn.insertBefore(pageWords(() => renderSoftHelp(panel)), wait);
     still(true);
     hush();
-    const shown = renderSupport(panel, cause);
+    // Only the first time does it ask for the reader's eye.
+    let first = true;
+    const shown = pageWords(() => {
+      const drawn = renderSupport({ ...panel, takesFocus: first }, cause && t(cause));
+      first = false;
+      return drawn;
+    });
     if (panel.numbersFirst) turn.insertBefore(shown, turn.firstChild);
     else turn.appendChild(shown);
     state.helplines = true;
@@ -567,7 +640,7 @@ async function sendChatMessage(message: string): Promise<void> {
       const panel = supportPanelFor("error", { ...errData });
       if (panel) {
         wait.remove();
-        showHelplines(panel, t(ERRORS[code as ErrorCode] ?? "errOther"));
+        showHelplines(panel, ERRORS[code as ErrorCode] ?? "errOther");
       } else {
         failed(code);
         const later = errData?.error?.retry_after_s;
@@ -599,7 +672,7 @@ async function sendChatMessage(message: string): Promise<void> {
           waitFor(t(stage === "searching" ? "searching" : stage === "reflecting" ? "reflecting" : "checking"));
         } else if (msg.event === "citations") {
           const bundles = (msg.data.bundles as VerseBundle[]) ?? [];
-          state.lastCorpusVersion = String(msg.data.corpus_version ?? "synthetic-v1");
+          corpusVersion = String(msg.data.corpus_version ?? "synthetic-v1");
           const amb = msg.data.ambiguity as {
             requested: string;
             alternatives: { ref: string }[];
@@ -626,7 +699,7 @@ async function sendChatMessage(message: string): Promise<void> {
           restsOn.push(...((msg.data.passage_ids as string[] | undefined) ?? []));
           // What is kept comes back under the AI's label, so a fixed reply is not kept.
           if (!fixed) assistantSummary += (assistantSummary ? " " : "") + text;
-          state.lastLang = lang;
+          answerLang = lang;
         } else if (msg.event === "warning") {
           const words = noticeWords(msg.data.notice, reading.lang);
           if (words) notices.push(words);
@@ -640,12 +713,16 @@ async function sendChatMessage(message: string): Promise<void> {
           for (const words of aiCard ? notices : []) aiCard?.appendChild(el("p", "foot", words)).setAttribute("lang", tag(reading.lang));
           if (!aiCard && notices.length) note(notices.join(" "));
           // Heard with its label first, as it is read. Hinglish has no voice of its own.
-          if (aiCard && msg.data.outcome !== "support" && state.lastLang !== "hinglish") {
-            const [lang, said] = [state.lastLang, [aiLabel, assistantSummary].filter(Boolean).join(". ")];
+          if (aiCard && msg.data.outcome !== "support" && answerLang !== "hinglish") {
+            const [lang, said] = [answerLang, [aiLabel, assistantSummary].filter(Boolean).join(". ")];
             if (assistantSummary) aiCard.appendChild(listenButton(lang, () => [{ lang, text: said }]));
           }
           settleReply();
-          if (msg.data.outcome !== "support") appendFeedback(turn);
+          // Only after a whole answer that rests on a verse, and never where a helpline stands.
+          if (msg.data.outcome === "complete" && main && assistantSummary && !interrupted && !state.heavy) {
+            state.step = turn.appendChild(nextStep(main.ref, feed.children.length));
+          }
+          if (msg.data.outcome !== "support") appendFeedback(turn, answerLang, corpusVersion);
         }
       },
       onInterrupted() {
@@ -692,21 +769,7 @@ function initApp(): void {
   // Until someone chooses, a Hindi phone reads Hindi and any other reads English behind the language question.
   if (!chosen) settings.lang = readsHindi("auto", navigator.language) ? "hi" : "en";
   applySettings();
-  bindLanguage((lang) => {
-    const y = window.scrollY;
-    const draft = document.getElementById("search-input") as HTMLInputElement | null;
-    const view = current;
-    hush();
-    changeSettings({ lang });
-    const ready = route();
-    const search = document.getElementById("search-input") as HTMLInputElement | null;
-    if (draft && search) search.value = draft.value;
-    void Promise.resolve(ready).then(() => {
-      if (view !== current || reading.lang !== lang) return;
-      window.scrollTo(0, y);
-      if (!state.helplines && !calm()) byId("main-content").animate?.([{ opacity: .72 }, { opacity: 1 }], 180);
-    });
-  });
+  bindLanguage(changeLanguage);
   initHumanCheck();
   openKeptChat();
 
@@ -755,6 +818,7 @@ function initApp(): void {
   const error = byId("chat-error");
   const complain = (key: CopyKey) => {
     error.textContent = t(key);
+    error.dataset.t = key;
     error.hidden = false;
     input.setAttribute("aria-invalid", "true");
     input.focus();

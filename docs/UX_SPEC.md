@@ -44,7 +44,7 @@ If no answer comes, every verse found stands open (ADR-031). Commentary stays co
 |---|---|---|
 | First visit | Language choice with "no sign-in, no payment", then the question with its AI line and one ready question. What this is and what is kept are under My Gita | Age wording waits for OD-01 |
 | Guest chat | Composer with a character count near the limit | 1,500 characters |
-| Language selection | The language chosen on the first visit. My Gita can change it, or have answers follow the language typed | UXR-07 |
+| Language selection | The language chosen on the first visit. One tap at the top of any screen changes it, in My Gita too, where answers can also follow the language typed | UXR-07 |
 | Today | One verse, the same for everyone that day, with Save, Listen, Copy, "Make a card" and "Another verse". The painting of the hour hangs under it, whole, with its credit (ADR-037) | From a list of 24 in `web/src/copy.ts` |
 | Card | The verse under one of the four paintings, to save or send | Holds the verse and the credits only. Drawn on the phone |
 | Reading | 18 chapters, one verse at a time, topics and search. The lotus has a light for each chapter (ADR-037) | Works from the saved copy when offline |

@@ -359,6 +359,22 @@ Proposed responsive web first; native app later. Pending audience research.
 - Condition: seen on an ordinary Android phone and an iPhone.
 - Review trigger: a reader who loses their place, or finds the flower behind a verse in the way.
 
+## ADR-038: Another language in one tap, quick touch, and one small step after an answer
+
+- Date / status / owner: 2026-12-31 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner asked for a more natural language change, movement that feels real, and reasons to come back. A developer wrote all three as separate branches on the live look. They were reviewed and joined with ADR-037, with their commits kept.
+- Alternatives: a language menu behind one button (rejected, two taps, and someone who cannot read the page does not find it); drawing past answers again through the AI in the new language (rejected, it costs answers and changes what was said); a list of suggested questions (rejected, an endless feed in small).
+- Decision:
+  1. **हिन्दी, Hinglish and EN stand beside Help** on every screen but the first, which asks. A tap changes the page's own words where they stand. The scroll place, what stands open, a search with its verses, the painting on a card, the draft and the answers stay. Nothing is asked of the AI. The AI's words and the reader's own keep the language they were written in.
+  2. **The helplines change too,** in the talk and on the help page, which still shows Hindi and English together to someone who never chose, and with no script.
+  3. **A touch answers at once** with a tint of the controls' gold. Answers and verses come in a third of the time. A verse half turned goes back when the finger does. While the page is out of sight, nothing moves.
+  4. **Movement is off only for someone who asked for less,** and beside the helplines for danger. The number of processor cores is not used, because some good phones hide it.
+  5. **After a whole answer that rests on a verse: one small step for today, and a question about that verse.** The words are written ahead. The question goes into the box and is sent only by the reader. There is one at a time, and none for the rest of a talk in which any helpline has stood (UXR-05, UXR-06).
+- Consequences: on a phone the app's name leaves the top line, where only the lotus mark stays. On screens under 345 px, Back is its arrow alone.
+- Evidence: `tests/unit/page.test.ts`, `touch.test.ts`, `settle.test.ts`.
+- Condition: seen on an ordinary Android phone and an iPhone, and heard with a screen reader.
+- Review trigger: a reader who taps a language by mistake, or who feels pressed by the small step.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

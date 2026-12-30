@@ -14,11 +14,6 @@ body :is(.btn:not(#send-btn), summary, .row, .tabs a, .choice):active {
 @media (prefers-reduced-motion: reduce) {
   body :active { transform: none !important; }
 }
-/* A phone with very little memory (motion.ts), and a page that is out of sight. */
-[data-lightweight] *, [data-lightweight] *::before, [data-lightweight] *::after {
-  animation: none !important; transition: none !important;
-}
-:is([data-still], [data-lightweight]) body :active { transform: none !important; }
-[data-away] *, [data-away] *::before, [data-away] *::after {
-  animation-play-state: paused !important;
-}
+[data-still] body :active { transform: none !important; }
+/* While the page is out of sight (motion.ts). */
+[data-away] *, [data-away] *::before, [data-away] *::after { animation-play-state: paused !important; }
