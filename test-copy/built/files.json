@@ -411,43 +411,48 @@
  },
  {
   "path": "web/looks/world/art/lotus-day.webp.b64",
-  "size": 27804,
-  "sha256": "7d7d75a8a3b11d47fd3c61c477f6ce0d60ba12dfd22f993c09eabd4f61dbb70a"
+  "size": 107932,
+  "sha256": "641c75f8f28c78568024d88a3892c03799875c1d6ac1fd75b8432ba4fab620f3"
  },
  {
   "path": "web/looks/world/art/lotus-night.webp.b64",
-  "size": 58728,
-  "sha256": "a4ee7a6309ea97da2dc5ceb2ab99dd5aad994629d64418f1388d644686efd5b3"
+  "size": 122472,
+  "sha256": "9264e7ec5220a9b84bc0c690b796715ede8f551730b32e610f3ead2d75232dc7"
  },
  {
-  "path": "web/looks/world/assets/lotus-Bm9z4KP4.js",
-  "size": 19730,
-  "sha256": "cd90a0ec100d470db5f1c768d71b7e82d42adf8a26bc7ec1eb291b196b3a89fa"
+  "path": "web/looks/world/assets/lotus-CsFCygjR.js",
+  "size": 20253,
+  "sha256": "64e23c9f411ef0f82997b5d07676b4ddbd3a29c6013a96deef062963d10c5803"
  },
  {
-  "path": "web/looks/world/assets/main-DTMYd0fC.js",
-  "size": 114420,
-  "sha256": "a890cc231cf3b6be339588d6faa90832e8b7c3bf61fd9d04e6911d2e1f66727b"
+  "path": "web/looks/world/assets/main-D9Z67SKT.js",
+  "size": 114188,
+  "sha256": "040e453a2141185b616cc235b97c0e17e2cd7724f7e91b9ea1a61f32973b0618"
  },
  {
-  "path": "web/looks/world/assets/styles-CW0ib1YF.css",
-  "size": 26393,
-  "sha256": "5d53de31caa48e93d49d3741a089a1a4c7a0710e94161ca3a5d2121937bb112b"
+  "path": "web/looks/world/assets/styles-B5pEuKrf.css",
+  "size": 30015,
+  "sha256": "bb24d96ba6f851709fb35d56ba32d60166e795cd1e5c8414474bde6b7ddeffcc"
  },
  {
-  "path": "web/looks/world/fonts/tiro-head-devanagari.woff2.b64",
-  "size": 4920,
-  "sha256": "a80c0f363cd16554b4f59f778fc70ce44bccbf442f5e6a85b4bf6a073a8c4c4d"
+  "path": "web/looks/world/fonts/gelasio-ai.woff2.b64",
+  "size": 1624,
+  "sha256": "0fa2a061fb8673ef0699304eae1f1e40309b55da339f74346b6be47834dff4eb"
  },
  {
-  "path": "web/looks/world/fonts/tiro-head-latin.woff2.b64",
-  "size": 22320,
-  "sha256": "81dfaf79ee1f33f7a18646539b804bfd6959c20091587380c4f210e53ace3455"
+  "path": "web/looks/world/fonts/gelasio-latin.woff2.b64",
+  "size": 22972,
+  "sha256": "ceaa3b54db7e8b125bed4213a989a70269d039912492e8c543d7f3131e8babb5"
+ },
+ {
+  "path": "web/looks/world/fonts/gelasio-OFL.txt",
+  "size": 4387,
+  "sha256": "b393cb01867c919b44381512120dc3e4c954c7b47e2035c405f3a324799a4d29"
  },
  {
   "path": "web/looks/world/index.html",
-  "size": 8424,
-  "sha256": "f61191d50f7e183d25cb1d65a888b995f7f4b6a55b2e70a467e6cf7e15186d33"
+  "size": 8080,
+  "sha256": "0f7ab0787b13ef6bbc7987adcac97b05ca0373580b488ef8f2299c89a0503549"
  },
  {
   "path": "web/looks/world/replies.js",
