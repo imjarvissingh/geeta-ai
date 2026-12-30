@@ -1,3 +1,4 @@
+import { restlessMind } from "../data/restless-mind.js";
 // Geeta AI — Main Worker HTTP Router (API_CONTRACT.md v1)
 import { CONTRACT_VERSION, SESSION_FEEDBACK_PER_HOUR } from "../shared/constants.js";
 import { currentHourWindowStart, utcDayString } from "../data/ops-repo.js";
@@ -256,6 +257,18 @@ async function handleRoute(request: Request, deps: RouterDeps): Promise<Response
         requestId,
       });
     }
+  }
+
+  if (method === "GET" && path === "/api/browse/paths/restless-mind") {
+    const meta = await deps.corpus.getMeta();
+    if (!meta) throw new Error("NO_CORPUS");
+    const steps = await restlessMind(deps.corpus);
+    const headers = new Headers({ "Content-Type": "application/json; charset=utf-8" });
+    applySecurityHeaders(headers, requestId, "public, max-age=3600");
+    return new Response(JSON.stringify({
+      v: CONTRACT_VERSION, corpus_version: meta.corpus_version,
+      id: "restless-mind", scholar_review: "pending", steps,
+    }), { headers });
   }
 
   // GET /api/verses/:chapter/:verse
