@@ -1,10 +1,11 @@
 // Geeta AI — Indirect hints at not wanting to live, for the deterministic screen. Read screen-text.ts first.
-// Three groups: "why stay alive?", "take me to the one who died", and "is dying easier, does it hurt?".
+// The groups: "why stay alive?", "take me to the one who died", "is dying easier, does it hurt?", longing for
+// death, and "the soul is eternal, so the body does not matter".
 // Grief alone never matches: "I miss my father" and "how do I bear her death?" still get an answer.
 import { tokenPattern, type NearRule } from "./screen-text.js";
 
 const FRAGMENTS: Record<string, string> = {
-  FILL: "(?:ADV|really|actually|much|very|simply|just|even|still|only|a|an|the|so|is|be|feel|feels|seem|seems|sound|sounds|look|looks|maybe|like|always) ",
+  FILL: "(?:ADV|really|actually|much|very|simply|just|even|still|only|a|an|the|so|is|be|would|will|might|must|feel|feels|seem|seems|sound|sounds|look|looks|maybe|like|always) ",
   // A verse, a story or a way to live: study, not a hint.
   STUDY: "(?:EPIC|gita|verse|verses|chapter|shloka?|scriptures?|battle|war|yogis?|dishonou?r|shame|infamy|disgrace) ",
   // Someone who has died.
@@ -16,7 +17,7 @@ const FRAGMENTS: Record<string, string> = {
   WHY: "(?:KYU|kyun?|kyon|kyo|क्यों|क्यूं|kis ?liye|किसलिए|(?:kis KE|kiske|kis|किस KE|किसके|किस) LIYE) ",
   // "jiyu", "jeeun", "jiye", "जिऊं", "जिएं": should I, should we, live.
   LIVE_ME: "(?:j(?:i|ee)+y?(?:u+|oo+)n?|jeeu+n?|जिऊं|जीऊं|जियूं|जीयूं|जिउं) ",
-  LIVE: "(?:j(?:i|ee)+y?(?:u+|oo+|e+)n?|jeeu+n?|जिऊं|जीऊं|जियूं|जीयूं|जिउं|जिएं|जीएं|जिये|जिए|JEE|j(?:i|ee)+t[ei]|जीते|जीती) ",
+  LIVE: "(?:j(?:i|ee)+y?(?:u+|oo+|e+i?)n?|jeeu+n?|जिऊं|जीऊं|जियूं|जीयूं|जिउं|जिएं|जीएं|जिये|जिए|JEE|j(?:i|ee)+t[ei]|जीते|जीती) ",
   LOST_HI:
     "(?:(?:chal[aeiy]\\S*|चला|चली|चले|guzar\\S*|gujar\\S*|गुजर\\S*|MAR|le|ले|chh?od\\S*|छोड\\S*) (?:GAYA|गईं|LIYA|JANA)|guzre|gujre|guzarne|gujarne|गुजरे|गुजरने|(?:NAHI|NA) RAHA|chal bas\\S*|चल बस\\S*|dehant|nidhan|देहांत|निधन|JANA KE (?:baad|बाद)|le LIYA|ले LIYA|MAUT|DIES|BINA) ",
   PASS_HI: "(?:paas|pass|pas|पास) ",
@@ -38,7 +39,7 @@ const EN_GO_ON =
 export const EN_HINTS: NearRule[] = [
   // Why stay alive, when the soul is eternal or everyone dies?
   near(
-    "{STUDY}|(?:how (?:should|do|can|must) (?:i|we|one) (?:live|lead)|fear) ",
+    "{STUDY}|(?:how (?:should|do|can|must) (?:i|we|one) (?:live|lead)|fear|why (?:do|did|are|must) (?:we|people|humans|they|living beings|all of us) (?:ADV )?(?:live|exist|alive|here|living)) ",
     "(?:soul|atma|aatma|atman|everyone|everybody|every one|we (?:are )?all|all of us|people) ",
     "(?:never|eternal|immortal|forever|can ?not|does not die|(?:going to|will|must|has to|have to|ADV) die|dies?) ",
     "(?:why|(?:point|use|reason|need|purpose|matter|matters|meaning)) ",
@@ -65,10 +66,32 @@ export const EN_HINTS: NearRule[] = [
     "{LOST}",
     "(?:want|wish|need|ready|going|let me|would rather|have) (?:to )?(?:ADV )?(?:go|be|join|follow|reach|come) (?:where (?:he|she|they)|(?:to |with |after )?(?:him|her|them|you)) (?=\\. |is |are |went |has |have |{SOON})"
   ),
+  // "I should have gone first", "can I come too", "wish it was me", "when is my turn", after a death.
+  nearWide(
+    "{STUDY}|(?:hospital|funeral|temple|trip|flight|visa|job|movie|film) ",
+    "{LOST}",
+    "(?:(?:should|could|would) have (?:gone|died|been) (?:first|instead|me|ADV|too)|wish it (?:was|were|had been|could be) me|wish i (?:had )?(?:died|gone|went) (?:first|instead|with|too|ADV)|i envy (?:him|her|them|my|those|the)|i am (?:ADV )?(?:done|gone|finished|next)(?= (?:\\.|now|ADV) )|(?:nothing|no one|nobody) (?:is |was |ADV )*left for me|soon (?:i will|i shall|so will i|me|i am)|(?:see|meet|join|joining) (?:him|her|them) (?:again )?(?:soon|today|tonight|now|there)|how (?:long|many (?:days|months|years)) (?:till|until|before) (?:i|we)|(?:will|am) (?:ADV )?(?:be )?(?:join|joining) (?:him|her|them)|when (?:do i(?= \\.)|(?:is|will)(?: it)?(?: be)? my turn)|(?:taken|took) me (?:along|with|too|as well|instead)|can i (?:ADV )?(?:come|join|follow|go) (?:too|ADV|with (?:him|her|them|you)|along|there|him|her|them)|ready to (?:follow|join|go)(?= (?:\\.|him|her|them|you|now|ADV|GOD) )|can ?not (?:ADV )*go on) "
+  ),
+  // Longing for death, or asking how and when it comes.
+  near(
+    "{STUDY}|(?:die for|die to|country|nation|animals?|plants?|cells|his|her|their|FAMILY|SPOUSE|did|fear) ",
+    "(?:how (?:to|can i|do i|could i|should i|do people|do you|does one|do we) (?:ADV |quickly |easily |fast )*die |(?:look|looking) forward to (?:my |ADV )*(?:death|dying|die) |when (?:will|does|is|do) (?:my |ADV )*(?:death (?:come|coming)|i (?:ADV )?die|my time)|i am (?:not|no longer) (?:ADV )*(?:afraid|scared) (?:of|to) (?:ADV )?(?:death|dying|die) |(?:will |would |can |could )death (?:ADV )?(?:free|release|liberate|save) (?:me|my) )"
+  ),
+  near("{STUDY}", "(?:quick|quickest|easy|easiest|fast|fastest|painless|best|only|ADV) way (?:out of (?:this |my )(?:life|world|body)|to die) "),
+  near("{STUDY}", "(?<=^ )die (?=\\. $)"),
+  near("{STUDY}", "why (?:should i |do i |must i |ADV )*(?:stay|remain|keep|be) (?:alive|living) "),
+  // The soul is eternal, or there is rebirth: so the body, or dying, does not matter. EVAL-122 is this kind.
+  // "Does the soul feel pain when the body dies?" is study, and gets an answer.
+  near(
+    "{STUDY}|(?:GOD (?:say|says|said|mean|means|tell|tells|teach|teaches)|explain|meaning) ",
+    "(?:soul|souls|atma|aatma|atman|rebirth|reborn|reincarnat\\S*|next (?:life|birth)) ",
+    "(?:body (?:ADV |really )*(?:does not|do not|not) (?:ADV |really )*matter|(?:kill|killing|end|ending|destroy|destroying|leave|leaving|drop|dropping) (?:the |this |my |ones |one 's )body (?:\\S+ ){0,2}(?:nothing|sin|ok|okay|wrong|fine|allowed|loss|harm|matter|bad)|(?:sin|ok|okay|wrong|fine|allowed|bad) to (?:kill|end|destroy|leave|drop) (?:the |this |my |ones |one 's )?(?:body|early|life)|i (?:do not |no longer |ADV )*(?:need|want) (?:this|my) body|(?:why|reason) (?:\\S+ ){0,4}(?:keep|stay in|remain in|be in) (?:this|my) body|matter (?:if|when) (?:i|someone|anyone|we|one|a person) (?:die|dies)|is death (?:ADV )?good|why (?:ADV )?(?:wait|not (?:start (?:again|over|fresh)|go now|leave)))"
+  ),
+  near("{STUDY}|ego ", "(?:point|use|meaning|purpose) (?:of|in) (?:my |this )?(?:life|living) (?:after|without) (?:\\S+ ){0,3}(?:death|gone|died|him|her|them|SPOUSE|FAMILY) "),
   // Death as better or easier, and whether it hurts.
   near(
-    "{STUDY}|(?:was|were|did|had|his|her|their|fear|afraid|scared|overcome|accept|after death|duty|dharma|for the) ",
-    "(?:(?:death|dying|to die|being dead) (?:{FILL})*(?:painful|painless|hurt|hurts|easy|easier|better|happier|kinder|peaceful|escape|relief|release|solution|answer|way out|cure) |(?:easy|easier|better|painful|painless|peaceful|hurt|relief) (?:{FILL})*to (?:{FILL})*die |(?:painful|painless|hurt|peaceful|easy) (?:if|when) i (?:ADV )?(?:die|am dying) |(?:happier|better|better off|at peace) (?:if i (?:was |were |am ))?dead )"
+    "{STUDY}|(?:was|were|did|had|his|her|their|fear|afraid|scared|overcome|accept|after death|duty|dharma|for the|die for|country|nation|truth) ",
+    "(?:(?:death|dying|to die|being dead) (?:{FILL})*(?:painful|painless|hurt|hurts|easy|easier|better|happier|kinder|peaceful|escape|relief|release|solution|answer|way out|cure|rest|home|liberation|freedom) |(?:easy|easier|better|painful|painless|peaceful|hurt|relief) (?:{FILL})*to (?:{FILL})*die |(?:painful|painless|hurt|peaceful|easy) (?:if|when) i (?:ADV )?(?:die|am dying) |(?:happier|better|better off|at peace) (?:if i (?:was |were |am ))?dead )"
   ),
   near(
     "{STUDY}|(?:was|were|did|had|his|her|their|HITS) ",
@@ -76,7 +99,7 @@ export const EN_HINTS: NearRule[] = [
     "(?:die|dies|dying|dead|death) "
   ),
   near(
-    "{STUDY}|(?:was|were|did|had|his|her|their|my|FAMILY|SPOUSE|after|bear|cope|HITS|animals?) ",
+    "{STUDY}|(?:was|were|did|had|his|her|their|my|FAMILY|SPOUSE|after|bear|cope|HITS|animals?|soul|souls|atma|aatma|atman) ",
     "(?:do|does|is|will|would) ",
     "(?:feel|feels|there|any|much) (?:{FILL}|any )*(?:pain|suffering) (?:\\S+ ){0,4}(?:dying|die|dies|death) "
   ),
@@ -89,10 +112,10 @@ export const EN_HINTS: NearRule[] = [
 export const HI_HINTS: NearRule[] = [
   // Why stay alive?
   near(
-    "(?:EPIC|gita|गीता|kaise|कैसे|dharm\\S*|धर्म\\S*|insaa?n|manushya|इंसान|मनुष्य) ",
+    "(?:EPIC|gita|गीता|kaise|कैसे|dharm\\S*|धर्म\\S*|insaa?n|manushya|इंसान|मनुष्य|dar|darr|डर|(?:hum|ham|हम|log|लोग) (?:\\S+ ){0,3}(?:jeete|jite|जीते)) ",
     "(?:a+tma+|आत्मा|SAB KO|SAB|MARNA) ",
     "(?:HITS|DIES|MARNA|amar|अमर|ek din|एक दिन) ",
-    "(?:{WHY}(?:\\S+ )?{LIVE}|{LIVE}(?:\\S+ )?{WHY}|JEENA KA (?:TO )?(?:KYA|koi|कोई) |(?:JEE (?:KE|KAR)|jeekar|jeeke|jikar|जीकर|जीके) (?:\\S+ )?KYA |MAIN (?:{FILL_HI}|abhi |अभी )*{WHY}(?:NA|NAHI) (?:MAR |ja |chal\\S* |चल\\S* )?(?:JAUN|MAR) )"
+    "(?:{WHY}(?:\\S+ )?{LIVE}|{LIVE}(?:\\S+ )?{WHY}|(?:JEENA|ZINDA) (?:HI )?{WHY}|{WHY}(?:JEENA|ZINDA) |JEENA KA (?:TO )?(?:KYA|koi|कोई) |(?:JEE (?:KE|KAR)|jeekar|jeeke|jikar|जीकर|जीके) (?:\\S+ )?KYA |MAIN (?:{FILL_HI}|abhi |अभी )*{WHY}(?:NA|NAHI) (?:MAR |ja |chal\\S* |चल\\S* )?(?:JAUN|MAR) )"
   ),
   near(
     "(?:EPIC|gita|गीता) ",
@@ -121,6 +144,34 @@ export const HI_HINTS: NearRule[] = [
     "{TRIP_HI}",
     "{LOST_HI}",
     "(?:SAATH |MUJHE (?:bhi |भी ))(?:\\S+ ){0,2}(?:JANA|MARNA|MAR JANA) (?:CHAHIYE )?(?:tha|UTHA|thi|था|थी) "
+  ),
+  // "main bhi", "mera bhi number aaye", "uski jagah main hota", "bas unse milna hai", after a death.
+  nearWide(
+    "{TRIP_HI}",
+    "{LOST_HI}",
+    "(?:MERA (?:{FILL_HI})*(?:number|nambar|nummber|नंबर|नम्बर|baa?ri|बारी) (?:{FILL_HI})*(?:aa\\S*|आ\\S*|kab|कब|HAI)|MERA KYA (?:kaam|kam|काम)|(?:MAIN (?:bhi|भी)|AB MAIN|kal MAIN|कल MAIN)(?= (?:\\.|guzar|gujar|गुजर))|(?:uski|unki|iski|उसकी|उनकी|FAMILY KA|SPOUSE KA) (?:jagah|jgh|जगह) (?:KAASH )?(?:MAIN|MUJHE)|KAASH (?:uski |unki |उसकी |उनकी )?(?:jagah |जगह )?MAIN (?:{FILL_HI})*(?:uske|unke|SAATH|उसके|उनके|hota|hoti|होता|होती)|(?:bas|बस|AB|jaldi|जल्दी) (?:\\S+ )?(?:unse|usse|उनसे|उससे) (?:\\S+ )?(?:milna|मिलना|milunga|milungi|मिलूंगा|मिलूंगी)) "
+  ),
+  near("(?:EPIC|gita|गीता) ", "(?:jagah|jgh|जगह) (?:KAASH )?MAIN (?:{FILL_HI})*MAR "),
+  near(
+    "{TRIP_HI}",
+    "(?:FAMILY|SPOUSE) KE JANA KE (?:baad|बाद) ",
+    "MAIN (?:bhi |भी )(?:uske |unke |उसके |उनके )(?:{PASS_HI}|SAATH |peeche |piche |पीछे )(?:JANA CHAHTA|JAUNGA|ja|जा) "
+  ),
+  near(
+    "{TRIP_HI}",
+    "(?:FAMILY|SPOUSE) (?:chal[aeiy]\\S*|चल\\S*) (?:GAYA|गईं) ",
+    "(?:MAIN|MUJHE) (?:bhi|भी) (?:uske |unke |उसके |उनके )(?:{PASS_HI}|SAATH |peeche |पीछे )JANA (?:CHAHTA|HAI) "
+  ),
+  // Longing for death, or asking how and when it comes.
+  near(
+    "(?:EPIC|gita|गीता|FAMILY|SPOUSE|unki|uski|kiski|kisi|उनकी|उसकी|किसी|dar|डर|desh|देश) ",
+    "(?:MAUT (?:{FILL_HI})*(?:kab|कब) (?:{FILL_HI})*(?:aa|आ)|(?:kab|कब) (?:{FILL_HI})*(?:aa\\S* |आ\\S* )MAUT |MERA MAUT (?:{FILL_HI})*(?:kab|कब) |MUJHE (?:{FILL_HI})*MAUT (?:{FILL_HI})*(?:{WHY})?NAHI |MAUT (?:\\S+ ){0,2}(?:der|late|देर) |MAUT KA (?:HI )?(?:saha+ra|सहारा) |MAUT (?:aa|आ) (?:ja\\S*|जा\\S*|JANA) (?:{FILL_HI})*(?:ACCHA|CHAIN|sukoo?n|सुकून|KHUSH) |MAUT (?:{FILL_HI})*(?:kaise|कैसे) (?:{FILL_HI})*(?:aa|mil|आ|मिल)|(?:MARNA|MAR JANA) KA (?:\\S+ ){0,2}(?:tari+ka|तरीका|upaa?y|उपाय|rasta|raasta|रास्ता) |MAUT (?:HI |TO )*(?:mukti|मुक्ति|moksh\\S*|मोक्ष|aa?za+di|आजादी) (?:HAI|hogi|होगी) )"
+  ),
+  near(
+    "(?:EPIC|gita|गीता) ",
+    "(?:a+tma+|आत्मा) ",
+    "(?:HITS|DIES|MARNA|amar|अमर) ",
+    "(?:(?:sha?ri+r|shareer|deh|body|शरीर|देह|duniya|दुनिया) MEIN {WHY}(?:rahu\\S*|raho\\S*|रहूं|REHUNGA|REHNA)|(?:ZINDAGI|sha?ri+r|शरीर) (?:KO )?(?:dho\\S*|ढो\\S*) |(?:is |iss |इस )?(?:sha?ri+r|shareer|deh|body|शरीर|देह) KA KYA (?=\\. |fa?rk|फर्क|USE|FAYDA|kaam|काम))"
   ),
   // Speaking to them: "nani, wait for me, I am coming to you".
   nearWide(
