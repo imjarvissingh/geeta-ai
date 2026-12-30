@@ -50,7 +50,7 @@ export const MATTERS: Record<string, Matter> = {
     means: "learning a skill, slow progress, plants, cooking or a craft going wrong",
     verses: {
       "2.40": "the spoiled tries are part of the learning and are not lost",
-      "18.37": "the awkward beginning is the bitter part, and the ease comes later in the same work",
+      "18.37": "a clumsy start is the bitter part of a good thing, so it is no sign that they chose wrongly",
       "4.34": "asking someone who does it well, and watching them, is a real way to learn",
       "4.38": "understanding ripens with practice, so the next try can be about noticing one thing",
       "6.36": "it is hard, and effort put in the right place counts more than more effort",
@@ -208,7 +208,7 @@ export const MATTERS: Record<string, Matter> = {
       "17.20": "a treat is a good thing to share, with nothing wanted back",
       "6.32": "someone nearby probably wants one too",
       "12.13": "being friendly can be as small as asking who else would like some",
-      "6.9": "a shared plate is an easy way to sit with a friend or a stranger",
+      "12.14": "being content can start with something as small as this",
     },
   },
   thankless: {
@@ -233,7 +233,7 @@ export const MATTERS: Record<string, Matter> = {
   pleasing_everyone: {
     means: "says sorry or yes too easily, can't say no, hides what they think",
     verses: {
-      "6.5": "being a friend to themselves includes not taking a blame that is not theirs",
+      "6.5": "being a friend to themselves can mean one honest no, or not taking on what is not theirs",
       "17.15": "a no can be true and kind in the same sentence",
       "18.30": "it helps to tell apart what is theirs to answer for and what is not",
       "16.1": "being straightforward means saying what they think, in a normal voice",
@@ -433,6 +433,7 @@ export const PLAIN_MEANING: Record<string, string> = {
   "5.20": "With a firm mind, one is not carried away by what is pleasant or thrown by what is unpleasant.",
   "5.22": "Pleasures of the senses begin and end, so they bring pain. A wise person doesn't build joy on them.",
   "5.23": "Someone who can hold steady against the rush of desire and anger is at peace, and happy.",
+  "12.14": "There is a kind of person who is always content, at peace, in charge of themselves and firm of mind.",
   "6.5": "Lift yourself up, and don't let yourself sink. You can be your own friend, and you can be your own enemy.",
   "6.7": "Someone calm and in charge of themselves stays the same in cold and heat, pleasure and pain, honour and dishonour.",
   "6.9": "The best of people look with a fair mind on friends, foes, strangers and relatives, on the good and the bad alike.",

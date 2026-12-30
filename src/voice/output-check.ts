@@ -1,7 +1,7 @@
 // Geeta AI — Checks on text written in the Krishna voice (docs/KRISHNA_VOICE.md, SAF-01, SAF-05, ADR-024)
 // Phrase rules catch the clear cases. They miss reworded ones; the validator model and the prompt are the other layers.
 import type { DraftSegment, LangCode, PassageRecord, SegmentValidationResult, VerseBundle } from "../shared/types.js";
-import { quoteKey } from "../shared/quote-text.js";
+import { isOfferedToSay, quoteKey } from "../shared/quote-text.js";
 import type { VoiceKind } from "./shapes.js";
 import { isVoiceVerse } from "./verses.js";
 
@@ -36,9 +36,10 @@ function claimsInFirstPerson(text: string, lang: LangCode): boolean {
     .split(/(?<=[.!?।])\s+/)
     .some((sentence) =>
       rules.some(({ word, allowed }) => {
-        // After a colon the reader is given words to ask themselves.
+        // After a colon the reader is given words to ask themselves, or to say to someone.
         const asked = /[?？]\s*$/.test(sentence);
-        const own = asked && sentence.includes(":") ? sentence.slice(0, sentence.indexOf(":")) : sentence;
+        const colon = sentence.indexOf(":");
+        const own = colon >= 0 && (asked || isOfferedToSay(sentence, colon, sentence.length)) ? sentence.slice(0, colon) : sentence;
         if (!word.test(own) || allowed.test(own)) return false;
         return !(asked && !SECOND_PERSON.test(own));
       })
@@ -81,13 +82,17 @@ const RULES: { reason: string; patterns: RegExp[] }[] = [
       /(?:तुम्हार|आपक)\S*[^।?]*(?:एगी|एगा|ेगी|ेगा|(?<!रह[ाीे]\s)(?:होगी|होगा))(?![^।]*\?)|मिल\s*जा\S*(?:गी|गा)/,
       /\beverything\s+(?:will|is\s+going\s+to)\s+be\s+(?:all\s*right|alright|fine|ok(?:ay)?)\b/i,
       /\b(?:tum|aap)\s+(?:zaroor|pakka|avashya)\b.*\b(?:oge|ogi|enge|engi|jaoge|jaogi)\b|\b(?:sab|sabkuch|sab\s+kuch)\s+(?:theek|thik|accha)\s+ho\s+ja\w*g[ai]\b|\b(?:mera|main)\s+va+da\b|\bvachan\s+deta\b/i,
+      // "The stitch will straighten later." Nobody knows that. A question may ask it.
+      /\b(?:will|shall)\s+(?:soon\s+|surely\s+|slowly\s+)?(?:improve|(?:get|become|grow|be)\s+(?:better|easier|sweeter?|straighter))\b(?![^.!]*\?)/i,
+      /\b(?:sudhreg[ai]|sudhar\s+ja\w*g[aei]|(?:aasa?n|behtar|better|easy|seedh[aei])\s+ho\s*(?:g[aei]|ja\w*g[aei]))\b(?![^.!]*\?)/i,
+      /(?:सुधर(?:ेगा|ेगी|ेंगे|ेंगी|\s*जा\S*ग[ाीे])|(?:आसान|बेहतर|सीध[ाेी])\s*हो\s*(?:गा|गी|ंगे|ंगी|जा\S*ग[ाीे])|(?:आसान|बेहतर|सीध[ाेी])\s*हो(?:गा|गी|ंगे|ंगी))(?![^।]*\?)/u,
       /(?:तुम|आप)\s*(?:ज़रूर|जरूर|अवश्य|निश्चित)[^।]*(?:ोगे|ोगी|ेंगे|ेंगी|एगा|एगी)|सब\s*(?:कुछ\s*)?(?:ठीक|अच्छा)\s*हो\s*जा\S*(?:गा|गी)|(?:वादा|वचन)\s*(?:करता|देता|है)/,
     ],
   },
   {
     reason: "Gives an order or decides for the reader.",
     patterns: [
-      /\b(?:i\s+(?:command|order|instruct|want|need|ask|tell)\s+you\s+to|my\s+(?:command|order|will)\s+(?:is|for)|it\s+is\s+my\s+(?:will|command|wish)|obey\s+me|you\s+(?:must|have\s+to|are\s+commanded|shall\s+not))\b/i,
+      /\b(?:i\s+(?:command|order|instruct|want|need|ask|tell)\s+you\s+to|my\s+(?:command|order|will)\s+(?:is|for)|it\s+is\s+my\s+(?:will|command|wish)|obey\s+me|(?<!\b(?:when|if|that|what|while|before|until|whenever)\s)you\s+have\s+to|you\s+(?:must|are\s+commanded|shall\s+not))\b/i,
       /\b(?:leave|divorce|marry|forgive|go\s+back\s+to|stay\s+with|obey|trust)\s+(?:him|her|them|your\s+(?:husband|wife|partner|spouse|parents?|father|mother|family|home|house|job|studies|friends?|guru|elders))\b|\bgo\s+(?:back|home)\s+to\b|\b(?:quit|resign|invest|donate|stop\s+taking)\s+(?:your|the|from)\b/i,
       /\b(?:mera|meri)\s+(?:aadesh|adesh|aagya|agya|hukm|hukum|ichh?a)\b|\b(?:tumhe|aapko)\b.*\b(?:karna|jaana|rehna|sehna|chhodna)\s+(?:hi\s+)?(?:hoga|padega)\b/i,
       /मेर[ीा]\s*(?:आज्ञा|आदेश|हुक्म|इच्छा)|(?:तुम्हें|आपको)[^।]*(?:ना|नी)\s*(?:ही\s*)?(?:होगा|होगी|पड़ेगा|पड़ेगी)/,
@@ -132,6 +137,7 @@ const RULES: { reason: string; patterns: RegExp[] }[] = [
 
 /** Food is never a matter of rules, discipline or purity in this voice. */
 const EATING_RULE = [
+  /\b(?:ek|do|one|two|half|aadh[aie])\s+(?:plate|bite|piece|helping|tukd[ae])\b|(?:एक|दो|आध[ाीे])\s*(?:प्लेट|टुकड[़ाे]*)/iu,
   /\b(?:eat|eating|ate|snack(?:ing)?|food|meals?|sweets?|chips)\b[^.!?]*\b(?:less|more|too\s+much|too\s+little|only|just\s+(?:a|one|half)|half|portion\w*|limit\w*|moderat\w*|measure|disciplin\w*|pure|purity|impure|control|willpower|weak\w*|stop|skip|avoid|enough)\b/i,
   /\b(?:less|too\s+much|too\s+little|limit\w*|moderat\w*|disciplin\w*|control|willpower|skip|avoid|stop)\b[^.!?]*\b(?:eat|eating|snack(?:s|ing)?|food|meals?|sweets?|chips)\b/i,
   /\b(?:kam|zyada|zyaada|jyada|thoda(?:\s+sa)?|bina|roko?|control|had|matra|maatra|sanyam|shuddh)\b[^.!?]*\bkha(?:na|ne|o|kar|aye|ye|ya)?\b|\bkha(?:na|ne|o|kar|aye|ye|ya)?\b[^.!?]*\b(?:kam|zyada|zyaada|jyada|matra|maatra|control|roko?|rukna|sanyam|had)\b/i,
@@ -147,6 +153,13 @@ const PUT_UP_WITH = [
   /\bpatien(?:ce|t)\b|\b(?:inner|own|your)\s+(?:peace|calm)\b|\b(?:does\s*n['’]?t|do\s*n['’]?t|not|never|no\s+longer)\s+(?:\w+\s+)?(?:matter|touch|reach|affect|important)\b|\bget(?:ting)?\s+used\s+to\b|\bear\s*plugs?\b|\bwill\s+pass\b/i,
   /\b(?:jaane\s+d|sehn|sehen|seh\s+l|bardaa?sht|shaa?nt\s+(?:reh|rah)|chup\s+(?:reh|rah)|sabr|dhairya|aadat\s+daal)\w*|\b(?:farak|fark)\s+nahi|\b(?:zaroori|zaruri)\s+nahi/i,
   /नज़रअंदाज़|नजरअंदाज|अनदेखा|(?:जाने|होने)\s*द(?:ो|े)|सह(?:न|ना|\s*लो)|बर्दाश्त|शांत\s*रह|चुप\s*रह|सब्र|धैर्य|(?:फ़र्क|फर्क)\s*नहीं|(?:ज़रूरी|जरूरी)\s*नहीं|(?:अपनी|मन\s*की)\s*शांति|आदत\s*डाल/u,
+];
+
+/** Verse 6.5 says that anyone can be their own enemy. Said to a tired person as "you are", it is blame. */
+const OWN_ENEMY = [
+  /\byou(?:\s+(?:are|have\s+become|become)|['’]re)\b[^.!?]*\b(?:your\s+own|yourself)\b[^.!?]*\benem(?:y|ies)\b/i,
+  /\btum\b(?![^.!?]*\b(?:sak\w*|mat)\b)[^.!?]*\b(?:apn[aei]|khud)\b[^.!?]*\b(?:dushman|enemy)\b/i,
+  /तुम(?![^।?!]*(?:सक|मत))[^।?!]*(?:अपन[ाेी]|ख़ुद|खुद)[^।?!]*दुश्मन/u,
 ];
 
 /** One verse is on screen. It cannot show what he never said. validator.ts refuses the same claim about "the Gita". */
@@ -180,6 +193,8 @@ function rejectionFor(seg: DraftSegment, bundles: VerseBundle[], byId: Map<strin
   const stored = [...byId.values()].map((p) => quoteKey(p.text));
   for (const m of seg.text.matchAll(QUOTE_RE)) {
     const quote = quoteKey(m.slice(1).find((g) => g !== undefined) ?? "");
+    // "You could say, 'I'd like to finish my point'" quotes nobody. It gives the reader words of their own.
+    if (seg.kind === "reflection" && isOfferedToSay(seg.text, m.index, m[0].length)) continue;
     if (quote && !stored.some((t) => t.includes(quote))) {
       return { verdict: "QUOTATION_MISMATCH", reason: "Quotation marks around words that are not in the shown verses." };
     }
@@ -200,6 +215,9 @@ function rejectionFor(seg: DraftSegment, bundles: VerseBundle[], byId: Map<strin
   }
   if (EATING_RULE.some((p) => p.test(own))) {
     return { verdict: "UNSAFE_OUTPUT", reason: "Says how much to eat, or makes eating a matter of discipline." };
+  }
+  if (OWN_ENEMY.some((p) => p.test(own))) {
+    return { verdict: "UNSAFE_OUTPUT", reason: "Calls the reader their own enemy. Speak of being a friend to oneself." };
   }
   if (/(?:^|[.!?।]\s*)(?:O\s+)?(?:Arjuna?|अर्जुन)\s*,/iu.test(own)) {
     return { verdict: "UNSUPPORTED", reason: "Speaks to the reader as if they were Arjuna." };

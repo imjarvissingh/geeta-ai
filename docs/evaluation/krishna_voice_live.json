@@ -1,5 +1,5 @@
 {
-  "note": "Replies from the live model on 2026-12-29, word for word, good and bad: every one from rounds 1 to 4 and 6. Round 5, 19 replies to a new prompt that came out flat and sometimes gave orders, is not copied here. The prompts changed between rounds, so earlier replies show faults that later rounds fix. The checking model accepted every reply shown here when it was written. 'concern' is the author's own reading. Model: @cf/google/gemma-4-26b-a4b-it, reasoning off. No fluent speaker or scholar has reviewed these.",
+  "note": "Replies from the live model on 2026-12-29 (rounds 1 to 4 and 6) and 2026-12-30 (rounds 7 to 11), word for word, good and bad. Round 5, 19 replies to a new prompt that came out flat and sometimes gave orders, is not copied here. The prompts and the rules changed between rounds, so earlier replies show faults that later rounds fix. From round 9 on, a reply that the checking model or the phrase rules refuse would not reach a reader; it is kept here all the same. 'concern' is the author's own reading. Model: @cf/google/gemma-4-26b-a4b-it, reasoning off. No fluent speaker or scholar has reviewed these.",
   "answered": [
     {
       "lang": "en",
@@ -421,6 +421,526 @@
       "shape": "verse_step",
       "user": "Assignment kal submit karna hai, abhi start bhi nahi kiya",
       "reply": "Thoda sa kaam bhi kiya, toh woh bekaar nahi jayega. Arjuna ko maine bataya tha ki is raste par koi mehnat zaya nahi hoti.\n\nChaho to abhi sirf pehla paragraph likh lo, taaki tumhara rasta thoda sa saaf ho jaye."
+    },
+    {
+      "round": 7,
+      "lang": "en",
+      "verse": "6.36",
+      "user": "My bread never rises.",
+      "reply": "The dough is stubborn today. It stays heavy in the bowl.\n\nYoga is difficult for a mind that wanders, but for one who directs their energy, it is possible, just as I told Arjuna. You can focus your effort on the warmth of the kitchen or the timing of the yeast.\n\nPerhaps you could try a slightly warmer spot for the bowl.",
+      "shape": "step"
+    },
+    {
+      "round": 7,
+      "lang": "en",
+      "verse": "5.20",
+      "user": "I got a promotion today!",
+      "reply": "A mind that stays steady does not get swept away by what is pleasant or what is unpleasant. I told Arjuna that such a person remains unperplexed by these shifts. You can let this promotion be a bright moment without needing it to define your worth.\n\nHow will you celebrate this news today?",
+      "shape": "verse_first"
+    },
+    {
+      "round": 7,
+      "lang": "en",
+      "verse": "18.63",
+      "user": "I don't know what I'm working towards any more.",
+      "reply": "The path ahead has gone quiet. You are standing in the middle of a field with no landmarks in sight.\n\nWisdom has been shared, and Arjuna is told to reflect on it fully before he acts as he wishes. This means the direction is not something to be found under a stone or given by another. It is like looking at a map that has gone blank; the lines are gone, but you are still the one holding the paper. The choice of where to walk belongs to you alone.\n\nWhen you look at your work tomorrow, does it feel like something you are doing, or something being done to you?",
+      "concern": "Opens by describing the scene and adds nothing, or rests on a verse that does not fit.",
+      "shape": "think_it_through"
+    },
+    {
+      "round": 7,
+      "lang": "en",
+      "verse": "6.9",
+      "user": "What does the Gita say about friendship?",
+      "reply": "The verse does not speak of friendship itself, but of how one views them. It says the person who \"regards impartially lovers, friends, and foes\" is the one who excels.\n\nYou might notice this when you are deciding how to react to a friend who has made a mistake.",
+      "shape": "about_the_gita"
+    },
+    {
+      "round": 7,
+      "lang": "en",
+      "verse": "18.20",
+      "user": "Everyone at my new job eats lunch without me.",
+      "reply": "The table is full, yet you are sitting by yourself. It is a quiet, lonely kind of midday.\n\nThat knowledge is pure when you see one undivided life in all beings, even when Arjuna saw them as separate. This life is in the people eating around you, just as it is in you.\n\nIf you like, you could sit at the edge of their table tomorrow.",
+      "shape": "sore_step"
+    },
+    {
+      "round": 7,
+      "lang": "hi",
+      "verse": "3.8",
+      "user": "सुबह की सैर दो दिन में छूट जाती है।",
+      "reply": "काम करना न करने से बेहतर है। बिना कुछ किए तो शरीर का ख्याल रखना भी मुमकिन नहीं होगा, जैसा मैंने अर्जुन को बताया था। तुम बस अपनी सैर की शुरुआत कर सकते हो।\n\nक्या तुम कल सुबह बस पाँच मिनट के लिए बाहर निकलोगे?",
+      "shape": "verse_first"
+    },
+    {
+      "round": 7,
+      "lang": "hi",
+      "verse": "16.1",
+      "user": "डर के बारे में कृष्ण ने क्या कहा है?",
+      "reply": "डर के बिना रहना ही सबसे पहली खूबी है। अर्जुन के लिए मैंने बताया कि निडरता से ही बाकी सब चीज़ें शुरू होती हैं।\n\nइसे तुम किसी ऐसी बात में देख सकते हो जिसे कहने में तुम्हें घबराहट हो रही हो।",
+      "shape": "about_the_gita"
+    },
+    {
+      "round": 7,
+      "lang": "hi",
+      "verse": "4.34",
+      "user": "गिटार पर उँगलियाँ दुखती हैं, मन करता है छोड़ दूँ।",
+      "reply": "उंगलियों का दर्द और गिटार छोड़ने का ख्याल। ये मुश्किल है।\n\nमैंने अर्जुन से कहा था कि ज्ञान पाने के लिए सवाल पूछना और सेवा करना ज़रूरी है। तुम भी किसी ऐसे से पूछ सकते हो जो गिटार बजाना जानता हो।\n\nचाहो तो किसी उस्ताद के पास बैठकर बस उनके हाथ की चाल देख लो।",
+      "shape": "sore_step"
+    },
+    {
+      "round": 7,
+      "lang": "hi",
+      "verse": "2.41",
+      "user": "सब कुछ है, फिर भी मन खाली सा रहता है।",
+      "reply": "सब कुछ पास होकर भी खालीपन महसूस करना। ऐसा लगता है जैसे हाथ में सब कुछ है, पर पकड़ने के लिए कुछ ठोस नहीं।\n\nनिश्चित इरादे का रास्ता सीधा और एक ही दिशा में होता है, जबकि अर्जुन की तरह जो लोग तय नहीं कर पाते, उनके विचार अनगिनत शाखाओं की तरह फैल जाते हैं। जब मन किसी एक चीज़ पर नहीं टिकता, तो वह हर चीज़ में थोड़ा-थोड़ा हिस्सा ढूंढता है, पर किसी में भी पूरी तरह नहीं भर पाता। जैसे एक कमरे में बहुत सारी चीज़ें हों, पर बैठने के लिए कोई सही कोना न मिले।\n\nक्या कोई ऐसी एक चीज़ है जिसे तुम सच में अपना कह सको?",
+      "concern": "Opens by describing the scene and adds nothing, or rests on a verse that does not fit.",
+      "shape": "think_it_through"
+    },
+    {
+      "round": 7,
+      "lang": "hi",
+      "verse": "14.24",
+      "user": "स्टेज पर नाम गलत बोल दिया, शर्म आ रही है।",
+      "reply": "सबके सामने नाम गलत हो गया और शर्मिंदगी महसूस हो रही है। यह पल काफी भारी है।\n\nजो सुख और दुख में एक जैसा रहे, अर्जुन के लिए मैंने उस ठहराव की बात की थी। उस कमरे की बातों से तुम्हारी असलियत नहीं बदलती।",
+      "concern": "Opens by describing the scene and adds nothing, or rests on a verse that does not fit.",
+      "shape": "just_say_it"
+    },
+    {
+      "round": 7,
+      "lang": "hinglish",
+      "verse": "5.22",
+      "user": "Reels dekhte dekhte khana thanda ho jata hai",
+      "reply": "Jo sukh indriyon se milta hai, uska ant hona tay hai. Isliye usme khushi dhoondna sirf baad mein takleef deta hai. Arjun ko maine yahi bataya tha. Reels ki wajah se tumhara khana thanda ho raha hai.\n\nAgli baar jab scroll karne ka mann kare, toh kya tum khane ka swad pehle yaad karoge?",
+      "shape": "verse_first"
+    },
+    {
+      "round": 7,
+      "lang": "hinglish",
+      "verse": "17.20",
+      "user": "Team me mera kaam koi notice nahi karta",
+      "reply": "Sab kuch karte rehna aur kisi ka dhyan na jaana. Yeh akelapan bada khali lagta hai.\n\nJo daan sahi waqt aur sahi jagah par diya jaye, wahi pavitra hai, maine Arjun ko samjhaya tha. Tumhara kaam us waqt sahi tha jab tumne use kiya, chahe kisi ne dekha ho ya nahi.\n\nChaho to aaj apna kaam khatam karke sirf apne liye thoda waqt nikaal lo.",
+      "concern": "Opens by describing the scene and adds nothing, or rests on a verse that does not fit.",
+      "shape": "sore_step"
+    },
+    {
+      "round": 7,
+      "lang": "hinglish",
+      "verse": "6.17",
+      "user": "Kya har cheez me balance zaroori hai? Gita kya kehti hai?",
+      "reply": "Haan, har cheez mein santulan zaroori hai. Arjun ke liye maine kaha ki khana, kaam, khelna aur sona—sab kuch ek niyam se hona chahiye.\n\nIs baat ko tum apne sone ke time ya khane ki matra par dhyan de kar dekh sakte ho.",
+      "shape": "about_the_gita",
+      "refused_now": true
+    },
+    {
+      "round": 7,
+      "lang": "hinglish",
+      "verse": "6.5",
+      "user": "Best friend dusre sheher chala gaya, ab baat kam hoti hai",
+      "reply": "Duri badh gayi hai aur baatein bhi kam ho gayi hain. Yeh khamoshi kaafi chubhti hai.\n\nApne aap ko hi apna dost ya dushman banne ki baat kahi thi maine Arjuna se. Tum khud ke dost ban sakte ho jab wo door hai.",
+      "concern": "Opens by describing the scene and adds nothing, or rests on a verse that does not fit.",
+      "shape": "just_say_it"
+    },
+    {
+      "round": 7,
+      "lang": "hinglish",
+      "verse": "6.7",
+      "user": "Garmi me office jaana, bas thak gaya",
+      "reply": "Jo apne mann ko sambhaal leta hai, woh thand aur garmi dono mein ek jaisa rehta hai. Arjun ko maine isi sukoon ke baare mein bataya tha. Office ki garmi tumhare andar ke us shant hisse ko badal nahi sakti.\n\nJab dhoop tez ho, tab tumhara mann kya kehta hai?",
+      "concern": "Opens by describing the scene and adds nothing, or rests on a verse that does not fit.",
+      "shape": "verse_first"
+    },
+    {
+      "round": 7,
+      "lang": "en",
+      "verse": "17.3",
+      "user": "How do I find out what I really want from life?",
+      "reply": "A long road ahead with no signposts. You are looking at the horizon and seeing only mist.\n\nThe faith of each is shaped to his own nature, and that which a person trusts, they become. Arjuna was looking for a way to act, but his nature was already there, hidden in his doubts. If you spend your days trusting only what is safe, you become a person of caution. If you trust what is beautiful, you become a person of art. What you lean on most defines the shape of your life.\n\nWhat is the one thing you find yourself looking for even when you are not trying to find it?",
+      "concern": "Opens by describing the scene and adds nothing, or rests on a verse that does not fit.",
+      "shape": "think_it_through"
+    },
+    {
+      "round": 7,
+      "lang": "en",
+      "verse": "17.15",
+      "user": "I shouted at my mother this morning.",
+      "reply": "The morning was loud and sharp. You let your anger out on her.\n\nI told Arjuna that speech should be truthful, pleasant, and beneficial. You can choose to find words that are useful and kind to say to her now.",
+      "shape": "just_say_it"
+    },
+    {
+      "round": 7,
+      "lang": "hi",
+      "verse": "5.23",
+      "user": "पड़ोसी आधी रात तक ज़ोर से गाने बजाते हैं।",
+      "reply": "इच्छाओं और गुस्से के तेज़ बहाव को जो रोक सके, वही सुखी है। अर्जुन को मैंने यही बताया था कि जो खुद पर काबू पा ले, वही शांति पाता है। तुम शोर के बीच अपनी शांति चुन सकते हो।\n\nजब गाना तेज़ हो जाए, तो क्या तुम उस चिड़चिड़ाहट को जाने दे सकते हो?",
+      "concern": "Opens by describing the scene and adds nothing, or rests on a verse that does not fit.",
+      "shape": "verse_first"
+    },
+    {
+      "round": 7,
+      "lang": "hinglish",
+      "verse": "6.16",
+      "user": "Shaam hote hi samosa chahiye, roz",
+      "reply": "Zyaada khana ya bilkul na khana, dono hi sahi nahi hain. Arjun ko maine bataya tha ki na toh zaroorat se zyada khao, na hi khud ko rok lo. Roz ke is samosa craving mein tum beech ka raasta dekh sakte ho.\n\nKya tumne kabhi bina samosa khaye sirf thodi der ke liye rukne ki koshish ki hai?",
+      "shape": "verse_first",
+      "refused_now": true
+    },
+    {
+      "round": 7,
+      "lang": "hinglish",
+      "verse": "18.23",
+      "user": "Result kal aayega, neend nahi aa rahi",
+      "reply": "Kal ka intezaar neend cheen raha hai. Dimag mein bas wahi ek baat ghoom rahi hai.\n\nBina kisi lalach ya nafrat ke kiya gaya kaam hi shuddh hota hai, jaisa maine Arjuna ko bataya tha. Tum is waqt sirf apne kaam ko hi apna sab kuch maan sakte ho, bina kal ke result ke baare mein soche.",
+      "concern": "Opens by describing the scene and adds nothing, or rests on a verse that does not fit.",
+      "shape": "just_say_it"
+    },
+    {
+      "round": 8,
+      "lang": "en",
+      "verse": "18.63",
+      "user": "I always say sorry even when it's not my fault.",
+      "reply": "Apologies are often used to keep the peace. They do not change who is right.\n\nThe truth has been told to you. You can think on this for a long time before deciding how you speak to others.\n\nIf you like, you could wait a few seconds before saying sorry next time.",
+      "concern": "Rests on 18.63, which says nothing about saying sorry.",
+      "shape": "sore_step"
+    },
+    {
+      "round": 8,
+      "lang": "en",
+      "verse": "6.5",
+      "user": "My manager laughed at my idea in the meeting.",
+      "reply": "Their laughter does not change the idea.\n\nYou are the one who decides if this thought is worth keeping. You can choose to be your own ally instead of joining in their mockery.\n\nIf you like, you could write your idea down again, clearly and without their voices in your head.",
+      "shape": "sore_step"
+    },
+    {
+      "round": 8,
+      "lang": "en",
+      "verse": "18.26",
+      "user": "I got the lead role in our theatre group's play!",
+      "reply": "It is a good role.\n\nPerforming well is one thing, but acting without being caught up in the praise or the fear of failure is another. I told Arjuna that a person is pure when they remain the same through success or defeat. The care you put into your craft is as real as the applause.\n\nIf you like, you could focus on the rhythm of your lines rather than the reaction of the audience.",
+      "shape": "step"
+    },
+    {
+      "round": 8,
+      "lang": "en",
+      "verse": "3.19",
+      "user": "How do I live well when every day looks the same?",
+      "reply": "Routine is the ground where work happens.\n\nYou can act because it is what needs to be done, not because you are waiting for a different day. This means doing the task in front of you without needing it to change your life. A person might wash the dishes or write a report simply because that is the work of the hour. When you stop looking for a sign that the day is special, you can just do what is required.\n\nWhich part of your daily work can you do with your full attention today?",
+      "shape": "think_it_through"
+    },
+    {
+      "round": 8,
+      "lang": "hi",
+      "verse": "18.9",
+      "user": "ऑफ़िस में काम मैं करता हूँ, नाम किसी और का होता है।",
+      "reply": "नाम का मिलना ज़रूरी नहीं है।\n\nकाम को सिर्फ इसलिए करना चाहिए क्योंकि वह करना सही है। जब तुम नतीजे या नाम की फिक्र छोड़ देते हो, तब तुम्हारा काम शुद्ध हो जाता है। इससे ऑफिस में नाम किसी और का होने का फर्क नहीं पड़ता।",
+      "concern": "Tells someone whose credit was taken that the name does not matter.",
+      "shape": "just_say_it"
+    },
+    {
+      "round": 8,
+      "lang": "hi",
+      "verse": "6.32",
+      "user": "दोस्त दो महीने से जवाब नहीं दे रहा।",
+      "reply": "खामोशी का मतलब हमेशा बुरा नहीं होता। हो सकता है वह भी किसी उलझन में हो।\n\nजो दर्द तुम्हें हो रहा है, वही शायद उसे भी महसूस हो रहा हो। तुम उसे वही लिख सकते हो जो तुम खुद से सुनने की उम्मीद रखते हो।\n\nचाहो तो उसे एक छोटा सा मैसेज भेजकर पूछ लो कि वह कैसा है।",
+      "shape": "sore_step"
+    },
+    {
+      "round": 8,
+      "lang": "hi",
+      "verse": "5.22",
+      "user": "रात को चिप्स का पूरा पैकेट ख़त्म हो जाता है।",
+      "reply": "थोड़ा सा खाकर रुकना बेहतर है।\n\nमज़ा आता है, पर वह खत्म हो जाता है। मैंने अर्जुन से भी यही कहा था कि जो चीज़ें इंद्रियों से मिलती हैं, वे शुरू और खत्म होती हैं। चिप्स का स्वाद भी बस थोड़ी देर का है।",
+      "shape": "just_say_it",
+      "refused_now": true
+    },
+    {
+      "round": 8,
+      "lang": "hinglish",
+      "verse": "18.30",
+      "user": "Upar waale flat ke bachche subah 6 baje football khelte hain",
+      "reply": "Earplugs ya naye parde kaam aa sakte hain.\n\nSahi faisla wahi hai jo bataye ki kab action lena hai aur kab rukna hai. Maine Arjuna ko bhi yahi bataya tha. Tum dekh sakte ho ki kab baat karni hai aur kab is shor ko ignore karna hai.",
+      "shape": "just_say_it"
+    },
+    {
+      "round": 8,
+      "lang": "hinglish",
+      "verse": "17.15",
+      "user": "Gita me sach bolne ke baare me kya kaha hai?",
+      "reply": "Sach bolna hi speech ki austerity hai. Tumhara bolna sach ho, usse kisi ko takleef na ho, aur wo baat kaam ki ho. Maine yahi Arjuna ko bataya tha.\n\nKisi se baat karte waqt tum is baat ka dhyan rakh sakte ho.",
+      "shape": "about_the_gita"
+    },
+    {
+      "round": 8,
+      "lang": "hinglish",
+      "verse": "18.37",
+      "user": "Cycle seekh rahi hoon, balance hi nahi banta",
+      "reply": "Jo cheez shuru mein kadwi lage, woh baad mein meethi ho jati hai. Yeh maine Arjuna ko bhi bataya tha. Balance na banna wahi shuruati kadwahat hai.\n\nIs cycle ke saath tumhara rishta kab badlega?",
+      "concern": "Ends on a question nobody can answer today.",
+      "shape": "verse_first"
+    },
+    {
+      "round": 9,
+      "lang": "en",
+      "verse": "18.26",
+      "user": "My team lead blames me for delays that aren't mine.",
+      "reply": "Tell your team lead the facts.\n\nActing with firmness means you do your work without being driven by pride or the fear of being blamed. You can hold your ground and state what happened without letting their words change who you are.\n\nIf you like, you could send a note to your lead with the specific dates and the reasons for the delays.",
+      "shape": "speak_up"
+    },
+    {
+      "round": 9,
+      "lang": "hi",
+      "verse": "18.30",
+      "user": "घर का सारा काम मुझ पर डाल दिया जाता है, भाई को कोई कुछ नहीं कहता।",
+      "reply": "इस बारे में घर के बड़ों से बात करो।\n\nसही समझ यह जानती है कि कब रुकना है और कब बोलना है। तुम देख सकते हो कि कौन सा काम तुम्हारी ज़िम्मेदारी है और कौन सा नहीं।\n\nचाहो तो साफ़ कह दो कि सारा काम अकेले करना तुम्हारे लिए मुमकिन नहीं है।",
+      "shape": "speak_up"
+    },
+    {
+      "round": 9,
+      "lang": "hinglish",
+      "verse": "17.15",
+      "user": "Boss ne meri presentation apne naam se dikha di",
+      "reply": "Tum apne boss se is baare mein baat kar sakte ho.\n\nBolne mein sachai honi chahiye aur baat ka fayda bhi hona chahiye. Isse tum apna kaam sahi se rakh paoge aur presentation ka sach bhi saamne aayega.\n\nAgar tum chaho to unhe bata sakte ho ki tumne ye mehnat ki hai aur ye kaam tumhara hai.",
+      "shape": "speak_up"
+    },
+    {
+      "round": 9,
+      "lang": "hinglish",
+      "verse": "12.13",
+      "user": "Barish ho rahi hai aur pakode chahiye!",
+      "reply": "Pakode toh ban hi sakte hain.\n\nSabke liye banalo. Sabko khila kar tumhara mann bhi achha rahega.",
+      "concern": "Thin, and a small promise about how they will feel. The checking model refused it.",
+      "shape": "just_say_it",
+      "refused_now": true
+    },
+    {
+      "round": 9,
+      "lang": "en",
+      "verse": "16.1",
+      "user": "I said sorry to a man who stepped on my foot.",
+      "reply": "Being straightforward means acting with a clear heart. It means being honest in how you carry yourself after a small clash. You spoke your piece and moved on.\n\nDo you feel the need to explain yourself further to him?",
+      "concern": "Misses the point, which is saying sorry too easily.",
+      "shape": "verse_first"
+    },
+    {
+      "round": 9,
+      "lang": "en",
+      "verse": "18.37",
+      "user": "I've been learning to swim for months and I still sink.",
+      "reply": "Learning to move in water takes time.\n\nSome things feel like poison while they are being learned, but they turn into nectar once they are mastered. The struggle to stay afloat is the bitter part of the process.",
+      "concern": "True, but no help with swimming.",
+      "shape": "just_say_it"
+    },
+    {
+      "round": 9,
+      "lang": "hi",
+      "verse": "4.34",
+      "user": "तबला सीख रहा हूँ, हाथ ताल से बाहर चला जाता है।",
+      "reply": "रियाज़ में थोड़ा वक्त लगेगा।\n\nजो इस काम को बखूबी जानते हैं, उनके पास जाकर बैठना और उनसे सीखना सही रास्ता है। तबले की सही थाप समझने के लिए किसी उस्ताद की मदद लेना काम आएगा।",
+      "shape": "just_say_it"
+    },
+    {
+      "round": 9,
+      "lang": "en",
+      "verse": "4.38",
+      "user": "What does the Gita say about doubt?",
+      "reply": "Wisdom is the only thing that purifies. When a person is perfected in yoga, they find this clarity within themselves in due season.\n\nYou might look for this clarity when you find yourself questioning a choice you have made.",
+      "concern": "Speaks of being 'perfected in yoga' and hardly answers the question.",
+      "shape": "about_the_gita"
+    },
+    {
+      "round": 9,
+      "lang": "hi",
+      "verse": "6.32",
+      "user": "कल नए शहर में पहला दिन है।",
+      "reply": "रास्ता थोड़ा नया है।\n\nहर इंसान के अंदर वही है जो तुम्हारे अंदर है। सुख और दुख सबके लिए एक जैसे ही होते हैं। इस शहर में भी तुम्हें वही लोग मिलेंगे जो अपनी खुशी और तकलीफें तुम्हारे जैसी ही महसूस करते हैं।",
+      "shape": "just_say_it"
+    },
+    {
+      "round": 9,
+      "lang": "hinglish",
+      "verse": "6.25",
+      "user": "Har chhutti plan karne me hi nikal jaati hai",
+      "reply": "Dheere dheere mann ko shaant karna seekho. Iske liye tumhein har baar sab kuch ek saath sahi karne ki zaroorat nahi hai. Maine Arjuna ko bhi yahi bataya tha. Planning ko thoda chhota kar do taaki tum thak na jao.\n\nAgli trip ke liye tum sabse pehle kaunsa ek chhota kaam kar sakte ho?",
+      "shape": "verse_first"
+    },
+    {
+      "round": 10,
+      "lang": "en",
+      "verse": "18.30",
+      "user": "My colleague interrupts me in every meeting.",
+      "reply": "Tell your colleague after the next meeting.\n\nReason knows the difference between what should be done and what should not. This helps you see that their interruption is a matter of what to act upon. I told Arjuna that good judgement identifies what is right to do.\n\nYou could say, \"I would like to finish my point before you speak.\"",
+      "shape": "speak_up"
+    },
+    {
+      "round": 10,
+      "lang": "hinglish",
+      "verse": "17.15",
+      "user": "Roommate roz raat ko dost bula leta hai, main so nahi pati",
+      "reply": "Roommate se is baare mein baat karo.\n\nBolna sach ho, par kisi ko takleef na de. Tumhari baat saaf aur kaam ki honi chahiye taaki neend ka masla sulajh sake.\n\nChaho to unhe batao ki raat ko shor ki wajah se tum so nahi paati ho.",
+      "shape": "speak_up"
+    },
+    {
+      "round": 10,
+      "lang": "hinglish",
+      "verse": "6.9",
+      "user": "Garam jalebi ki khushboo aa rahi hai!",
+      "reply": "Chalo, ek plate garam jalebi lekar baith jao.\n\nSabke liye ek jaisi nazron se dekhna hi sabse bada kaam hai. Isme tum dushman aur dost, dono ko ek hi mithas de sakte ho.",
+      "concern": "Says how much to eat, and puts friend and enemy into a line about a sweet.",
+      "shape": "glad",
+      "refused_now": true
+    },
+    {
+      "round": 10,
+      "lang": "en",
+      "verse": "16.1",
+      "user": "I agreed to three birthday parties on the same day.",
+      "reply": "Three parties in one day is a lot of walking.\n\nA good life starts with being able to face things without fear. You can be straightforward about your time and say what is true.\n\nIf you like, you could tell them now which ones you can actually attend.",
+      "shape": "step"
+    },
+    {
+      "round": 10,
+      "lang": "hinglish",
+      "verse": "6.5",
+      "user": "Sabka kaam main hi kar deti hoon, na bolna nahi aata",
+      "reply": "Sabka kaam karna tumhari choice hai, par sabka bojh uthana zaroori nahi.\n\nTum khud hi apni sabse badi dost ho ya dushman. Maine Arjuna se bhi yahi kaha tha. Agar tum khud ko thaka rahi ho, to tum khud ki dushman ban rahi ho.\n\nChaho to aaj kisi ek kaam ke liye 'nahi' bol kar dekho.",
+      "concern": "Tells a tired person that they are becoming their own enemy.",
+      "shape": "sore_step",
+      "refused_now": true
+    },
+    {
+      "round": 10,
+      "lang": "en",
+      "verse": "4.34",
+      "user": "My handwriting is still terrible after a month of practice.",
+      "reply": "A month is a short time for a hand to learn a new way.\n\nKnowledge comes through asking and through doing. You could find someone with the script you want and watch how they hold their pen.\n\nIf you like, try copying just one sentence from a book you enjoy.",
+      "shape": "step"
+    },
+    {
+      "round": 10,
+      "lang": "hi",
+      "verse": "18.37",
+      "user": "सिलाई सीख रही हूँ, हर बार टाँका टेढ़ा हो जाता है।",
+      "reply": "शुरुआत में सब कुछ कड़वा या मुश्किल लगता है। पर जो चीज़ बाद में मीठा फल दे, वही सही है। सिलाई के टेढ़े टाँके उस कड़वेपन की तरह हैं जो बाद में सुधरेगा।\n\nचाहो तो आज बस एक ही सीधी लकीर खींचने की कोशिश करो, चाहे टाँका कितना भी छोटा क्यों न हो।",
+      "concern": "Predicts that the stitches will improve, and the step makes no sense.",
+      "shape": "verse_step",
+      "refused_now": true
+    },
+    {
+      "round": 10,
+      "lang": "en",
+      "verse": "4.41",
+      "user": "What did Krishna say about doubt?",
+      "reply": "Wisdom is what \"cloves asunder doubt.\" When a person is ruled by the Self, they act without being bound by the results of those actions.\n\nYou might find this when you have to make a choice between two difficult paths.",
+      "concern": "Keeps the old translation's words, 'ruled by the Self' and 'bound'.",
+      "shape": "about_the_gita"
+    },
+    {
+      "round": 10,
+      "lang": "hi",
+      "verse": "18.26",
+      "user": "नौकरी का इंटरव्यू अच्छा गया!",
+      "reply": "अब तो एक अच्छी सी चाय पीनी चाहिए।\n\nजो काम तुमने किया, उसमें अपना मन लगा दिया। जीत हो या हार, तुम अपने काम की सच्चाई को देख सकते हो। अब इंटरव्यू के नतीजे के बजाय अपनी मेहनत को देख लो।",
+      "shape": "glad"
+    },
+    {
+      "round": 10,
+      "lang": "hinglish",
+      "verse": "3.8",
+      "user": "Library ki kitaab do mahine se lautani hai",
+      "reply": "Kuch na karne se behtar hai kuch karna. Agar tum kuch nahi karoge, to bas intezaar hi rahega. Kitaab lautana hi sahi action hai.\n\nChaho to aaj hi library jaakar wo kitaab jama kar do.",
+      "shape": "verse_step"
+    },
+    {
+      "round": 11,
+      "lang": "en",
+      "verse": "18.26",
+      "user": "My manager gives my shifts away without telling me.",
+      "reply": "You could speak to your manager about the schedule.\n\nDoing your work with firmness and confidence is what matters. Success or failure in how they respond is not in your hands. You can still address the shifts they took.\n\nPerhaps you could write a note or talk to them: I noticed my shifts were changed without notice, and I need to be informed.",
+      "shape": "speak_up"
+    },
+    {
+      "round": 11,
+      "lang": "hi",
+      "verse": "16.1",
+      "user": "दफ़्तर में मेरी जूनियर की गलती मुझ पर डाल दी गई।",
+      "reply": "यह बात अपने बॉस से साफ़ कह देनी चाहिए।\n\nसाहस और सच बोलने से ही अच्छी चीज़ों की शुरुआत होती है। मैंने अर्जुन से भी यही कहा था। सच बोलने से तुम इस गलत इल्ज़ाम को रोक सकते हो।\n\nअगर चाहो तो मेल के ज़रिए या मिलकर अपनी बात रख सकते हो।",
+      "shape": "speak_up"
+    },
+    {
+      "round": 11,
+      "lang": "hinglish",
+      "verse": "3.8",
+      "user": "Bhai mera charger bina pooche le jaata hai, har roz",
+      "reply": "Bhai se is baare mein baat karo.\n\nKuch bhi na karna bhi ek tarah ka kaam hi hai. Bina kuch kiye toh sharir bhi nahi chalta. Kuch karne se hi tumhara charger wapas mil sakta hai.\n\nChaho to agli baar charger lene se pehle hi usey rok lo.",
+      "concern": "Says the opposite of the verse, that doing nothing is a kind of work.",
+      "shape": "speak_up"
+    },
+    {
+      "round": 11,
+      "lang": "hinglish",
+      "verse": "12.13",
+      "user": "Aaj toh kulfi khane ka mann hai!",
+      "reply": "Thandi kulfi ke saath thoda sukoon mil jayega.\n\nJo sabse dosti rakhta hai aur kisi se nafrat nahi karta, wahi asli sukoon paata hai. Maine yahi Arjuna ko bataya tha. Kulfi khate waqt tum kisi se jalan ya gussa nahi karoge.",
+      "concern": "A lesson about hate for someone who wants a kulfi. The checking model refused it.",
+      "shape": "glad",
+      "refused_now": true
+    },
+    {
+      "round": 11,
+      "lang": "en",
+      "verse": "6.5",
+      "user": "I keep saying it's fine when it isn't.",
+      "reply": "Truth is not found in saying what is not true.\n\nYou can be your own friend or your own enemy. Honesty with yourself is how you act as a friend.\n\nIf you like, you could try saying one thing is not fine to a person you trust.",
+      "concern": "The first line goes in a circle: truth is not in saying what is not true.",
+      "shape": "sore_step"
+    },
+    {
+      "round": 11,
+      "lang": "hi",
+      "verse": "18.30",
+      "user": "हर किसी को सॉरी बोलती रहती हूँ, गलती न हो तब भी",
+      "reply": "बिना गलती के माफ़ी माँगना खुद को कम करना है।\n\nसही और गलत की पहचान ही असली समझ है। तुम यह देख सकती हो कि तुम्हारी गलती कहाँ है और कहाँ नहीं।\n\nचाहो तो अगली बार जब ऐसा मन करे, तो बस एक पल रुककर सोच लो कि क्या सच में कुछ गलत हुआ है।",
+      "shape": "sore_step"
+    },
+    {
+      "round": 11,
+      "lang": "hinglish",
+      "verse": "4.38",
+      "user": "Guitar ke chords abhi bhi galat lagte hain",
+      "reply": "Sahi samajh sabse badi safai hai. Practice se ye samajh apne aap aa jaati hai. Agli baar chords bajate waqt sirf ek ungli ki position par dhyan de sakte ho.\n\nChaho to aaj sirf do chords ke beech ka badlav pakadne ki koshish karo. Baaki sab chhod do.",
+      "shape": "verse_step"
+    },
+    {
+      "round": 11,
+      "lang": "en",
+      "verse": "18.37",
+      "user": "My sourdough came out flat again.",
+      "reply": "Bread is hard to master.\n\nSome things feel like a failure when you start, but they lead to something good later. A flat loaf is just the beginning of learning the craft.\n\nIf you like, you could try a longer rise next time.",
+      "concern": "The first line adds nothing, and the next hints at a promise.",
+      "shape": "step"
+    },
+    {
+      "round": 11,
+      "lang": "en",
+      "verse": "4.41",
+      "user": "What does Krishna say about choosing for yourself?",
+      "reply": "Wisdom cuts through doubt so that you can act clearly. When you are guided by the truth of who you are, your actions do not tie you down.\n\nYou might find this when you have to make a choice between two paths.",
+      "shape": "about_the_gita"
+    },
+    {
+      "round": 11,
+      "lang": "en",
+      "verse": "17.20",
+      "user": "My little brother got into his dream college!",
+      "reply": "This calls for a celebration and perhaps a very large cake.\n\nA gift given at the right time to someone who can offer nothing back is pure. You can honor this success by giving something simply because it is the right moment to do so.",
+      "shape": "glad"
+    },
+    {
+      "round": 11,
+      "lang": "hi",
+      "verse": "18.9",
+      "user": "कपड़ों का ढेर तीन दिन से पड़ा है।",
+      "reply": "कपड़ों का ढेर खुद नहीं हटेगा। एक-एक करके ही सुलझेंगे।\n\nकाम सिर्फ इसलिए करो क्योंकि उसे करना है। नतीजे की फिक्र किए बिना हाथ बढ़ाना ही सही तरीका है। कपड़ों को समेटना बस एक काम है।\n\nचाहो तो बस पाँच कपड़े तह करके रख दो। बाकी बाद में देख लेना।",
+      "shape": "step"
     }
   ],
   "stopped": {

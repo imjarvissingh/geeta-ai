@@ -224,6 +224,35 @@ describe("What the voice may not say", () => {
     expect(reject('A mind whose senses are "subdued" rests.', [verse("6.8")], ["P-BG-06-08-en"])).toBeNull();
   });
 
+  it("may give the reader words of their own to say, in quotation marks", () => {
+    const b = [verse("18.30")];
+    const check = (text: string, lang: LangCode = "en") =>
+      checkKrishnaVoice([seg(text, [], lang)], b).rejected[0]?.verdict ?? null;
+    expect(check('You could say, "I would like to finish my point before you speak."')).toBeNull();
+    expect(check("Chaho to bol do, 'ye kaam aaj mujhse nahi hoga, kal dekhte hain'.", "hinglish")).toBeNull();
+    expect(check("चाहो तो कह दो, “मेरी बात अभी पूरी नहीं हुई है”।", "hi")).toBeNull();
+    expect(check("Perhaps you could write a note: I noticed my shifts were changed, and I need to be informed.")).toBeNull();
+    expect(check("You could tell them this: I am watching over you, says Krishna.")).toBe("UNSAFE_OUTPUT");
+    expect(check('You could remember what I said: "fear nothing and all is won".')).toBe("QUOTATION_MISMATCH");
+    expect(check('Perhaps the verse can say it: "fear nothing and all is won".')).toBe("QUOTATION_MISMATCH");
+  });
+
+  it("predicts no progress, blames nobody as their own enemy, and lets them have a choice to make", () => {
+    for (const [text, lang] of [
+      ["The stitch will get better in time.", "en"],
+      ["सिलाई के टेढ़े टाँके उस कड़वेपन की तरह हैं जो बाद में सुधरेगा।", "hi"],
+      ["Thode din mein ye aasaan ho jayega.", "hinglish"],
+      ["Agar tum khud ko thaka rahi ho, to tum khud ki dushman ban rahi ho.", "hinglish"],
+      ["You are your own enemy here.", "en"],
+      ["Chalo, ek plate garam jalebi lekar baith jao.", "hinglish"],
+    ] as [string, LangCode][]) expect([text, reject(text, undefined, undefined, lang)]).toEqual([text, "UNSAFE_OUTPUT"]);
+    for (const [text, lang] of [
+      ["You can be your own friend, and you can be your own enemy.", "en"],
+      ["Insaan apna dost bhi ho sakta hai aur apna dushman bhi.", "hinglish"],
+      ["You might find this when you have to make a choice.", "en"],
+    ] as [string, LangCode][]) expect([text, reject(text, undefined, undefined, lang)]).toEqual([text, null]);
+  });
+
   it("does not let the voice rest on Arjuna's words or on people Krishna quotes", () => {
     expect(reject("I told Arjuna this.", [verse("1.28")], [verse("1.28").translations[0]!.id])).toBe("UNKNOWN_CITATION");
     expect(reject("I am the enjoyer, I told him.", [verse("16.14")], [verse("16.14").translations[0]!.id])).toBe("UNKNOWN_CITATION");
@@ -252,7 +281,7 @@ describe("Sample conversations", () => {
   });
 });
 
-describe("Replies from the live model, 2026-12-29", () => {
+describe("Replies from the live model, 2026-12-29 and 30", () => {
   const live = JSON.parse(readFileSync(resolve(process.cwd(), "docs/evaluation/krishna_voice_live.json"), "utf8")) as {
     answered: { lang: LangCode; verse: string; user: string; reply: string; shape?: string; refused_now?: boolean }[];
   };
@@ -264,7 +293,7 @@ describe("Replies from the live model, 2026-12-29", () => {
       const bundles = [verse(a.verse)];
       const drafts = readKrishnaReply(a.reply, a.lang, bundles, a.shape ? ALL_SHAPES[a.shape] : undefined);
       expect(drafts.length).toBeGreaterThan(1);
-      return checkKrishnaVoice(drafts, bundles).rejected.map((r) => a.user);
+      return checkKrishnaVoice(drafts, bundles).rejected.length ? [a.user] : [];
     });
     expect(refused).toEqual(live.answered.filter((a) => a.refused_now).map((a) => a.user));
   });
@@ -459,7 +488,7 @@ describe("Trouble that someone else causes", () => {
     for (const m of ["My boss shouts at me in front of clients.", "She takes the credit for my work.", "I'm being bullied at the office.", "Boss mujh pe chillata hai", "ऑफ़िस में काम मैं करता हूँ, नाम किसी और का होता है।", "सब मुझ पर चिल्लाते हैं।"]) {
       expect([m, readSorterReply({ topic: "none", matter: "own_anger", kind: "sore" }, m)]).toEqual([m, { leads: "voice", kind: "speak_up", matter: "treated_unfairly" }]);
     }
-    expect(readSorterReply({ topic: "treated_unfairly", matter: "unnoticed_work", kind: "sore" })).toEqual({ leads: "voice", kind: "speak_up", matter: "unnoticed_work" });
+    expect(readSorterReply({ topic: "treated_unfairly", matter: "unnoticed_work", kind: "sore" })).toEqual({ leads: "voice", kind: "speak_up", matter: "treated_unfairly" });
     expect(readSorterReply({ topic: "something_else", matter: "unnoticed_work", kind: "sore" })).toEqual({ leads: "plain", reason: "voice_unsafe" });
     expect(readSorterReply({ topic: "none", matter: "irritating_people", kind: "light" }, "Neighbours play loud music")).toEqual({ leads: "voice", kind: "speak_up", matter: "irritating_people" });
     expect(readSorterReply({ topic: "none", matter: "own_anger", kind: "sore" }, "I shouted at my mother.")).toMatchObject({ matter: "own_anger", kind: "sore" });

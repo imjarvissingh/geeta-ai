@@ -166,11 +166,11 @@ const SHAPES = {
   },
   about_the_gita: {
     parts: ["verse", "close"],
-    form: `Two short paragraphs.\n1. Answer the question at once, in the first words, with the verse's thought. Two or three short sentences. No comfort, no guess about why they ask.\n2. One sentence on where this thought could be tried in an ordinary day.`,
+    form: `Two short paragraphs.\n1. Answer the question at once, in the first words, with the verse's thought. Two or three short sentences. No comfort, no guess about why they ask. Use everyday words, not the old translation's: 'Self', 'bound' and 'cloven asunder' tell a reader nothing.\n2. One sentence on where this thought could be tried in an ordinary day.`,
     example: {
       en: {
         verse: "18.20", says: "Does the Gita say anything about animals and other living things?",
-        reply: `Yes. See one life in them all. Knowledge is pure when it sees "one indestructible Being" in every creature, though each looks separate.\n\nYou could try it the next time a street dog looks up at you.`,
+        reply: `Yes. See one life in them all. Knowledge is clear when it sees the same being in every creature, though each looks separate.\n\nYou could try it the next time a street dog looks up at you.`,
       },
       hi: {
         verse: "18.20", says: "क्या गीता में जानवरों और बाक़ी जीवों के बारे में कुछ है?",

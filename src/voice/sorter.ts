@@ -59,10 +59,11 @@ export type SortedMessage =
 export function readSorterReply(raw: unknown, message = ""): SortedMessage {
   const rec = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const said = typeof rec.topic === "string" ? rec.topic.trim().toLowerCase() : "";
-  // The model sometimes writes the matter in both places. Then it found no topic to step aside for.
+  // The model sometimes writes a matter in place of the topic. Then it found no topic to step aside for, and its first
+  // word on the matter was the better one.
   const topic = Object.hasOwn(MATTERS, said) ? "none" : said;
   if (topic === "none") {
-    const matter = matterFor(typeof rec.matter === "string" && Object.hasOwn(MATTERS, rec.matter) ? rec.matter : "other", message);
+    const matter = matterFor([said, rec.matter].find((m): m is string => typeof m === "string" && Object.hasOwn(MATTERS, m)) ?? "other", message);
     if (MATTERS[matter]?.speakUp) return { leads: "voice", kind: "speak_up", matter };
     if (MATTERS[matter]?.glad) return { leads: "voice", kind: "glad", matter };
     const kind = matter.startsWith("ask_") ? "gita" : rec.kind === "light" || rec.kind === "deep" ? rec.kind : "sore";
