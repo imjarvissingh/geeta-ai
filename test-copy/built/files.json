@@ -300,9 +300,9 @@
   "sha256": "9e0fd34cd9aa8a3c8255e472632deeeda89d7ea949dec65fe05eba0960539716"
  },
  {
-  "path": "web/looks/motion/assets/main-CweJoc60.js",
-  "size": 111069,
-  "sha256": "4909665bf3fc59e46a9aff6b5ac5a1b4f291493bb4b0e783692ed0b31fbe83b5"
+  "path": "web/looks/motion/assets/main-Cb4uV8-V.js",
+  "size": 111348,
+  "sha256": "6e301dfc12adc90d266dc93b70ebfbe9cb76136a6e162bd04f944749044648ec"
  },
  {
   "path": "web/looks/motion/assets/styles-hbPusqBJ.css",
@@ -312,7 +312,7 @@
  {
   "path": "web/looks/motion/index.html",
   "size": 7290,
-  "sha256": "1859d6f76da07fb639bff7098bfe68cec1702bdad4d55c632fc44abd80eeb597"
+  "sha256": "ce866ffad45f7ed37bea77406f3182b2fd70397aed41f98d199df0af028da425"
  },
  {
   "path": "web/looks/motion/replies.js",
