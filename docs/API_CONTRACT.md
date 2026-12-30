@@ -28,7 +28,7 @@ Specification only. No endpoint exists. Contract version: 1.
 
 Every error screen in the client links to the static support page. That link is not an assessment.
 
-`BUSY` never means the day's budget is spent, and `BUDGET_EXHAUSTED` is never used for a temporary hold. The client does not retry any of these by itself. After `retry_after_s` it enables the send button again, and attempts are limited per session.
+`BUSY` never means the day's budget is spent, and `BUDGET_EXHAUSTED` is never used for a temporary hold. While guidance is stopped by a budget discrepancy, the message promises no time and `resets_at` is left out, because a person has to close it. The client does not retry any of these by itself. After `retry_after_s` it enables the send button again, and attempts are limited per session.
 
 ## Safety states
 
@@ -84,9 +84,10 @@ Steps 1 and 2 use no inference, database or session. After `citations` has been 
 | Address | Every chat request that passes step 2. An IPv6 /64 counts as one address | 60 per minute, rate-limit binding, approximate | Abuse prevention |
 | Session attempts | Every chat request with a session, including refused ones | 30 per hour, provisional | Stops endless retries |
 | Session turns | Guidance admitted at step 8 | 10 per hour | The visitor's guidance allowance |
+| Address, whole day | Messages and answers from one address in a UTC day, under a code that lasts that day (ADR-029) | After 20 answers or 60 messages, only while less than half of the day's budget is spent. After 300 messages, no AI call | One visitor cannot use up the day by starting new sessions |
 | Budget ledger | Neurons | [COST_MODEL](COST_MODEL.md#budget-controls) | Spending |
 
-When a session has no turns left, the message still gets the contextual assessment and verse cards. Nothing is embedded, generated or reserved beyond the assessment.
+When a session has no turns left, or its address has had its share of the day, the message still gets the contextual assessment and verse cards. Nothing is embedded, generated or reserved beyond the assessment.
 
 If the deployed Worker lacks a secret, the AI binding or a price for its model, every chat request that passes step 2 gets `UNAVAILABLE` in state C. No development value is used in its place.
 
@@ -96,6 +97,8 @@ A refusal for verification, capacity, budget or an unavailable assessment never 
 
 Each stage receives the smaller of its ceiling and the time left, minus 1 s kept for the final event and settlement. Ceilings: safety 4 s, embedding 2 s, vector 1 s, generation 20 s, validation 8 s. They are not additive: the 40 s limit always wins.
 
+- A database statement is given up on after 5 s, on every route. A write that was given up on may still have happened, so it is never repeated.
+- The stream ends with its last event. The cost is written down afterwards.
 - Generation or regeneration starts only with at least 12 s left, provisionally.
 - Regeneration also needs a granted reservation extension, and happens at most once.
 - If the deadline passes before the assessment finishes, state C applies. After it, but before `citations`, the stream ends with `error` and `UNAVAILABLE`.
@@ -145,7 +148,7 @@ data: {"v":1,"request_id":"r_7f3a","seq":2,"corpus_version":"c1","bundles":[{"ve
 - **Client transport.** `fetch` with a stream reader. `EventSource` cannot send a POST body.
 - **Heartbeat.** Comment line `: hb` while a provider call is open, every 2 s **provisionally**. The experiment missed a disconnect at 10 s and caught it at 200 ms; 2 s itself is untested.
 - **Duplicates and gaps.** Ignore a repeated `seq`. On a gap, or a stream that ends without a terminal event, keep received segments and show "This answer was interrupted".
-- **Disconnect.** Noticed at the next write, so up to one heartbeat late. A failed write triggers the request's abort signal, which every open and later stage receives; no new provider call starts, and timers and readers are released. Aborting ends our wait. It does not show that the provider stopped computing or billing, so a cancelled call without a usage report is charged its reservation. Settlement uses `waitUntil`; if it is lost, the reservation stands.
+- **Disconnect.** Noticed at the next write, so up to one heartbeat late. A failed write triggers the request's abort signal, which every open and later stage receives; no new provider call starts, nothing more is reserved, no turn is counted, and timers and readers are released. This also holds if the visitor left between two stages. Aborting ends our wait. It does not show that the provider stopped computing or billing, so a cancelled call without a usage report is charged its reservation. Settlement uses `waitUntil`; if it is lost, the reservation stands.
 - **Resume.** Not supported, because answers are not stored.
 - **Backpressure.** Await each write. At most three small segments are queued.
 - **Unknown events or versions.** Ignore unknown event names; reject an unknown `v` with a refresh prompt.
@@ -156,7 +159,7 @@ data: {"v":1,"request_id":"r_7f3a","seq":2,"corpus_version":"c1","bundles":[{"ve
 | Aspect | Rule |
 |---|---|
 | Purpose | Resolve a printed reference to verified records |
-| Request | Integers; optional `edition` |
+| Request | Integers; optional `edition`, which must exist |
 | Response | `{ v, corpus_version, primary, alternatives[] }` following [verse identity](DATA_MODEL.md#verse-identity) |
 | Errors | `INVALID_INPUT`, `VERSE_NOT_FOUND`, `UNAVAILABLE` |
 | Guest, limits | No session; address limit only |
@@ -169,7 +172,7 @@ Offline browsing uses static chapter files, not this route.
 
 | Aspect | Rule |
 |---|---|
-| Purpose | Keyword and reference search without inference. A verse number gives that verse. If no word matches, topic names in English, Hindi and Hinglish are tried |
+| Purpose | Keyword and reference search without inference. A verse number gives that verse, and one that does not exist gives nothing. Each verse is listed once. If no word matches, topic names in English, Hindi and Hinglish are tried |
 | Request | JSON body `{ v: 1, q, limit? }`; `q` up to 200 characters, `limit` up to 20 |
 | Response | `{ v, corpus_version, results: [{ verse_id, ref, scheme, speaker, snippet, attribution }] }` |
 | Errors | `INVALID_INPUT`, `RATE_LIMITED`, `UNAVAILABLE` |
@@ -187,7 +190,7 @@ Offline browsing uses static chapter files, not this route.
 | Response | `204` |
 | Validation | The verse must exist. No free text, and unknown fields are refused |
 | Guest, limits | No session. The address limit, counted apart from chat. A verse counts at most 20 reports a day; more still get `204` |
-| Errors | `INVALID_INPUT`, `RATE_LIMITED`, `UNAVAILABLE` when the report could not be saved |
+| Errors | `INVALID_INPUT`, `PAYLOAD_TOO_LARGE`, `RATE_LIMITED`, `UNAVAILABLE` when the report could not be saved |
 | Caching, idempotency, timeout | `no-store`; duplicates accepted; 2 s |
 
 ## POST /api/feedback
@@ -204,7 +207,7 @@ Offline browsing uses static chapter files, not this route.
 
 ## GET /api/health
 
-Returns `{ v, status: "ok"|"degraded", chat: "available"|"paused" }`. It makes no inference call and exposes no versions, counts or account details. `no-store`, 1 s timeout, address limit.
+Returns `{ v, status: "ok"|"degraded", chat: "available"|"paused" }`. `degraded` means that the verses or the tables chat writes to cannot be read. `chat` is `paused` then, while a cost dispute is open, and when chat is not set up. It is a cheap look and not a release check, which is `npm run check:release`. It makes no inference call and exposes no versions, counts or account details. `no-store`, 1 s timeout, address limit.
 
 ## Versioning
 

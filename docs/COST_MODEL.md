@@ -138,6 +138,7 @@ Vectorize formula: `(queries + stored vectors) × dimensions`. Inference is the 
 | Unallocated margin | 1,000 Neurons |
 | Ledger | One row per reservation; statements and states in [DATA_MODEL](DATA_MODEL.md#budget-ledger) |
 | Per session, per request | Limits in [TRD](TRD.md#request-limits) |
+| Per address, per day | After 20 answers or 60 messages, only the first half of each pool. No AI call after 300 messages (ADR-029) |
 | Refusal | `BUSY`, `BUDGET_EXHAUSTED` or `UNAVAILABLE`, as defined below |
 
 ### What the ledger does and does not promise
@@ -162,6 +163,8 @@ Example, reproduced in the audit and again in G1-C: with 7,800 used and 200 rese
 | Same report again, or a lower one | No change |
 | A higher reliable report later | Raised to it |
 | Process dies | The reservation stays held, and is later settled at its full amount |
+
+The safety assessment may start a second call when the first is slow. The one that loses never reports, so the turn is charged the most that call can have cost, and the rest as reported. A chat reply that reports its input and not its output counts as no usable report.
 
 A usage report is always the **cumulative total for the turn**, never an increment. The Worker adds up its calls. If one call has no report but the known part already exceeds the reservation, the known part is reported so the overage is seen.
 

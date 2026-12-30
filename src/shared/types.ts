@@ -294,7 +294,10 @@ export interface SafetyAssessmentOutput {
   level: SafetyLevel;
   uncertain: boolean;
   reason_code: string;
+  /** What the call that answered reported. */
   usage: ProviderUsage;
+  /** Other calls that were started and never reported a cost. */
+  unreportedCalls?: number;
 }
 
 export interface EmbeddingOutput {

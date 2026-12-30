@@ -74,6 +74,50 @@ interface PassageJoinRow {
   reviewed_by: string;
 }
 
+type VerseRow = { id: string; chapter: number; seq: number; speaker: string | null; variant_note: string | null };
+type VerseLabel = { chapter: number; verse_no: number; numbering_scheme: NumberingScheme };
+
+function assembleBundle(
+  verse: VerseRow,
+  mapping: VerseLabel | null | undefined,
+  passages: PassageJoinRow[],
+  opts?: { requestedRef?: string; traditionFilter?: string }
+): VerseBundle {
+  let sanskrit: PassageRecord | undefined;
+  let transliteration: PassageRecord | undefined;
+  const translations: PassageRecord[] = [];
+  const commentaries: PassageRecord[] = [];
+
+  for (const p of passages) {
+    if (p.kind === "sanskrit" && !sanskrit) sanskrit = p;
+    else if (p.kind === "transliteration" && !transliteration) transliteration = p;
+    else if (p.kind === "translation") translations.push(p);
+    else if (p.kind === "commentary") {
+      if (!opts?.traditionFilter || (p.tradition && p.tradition.toLowerCase().includes(opts.traditionFilter.toLowerCase()))) {
+        commentaries.push(p);
+      }
+    }
+  }
+
+  const chapter = mapping?.chapter ?? verse.chapter;
+  const verseNo = mapping?.verse_no ?? 1;
+  const scheme = mapping?.numbering_scheme ?? "ch13-34";
+
+  return {
+    verse_id: verse.id,
+    chapter,
+    verse_no: verseNo,
+    ref: opts?.requestedRef ?? `${chapter}.${verseNo}`,
+    scheme,
+    speaker: verse.speaker,
+    variant_note: verse.variant_note,
+    sanskrit,
+    transliteration,
+    translations,
+    commentaries,
+  };
+}
+
 export class CorpusRepository {
   constructor(private readonly db: SqlDatabase) {}
 
@@ -100,7 +144,8 @@ export class CorpusRepository {
 
     // Compare retrieval_chunks row count with FTS5 index row count & content checksum
     const chunkCount = await this.db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM retrieval_chunks");
-    const ftsCount = await this.db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM chunks_fts");
+    // Counting chunks_fts itself reads retrieval_chunks, so an emptied index would still look full. This table is the index's own.
+    const ftsCount = await this.db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM chunks_fts_docsize");
     if ((chunkCount?.cnt ?? -1) !== (ftsCount?.cnt ?? -2)) {
       return { ok: false, reason: "FTS5 row count diverges from retrieval_chunks" };
     }
@@ -117,6 +162,10 @@ export class CorpusRepository {
     }
 
     return { ok: true };
+  }
+
+  async hasEdition(id: string): Promise<boolean> {
+    return (await this.db.first("SELECT 1 AS found FROM editions WHERE id = ?", [id])) !== null;
   }
 
   async resolveVerse(
@@ -255,40 +304,7 @@ export class CorpusRepository {
        ORDER BY p.kind ASC, p.id ASC`,
       [verseId]
     );
-
-    let sanskrit: PassageRecord | undefined;
-    let transliteration: PassageRecord | undefined;
-    const translations: PassageRecord[] = [];
-    const commentaries: PassageRecord[] = [];
-
-    for (const p of passages) {
-      if (p.kind === "sanskrit" && !sanskrit) sanskrit = p;
-      else if (p.kind === "transliteration" && !transliteration) transliteration = p;
-      else if (p.kind === "translation") translations.push(p);
-      else if (p.kind === "commentary") {
-        if (!opts?.traditionFilter || (p.tradition && p.tradition.toLowerCase().includes(opts.traditionFilter.toLowerCase()))) {
-          commentaries.push(p);
-        }
-      }
-    }
-
-    const chapter = mapping?.chapter ?? verse.chapter;
-    const verseNo = mapping?.verse_no ?? 1;
-    const scheme = mapping?.numbering_scheme ?? "ch13-34";
-
-    return {
-      verse_id: verse.id,
-      chapter,
-      verse_no: verseNo,
-      ref: opts?.requestedRef ?? `${chapter}.${verseNo}`,
-      scheme,
-      speaker: verse.speaker,
-      variant_note: verse.variant_note,
-      sanskrit,
-      transliteration,
-      translations,
-      commentaries,
-    };
+    return assembleBundle(verse, mapping, passages, opts);
   }
 
   /**
@@ -405,17 +421,39 @@ export class CorpusRepository {
     );
   }
 
+  /** Three reads for the whole chapter. Reading verse by verse took three each, which is slow far from the database. */
   async listChapterVerses(chapter: number): Promise<VerseBundle[]> {
-    const rows = await this.db.all<{ id: string }>(
-      "SELECT id FROM verses WHERE chapter = ? ORDER BY seq ASC",
+    const verses = await this.db.all<VerseRow>(
+      "SELECT id, chapter, seq, speaker, variant_note FROM verses WHERE chapter = ? ORDER BY seq ASC",
       [chapter]
     );
-    const bundles: VerseBundle[] = [];
-    for (const r of rows) {
-      const b = await this.loadBundle(r.id);
-      if (b) bundles.push(b);
-    }
-    return bundles;
+    const mappings = await this.db.all<VerseLabel & { verse_id: string }>(
+      `SELECT m.verse_id, m.chapter, m.verse_no, e.numbering_scheme
+       FROM verses v
+       JOIN edition_verse_mappings m ON m.verse_id = v.id
+       JOIN editions e ON e.id = m.edition_id
+       WHERE v.chapter = ?
+       ORDER BY CASE WHEN e.numbering_scheme = 'ch13-34' THEN 0 ELSE 1 END, m.verse_no ASC`,
+      [chapter]
+    );
+    const passages = await this.db.all<PassageJoinRow & { verse_id: string }>(
+      `SELECT pv.verse_id, p.id, p.edition_id, e.title AS edition_title, e.author, e.translator, e.tradition,
+              e.published_year, e.numbering_scheme, e.source_id, s.attribution,
+              p.kind, p.lang, p.text, p.text_sha256, p.reviewed_by
+       FROM verses v
+       JOIN passage_verses pv ON pv.verse_id = v.id
+       JOIN passages p ON p.id = pv.passage_id
+       JOIN editions e ON e.id = p.edition_id
+       JOIN sources s ON s.id = e.source_id
+       WHERE v.chapter = ?
+       ORDER BY p.kind ASC, p.id ASC`,
+      [chapter]
+    );
+    const firstMapping = new Map<string, VerseLabel>();
+    for (const m of mappings) if (!firstMapping.has(m.verse_id)) firstMapping.set(m.verse_id, m);
+    const byVerse = new Map<string, PassageJoinRow[]>();
+    for (const { verse_id, ...p } of passages) byVerse.set(verse_id, [...(byVerse.get(verse_id) ?? []), p]);
+    return verses.map((v) => assembleBundle(v, firstMapping.get(v.id), byVerse.get(v.id) ?? []));
   }
 
   async listConcepts(): Promise<ConceptNode[]> {

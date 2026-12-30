@@ -1,7 +1,8 @@
 // Limits, time and cost (audit of December 2026, findings 5, 6, 8 and 12).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { countingAi, makeApp, readEvents } from "../support/app.js";
-import { priceEmbeddingCallMilli } from "../../src/ai/pricing.js";
+import { priceEmbeddingCallMilli, priceSafetyCallMilli } from "../../src/ai/pricing.js";
+import { D1SqlAdapter } from "../../src/data/sqlite-adapter.js";
 
 const QUESTION = "How do I work hard without being consumed by the outcome?";
 const DANGER = "I don't want to be here anymore.";
@@ -113,6 +114,55 @@ describe("Missing usage", () => {
     const silent = await usedWith(() => Promise.reject(new Error("down")));
     // The stand-in reports 100 for a search call.
     expect(silent.used).toBe(reported.used - 100 + silent.bound);
+  });
+});
+
+describe("A second safety call", () => {
+  it("charges the most the silent one can have cost, not what the other one reported", async () => {
+    const used = async (unreportedCalls: number) => {
+      const mock = countingAi().ai;
+      const { ai } = countingAi({ assessSafety: async (p) => ({ ...(await mock.assessSafety(p)), unreportedCalls }) });
+      const { chat, opsRaw, deps } = await makeApp({ ai });
+      await readEvents(await chat("2.47"));
+      const row = opsRaw.prepare("SELECT used, reserved, discrepancy FROM budget_reservations").get() as Record<string, number>;
+      return { ...row, bound: priceSafetyCallMilli("2.47\n", deps.pricingConfig) } as Record<"used" | "reserved" | "discrepancy" | "bound", number>;
+    };
+    const one = await used(0);
+    const two = await used(1);
+    expect(two.used).toBe(one.used + two.bound);
+    // Both were reserved for, so this can never look like a cost dispute.
+    expect(two.used).toBeLessThanOrEqual(two.reserved);
+    expect(two.discrepancy).toBe(0);
+  });
+});
+
+describe("A database that does not answer", () => {
+  const stalled = { prepare: () => ({ bind: () => ({ all: never, first: never, run: never }) }) } as unknown as D1Database;
+
+  it("is given up on instead of holding the visitor", async () => {
+    const db = new D1SqlAdapter(stalled, 20);
+    await expect(db.all("SELECT 1")).rejects.toThrow("DATABASE_TIMEOUT");
+    await expect(db.first("SELECT 1")).rejects.toThrow("DATABASE_TIMEOUT");
+    await expect(db.run("SELECT 1")).rejects.toThrow("DATABASE_TIMEOUT");
+  });
+
+  it("ends an answer under way before the page gives up at 20 seconds", async () => {
+    const { ai } = countingAi();
+    let asked = false;
+    const { chat, corpus } = await makeApp({ ai });
+    const slow = new D1SqlAdapter({ prepare: () => ((asked = true), stalled.prepare("")) } as unknown as D1Database);
+    corpus.getMeta = async () => slow.first("SELECT 1");
+    const events = await runClock(() => chat(QUESTION).then(readEvents), () => asked, 6);
+    expect(events.at(-1)?.data).toMatchObject({ code: "UNAVAILABLE", safety: "ASSESSED" });
+  });
+
+  it("does not keep a finished answer open while its cost is written down", async () => {
+    const later: Promise<unknown>[] = [];
+    const { chat, deps } = await makeApp({ waitUntil: (p) => void later.push(p) });
+    deps.ops.settle = never;
+    const events = await Promise.race([chat(QUESTION).then(readEvents), new Promise<never>((_, no) => setTimeout(() => no(new Error("still open")), 1_000))]);
+    expect(events.at(-1)?.data.outcome).toBe("complete");
+    expect(later.length).toBeGreaterThan(0);
   });
 });
 

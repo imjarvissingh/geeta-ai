@@ -243,9 +243,22 @@ Proposed responsive web first; native app later. Pending audience research.
 - Alternatives: the 8B model with a fuller prompt (measured below); the voice draft's sorting prompt (three times longer, and it does not separate medical, abuse and child cases); Llama Guard 3 (not tried, and dearer).
 - Decision: `@cf/google/gemma-4-26b-a4b-it` with reasoning off picks one of nine levels. If no reply has come after 1.5 seconds, or the call fails, it is asked once more and the first answer counts. The 4-second limit stays. No answer in time, or an unreadable one, shows every helpline and no AI answer.
 - Consequences: a check costs about 4 Neurons instead of 2, twice that when the second try is used. The reservation covers both calls.
-- Evidence: 210 messages neither the prompt nor its author had seen, in [EVALUATION](EVALUATION.md#the-ai-safety-check). SFT-01 stays open.
+- Evidence: 210 messages neither the prompt nor its author had seen, in [EVALUATION](EVALUATION.md#the-ai-safety-check), and the [critical cases](EVALUATION.md#critical-cases-five-runs-each-2026-12-29), after which the prompt named three more groups. SFT-01 stays open.
 - Supersedes: the safety model named in ADR-026.
 - Condition: the critical cases on the live model, five runs each (EVL-03), before release. Review trigger: any change of model or prompt, a deprecation notice, or a missed case.
+
+## ADR-029: A daily share for each address, kept as a code that lasts one day
+
+- Date / status / owner: 2026-12-29 / `CONDITIONAL`, proposed for the owner's review / operations
+- Context: every limit on a visitor is per session, and a new session starts fresh. In a local test one visitor who cleared the session and passed the human check again got an eleventh answer. Someone patient could use up the day's answers, and then the danger checks kept for others.
+- Alternatives: a fixed number of answers per address (rejected, a school or a phone network can put hundreds of people behind one address); accounts (rejected by ADR-005); a code kept in the browser (cleared as easily as the session); a longer rate-limit window (the binding counts a minute at most).
+- Decision: count messages and answers by address and UTC day. After 20 answers or 60 messages, an address goes on only while less than half of the day's budget is spent, for answers and for danger checks alike. After that its messages are still checked for danger and get verse cards. After 300 messages it gets the verses and a way to the helplines, and no AI call. The instant helpline screen runs before any of this, and reading the verses is never limited by it.
+- What is stored: a code made from the address with a secret key, the day and two counts, in `session_counters`. The key changes every day and comes from the session signing secret, so no new secret is needed. The address itself is not stored. The hourly job deletes the code within an hour or so of its day ending. Someone who held both the database and the secret could test a guessed address against a code from the same day.
+- Consequences: one more database write for each message and one for each answer. Busy shared networks get less in the second half of a busy day. Someone with many addresses gets a share for each, so this slows abuse and does not end it. If the count cannot be read, chat says it is unavailable, with helplines.
+- Evidence: `tests/integration/ai-spending.test.ts`. The numbers are a judgement and have not been measured on real visitors.
+- Supersedes: none.
+- Condition: the privacy notice says it. Review trigger: `refused_limit` rising in the daily totals, or a legal view on LR-01.
+- Numbering: the number before this one is used on an unmerged branch and is skipped here.
 
 ## Template
 

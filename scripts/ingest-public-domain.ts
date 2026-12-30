@@ -1,6 +1,8 @@
 // Geeta AI — Reproducible Public-Domain Bhagavad Gita Corpus Builder
 // Source: SRC-15 — Bhagavad-Gita (Besant 4th, 1922), https://en.wikisource.org/wiki/Bhagavad-Gita_(Besant_4th)
-// Builds .local-data/corpus-prod.sqlite, exports D1 SQL statements (.local-data/d1-prod-seed.json),
+// Usage: tsx scripts/ingest-public-domain.ts             from a fresh fetch-public-domain.ts run, corrections applied
+//        tsx scripts/ingest-public-domain.ts --from-app  from the verses already in web/public/data/chapters.json
+// Builds .local-data/corpus-prod.sqlite, exports D1 SQL statements (.local-data/d1-prod-seed.json and corpus-prod.sql),
 // Vectorize chunk payload (.local-data/vectorize-chunks.json), and offline PWA chapters.json.
 
 import { createHash } from "node:crypto";
@@ -9,8 +11,11 @@ import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { NodeSqlAdapter } from "../src/data/sqlite-adapter.js";
 import { CorpusRepository } from "../src/data/corpus-repo.js";
+import { corpusRowProblems, searchIndexProblems } from "../src/data/release-check.js";
 import { normalizeForSearch } from "../src/shared/language.js";
 import { SYNTHETIC_CORPUS } from "../src/data/synthetic-corpus.js";
+import type { VerseBundle } from "../src/shared/types.js";
+import { correctVerses } from "./corpus-corrections.js";
 import type { ParsedPdVerse } from "./fetch-public-domain.js";
 
 function sha256(text: string): string {
@@ -23,13 +28,27 @@ function sqlEsc(v: unknown): string {
   return "'" + String(v).replace(/'/g, "''") + "'";
 }
 
+/** The verses the app already ships, so the database can be rebuilt without fetching anything. */
+function versesInTheApp(root: string): ParsedPdVerse[] {
+  const file = JSON.parse(readFileSync(resolve(root, "web/public/data/chapters.json"), "utf8")) as { verses: VerseBundle[] };
+  return file.verses.map((v) => ({
+    chapter: v.chapter,
+    verseNo: Number(v.verse_id.split("-")[2]),
+    speaker: v.speaker,
+    sanskrit: v.sanskrit!.text,
+    english: v.translations[0]!.text,
+  }));
+}
+
 async function main(): Promise<void> {
   const root = process.cwd();
   const dataDir = resolve(root, ".local-data");
   mkdirSync(dataDir, { recursive: true });
 
   const rawPath = resolve(dataDir, "public-domain-gita.json");
-  const verses = JSON.parse(readFileSync(rawPath, "utf8")) as ParsedPdVerse[];
+  const verses = process.argv.includes("--from-app")
+    ? versesInTheApp(root)
+    : correctVerses(JSON.parse(readFileSync(rawPath, "utf8")) as ParsedPdVerse[]);
   if (verses.length !== 701) {
     throw new Error("Expected 701 parsed verses, got " + verses.length);
   }
@@ -213,8 +232,10 @@ async function main(): Promise<void> {
     );
   }
 
+  // Over the texts themselves and not only their number, so a corrected word changes it too.
+  const textDigest = sha256(verses.map((v) => [v.chapter, v.verseNo, v.sanskrit, v.english].join("\u0000")).join("\u0001"));
   const manifestSha = sha256(
-    JSON.stringify({ corpusVersion, embeddingVersion, versesCount: verses.length, passagesCount, chunksCount: vectorChunks.length })
+    JSON.stringify({ corpusVersion, embeddingVersion, versesCount: verses.length, passagesCount, chunksCount: vectorChunks.length, textDigest })
   );
 
   await db.run(
@@ -226,6 +247,8 @@ async function main(): Promise<void> {
   const repo = new CorpusRepository(db);
   const integrity = await repo.verifyIntegrity();
   if (!integrity.ok) throw new Error("Integrity check failed: " + integrity.reason);
+  const problems = [...(await corpusRowProblems(db)), ...(await searchIndexProblems(db))];
+  if (problems.length > 0) throw new Error("The built corpus has faults:\n" + problems.join("\n"));
 
   // Export clean D1 SQL seed statements
   const tables = [
@@ -248,6 +271,9 @@ async function main(): Promise<void> {
   rawDb.close();
 
   writeFileSync(resolve(dataDir, "d1-prod-seed.json"), JSON.stringify(sqlStmts), "utf8");
+  // One file for `wrangler d1 execute --file`: tables, rows, then the triggers that refuse any later change.
+  const triggers = readFileSync(resolve(root, "migrations/corpus/0002_corpus_readonly_triggers.sql"), "utf8");
+  writeFileSync(resolve(dataDir, "corpus-prod.sql"), [schemaSql, ...sqlStmts, triggers].join("\n"), "utf8");
   writeFileSync(resolve(dataDir, "vectorize-chunks.json"), JSON.stringify(vectorChunks), "utf8");
 
   // Export compact offline PWA browse chapters.json (all 18 chapters, key metadata + Sanskrit + translation)

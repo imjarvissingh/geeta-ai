@@ -101,6 +101,7 @@ Rules and status meanings are in [CORPUS_AND_LICENSING](CORPUS_AND_LICENSING.md)
 - Edition: Madras, G. A. Natesan, 1922, catalogued as "with the text in Devanagari and an English translation". Scan: <https://archive.org/details/bhagavadgitaorlo00besa>.
 - Reason for interest: the Sanskrit is ancient, and a fresh transcription from an old printed edition avoids SRC-04's terms.
 - Outstanding: everything beyond the catalogue entry.
+- Text check, 2026-12-29: compared with Sanskrit Wikisource. 13 typing mistakes in the Sanskrit and 7 leftover verse numbers in the English are corrected, and 28 doubtful places are left as printed. See [SANSKRIT_CHECK](SANSKRIT_CHECK.md).
 
 ## SRC-16: readgita.com Hindi meanings, 2026
 

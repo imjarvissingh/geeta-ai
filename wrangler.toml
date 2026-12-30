@@ -8,6 +8,8 @@ send_metrics = false
 directory = "./dist/web"
 binding = "ASSETS"
 not_found_handling = "none"
+# Pages come straight from Cloudflare and not through the Worker, so the helpline page still opens if the Worker fails or
+# reaches its daily limit. Their security headers are in web/public/_headers.
 
 # Privacy-hardened observability settings (DEVOPS_AND_RELEASE.md, PRIVACY_AND_SECURITY.md, ADR-019)
 [observability]
@@ -35,6 +37,9 @@ TURNSTILE_SITE_KEY = "0x4AAAAAAHEMfN7IaocXER2W"
 GUIDED_POOL_DAILY_NEURONS = "8000"
 SAFETY_POOL_DAILY_NEURONS = "1000"
 ALERT_FROM = "geeta-ai@voidjarvis.workers.dev"
+# The hourly job deletes old rows for good only when this is "true". Turn it on after a release has been checked, on the
+# same day (docs/GO_LIVE.md, step 7). While it is off, the job's log says how many rows are waiting.
+OLD_ROW_DELETION_ENABLED = "false"
 
 # Warning email to the owner when answers stop. The recipient is the Worker secret ALERT_TO, never this public file.
 # It must first be verified in Cloudflare as a destination address (docs/RUNBOOK.md, Answer warnings).

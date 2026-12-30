@@ -194,3 +194,23 @@ describe("Section buttons", () => {
     expect(page.tabs.map((t) => t.getAttribute("aria-current"))).toEqual([null, null, "page"]);
   });
 });
+
+describe("Verse Browser", () => {
+  it("clears old search results when a chapter is opened, so the chapter is not far down the page", async () => {
+    const page = await openPage(async (url) => {
+      if (url === "/api/verses/search") {
+        return Response.json({ results: [{ verse_id: "BG-02-62", speaker: "Krishna", ref: "2.62", scheme: "ch13-34", snippet: "from desire anger", attribution: "" }] });
+      }
+      if (url === "/api/browse/chapters") return Response.json({ chapters: [{ chapter: 16, verse_count: 24 }] });
+      return Response.json({ verses: [] });
+    });
+    page.tabs[1]!.fire("click");
+    page.$("search-input").value = "anger";
+    page.$("search-form").fire("submit");
+    await settle();
+    expect(page.$("search-results").textContent).toContain("from desire anger");
+    page.$("chapter-list").all("button")[0]!.fire("click");
+    await settle();
+    expect(page.$("search-results").textContent).toBe("");
+  });
+});

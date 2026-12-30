@@ -59,6 +59,11 @@ function namesGitaVerse(message: string, ref: ParsedReference): boolean {
 async function withTimeout<T>(promise: Promise<T>, ms: number, parentSignal?: AbortSignal): Promise<T> {
   const controller = new AbortController();
   const onParentAbort = () => controller.abort();
+  // An abort that already happened sends no event, so look for it first.
+  if (parentSignal?.aborted) {
+    promise.catch(() => {});
+    throw new Error("ABORTED");
+  }
   parentSignal?.addEventListener("abort", onParentAbort, { once: true });
   const timer = setTimeout(() => controller.abort(), ms);
   try {

@@ -108,4 +108,29 @@ describe("Budget Reservation Ledger (DATA_MODEL.md & ADR-016)", () => {
     expect(settledCount).toBe(1);
     expect((await ops.getReservation("t5"))?.used).toBe(10_000);
   });
+
+  it("closes what needs no person a day after its day, and starts the 30 days when a row is closed", async () => {
+    const { db, ops } = await makeOps();
+    const DAY = 86_400;
+    const now = Date.UTC(2026, 11, 30, 12) / 1000;
+    const add = (id: string, day: string, state: string, discrepancy = 0) =>
+      db.run(
+        "INSERT INTO budget_reservations (id, day_utc, pool, reserved, used, state, discrepancy, created_at, settled_at) VALUES (?, ?, 'guided', 10, 5, ?, ?, ?, ?)",
+        [id, day, state, discrepancy, now - 40 * DAY, now - 40 * DAY]
+      );
+    await add("fits", "2026-12-28", "SETTLED_CONFIRMED");
+    await add("yesterday", "2026-12-29", "SETTLED_CONFIRMED");
+    await add("no-report", "2026-11-20", "SETTLED_UNCONFIRMED");
+    await add("disputed", "2026-11-20", "SETTLED_CONFIRMED", 1);
+
+    expect(await ops.closeConfirmed(now)).toBe(1);
+    expect((await ops.getReservation("fits"))?.state).toBe("RECONCILED");
+    expect(await ops.countOverdue(now)).toBe(3);
+
+    // Looked at today, so it is kept for another 30 days and not deleted by the next run.
+    await ops.reconcile("disputed", now);
+    expect(await ops.cleanupOldReconciled(now - 30 * DAY)).toBe(0);
+    expect(await ops.cleanupOldReconciled(now)).toBe(2);
+    expect(await ops.countOverdue(now)).toBe(2);
+  });
 });

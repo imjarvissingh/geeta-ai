@@ -55,6 +55,16 @@ describe("Live prices", () => {
     expect(livePricingConfig("@cf/some/new-model", "none")).toBeNull();
   });
 
+  it("does not take a missing output count for free output", async () => {
+    const usage = async (model: string) => {
+      const ai = withPricedUsage({ run: async () => ({ usage: { prompt_tokens: 10 } }) } as unknown as Ai);
+      return ((await ai.run(model as never, {} as never)) as unknown as { usage: { neurons?: number } }).usage.neurons;
+    };
+    expect(await usage("@cf/google/gemma-4-26b-a4b-it")).toBeUndefined();
+    // The search model writes nothing, so the input is its whole cost.
+    expect(await usage("@cf/baai/bge-m3")).toBeCloseTo(0.01075);
+  });
+
   it("turns token counts into Neurons at Cloudflare's rates", async () => {
     // Real totals from this account on 2026-12-28: 221.77 and 20.75 Neurons.
     const run = async (model: string, prompt_tokens: number, completion_tokens: number) => {
