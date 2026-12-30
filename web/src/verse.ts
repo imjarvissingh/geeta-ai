@@ -3,7 +3,7 @@
 import { quoteNoteFor } from "../../src/shared/quoted-speech.js";
 import type { VerseBundle } from "../../src/shared/types.js";
 import { say, SPEAKERS } from "./copy.js";
-import { add, button, el, reading, t } from "./dom.js";
+import { add, button, el, reading, t, tag } from "./dom.js";
 import { fillHindi } from "./hindi.js";
 
 /** Stored passages carry zero-width marks and stray spaces before commas. Every letter stays as it is. */
@@ -46,6 +46,16 @@ function english(bundle: VerseBundle): HTMLElement[] {
   });
 }
 
+/**
+ * Printed books number chapter 13 in two ways: some count Arjuna's opening question as 13.1, and others leave it out.
+ * The record's own note says so in the words of editors, so readers get this instead.
+ */
+function numberNote(bundle: VerseBundle): string | null {
+  if (!bundle.variant_note || bundle.chapter !== 13) return null;
+  if (bundle.scheme === "ch13-34") return t("numberAlso").replace("{ref}", `13.${bundle.verse_no + 1}`);
+  return bundle.verse_no === 1 ? t("numberLeftOut") : t("numberAlso").replace("{ref}", `13.${bundle.verse_no - 1}`);
+}
+
 export interface VerseActions {
   card?: () => void;
   ask?: () => void;
@@ -59,8 +69,8 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
   verse.appendChild(el("p", "who", [`${t("gita")} ${bundle.ref}`, who].filter(Boolean).join(" · ")));
   const quote = quoteNoteFor(bundle.verse_id);
   if (quote) {
-    const note = el("p", "quote", reading.lang === "hi" ? quote.hi : quote.en);
-    note.lang = reading.lang === "hi" ? "hi" : "en";
+    const note = el("p", "quote", quote[reading.lang]);
+    note.lang = tag(reading.lang);
     verse.appendChild(note);
   }
 
@@ -91,7 +101,8 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
     verse.appendChild(hindiFold);
   }
 
-  if (bundle.variant_note) verse.appendChild(fold(t("numbering"), el("p", "", bundle.variant_note)));
+  const number = numberNote(bundle);
+  if (number) verse.appendChild(fold(t("numbering"), el("p", "", number)));
   if (bundle.commentaries.length > 0) {
     verse.appendChild(
       fold(

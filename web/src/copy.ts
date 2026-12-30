@@ -1,6 +1,7 @@
 // Geeta AI — every word the page itself says, in the three languages it speaks (UXR-07).
 // Verses, translations and helpline facts are data and live elsewhere. AI text never comes from here.
-import type { LangCode } from "../../src/shared/types.js";
+import { AI_LABEL } from "../../src/shared/constants.js";
+import type { ErrorCode, LangCode } from "../../src/shared/types.js";
 
 type Words = Record<LangCode, string>;
 
@@ -68,18 +69,14 @@ export const COPY = {
   checking: { en: "Checking it against the verse…", hi: "श्लोक से मिलाकर देख रहे हैं…", hinglish: "Shlok se milakar dekh rahe hain…" },
 
   // Answer
-  aiExplains: { en: "Written by AI", hi: "AI का लिखा हुआ", hinglish: "AI ka likha hua" },
+  aiExplains: AI_LABEL,
   makeCard: { en: "Make a card to share", hi: "भेजने के लिए कार्ड बनाइए", hinglish: "Bhejne ke liye card banaiye" },
   helped: { en: "Did this help?", hi: "क्या इससे मदद मिली?", hinglish: "Kya isse madad mili?" },
   yes: { en: "Yes", hi: "हाँ", hinglish: "Haan" },
   no: { en: "Not really", hi: "ख़ास नहीं", hinglish: "Khaas nahi" },
   thanks: { en: "Thank you. Only your yes or no was sent.", hi: "धन्यवाद। सिर्फ़ आपका हाँ या ना भेजा गया।", hinglish: "Dhanyavaad. Sirf aapka haan ya na bheja gaya." },
   feedbackFailed: { en: "That could not be sent. Nothing is wrong on your side.", hi: "यह भेजा नहीं जा सका। आपकी कोई गलती नहीं है।", hinglish: "Ye bheja nahi ja saka. Aapki koi galti nahi hai." },
-  cardsOnly: {
-    en: "The AI could not write an answer this time. This is what the Gita says.",
-    hi: "इस बार AI जवाब नहीं लिख सका। गीता में यह लिखा है।",
-    hinglish: "Is baar AI jawab nahi likh saka. Gita me ye likha hai.",
-  },
+  gitaSays: { en: "This is what the Gita says.", hi: "गीता में यह लिखा है।", hinglish: "Gita me ye likha hai." },
 
   // A verse
   krishnaSays: { en: "Krishna’s words to Arjuna", hi: "अर्जुन से श्रीकृष्ण के वचन", hinglish: "Arjun se Shri Krishna ke vachan" },
@@ -94,6 +91,41 @@ export const COPY = {
   seeEnglish: { en: "English translation", hi: "अंग्रेज़ी अनुवाद", hinglish: "English anuvaad" },
   seeHindi: { en: "Hindi meaning", hi: "हिन्दी अर्थ", hinglish: "Hindi arth" },
   numbering: { en: "About the number", hi: "श्लोक संख्या के बारे में", hinglish: "Shlok number ke baare me" },
+  numberAlso: { en: "Some books number this verse {ref}.", hi: "कुछ किताबों में इस श्लोक की संख्या {ref} है।", hinglish: "Kuch kitaabon me is shlok ka number {ref} hai." },
+  numberLeftOut: {
+    en: "Some books leave this verse out, so their chapter 13 has 34 verses, not 35.",
+    hi: "कुछ किताबों में यह श्लोक नहीं है, इसलिए उनके अध्याय 13 में 35 नहीं, 34 श्लोक हैं।",
+    hinglish: "Kuch kitaabon me ye shlok nahi hai, isliye unke adhyay 13 me 35 nahi, 34 shlok hain.",
+  },
+  numberOther: {
+    en: "Books number chapter 13 in two ways. In some of them, {ref} is a different verse.",
+    hi: "किताबों में अध्याय 13 की गिनती दो तरह से होती है। कुछ में {ref} कोई दूसरा श्लोक है।",
+    hinglish: "Kitaabon me adhyay 13 ki ginti do tarah se hoti hai. Kuch me {ref} koi doosra shlok hai.",
+  },
+  hindiUnchecked: { en: "No scholar has checked it yet.", hi: "इसकी जाँच अभी किसी विद्वान ने नहीं की है।", hinglish: "Iski jaanch abhi kisi vidvaan ne nahi ki hai." },
+  hindiDoubted: {
+    en: "We are not sure enough of the Hindi meaning of this verse, so it is not shown.",
+    hi: "इस श्लोक के हिन्दी अर्थ पर हमें पूरा भरोसा नहीं है, इसलिए उसे यहाँ नहीं दिखाया गया है।",
+    hinglish: "Is shlok ke Hindi arth par hame poora bharosa nahi hai, isliye use yahan nahi dikhaya gaya hai.",
+  },
+  hindiNone: { en: "There is no Hindi meaning for this verse yet.", hi: "इस श्लोक का हिन्दी अर्थ अभी उपलब्ध नहीं है।", hinglish: "Is shlok ka Hindi arth abhi nahi hai." },
+  hindiFailed: {
+    en: "The Hindi meaning could not open just now. Check the internet and try again.",
+    hi: "हिन्दी अर्थ अभी खुल नहीं सका। इंटरनेट देखकर दोबारा कोशिश कीजिए।",
+    hinglish: "Hindi arth abhi khul nahi saka. Internet dekhkar dobara koshish kijiye.",
+  },
+  hindiWrong: { en: "This Hindi looks wrong", hi: "यह हिन्दी गलत लगती है", hinglish: "Ye Hindi galat lagti hai" },
+  hindiSending: { en: "Sending…", hi: "भेज रहे हैं…", hinglish: "Bhej rahe hain…" },
+  hindiThanks: {
+    en: "Thank you. We have noted that this Hindi looks wrong to you.",
+    hi: "धन्यवाद। आपने बताया कि यह हिन्दी गलत लगती है, और हमने इसे दर्ज कर लिया है।",
+    hinglish: "Dhanyavaad. Aapne bataya ki ye Hindi galat lagti hai, aur humne ise note kar liya hai.",
+  },
+  hindiNotSent: {
+    en: "Sorry, that could not be saved. Please try again a little later.",
+    hi: "माफ़ कीजिए, आपकी बात दर्ज नहीं हो सकी। कृपया थोड़ी देर बाद फिर कोशिश करें।",
+    hinglish: "Maaf kijiye, aapki baat note nahi ho saki. Please thodi der baad phir koshish karein.",
+  },
   commentary: { en: "What teachers have said", hi: "आचार्यों ने क्या कहा", hinglish: "Aacharyon ne kya kaha" },
 
   // Today
@@ -294,11 +326,29 @@ export const COPY = {
   hours: { en: "about {n} hours", hi: "लगभग {n} घंटे", hinglish: "lagbhag {n} ghante" },
   errNet: { en: "The answer did not reach your phone. Check the internet and try again. Your words are still here.", hi: "जवाब आपके फ़ोन तक नहीं पहुँचा। इंटरनेट देखकर फिर कोशिश कीजिए। आपका लिखा हुआ यहीं है।", hinglish: "Jawab aapke phone tak nahi pahuncha. Internet dekhkar phir koshish kijiye. Aapka likha hua yahin hai." },
   errSlow: { en: "This took too long, so we stopped waiting. Please try again. Your words are still here.", hi: "बहुत देर हो गई, इसलिए हमने इंतज़ार रोक दिया। कृपया फिर कोशिश कीजिए। आपका लिखा हुआ यहीं है।", hinglish: "Bahut der ho gayi, isliye humne wait karna band kar diya. Please phir koshish kijiye. Aapka likha hua yahin hai." },
+  errVerse: {
+    en: "The Gita has no verse with that number. You can see every chapter and verse under Read.",
+    hi: "गीता में इस संख्या का कोई श्लोक नहीं है। “पढ़ें” में सारे अध्याय और श्लोक देख सकते हैं।",
+    hinglish: "Gita me is number ka koi shlok nahi hai. Padhein me saare adhyay aur shlok dekh sakte hain.",
+  },
   errOther: { en: "Something went wrong on our side, not yours. Please try again.", hi: "गड़बड़ी हमारी तरफ़ हुई है, आपकी तरफ़ नहीं। कृपया फिर कोशिश कीजिए।", hinglish: "Gadbadi hamari taraf hui hai, aapki taraf nahi. Please phir koshish kijiye." },
   botCheck: { en: "A quick check that you are a person", hi: "एक छोटी जाँच कि आप इंसान हैं", hinglish: "Ek chhoti jaanch ki aap insaan hain" },
 } satisfies Record<string, Words>;
 
 export type CopyKey = keyof typeof COPY;
+
+/** What the page says for each refusal. A code without words does not compile. */
+export const ERRORS: Record<ErrorCode, CopyKey> = {
+  BUSY: "errBusy",
+  BUDGET_EXHAUSTED: "errBudget",
+  RATE_LIMITED: "errRate",
+  VERIFICATION_REQUIRED: "errVerify",
+  VERSE_NOT_FOUND: "errVerse",
+  PAYLOAD_TOO_LARGE: "tooLong",
+  INVALID_INPUT: "errOther",
+  SAFETY_UNAVAILABLE: "errOther",
+  UNAVAILABLE: "errOther",
+};
 
 export function say(key: CopyKey, lang: LangCode): string {
   // A danda right after a Latin letter or a number reads as another letter, so it gets a little room.

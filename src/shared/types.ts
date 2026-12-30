@@ -178,6 +178,9 @@ export interface SupportSseEvent extends BaseSseEvent {
 
 export interface WarningSseEvent extends BaseSseEvent {
   code: WarningCode;
+  /** Its name in notices.ts. SUPPORT_AVAILABLE has none: the page has its own line for that. */
+  notice?: string;
+  /** In the language of the answer. Empty when the notice is not for readers. */
   message: string;
 }
 

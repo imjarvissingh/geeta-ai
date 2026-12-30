@@ -2,13 +2,14 @@
 // Renders all corpus and AI text strictly via textContent (never innerHTML) to satisfy SEC-01.
 import { readsHindi } from "../../src/shared/hindi-meanings.js";
 import { fitHistory } from "../../src/shared/history.js";
+import { noticeWords } from "../../src/shared/notices.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import { helpLineFor, supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
-import type { LangCode, VerseBundle } from "../../src/shared/types.js";
+import type { ErrorCode, LangCode, VerseBundle } from "../../src/shared/types.js";
 import { credit, hang, ORDER, paintingFor, paintingOfDay, type PaintingName } from "./art.js";
 import { showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
 import { renderCardMaker } from "./card.js";
-import type { CopyKey } from "./copy.js";
+import { ERRORS, type CopyKey } from "./copy.js";
 import { add, button, byId, el, reading, t, tag } from "./dom.js";
 import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
 import { showMore, type Settings } from "./more.js";
@@ -288,13 +289,6 @@ function renderAi(label: string): HTMLElement {
   return card;
 }
 
-const ERRORS: Record<string, CopyKey> = {
-  BUSY: "errBusy",
-  BUDGET_EXHAUSTED: "errBudget",
-  RATE_LIMITED: "errRate",
-  VERIFICATION_REQUIRED: "errVerify",
-};
-
 /** The line grows with the words on it. */
 function grow(input: HTMLTextAreaElement): void {
   input.style.height = "auto";
@@ -369,13 +363,15 @@ async function sendChatMessage(message: string): Promise<void> {
     const input = byId<HTMLTextAreaElement>("chat-input");
     if (!input.value) input.value = message;
     grow(input);
-    note(t((code && ERRORS[code]) || fallback));
+    note(t(ERRORS[code as ErrorCode] ?? fallback));
     settleReply();
   };
   let verses: VerseBundle[] = [];
   /** The passages the answer says it rests on, in its own order. */
   const restsOn: string[] = [];
   let aiCard: HTMLElement | null = null;
+  /** What else there is to know. It waits for the end and goes under the answer, because the answer is what they came for. */
+  const notices: string[] = [];
   /**
    * The verses wait until the answer is there, and go under it: the one it rests on in full, the others folded.
    * If no answer came, they are what there is to read, so all of them stand open.
@@ -488,7 +484,7 @@ async function sendChatMessage(message: string): Promise<void> {
       const panel = supportPanelFor("error", { ...errData });
       if (panel) {
         wait.remove();
-        showHelplines(panel, errData?.error?.message);
+        showHelplines(panel, t(ERRORS[code as ErrorCode] ?? "errOther"));
       } else {
         failed(code);
         const later = errData?.error?.retry_after_s;
@@ -523,17 +519,16 @@ async function sendChatMessage(message: string): Promise<void> {
           state.lastCorpusVersion = String(msg.data.corpus_version ?? "synthetic-v1");
           const amb = msg.data.ambiguity as {
             requested: string;
-            shown: { ref: string; scheme: string };
-            alternatives: { ref: string; scheme: string; note: string }[];
+            alternatives: { ref: string }[];
           } | undefined;
           if (amb) {
-            const notes = amb.alternatives.map((a) => `${a.ref} (${a.scheme}): ${a.note}`).join(" ");
-            note(`${t("numbering")}: ${amb.requested}, ${amb.shown.scheme}. ${notes}`);
+            const same = amb.alternatives.find((a) => a.ref !== amb.requested);
+            notices.push(same ? t("numberAlso").replace("{ref}", same.ref) : t("numberOther").replace("{ref}", amb.requested));
           }
           verses = bundles;
           turn.appendChild(wait);
         } else if (msg.event === "guidance") {
-          // The server's AI label stays at the top. Paragraphs under the same label share one card.
+          // The server's AI label stays at the top. It is the same for every paragraph, so an answer is one card.
           const label = String(msg.data.label ?? t("aiExplains"));
           if (!aiCard || label !== aiLabel) aiCard = renderAi(label);
           aiLabel = label;
@@ -546,11 +541,17 @@ async function sendChatMessage(message: string): Promise<void> {
           assistantSummary += (assistantSummary ? " " : "") + text;
           state.lastLang = lang;
         } else if (msg.event === "warning") {
-          note(String(msg.data.message ?? msg.data.code));
+          const words = noticeWords(msg.data.notice, reading.lang);
+          if (words) notices.push(words);
         } else if (msg.event === "error") {
           failed(String(msg.data.code ?? ""));
         } else if (msg.event === "done") {
-          if (msg.data.outcome === "cards_only") note(t("cardsOnly"));
+          if (msg.data.outcome === "cards_only") {
+            if (!notices.length) notices.push(noticeWords("not_written", reading.lang)!);
+            notices.push(t("gitaSays"));
+          }
+          for (const words of aiCard ? notices : []) aiCard?.appendChild(el("p", "foot", words)).setAttribute("lang", tag(reading.lang));
+          if (!aiCard && notices.length) note(notices.join(" "));
           settleReply();
           if (msg.data.outcome !== "support") appendFeedback(turn);
         }
