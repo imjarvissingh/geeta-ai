@@ -7,10 +7,10 @@ const chatOn = process.env.TEST_CHAT === "on";
 const siteKey = process.env.TEST_TURNSTILE_SITE_KEY ?? "";
 if (chatOn && !siteKey) throw new Error("TEST_CHAT=on needs TEST_TURNSTILE_SITE_KEY (the live key refuses other addresses)");
 
-const banner = `<div role="note" class="test-banner"><strong>Test version.</strong> Not the real Geeta AI. <span lang="hi">यह सिर्फ़ जाँच के लिए है।</span></div>`;
+const banner = `<div role="note" class="test-banner"><strong>Test version</strong></div>`;
 const chatNote = `<div class="warning-box" role="note"><strong>AI chat is switched off here for now.</strong> Reading and search work.</div>`;
 const css = `<style>
-.test-banner{background:#8a1c1c;color:#fff;text-align:center;padding:.5rem .75rem;font-size:.9rem}
+.test-banner{position:fixed;z-index:9;top:0;left:50%;transform:translateX(-50%);background:#8a1c1c;color:#fff;padding:0 .5rem .1rem;font-size:12px;line-height:1.4;white-space:nowrap;pointer-events:none;view-transition-name:none}
 ${chatOn ? "" : ".picks,#chat-form{display:none!important}"}
 </style>`;
 
