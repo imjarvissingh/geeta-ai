@@ -33,6 +33,7 @@ cp test-copy/looks-phone/phone.js test-copy/built/web/looks/phone.js
 mkdir test-copy/built/migrations && cp migrations/ops/*.sql test-copy/built/migrations/
 sed -i 's/"name": "Geeta AI[^"]*"/"name": "Geeta AI (test version)"/; s/"short_name": "Geeta AI"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest
 printf '  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet\n' >> test-copy/built/web/_headers
+node test-copy/pages.js
 rm -f test-copy/built/web/fonts/README.md test-copy/built/web/art/README.md
 # The collector drops a byte order mark, so take it off here.
 sed -i "1s/^\xEF\xBB\xBF//" test-copy/built/web/fonts/*.txt
