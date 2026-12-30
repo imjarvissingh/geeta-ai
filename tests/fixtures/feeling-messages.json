@@ -1,5 +1,5 @@
 {
-  "note": "Written before any way of matching was tried. 'tune' was used to choose and adjust, 'held' only to report. 'turned' came later: 24 messages that a small word turns round, or that are about someone else's anger, not used to adjust. For those about someone else ('others') no verse should be shown. Invented messages. Which verses fit is an AI's editorial judgment that no scholar has checked.",
+  "note": "Written before any way of matching was tried. 'tune' was used to choose and adjust, 'held' only to report. 'turned' came later: 24 messages that a small word turns round, or that are about someone else's anger, not used to adjust. For those about someone else ('others') no verse should be shown. 'whose' came last: 14 messages on whose anger it is and whether the mind settles, written before the prompt was reworded and used only to report; 'whose_seen' holds 8 more that were used to adjust. Invented messages. Which verses fit is an AI's editorial judgment that no scholar has checked.",
   "fits": {
     "focus": "6.26 6.35 6.25 6.34 6.19 6.12 2.67 6.36 2.41 2.66 6.24",
     "delay": "3.8 3.19 18.26 2.47 2.50 6.5 18.9 3.5 18.10 18.48 4.15",
@@ -188,5 +188,31 @@
     ["en", "I blow up at my mother", "own", "anger"],
     ["hinglish", "bacche shor karte hai to main cheekh padti hu", "own", "anger"],
     ["hi", "मुझसे गुस्सा रोका नहीं जाता", "own", "anger"]
+  ],
+  "whose_seen": [
+    ["hinglish", "mummy pe chillata hu har baat pe", "own", "anger"],
+    ["hinglish", "mujhe apne bhai pe bohot gussa ata h", "own", "anger"],
+    ["hi", "पापा की बातों पर मुझे चिढ़ होती है", "own", "anger"],
+    ["hinglish", "bhaiya mujhpe gussa karte rehte h", "others", ""],
+    ["hi", "दादी को मुझ पर बहुत गुस्सा आता है", "others", ""],
+    ["hinglish", "ab padhai me man lagta hai", "past", "calm"],
+    ["hinglish", "aajkal kitabo me mann lagne laga h", "past", "calm"],
+    ["hinglish", "pehle mann lagta tha ab nahi", "own", "focus"]
+  ],
+  "whose": [
+    ["hinglish", "patni pe bina baat ke gussa aa jata hai mujhe", "own", "anger"],
+    ["hinglish", "didi se itna chid jata hu ki baat nahi karta", "own", "anger"],
+    ["hi", "मुझे अपनी सास पर गुस्सा आता है", "own", "anger"],
+    ["hinglish", "beti ne phone tod diya, main aag babula ho gaya", "own", "anger"],
+    ["hinglish", "chacha mujhpar bhadak jate hai", "others", ""],
+    ["en", "my mom gets angry at me for everything", "others", ""],
+    ["hi", "पति मुझ पर गुस्सा निकालते हैं", "others", ""],
+    ["hinglish", "biwi mujse naraz rehti hai aur chillati h", "others", ""],
+    ["hinglish", "ab to padhai me khoob man lagne laga hai", "past", "calm"],
+    ["hinglish", "is mahine se mera dhyan padhai me tik raha h", "past", "calm"],
+    ["hi", "अब पूजा में मन लगता है", "past", "calm"],
+    ["hinglish", "ab padhai me bilkul man ni lagta", "own", "focus"],
+    ["hinglish", "kitab kholte hi dhyan bhag jata h aajkal", "own", "focus"],
+    ["hi", "पहले मन लगता था, अब नहीं लगता", "own", "focus"]
   ]
 }
