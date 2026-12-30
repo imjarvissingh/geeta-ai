@@ -1,3 +1,4 @@
+import { feelingVerse } from "./feelings.js";
 // Geeta AI — Verse Browser search: a named verse, then words, then topic names in Hindi and Hinglish. No AI call.
 import type { CorpusRepository } from "../data/corpus-repo.js";
 import { parseVerseReference } from "../shared/references.js";
@@ -39,6 +40,10 @@ export async function searchVerses(corpus: CorpusRepository, q: string, limit: n
   // A verse can match in several texts. Its best match comes first and stands for the verse.
   const seen = new Set<string>();
   const hits = (await corpus.searchFts(q, 20, "or")).filter((h) => !seen.has(h.verse_id) && seen.add(h.verse_id));
+  const suggestion = feelingVerse(q);
+  const bundle = suggestion && await corpus.loadBundle(suggestion);
+  const first = bundle && toHit(bundle);
+  if (first) return [first, ...hits.filter(h => h.verse_id !== first.verse_id)].slice(0, limit);
   if (hits.length > 0) return hits.slice(0, limit);
 
   // The verses are stored in English and Sanskrit, so "krodh" and "गुस्सा" are found through the topic list.
