@@ -571,7 +571,7 @@ async function sendChatMessage(message: string): Promise<void> {
         } else if (msg.event === "done") {
           if (msg.data.outcome === "cards_only") {
             if (!notices.length) notices.push(noticeWords("not_written", reading.lang)!);
-            notices.push(t("gitaSays"));
+            notices.push(t("searchFound"));
           }
           for (const words of aiCard ? notices : []) aiCard?.appendChild(el("p", "foot", words)).setAttribute("lang", tag(reading.lang));
           if (!aiCard && notices.length) note(notices.join(" "));

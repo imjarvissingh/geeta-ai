@@ -55,7 +55,7 @@ If no answer comes, every verse found stands open (ADR-031). Commentary stays co
 | Ambiguous reference | The verse shown, and "Books number chapter 13 in two ways. In some of them, 13.5 is a different verse" | Names no scheme |
 | Ambiguous query | One clarifying question | |
 | No relevant sources | An honest statement and a link to browse | No invented verse |
-| Cards only | One line that says why there is no answer, then "This is what the Gita says" and every verse found | `done` with `cards_only`. A useful result, not an error screen |
+| Cards only | One line that says why there is no answer, then "A search of the Gita found this" and every verse found | `done` with `cards_only`. A useful result, not an error screen |
 | Krishna voice | One card under a fixed AI label, below his verse card. "Who answers" switches to the plain guide | From `guidance` with `voice: "krishna"` |
 | Voice steps aside | A line saying why the plain guide answers | From `voice` |
 | Distress | One line above the answer: 14416 to tap, and "More numbers", folded | `SUPPORT_AVAILABLE`. The answer follows as usual |
