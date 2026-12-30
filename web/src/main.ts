@@ -17,6 +17,7 @@ import { hush, listenButton } from "./listen.js";
 import { showMore, type Settings } from "./more.js";
 import { calm, move, openCurtain, still, wayBetween, type Way } from "./motion.js";
 import { arrivals, initPlace, nameControls, relight, stand } from "./place.js";
+import { reflection } from "./reflection.js";
 import { renderSoftHelp, renderSupport } from "./support.js";
 import { fold, renderVerse, verseWaits } from "./verse.js";
 
@@ -43,8 +44,6 @@ const state = {
   retry: null as HTMLElement | null,
   /** This talk has brought helplines. Until it is erased, no painting takes room above it on a phone. */
   helplines: false,
-  lastCorpusVersion: "synthetic-v1",
-  lastLang: "en" as LangCode,
 };
 
 const settings: Settings = { lang: "hi", match: false, size: "m", bold: false, mood: "own", art: "auto" };
@@ -316,6 +315,7 @@ async function clearChat(): Promise<boolean> {
   updateSendButton();
   state.history = [];
   state.localHistoryEnabled = false;
+  latestReflection = undefined;
   state.helplines = false;
   still(false);
   hush();
@@ -381,7 +381,7 @@ function helpLine(words: CopyKey): HTMLElement {
   return line;
 }
 
-function appendFeedback(home: HTMLElement): void {
+function appendFeedback(home: HTMLElement, lang: LangCode, corpusVersion: string): void {
   const box = el("div", "asked");
   box.appendChild(el("p", "", t("helped")));
   const status = el("p", "small");
@@ -396,8 +396,8 @@ function appendFeedback(home: HTMLElement): void {
           v: 1,
           rating,
           ...(reason ? { reason } : {}),
-          lang: state.lastLang,
-          corpus_version: state.lastCorpusVersion,
+          lang,
+          corpus_version: corpusVersion,
           model_version: "mock-gemma-4-26b-a4b-it",
         }),
       });
@@ -412,7 +412,16 @@ function appendFeedback(home: HTMLElement): void {
   home.appendChild(box);
 }
 
+let latestReflection: HTMLElement | undefined;
+
 async function sendChatMessage(message: string): Promise<void> {
+  latestReflection?.remove();
+  latestReflection = undefined;
+  let answerLang: LangCode = settings.lang;
+  let corpusVersion = "synthetic-v1";
+  let supported = false;
+  let interrupted = false;
+  let hasSource = false;
   const feed = byId("chat-feed");
   // One question at a time. An old "Try again" would send it twice.
   state.retry?.remove();
@@ -437,6 +446,7 @@ async function sendChatMessage(message: string): Promise<void> {
   const note = (words: string) => turn.appendChild(el("p", "note", words));
   /** The question goes back into the box, so nobody has to write it twice. */
   const failed = (code: string | undefined, fallback: CopyKey = "errOther") => {
+    interrupted = true;
     const input = byId<HTMLTextAreaElement>("chat-input");
     if (!input.value) input.value = message;
     grow(input);
@@ -467,12 +477,14 @@ async function sendChatMessage(message: string): Promise<void> {
     // A verse that the question itself named is what they asked to see.
     const asked = parseVerseReference(message).kind === "exact" ? found[0] : undefined;
     const main = restsOn.map((id) => found.find((b) => holds(b, id))).find(Boolean) ?? asked;
+    hasSource = Boolean(main);
     if (main) turn.appendChild(draw(main)).className += " arrive unroll";
     const others = found.filter((b) => b !== main);
     if (others.length) turn.appendChild(fold(t(main ? "moreVerses" : "maybeVerses").replace("{n}", String(others.length)), ...others.map(draw))).className = "more-verses";
   };
   /** In danger the numbers take the top of the screen: the painting goes, and the question moves under them. */
   const showHelplines = (panel: SupportPanel, cause?: string) => {
+    supported = true;
     if (!panel.takesFocus) return void turn.insertBefore(renderSoftHelp(panel), wait);
     still(true);
     hush();
@@ -598,7 +610,7 @@ async function sendChatMessage(message: string): Promise<void> {
           waitFor(t(stage === "searching" ? "searching" : stage === "reflecting" ? "reflecting" : "checking"));
         } else if (msg.event === "citations") {
           const bundles = (msg.data.bundles as VerseBundle[]) ?? [];
-          state.lastCorpusVersion = String(msg.data.corpus_version ?? "synthetic-v1");
+          corpusVersion = String(msg.data.corpus_version ?? "synthetic-v1");
           const amb = msg.data.ambiguity as {
             requested: string;
             alternatives: { ref: string }[];
@@ -625,7 +637,7 @@ async function sendChatMessage(message: string): Promise<void> {
           restsOn.push(...((msg.data.passage_ids as string[] | undefined) ?? []));
           // What is kept comes back under the AI's label, so a fixed reply is not kept.
           if (!fixed) assistantSummary += (assistantSummary ? " " : "") + text;
-          state.lastLang = lang;
+          answerLang = lang;
         } else if (msg.event === "warning") {
           const words = noticeWords(msg.data.notice, reading.lang);
           if (words) notices.push(words);
@@ -639,12 +651,15 @@ async function sendChatMessage(message: string): Promise<void> {
           for (const words of aiCard ? notices : []) aiCard?.appendChild(el("p", "foot", words)).setAttribute("lang", tag(reading.lang));
           if (!aiCard && notices.length) note(notices.join(" "));
           // Heard with its label first, as it is read. Hinglish has no voice of its own.
-          if (aiCard && msg.data.outcome !== "support" && state.lastLang !== "hinglish") {
-            const [lang, said] = [state.lastLang, [aiLabel, assistantSummary].filter(Boolean).join(". ")];
+          if (aiCard && msg.data.outcome !== "support" && answerLang !== "hinglish") {
+            const [lang, said] = [answerLang, [aiLabel, assistantSummary].filter(Boolean).join(". ")];
             if (assistantSummary) aiCard.appendChild(listenButton(lang, () => [{ lang, text: said }]));
           }
           settleReply();
-          if (msg.data.outcome !== "support") appendFeedback(turn);
+          if (msg.data.outcome !== "support") appendFeedback(turn, answerLang, corpusVersion);
+          if (msg.data.outcome === "complete" && hasSource && assistantSummary && !interrupted && !supported && !state.helplines) {
+            latestReflection = turn.appendChild(reflection());
+          }
         }
       },
       onInterrupted() {

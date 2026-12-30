@@ -492,6 +492,56 @@ describe("An ordinary reply", () => {
     expect(at).toEqual([...at].sort((a, b) => a - b));
   };
 
+  it("offers no next step after a support warning or an interrupted reply", async () => {
+    for (const stream of [low + found + says(3, "Example", ["P-2.47-en"]) + done("complete", 4), found + says(3, "Example", ["P-2.47-en"]) + done("complete", 7)]) {
+      expect((await reply(stream)).$("chat-feed").all("aside")).toHaveLength(0);
+    }
+  });
+
+  it("offers an editable follow-up without sending, and removes it before support", async () => {
+    let chats = 0;
+    const page = await openPage(async (url) => {
+      if (url !== "/api/chat") return new Response(null, { status: 204 });
+      return new Response(++chats === 1 ? found + says(3, "Example", ["P-2.47-en"]) + done("complete", 4)
+        : event("support", { seq: 1, level: "acute_crisis", message: "m" }) + done("support", 2));
+    });
+    page.ask("Example question");
+    await settle();
+    const feed = page.$("chat-feed");
+    const follow = feed.all("aside")[0]!.all("button")[0]!;
+    follow.fire("click");
+    expect(page.$("chat-input").value).toContain("everyday example");
+    page.$("chat-input").value = "draft";
+    follow.fire("click");
+    expect(page.$("chat-input").value).toBe("draft");
+    expect(chats).toBe(1);
+    page.ask("another");
+    await settle();
+    expect(feed.textContent).toContain("14416");
+    expect(feed.all("aside")).toHaveLength(0);
+  });
+
+  it("keeps feedback attached to the original answer after another reply", async () => {
+    let chats = 0;
+    let rating;
+    const page = await openPage(async (url, init) => {
+      if (url === "/api/chat") {
+        const body = found + says(3, "Example", ["P-2.47-en"]) + done("complete", 4);
+        return new Response(++chats === 1 ? body : body.replace('"corpus_version":"c"', '"corpus_version":"new"').replaceAll('"lang":"en"', '"lang":"hi"'));
+      }
+      if (url === "/api/feedback") rating = JSON.parse(String(init?.body));
+      return new Response(null, { status: 204 });
+    });
+    page.ask("first");
+    await settle();
+    const yes = page.$("chat-feed").all("button").find((b) => b.textContent === "Yes")!;
+    page.ask("second");
+    await settle();
+    yes.fire("click");
+    await settle();
+    expect(rating).toMatchObject({ lang: "en", corpus_version: "c" });
+  });
+
   it("puts the answer first, then the verse it rests on in full, and folds the others", async () => {
     const page = await reply(found + says(3, "I hear you.", []) + says(4, "This verse speaks of work.", ["P-2.47-en"]) + done("complete"));
     order(page, "my own words", "Written by AI", "I hear you.", "This verse speaks of work.", "Words of 2.47.", "Other verses on this (2)", "Words of 18.77.", "Words of 6.14.", "Did this help");
@@ -616,6 +666,7 @@ describe("An ordinary reply", () => {
     order(page, "my own words", "14416", "More numbers", "112", "1098", "I hear you.", "Words of 18.77.");
     const feed = page.$("chat-feed");
     expect(feed.textContent).not.toContain("server words");
+    expect(feed.all("aside")).toHaveLength(0);
     const help = feed.all("section").find((s) => s.className === "soft-help")!;
     const [line, more] = help.children;
     expect(line!.all("a").map((a) => (a as unknown as { href: string }).href)).toEqual(["tel:14416"]);

@@ -2,6 +2,10 @@
 
 Version: 0.3 | Date: 2026-12-24
 
+## UXR-06 · Optional reflection
+
+Check the draft question and step on physical devices. Support and interrupted answers get neither. Feedback keeps the language and corpus of the rated turn.
+
 ## Latest: G1 freeze and local G2 authorization
 
 - Scope: documentation only. All 26 findings from the feasibility run and the audit have a disposition in [G1_C_CORRECTION_REPORT](G1_C_CORRECTION_REPORT.md).

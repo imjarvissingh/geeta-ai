@@ -2,6 +2,10 @@
 
 Version: 0.4 | Date: 2026-12-27
 
+## UXR-06 · Optional reflection
+
+Draft on astra/engagement. A local reflection and an editable question follow complete, sourced answers. No deployment.
+
 ## Current phase
 
 Production live on Cloudflare Workers (`https://geeta-ai.voidjarvis.workers.dev/`) with verified public-domain Bhagavad Gita corpus (`SRC-15`, `pd-besant-1922-v1`), real Cloudflare Turnstile (`geeta-ai-prod`), live Vectorize (`geeta-corpus-v1-bge-m3`), and live Cloudflare Workers AI inference. Public repository: <https://github.com/imjarvissingh/geeta-ai>.

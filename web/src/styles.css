@@ -575,3 +575,13 @@ body[data-place="lotus"][data-stage="talk"] .sheet > main { max-width: 38rem; }
 .support-page .calls { margin-bottom: 1.2rem; }
 .support-page .source { font-size: .84rem; color: var(--soft); padding-bottom: .5rem; }
 
+
+.reflection {
+  margin-block: 1.6rem;
+  padding: 1rem 1.1rem;
+  border-inline-start: 3px solid var(--tap);
+  background: color-mix(in srgb, var(--tap) 6%, transparent);
+}
+.reflection h3 { font-size: 1.12rem; color: var(--tap); }
+.reflection p { margin-block: .45rem; }
+.reflection .btn { text-align: start; line-height: 1.7; padding-block: .45rem; }
