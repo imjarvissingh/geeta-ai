@@ -2,6 +2,7 @@
 // The sorting model names the matter and the code picks the verse, because the model kept choosing 2.14 for everything.
 // Editorial, written by an AI and waiting for the scripture review. A matter with two verses that fit is better off than one
 // with four that are stretched, and a matter with none is left to the plain guide.
+import { mayComeUp } from "../retrieval/harsh-verses.js";
 import type { LangCode } from "../shared/types.js";
 import { refOf, VERSE_LINES } from "./lines.js";
 
@@ -419,7 +420,8 @@ function withoutTooMuchArjuna(ids: string[], message: string): string[] {
 export function pickVerse(matter: string, message: string, recent: string[]): { ref: string; lines: string[] } | null {
   if (!Object.hasOwn(MATTERS, matter)) return null;
   const fitting = MATTERS[matter]!.lines;
-  const all = [...new Set(fitting.map(refOf))];
+  // 16.21 speaks of hell, so it answers only a question plainly about it (ADR-032).
+  const all = [...new Set(fitting.map(refOf))].filter((ref) => mayComeUp({ ref }, message));
   let sum = 0;
   for (const ch of message) sum = (sum + ch.codePointAt(0)!) % 9973;
   const first = sum % (matter.startsWith("ask_") ? Math.min(2, all.length) : all.length);

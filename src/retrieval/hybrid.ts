@@ -4,6 +4,7 @@
 import type { CorpusRepository } from "../data/corpus-repo.js";
 import type { VectorIndexPort } from "./vector-port.js";
 import type { AIProviderPort } from "../ai/provider-port.js";
+import { mayComeUp } from "./harsh-verses.js";
 import { normalizeDigits, sanitizeControlChars } from "../shared/language.js";
 import { parseVerseReference, type ParsedReference } from "../shared/references.js";
 import { STAGE_CEILINGS_MS } from "../shared/constants.js";
@@ -237,13 +238,14 @@ export async function runHybridRetrieval(params: {
     for (const vid of rankedVerseIds.slice(0, 10)) {
       if (bundles.length >= prefer.limit) break;
       const b = await corpus.loadBundle(vid);
-      if (b && prefer.accept(b)) bundles.push(b);
+      if (b && prefer.accept(b) && mayComeUp(b, message)) bundles.push(b);
     }
   }
   if (bundles.length === 0) {
-    for (const vid of rankedVerseIds.slice(0, 3)) {
+    for (const vid of rankedVerseIds) {
+      if (bundles.length >= 3) break;
       const b = await corpus.loadBundle(vid);
-      if (b) bundles.push(b);
+      if (b && mayComeUp(b, message)) bundles.push(b);
     }
   }
 

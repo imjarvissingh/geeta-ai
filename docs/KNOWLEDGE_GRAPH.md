@@ -45,6 +45,8 @@ Edges come from reviewers. Each verse edge cites the passage that supports it. N
 | Diversity | At most 2 adjacent verses; at most 1 passage per tradition per verse |
 | Final context | Up to 4 bundles within the generation byte limit in [TRD](TRD.md#request-limits) |
 
+Verses that condemn or threaten people are left out for everyday questions (ADR-032).
+
 Expansion cannot outrank a verse found directly by two signals. Tradition diversity applies only when more than one tradition is approved.
 
 An evidence bundle holds the verse ID, printed labels, Sanskrit, one translation, optional commentary with full attribution, and passage IDs. If the best result is below a relevance floor set in FEA-05, the answer is "no relevant verse".

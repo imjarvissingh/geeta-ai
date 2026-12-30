@@ -515,9 +515,9 @@ describe("An ordinary reply", () => {
   const low = event("warning", { seq: 1, code: "SUPPORT_AVAILABLE", message: "server words" });
   const done = (outcome: string, seq = 9) => event("done", { seq, outcome });
   type Page = Awaited<ReturnType<typeof openPage>>;
-  const reply = async (body: string): Promise<Page> => {
+  const reply = async (body: string, question = "my own words"): Promise<Page> => {
     const page = await openPage(async (url) => (url === "/api/chat" ? new Response(body) : new Response(null, { status: 204 })));
-    page.ask("my own words");
+    page.ask(question);
     await settle();
     return page;
   };
@@ -540,10 +540,15 @@ describe("An ordinary reply", () => {
   it("does not put a search result under an answer that names no verse, as if it were its source", async () => {
     const page = await reply(found + says(3, "I hear you.", []) + done("complete"));
     order(page, "I hear you.", "Verses you may want to read (3)", "Words of 18.77.", "Words of 6.14.");
-    // One verse alone was asked for by its number, or chosen for the question.
-    const alone = await reply(event("citations", { seq: 2, corpus_version: "c", bundles: [verse("6.5")] }) + says(3, "I hear you.", []) + done("complete"));
-    order(alone, "I hear you.", "Words of 6.5.");
-    expect(alone.$("chat-feed").textContent).not.toContain("Verses you may");
+    const alone = event("citations", { seq: 1, corpus_version: "c", bundles: [verse("6.5")] }) + says(2, "I hear you.", []) + done("complete", 3);
+    order(await reply(alone), "I hear you.", "Verses you may want to read (1)", "Words of 6.5.");
+  });
+
+  it("shows a verse that the question named, even when the answer names none", async () => {
+    const alone = event("citations", { seq: 1, corpus_version: "c", bundles: [verse("6.5")] }) + says(2, "I hear you.", []) + done("complete", 3);
+    const page = await reply(alone, "How do I live by Gita 6.5?");
+    order(page, "I hear you.", "Words of 6.5.");
+    expect(page.$("chat-feed").textContent).not.toContain("Verses you may");
   });
 
   it("puts the de-addiction number second, in sight, and not among the others", async () => {

@@ -3,6 +3,7 @@
 import { readsHindi } from "../../src/shared/hindi-meanings.js";
 import { fitHistory } from "../../src/shared/history.js";
 import { noticeWords } from "../../src/shared/notices.js";
+import { parseVerseReference } from "../../src/shared/references.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import { helpLineFor, supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
 import type { ErrorCode, LangCode, VerseBundle } from "../../src/shared/types.js";
@@ -386,9 +387,10 @@ async function sendChatMessage(message: string): Promise<void> {
     const draw = (b: VerseBundle) => renderVerse(b, { card: () => book.card(b.ref) });
     if (!aiCard) return found.forEach((b) => turn.appendChild(draw(b)));
     const holds = (b: VerseBundle, id: string) => [b.sanskrit, b.transliteration, ...b.translations, ...b.commentaries].some((p) => p?.id === id);
-    // An answer may name no verse. A search result in full under it would look like its source, so those stay folded. A
-    // verse that came alone is one the question named, or one chosen for it, so it is shown.
-    const main = restsOn.map((id) => found.find((b) => holds(b, id))).find(Boolean) ?? (found.length === 1 ? found[0] : undefined);
+    // An answer may name no verse. A search result in full under it would look like its source, so those stay folded.
+    // A verse that the question itself named is what they asked to see.
+    const asked = parseVerseReference(message).kind === "exact" ? found[0] : undefined;
+    const main = restsOn.map((id) => found.find((b) => holds(b, id))).find(Boolean) ?? asked;
     if (main) turn.appendChild(draw(main));
     const others = found.filter((b) => b !== main);
     if (others.length) turn.appendChild(fold(t(main ? "moreVerses" : "maybeVerses").replace("{n}", String(others.length)), ...others.map(draw))).className = "more-verses";
