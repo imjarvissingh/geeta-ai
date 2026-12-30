@@ -256,8 +256,8 @@
  },
  {
   "path": "web/index.html",
-  "size": 7108,
-  "sha256": "04932ad117eb95d6a50fb3e9c13057272d9f5e34e0a6eb6e2b3e6168978cbae2"
+  "size": 7125,
+  "sha256": "20e6aeeb46d4a930a948286e7ced700a4ffa6616f7ad8f4aa20e0bce1dffbca6"
  },
  {
   "path": "web/looks/close/assets/main-BnCCHu1V.js",
@@ -375,6 +375,31 @@
   "sha256": "bcd9377f06a0aa9c1888344533350f602f8113e9173a034e163739969864a87c"
  },
  {
+  "path": "web/looks/rooms/assets/lotus-BqigxyVp.js",
+  "size": 21965,
+  "sha256": "93495a331ebc90a9770c30ae2ff87ed282d2ece1b2dfabc615479a3f83d9f288"
+ },
+ {
+  "path": "web/looks/rooms/assets/main-Djcjpm34.js",
+  "size": 111973,
+  "sha256": "dcffa9b3a813f9a4097fb160c7c16a14526db833b862d0d7ad9f8fd6e07d8f5c"
+ },
+ {
+  "path": "web/looks/rooms/index.html",
+  "size": 36562,
+  "sha256": "d29d676d1bedbc4287440d5e62f6f149315bf1a5d06f7edd6348244a28d4d127"
+ },
+ {
+  "path": "web/looks/rooms/replies.js",
+  "size": 211881,
+  "sha256": "3ed2b918f6069ded9c6975fb984b0a00af0da9a9dc723640bc452361942ff1b5"
+ },
+ {
+  "path": "web/looks/rooms/settle.js",
+  "size": 1801,
+  "sha256": "89987b00ad481fbd8023e5e70f45c46c30652e09e0c87ddca85d4024686dda07"
+ },
+ {
   "path": "web/looks/voice/assets/index-DGeHJTmq.css",
   "size": 13192,
   "sha256": "86d119ac137900af92fbcb6a92f7571feb50ce2a90db61ca26942d500479bb2e"
@@ -476,8 +501,8 @@
  },
  {
   "path": "web/support.html",
-  "size": 3489,
-  "sha256": "965d3252430526711ccd95d579ccfeea56f65a9124e2a0c016d91a14f49a6896"
+  "size": 3506,
+  "sha256": "d4cb38e4a7810686d413050e07d58721eb34165877eed550777bcfd312bdd100"
  },
  {
   "path": "web/sw.js",
