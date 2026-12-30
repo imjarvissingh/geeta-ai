@@ -474,7 +474,7 @@ body[data-place="lotus"][data-stage="talk"] .sheet > main { max-width: 38rem; }
 
 @media (max-width: 850px) and (min-height: 34.01rem), (max-width: 850px) and (orientation: portrait) {
   body[data-place="lotus"] { --edge: 6vw; --lotus: min(40svh, 90vw); background: radial-gradient(ellipse at 50% 27%, #35232d, transparent 47%) fixed, #080e19; }
-  [data-theme="light"] body[data-place="lotus"] { background: radial-gradient(ellipse at 50% 27%, #ffcf91, transparent 47%) fixed, #fff8e9; }
+  [data-theme="light"] body[data-place="lotus"] { background: radial-gradient(80vw circle at 50% calc(3.4rem + 21svh), #ffcf91, transparent) fixed, #fff8e9; }
   body[data-place="lotus"] > .art { position: relative; left: 0; top: 0; width: 100%; height: var(--lotus); margin-top: 3.4rem; }
   body[data-place="lotus"] > .sheet { display: block; min-height: calc(100svh - 3.4rem - var(--lotus)); margin: 0; padding: .6rem var(--edge) 5rem; }
   body[data-place="lotus"] .sheet > :is(main, .tabs, .note, footer) { width: 100%; max-width: 35rem; margin-inline: auto; }
@@ -506,8 +506,10 @@ body[data-place="lotus"][data-stage="talk"] .sheet > main { max-width: 38rem; }
 }
 /* On a low phone the two controls stand at the foot of the flower, so that the words and the places below them all fit. */
 @media (max-width: 850px) and (min-height: 34.01rem) and (max-height: 46rem) {
-  body[data-place="lotus"][data-stage="start"] { --lotus: min(40svh, 90vw, max(9rem, 100svh - 27rem)); }
-  body[data-place="lotus"][data-stage="start"] > .sheet { padding-bottom: .8rem; }
+  body[data-place="lotus"][data-stage="start"] { --lotus: min(40svh, 90vw, max(9rem, 100svh - 24.4rem)); }
+  body[data-place="lotus"][data-stage="start"] > .sheet { padding-block: 0 .6rem; }
+  [data-place="lotus"][data-stage="start"] .write { margin-block: .6rem .3rem; }
+  [data-place="lotus"][data-stage="start"] .ai-line { margin-top: .2rem; }
   body[data-place="lotus"][data-stage="start"] .sheet > .tabs { margin-top: .8rem; }
   .scene-controls { top: calc(3.4rem + var(--lotus) - 3rem); bottom: auto; }
 }
