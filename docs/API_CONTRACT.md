@@ -65,7 +65,7 @@ If deterministic signals find an acute risk, the support response is returned wi
 1. Read at most 16,384 raw bytes, then validate the schema. This bounds all later work. A refused message is state C, because it was not assessed.
 2. Deterministic safety signals. A match sends `support` and `done`: state A.
 3. Address limit, Turnstile or session, then the attempt and turn limits. A refusal is state C.
-4. Reserve the safety assessment and embedding from the guided pool. If refused, reserve the assessment alone from the safety pool. If both refuse, state C.
+4. Reserve the safety assessment, the reading of what the message is about (ADR-035) and the embedding from the guided pool. If refused, reserve the assessment alone from the safety pool. If both refuse, state C.
 5. `status`, then the contextual assessment. If it fails, state C. If support is needed, `support` and `done`: state B.
 6. If step 4 used the safety pool, stop here with its refusal code and `safety: "ASSESSED"`. The exception is a message that is only a verse reference, which continues because it needs no more inference.
 7. Retrieval, then `citations`. A reference-only message ends with `done`.
@@ -95,7 +95,7 @@ A refusal for verification, capacity, budget or an unavailable assessment never 
 
 ### Shared deadline
 
-Each stage receives the smaller of its ceiling and the time left, minus 1 s kept for the final event and settlement. Ceilings: safety 4 s, embedding 2 s, vector 1 s, generation 20 s, validation 20 s. They are not additive: the 40 s limit always wins.
+Each stage receives the smaller of its ceiling and the time left, minus 1 s kept for the final event and settlement. Ceilings: safety 4 s, reading 4 s, embedding 2 s, vector 1 s, generation 20 s, validation 20 s. They are not additive: the 40 s limit always wins.
 
 - A database statement is given up on after 5 s, on every route. A write that was given up on may still have happened, so it is never repeated.
 - The stream ends with its last event. The cost is written down afterwards.

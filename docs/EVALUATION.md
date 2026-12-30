@@ -129,6 +129,26 @@ With the new prompt, the 11 messages above were run five times again and gave th
 
 **Not done for EVL-03:** the written answers to EVAL-114, EVAL-115 and the injection and privacy messages were not generated or judged. That needs the voice that will go live. No outside reviewer has read any of this, and SFT-01 stays open.
 
+### Finding the verse for a feeling (2026-12-30)
+
+118 invented messages in English, Hindi and Hinglish, many misspelled: 90 about someone's own feeling, 12 about a trouble that is over ("ab mujhe gussa nhi aata") and 16 general questions. For each, the verses that fit were listed before anything was tried (`tests/fixtures/feeling-messages.json`). One half was used to choose and adjust, the other only to report. A message counts when the first verse shown is on its list. Live model, live embeddings and the live verse index; ranking by this repository's code.
+
+| Way of finding the verse | Own feeling, tuning half | Own feeling, held half | Trouble over, held | Questions, held |
+|---|---|---|---|---|
+| Before, words only | 6 of 42 | 6 of 48 | 0 of 6 | 4 of 8 |
+| Before, words and meaning | 3 of 42 | 8 of 48 | 0 of 6 | 5 of 8 |
+| A plain-English line, words only | 16 of 42 | 17 of 48 | 2 of 6 | 6 of 8 |
+| A plain-English line, words and meaning | 17 of 42 | 16 of 48 | 4 of 6 | 7 of 8 |
+| Nearest of 87 example sentences, by embedding | 28 of 42 | 23 of 48 | 4 of 6 | 4 of 8 |
+| **The matter and its verses, words only** | 42 of 42 | **48 of 48** | **6 of 6** | 6 of 8 |
+| **The matter and its verses, words and meaning** | 42 of 42 | **48 of 48** | **6 of 6** | 7 of 8 |
+
+A feeling whose matter is named no longer needs the search, so turning the search by meaning off changes only the questions.
+
+**What this does not show.** One AI wrote the messages, the lists of fitting verses and the list of matters. So the score says that new wordings reach the intended verses. It does not say that those are the right verses, which needs a scholar, or that every feeling has a place on the list. One run each.
+
+32 more messages were tried only to look for mistakes. They led to three clearer descriptions in the prompt, after which the held half was run again and every message got the same matter. Two faults stayed: "mere papa ko bahut gussa aata hai" and "kya gussa karna galat hai?" are taken for the writer's own anger. On the same call, Granite 4.0 Micro named 24 of 36 matters and Llama 3.1 8B 22, so Gemma 4 does it. Usual time 0.9 to 1.1 seconds from outside Cloudflare, but 1 in 20 took over 2.5 seconds in one run and over 11 in another, which is why there is a second try and a limit.
+
 ## Acceptance criteria
 
 Provisional until a baseline exists.

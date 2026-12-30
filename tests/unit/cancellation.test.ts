@@ -18,6 +18,14 @@ it("stops waiting when both model calls are stuck", async () => {
   await expect(result).rejects.toThrow("ABORTED");
 }, 1000);
 
+it("does not ask what a message is about for someone who has left", async () => {
+  const { deps } = await makeApp();
+  const readMatter = vi.spyOn(deps.ai, "readMatter");
+  const result = await runHybridRetrieval({ ...deps, message: "duty", signal: AbortSignal.abort() });
+  expect(readMatter).not.toHaveBeenCalled();
+  expect(result.matterCall).toBeUndefined();
+});
+
 it("does not spend an embedding after cancellation during database reads", async () => {
   const { deps } = await makeApp();
   const embed = vi.spyOn(deps.ai, "embed");

@@ -19,6 +19,7 @@ export function withTimeLimits(ai: AIProviderPort): AIProviderPort {
   return {
     modelVersion: ai.modelVersion,
     assessSafety: (p) => untilAborted(() => ai.assessSafety(p), p.signal),
+    readMatter: (message, signal) => untilAborted(() => ai.readMatter(message, signal), signal),
     embed: (text, signal) => untilAborted(() => ai.embed(text, signal), signal),
     generateGuidance: (p) => untilAborted(() => ai.generateGuidance(p), p.signal),
     validateSemantics: (p) => untilAborted(() => ai.validateSemantics(p), p.signal),

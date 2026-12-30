@@ -78,13 +78,13 @@ The generation prompt does not exist until retrieval ends, so the reservation gr
 
 | Step | Covers | Largest bound at example rates |
 |---|---|---|
-| 1. Reserve | Safety assessment, twice in case the first call is slow (ADR-027), and query embedding | 158.2 Neurons |
-| 2. Extend | First generation and its validation, each twice in case the first call gets stuck (ADR-033) | 605.4, total 763.6 |
-| 3. Extend, only if needed | The one regeneration and its validation, each twice | 605.4, total 1,369.0 |
+| 1. Reserve | Safety assessment, twice in case the first call is slow (ADR-027), what the message is about, twice (ADR-035), and query embedding | 282.4 Neurons |
+| 2. Extend | First generation and its validation, each twice in case the first call gets stuck (ADR-033) | 605.4, total 887.8 |
+| 3. Extend, only if needed | The one regeneration and its validation, each twice | 605.4, total 1,493.2 |
 
 A message that is only a verse reference reserves the safety assessment alone. The validator is priced from the evidence bytes plus the draft byte limit, because the draft is not written yet. If an extension is refused, the calls it covers do not run and the turn ends with verse cards.
 
-On the live model on 2026-12-30, ordinary questions reserved 184 to 191 Neurons and settled at 18 to 23. A turn that ends without an answer because a call got stuck is charged its whole reservation, since nobody saw what it cost. Byte limits are in [TRD](TRD.md#request-limits).
+On the live model on 2026-12-30, ordinary questions reserved 184 to 191 Neurons and settled at 18 to 23. The reading of what a message is about came after that measurement: it adds about 50 to what is held and 5.3 to what is spent, a quarter more for each answer (ADR-035). A turn that ends without an answer because a call got stuck is charged its whole reservation, since nobody saw what it cost. Byte limits are in [TRD](TRD.md#request-limits).
 
 ### When a model may not be used
 
@@ -95,13 +95,13 @@ The model's cost profile lists its rates, output limit, reasoning behaviour, usa
 | Meaning | Turns/day | Basis |
 |---|---|---|
 | All turns settle at nominal cost | up to 142 | 8,000 / 56.27, previously calculated |
-| Every turn is charged its largest first-attempt bound | 10 | 8,000 / 763.6, provisional |
+| Every turn is charged its largest first-attempt bound | 9 | 8,000 / 887.8, provisional |
 | As above, always regenerating | 5 | 8,000 / 1,369.0, provisional |
 | Measured | Pending FEA-13 | None |
 
 The earlier planning figure of about 40 daily users assumed 142 nominal turns and 3 turns each. It is kept as history. It is **not verified capacity** and must not appear in launch messaging. No replacement figure is given until use is measured.
 
-Open reservations also limit how many turns run at once: about 10 at the largest first-attempt bound, about 40 at the size of the live questions above. Beyond that, visitors see `BUSY`.
+Open reservations also limit how many turns run at once: about 9 at the largest first-attempt bound, about 33 at the size of the live questions above. Beyond that, visitors see `BUSY`.
 
 ## Scenarios
 

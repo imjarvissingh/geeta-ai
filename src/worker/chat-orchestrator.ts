@@ -50,7 +50,8 @@ import { ProviderHttpError, type AIProviderPort } from "../ai/provider-port.js";
 import { withTimeLimits } from "../ai/time-limit.js";
 import {
   isModelCostBoundable,
-  priceEmbeddingCallMilli,
+  priceMatterCallMilli,
+  priceSearchEmbeddingMilli,
   priceGenerationCallMilli,
   priceSafetyCallMilli,
   priceStage1Milli,
@@ -731,9 +732,16 @@ export async function handleChatRequest(
             skipSemantic: isRefOnly || usedPool === "safety",
             signal: requestAbort.signal,
           });
+          if (retrieval.matterCall) {
+            const { understood, usage, unreportedCalls } = retrieval.matterCall;
+            if (usage?.reliable) recordUsage(usage);
+            if (!understood && !left()) deps.tally?.noteMatterUnread();
+            // Every call without a usable report is charged the most it can have cost.
+            totalReportedMilli += (unreportedCalls + (usage && !usage.reliable ? 1 : 0)) * priceMatterCallMilli(cleanMessage, deps.pricingConfig);
+          }
           if (retrieval.embeddingUsage?.reliable) recordUsage(retrieval.embeddingUsage);
           // Tried, but no usable report came back: charge the most it can have cost.
-          else if (retrieval.embeddingTried) totalReportedMilli += priceEmbeddingCallMilli(cleanMessage, deps.pricingConfig);
+          else if (retrieval.embeddingTried) totalReportedMilli += priceSearchEmbeddingMilli(cleanMessage, deps.pricingConfig);
         } catch {
           finalErrorCode = "UNAVAILABLE";
           emit("error", {
