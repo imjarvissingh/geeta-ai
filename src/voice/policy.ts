@@ -224,14 +224,23 @@ export function sensitiveTopic(raw: string): VoiceStepAside | null {
   return null;
 }
 
-/** 6.5: be a friend to yourself. A search would bring up 6.16, which speaks of those who eat too much. */
+/** Someone's own trouble with drinking, drugs and the like, or that of someone close. A question on what the Gita says is not. */
+export function aboutAddiction(message: string): boolean {
+  return sensitiveTopic(message) === "addiction" && !/\b(?:gita|geeta)\b|गीता/i.test(message);
+}
+
+/**
+ * 6.5: be a friend to yourself. For a worry about food a search would bring up 6.16, which speaks of those who eat too
+ * much. For "I can't stop drinking after work" it brings up a verse about work.
+ */
 export const KIND_VERSE = "6.5";
 
 /** Also for those who chose the plain guide. A question about what the Gita says on food still gets its own verses. */
-export function isFoodWorry(message: string, reason?: VoiceStepAside): boolean {
+export function needsKindVerse(message: string, reason?: VoiceStepAside): boolean {
   const said = message.normalize("NFC");
-  const food = TOPICS.some((t) => t.reason === "eating" && t.patterns.some((p) => p.test(said)));
-  return (reason === "eating" || food) && !/\b(?:gita|geeta)\b|गीता/i.test(message);
+  const kind = (r?: string) => r === "eating" || r === "addiction";
+  const named = TOPICS.some((t) => kind(t.reason) && t.patterns.some((p) => p.test(said)));
+  return (kind(reason) || named) && !/\b(?:gita|geeta)\b|गीता/i.test(message);
 }
 
 /**

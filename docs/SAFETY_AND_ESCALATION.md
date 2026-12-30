@@ -84,6 +84,7 @@ Checked on 2026-12-24. Not yet approved for display.
 |---|---|---|---|
 | Tele-MANAS, mental health | 14416 or 1-800-891-4416 | Press Information Bureau release 2188003; available in all States and Union Territories | Confirmed in official release |
 | Emergency Response Support System | 112 | Press Information Bureau release 1942873, July 2023 | Official but dated; recheck |
+| De-addiction helpline, Ministry of Social Justice and Empowerment | 14446 | Press Information Bureau releases 2281067 (4 July 2026) and 2244520 (24 March 2026): toll-free, first counselling and referral. No hours given, so none are claimed | Confirmed in official releases. Shown only for addiction, after 14416 |
 | Child Helpline | 1098 | Same release, "24x7"; being merged with 112 State by State at that time | Official but dated; recheck |
 | Women's helpline | 181 | Not confirmed from an official page | Do not display |
 

@@ -287,7 +287,7 @@ function renderQuestion(text: string): HTMLElement {
 
 function renderAi(label: string): HTMLElement {
   const card = el("section", "ai arrive");
-  card.appendChild(el("p", "ai-label", label));
+  if (label) card.appendChild(el("p", "ai-label", label));
   return card;
 }
 
@@ -386,12 +386,12 @@ async function sendChatMessage(message: string): Promise<void> {
     const draw = (b: VerseBundle) => renderVerse(b, { card: () => book.card(b.ref) });
     if (!aiCard) return found.forEach((b) => turn.appendChild(draw(b)));
     const holds = (b: VerseBundle, id: string) => [b.sanskrit, b.transliteration, ...b.translations, ...b.commentaries].some((p) => p?.id === id);
-    // An answer may name no verse. Then the closest one found is shown.
-    const main = restsOn.map((id) => found.find((b) => holds(b, id))).find(Boolean) ?? found[0];
-    if (!main) return;
-    turn.appendChild(draw(main));
+    // An answer may name no verse. A search result in full under it would look like its source, so those stay folded. A
+    // verse that came alone is one the question named, or one chosen for it, so it is shown.
+    const main = restsOn.map((id) => found.find((b) => holds(b, id))).find(Boolean) ?? (found.length === 1 ? found[0] : undefined);
+    if (main) turn.appendChild(draw(main));
     const others = found.filter((b) => b !== main);
-    if (others.length) turn.appendChild(fold(t("moreVerses").replace("{n}", String(others.length)), ...others.map(draw))).className = "more-verses";
+    if (others.length) turn.appendChild(fold(t(main ? "moreVerses" : "maybeVerses").replace("{n}", String(others.length)), ...others.map(draw))).className = "more-verses";
   };
   /** In danger the numbers take the top of the screen: the painting goes, and the question moves under them. */
   const showHelplines = (panel: SupportPanel, cause?: string) => {
@@ -538,7 +538,9 @@ async function sendChatMessage(message: string): Promise<void> {
           turn.appendChild(wait);
         } else if (msg.event === "guidance") {
           // The server's AI label stays at the top. It is the same for every paragraph, so an answer is one card.
-          const label = String(msg.data.label ?? t("aiExplains"));
+          // A fixed reply has none, because code wrote it.
+          const fixed = msg.data.ai_generated === false;
+          const label = fixed ? "" : String(msg.data.label ?? t("aiExplains"));
           if (!aiCard || label !== aiLabel) {
             aiCard = renderAi(label);
             foot = null;
@@ -558,7 +560,8 @@ async function sendChatMessage(message: string): Promise<void> {
           }
           add(turn, card, wait);
           restsOn.push(...((msg.data.passage_ids as string[] | undefined) ?? []));
-          assistantSummary += (assistantSummary ? " " : "") + text;
+          // What is kept comes back under the AI's label, so a fixed reply is not kept.
+          if (!fixed) assistantSummary += (assistantSummary ? " " : "") + text;
           state.lastLang = lang;
         } else if (msg.event === "warning") {
           const words = noticeWords(msg.data.notice, reading.lang);

@@ -537,9 +537,23 @@ describe("An ordinary reply", () => {
     expect((fold as unknown as { open?: boolean }).open).toBeFalsy();
   });
 
-  it("shows the closest verse when the answer names none", async () => {
+  it("does not put a search result under an answer that names no verse, as if it were its source", async () => {
     const page = await reply(found + says(3, "I hear you.", []) + done("complete"));
-    order(page, "I hear you.", "Words of 18.77.", "Other verses on this (2)", "Words of 6.14.");
+    order(page, "I hear you.", "Verses you may want to read (3)", "Words of 18.77.", "Words of 6.14.");
+    // One verse alone was asked for by its number, or chosen for the question.
+    const alone = await reply(event("citations", { seq: 2, corpus_version: "c", bundles: [verse("6.5")] }) + says(3, "I hear you.", []) + done("complete"));
+    order(alone, "I hear you.", "Words of 6.5.");
+    expect(alone.$("chat-feed").textContent).not.toContain("Verses you may");
+  });
+
+  it("puts the de-addiction number second, in sight, and not among the others", async () => {
+    const resources = ["in-tele-manas:14416 or 1-800-891-4416:14416", "in-erss-112:112:112", "in-de-addiction:14446:14446"].map((r) => {
+      const [id, contact, tel] = r.split(":");
+      return { id, name: id, contact, tel_href: `tel:${tel}` };
+    });
+    const page = await reply(event("warning", { seq: 1, code: "SUPPORT_AVAILABLE", resources }) + says(2, "I hear you.", []) + done("complete", 3));
+    order(page, "To talk to someone, call", "14416", "For drinking or drugs, call", "14446", "More numbers", "112", "I hear you.");
+    expect(page.$("chat-feed").all("a").filter((a) => a.textContent === "14446")).toHaveLength(1);
   });
 
   it("shows a calm waiting line, not a stack of verses, while the answer is being written", async () => {
@@ -597,6 +611,17 @@ describe("An ordinary reply", () => {
     order(page, words, "गीता में यह लिखा है।", "Words of 18.77.");
     expect(page.$("chat-feed").all("p").filter((p) => p.className === "note")).toHaveLength(1);
     expect(page.$("chat-feed").textContent).not.toContain("raw");
+  });
+
+  it("does not say that an AI wrote a fixed reply, now or when a kept chat opens again", async () => {
+    const page = await reply(event("guidance", { seq: 1, text: "Which chapter?", passage_ids: [], ai_generated: false, lang: "en" }) + done("complete", 2));
+    order(page, "my own words", "Which chapter?");
+    expect(page.$("chat-feed").textContent).not.toContain("Written by AI");
+    await page.go("more");
+    page.$("local-history-toggle").checked = true;
+    page.$("local-history-toggle").fire("change");
+    expect([...page.storage.values()].join()).toContain("my own words");
+    expect([...page.storage.values()].join()).not.toContain("Which chapter?");
   });
 
   it("tells the two numberings of chapter 13 in plain words", async () => {

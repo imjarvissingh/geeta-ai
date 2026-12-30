@@ -39,18 +39,28 @@ export function renderSoftHelp(view: SupportPanel): HTMLElement {
   number.href = `tel:${main}`;
   add(line, before, number, after);
 
+  // Second, for someone who wrote about drinking or drugs.
+  const quit = view.resources.find((r) => r.id === "in-de-addiction");
+  const second = el("p");
+  if (quit?.tel_href) {
+    const [ahead, behind] = t("softQuit").split("{n}") as [string, string];
+    const its = el("a", "", quit.contact);
+    its.href = quit.tel_href;
+    add(second, ahead, its, behind);
+  }
+
   const more = el("details");
   const calls = el("ul", "calls");
   for (const other of first?.contact.split(" or ").filter((n) => n !== main) ?? []) {
     calls.appendChild(call(`tel:${other.replace(/\D/g, "")}`, other, el("span", "", t("telemanasSecond"))));
   }
   for (const r of view.resources) {
-    if (r === first || !r.tel_href) continue;
+    if (r === first || r === quit || !r.tel_href) continue;
     const name = PLAIN_NAMES[r.id];
     calls.appendChild(call(r.tel_href, r.tel_href.replace("tel:", ""), el("span", "", name ? t(name) : r.name)));
   }
   add(more, el("summary", "", t("moreNumbers")), calls, el("p", "outside", t("outside")));
-  add(box, line, more);
+  add(box, line, ...(quit ? [second] : []), more);
   return box;
 }
 

@@ -13,6 +13,7 @@ Version: 0.3 | Status: G1-C correction, pending coordinator review | Date: 2026-
 | Reflection | Model, validated | The same label. `kind` still says which it is |
 | Krishna voice | Model, validated, first person | "AI voice based on the Gita · not Lord Krishna's own words" |
 | Limits and uncertainty | Model or fixed text | Plain statement |
+| "Which chapter?", "not about the Gita" | Fixed text | None, because no AI wrote it |
 | Safety support | Reviewed fixed text | Support view, no scripture |
 
 The model receives evidence and returns structured segments. It never supplies displayed verse text, references or attributions.

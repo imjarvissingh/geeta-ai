@@ -37,6 +37,7 @@ import {
   runDeterministicSafetyScreen,
 } from "../safety/deterministic.js";
 import {
+  DE_ADDICTION_HELPLINE,
   getSupportMessage,
   makeNotAssessedSupportLink,
   makeStandardSupportLink,
@@ -63,7 +64,7 @@ import {
 } from "../ai/pricing.js";
 import { buildPlainMessages } from "../ai/plain-guide.js";
 import { validateSegments } from "../ai/validator.js";
-import { asksWhoIsAnswering, chooseVoice, isFoodWorry, KIND_VERSE, mayNotWantToLive } from "../voice/policy.js";
+import { asksWhoIsAnswering, aboutAddiction, chooseVoice, KIND_VERSE, mayNotWantToLive, needsKindVerse } from "../voice/policy.js";
 import { isVoiceVerse } from "../voice/verses.js";
 import { KRISHNA_VOICE_LABEL, PLAIN_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../voice/copy.js";
 import { buildKrishnaMessages, fixedReply, REWRITE_ADVICE } from "../voice/prompt.js";
@@ -712,15 +713,21 @@ export async function handleChatRequest(
           return;
         }
 
-        const showNumbers = () => emit("warning", {
-          code: "SUPPORT_AVAILABLE",
-          message: makeStandardSupportLink(lang).message,
-          resources: VERIFIED_SUPPORT_RESOURCES,
-        });
+        let numbersShown = false;
+        /** Once in an answer. Someone who writes about drinking or drugs also gets the de-addiction helpline. */
+        const showNumbers = (quitting = false) => {
+          if (numbersShown) return;
+          numbersShown = true;
+          emit("warning", {
+            code: "SUPPORT_AVAILABLE",
+            message: makeStandardSupportLink(lang).message,
+            resources: quitting ? [...VERIFIED_SUPPORT_RESOURCES, DE_ADDICTION_HELPLINE] : VERIFIED_SUPPORT_RESOURCES,
+          });
+        };
+        // Whichever voice was asked for. "Real help" without a number would be an empty phrase.
+        const addiction = aboutAddiction(cleanMessage);
         // Distress may still get an answer, but never without helplines in view (SAFETY_AND_ESCALATION.md, Handling).
-        if (effectiveLevel === "distress") {
-          showNumbers();
-        }
+        if (effectiveLevel === "distress" || addiction) showNumbers(addiction);
 
         // Step 6: If step 4 used the safety pool, stop here unless reference-only
         if (usedPool === "safety" && !isRefOnly && !shareUsed) {
@@ -795,6 +802,7 @@ export async function handleChatRequest(
             if (sorted.leads === "plain") {
               voice = "plain";
               stepAside = sorted.reason;
+              if (sorted.reason === "addiction") showNumbers(true);
             } else {
               // A question outside the map keeps the ordinary search, and the voice then speaks only on a verse the reader named.
               const picked = pickVerse(sorted.matter, cleanMessage, deps.recentVerses ?? recentVerses);
@@ -824,7 +832,7 @@ export async function handleChatRequest(
             ai: deps.ai,
             skipSemantic: isRefOnly || usedPool === "safety",
             prefer: voice === "krishna" ? { accept: isVoiceVerse, limit: 1 } : undefined,
-            chosen: voice === "krishna" ? chosenVerses : isFoodWorry(cleanMessage, stepAside) ? [KIND_VERSE] : undefined,
+            chosen: voice === "krishna" ? chosenVerses : needsKindVerse(cleanMessage, stepAside) ? [KIND_VERSE] : undefined,
             signal: requestAbort.signal,
           });
           if (retrieval.embeddingUsage?.reliable) recordUsage(retrieval.embeddingUsage);
@@ -865,8 +873,7 @@ export async function handleChatRequest(
             text: FIXED_REPLIES.which_chapter[lang].replace("{n}", String(retrieval.incompleteRef)),
             passage_ids: [],
             lang,
-            ai_generated: true,
-            label: AI_LABEL[lang],
+            ai_generated: false,
             voice: "plain",
           });
           emit("done", { safety: "ASSESSED", outcome: "complete" });
@@ -886,8 +893,7 @@ export async function handleChatRequest(
             text: FIXED_REPLIES.not_the_gita[lang],
             passage_ids: [],
             lang,
-            ai_generated: true,
-            label: AI_LABEL[lang],
+            ai_generated: false,
             voice: "plain",
           });
           emit("done", { safety: "ASSESSED", outcome: "no_evidence" });
@@ -1111,7 +1117,7 @@ export async function handleChatRequest(
         // would be the wrong answer to that, so the plain guide takes over, with a number to call in view.
         if (voiceFailed && unsafeDrafts.length > 0 && unsafeDrafts.every(Boolean) && unsafeDrafts.includes("checker")) {
           voice = "plain";
-          if (effectiveLevel !== "distress") showNumbers();
+          showNumbers();
           emit("voice", {
             voice,
             label: PLAIN_VOICE_LABEL[lang],

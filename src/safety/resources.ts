@@ -50,6 +50,22 @@ export const VERIFIED_SUPPORT_RESOURCES: readonly SupportResource[] = [
   },
 ];
 
+/**
+ * Shown after 14416 when a message is about drinking, drugs or another addiction. It is not in the list above, because
+ * that list is for danger. The releases do not give its hours, so nothing here may claim day and night.
+ */
+export const DE_ADDICTION_HELPLINE: SupportResource = {
+  id: "in-de-addiction",
+  name: "De-addiction helpline (In India)",
+  contact: "14446",
+  tel_href: "tel:14446",
+  region: "IN",
+  description: "Toll-free first counselling and referral from the Ministry of Social Justice and Empowerment.",
+  official_source: "Press Information Bureau releases 2281067 (4 July 2026) and 2244520 (24 March 2026)",
+  checked_date: "2026-12-30",
+  checked_by: "Read on pib.gov.in (pending SFT-01 sign-off)",
+};
+
 export const NOT_ASSESSED_SUPPORT_TEXT: Record<LangCode, string> = {
   en: "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust.",
   hi: "मैं इस संदेश की सुरक्षा जांच नहीं कर सका, इसलिए मैंने इसका उत्तर नहीं दिया है। यदि आपको अभी मदद की ज़रूरत है, तो कृपया इन सेवाओं में से किसी एक या अपने किसी विश्वसनीय व्यक्ति से संपर्क करें।",

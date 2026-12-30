@@ -60,6 +60,7 @@ No verse of Krishna's own counsel on screen means no voice. If no checked segmen
 | The verse is one of those set aside below | The plain guide answers |
 | The sorting model fails, or its reply can't be read | The plain guide answers |
 | The rules or the checking model refuse what the model wrote | The model gets the reason and one more try. If the wording is refused again, or the model fails, the reader gets the fixed line and a step written ahead of time for that matter. When only an empty first line is wrong, the reply goes out without it |
+| The message is about drinking, drugs, betting or another addiction | The plain guide answers and says why, on 6.5, with 14416 and then the de-addiction helpline 14446 in view. The same numbers show when someone chose the plain guide |
 | Every draft was unsafe, by the checking model's judgement at least once | The plain guide takes over and says why, with 14416 in view. The message may hold something that every earlier check missed, so a fixed line would be the wrong answer |
 | No verse honestly fits, as with a wish for tea or sweets | The plain guide answers and says why |
 
