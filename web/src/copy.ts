@@ -76,7 +76,8 @@ export const COPY = {
   no: { en: "Not really", hi: "ख़ास नहीं", hinglish: "Khaas nahi" },
   thanks: { en: "Thank you. Only your yes or no was sent.", hi: "धन्यवाद। सिर्फ़ आपका हाँ या ना भेजा गया।", hinglish: "Dhanyavaad. Sirf aapka haan ya na bheja gaya." },
   feedbackFailed: { en: "That could not be sent. Nothing is wrong on your side.", hi: "यह भेजा नहीं जा सका। आपकी कोई गलती नहीं है।", hinglish: "Ye bheja nahi ja saka. Aapki koi galti nahi hai." },
-  gitaSays: { en: "This is what the Gita says.", hi: "गीता में यह लिखा है।", hinglish: "Gita me ye likha hai." },
+  // Found by a search, not chosen as an answer: a hard verse here must not read as the Gita's verdict on the person.
+  searchFound: { en: "A search of the Gita found this.", hi: "गीता में खोजने पर यह मिला।", hinglish: "Gita me khojne par ye mila." },
 
   // A verse
   krishnaSays: { en: "Krishna’s words to Arjuna", hi: "अर्जुन से श्रीकृष्ण के वचन", hinglish: "Arjun se Shri Krishna ke vachan" },

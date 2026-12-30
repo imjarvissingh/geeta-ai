@@ -558,7 +558,7 @@ describe("An ordinary reply", () => {
     [undefined, "GUIDANCE_UNAVAILABLE", "इस बार AI जवाब नहीं लिख सका।"],
   ])("says once, in Hindi on a Hindi page, why there is no answer (%s)", async (notice, code, words) => {
     const page = await inHindi(found + warns(3, code, notice) + done("cards_only", 4));
-    order(page, words, "गीता में यह लिखा है।", "Words of 18.77.");
+    order(page, words, "गीता में खोजने पर यह मिला।", "Words of 18.77.");
     expect(page.$("chat-feed").all("p").filter((p) => p.className === "note")).toHaveLength(1);
     expect(page.$("chat-feed").textContent).not.toContain("raw");
   });

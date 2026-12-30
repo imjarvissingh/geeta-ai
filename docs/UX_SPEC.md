@@ -55,7 +55,7 @@ If no answer comes, every verse found stands open (ADR-031). Commentary stays co
 | Ambiguous reference | The verse shown, and "Books number chapter 13 in two ways. In some of them, 13.5 is a different verse" | Names no scheme |
 | Ambiguous query | One clarifying question | |
 | No relevant sources | An honest statement and a link to browse | No invented verse |
-| Cards only | One line that says why there is no answer, then "This is what the Gita says" and every verse found | `done` with `cards_only`. A useful result, not an error screen |
+| Cards only | One line that says why there is no answer, then "A search of the Gita found this" and every verse found | `done` with `cards_only`. A useful result, not an error screen |
 | Distress | One line above the answer: 14416 to tap, and "More numbers", folded | `SUPPORT_AVAILABLE`. The answer follows as usual |
 | Safety support | Support view | From `support`; focus moves to its heading |
 | Message not assessed | "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust", with contacts, then the cause | `SAFETY_UNAVAILABLE`. Shown before any cause message; input kept. Not for `VERIFICATION_REQUIRED` or `RATE_LIMITED`, below. Wording is a placeholder until SFT-01 |
