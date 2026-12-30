@@ -196,12 +196,12 @@ export const COPY = {
   },
   savedAll: { en: "All saved verses ({n})", hi: "सहेजे हुए सारे श्लोक ({n})", hinglish: "Save kiye hue saare shlok ({n})" },
   settingsTitle: { en: "Settings", hi: "सेटिंग", hinglish: "Setting" },
-  theme: { en: "Painting and colours", hi: "चित्र और रंग", hinglish: "Painting aur rang" },
+  theme: { en: "Your painting", hi: "आपका चित्र", hinglish: "Aapki painting" },
   themeAuto: { en: "Change with the time of day", hi: "दिन के समय के साथ बदलें", hinglish: "Din ke samay ke saath badlein" },
   themeAutoNote: {
-    en: "Another painting in the morning, by day, in the evening and at night.",
-    hi: "सुबह, दिन, शाम और रात में अलग-अलग चित्र।",
-    hinglish: "Subah, din, shaam aur raat me alag painting.",
+    en: "Another one in the morning, by day, in the evening and at night. It hangs under today’s verse, and your cards start with it.",
+    hi: "सुबह, दिन, शाम और रात में अलग-अलग चित्र। यह आज के श्लोक के नीचे रहता है, और आपका कार्ड भी इसी से शुरू होता है।",
+    hinglish: "Subah, din, shaam aur raat me alag painting. Ye aaj ke shlok ke neeche rehti hai, aur aapka card bhi isi se shuru hota hai.",
   },
   onPhone: { en: "What stays with you", hi: "आपके पास क्या रहता है", hinglish: "Aapke paas kya rehta hai" },
   onPhoneNote: {
@@ -224,9 +224,9 @@ export const COPY = {
   lookDark: { en: "Night, dark", hi: "रात, गहरा", hinglish: "Raat, gehra" },
   aboutArt: { en: "The paintings", hi: "ये चित्र", hinglish: "Ye paintings" },
   artNote: {
-    en: "Four real paintings, made by hand in India more than 200 years ago. They are cropped to fit the screen. Nothing in them is redrawn, and none is made by AI. The museum has put all four in the public domain.",
-    hi: "चार असली चित्र, जो भारत में 200 साल से भी पहले हाथ से बनाए गए। स्क्रीन पर आने के लिए इनके किनारे काटे गए हैं। इनमें कुछ भी दोबारा नहीं बनाया गया, और कोई चित्र AI का नहीं है। संग्रहालय ने चारों को सबके लिए मुक्त रखा है।",
-    hinglish: "Chaar asli paintings, jo Bharat me 200 saal se bhi pehle haath se banayi gayi. Screen par aane ke liye inke kinaare kaate gaye hain. Inme kuch bhi dobara nahi banaya gaya, aur koi painting AI ki nahi hai. Museum ne chaaron ko sabke liye free rakha hai.",
+    en: "Four real paintings, made by hand in India more than 200 years ago. On a card they are cropped to fit. Nothing in them is redrawn, and none is made by AI. The museum has put all four in the public domain.",
+    hi: "चार असली चित्र, जो भारत में 200 साल से भी पहले हाथ से बनाए गए। कार्ड पर आने के लिए इनके किनारे काटे जाते हैं। इनमें कुछ भी दोबारा नहीं बनाया गया, और कोई चित्र AI का नहीं है। संग्रहालय ने चारों को सबके लिए मुक्त रखा है।",
+    hinglish: "Chaar asli paintings, jo Bharat me 200 saal se bhi pehle haath se banayi gayi. Card par aane ke liye inke kinaare kaate jaate hain. Inme kuch bhi dobara nahi banaya gaya, aur koi painting AI ki nahi hai. Museum ne chaaron ko sabke liye free rakha hai.",
   },
   keep: { en: "Keep my chat", hi: "मेरी बातचीत सहेजकर रखें", hinglish: "Meri baatcheet save rakhein" },
   keepNote: {
@@ -352,7 +352,7 @@ export const COPY = {
   botCheck: { en: "A quick check that you are a person", hi: "एक छोटी जाँच कि आप इंसान हैं", hinglish: "Ek chhoti jaanch ki aap insaan hain" },
 } satisfies Record<string, Words>;
 
-/** The name of each painting's theme: what it shows, and its part of the day. */
+/** A short name for each painting, and its part of the day. */
 export const THEMES: Record<"mountain" | "flute" | "storm" | "ocean", [Words, Words]> = {
   mountain: [{ en: "Mountain", hi: "गोवर्धन", hinglish: "Govardhan" }, { en: "morning", hi: "सुबह", hinglish: "subah" }],
   flute: [{ en: "Flute", hi: "बाँसुरी", hinglish: "Bansuri" }, { en: "day", hi: "दिन", hinglish: "din" }],

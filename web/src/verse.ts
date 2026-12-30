@@ -6,6 +6,7 @@ import { say, SPEAKERS } from "./copy.js";
 import { add, button, el, reading, t, tag } from "./dom.js";
 import { fillHindi, hindiMeaning } from "./hindi.js";
 import { isSaved, toggleSaved } from "./keep.js";
+import { stir } from "./place.js";
 import { listenButton, type Spoken } from "./listen.js";
 
 /** Stored passages carry zero-width marks and stray spaces before commas. Every letter stays as it is. */
@@ -84,7 +85,9 @@ function saysDone(b: HTMLButtonElement, done: string, rest: string): void {
 
 function saveButton(ref: string): HTMLButtonElement {
   const b = button("btn save", "", () => {
-    show(toggleSaved(ref));
+    const kept = toggleSaved(ref);
+    show(kept);
+    if (kept) stir();
     b.dataset.fresh = "yes";
     tapFelt();
   });

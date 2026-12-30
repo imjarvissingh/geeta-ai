@@ -2,28 +2,58 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-type FetchHandler = (event: { request: unknown; respondWith: (r: unknown) => void }) => void;
+type FetchHandler = (event: { request: unknown; respondWith: (r: unknown) => void; waitUntil: (p: Promise<unknown>) => void }) => void;
 
 /** Load web/public/sw.js with a stand-in for the browser, and report whether it answers a request. */
-function loadWorker(kept: Record<string, string> = {}) {
+function loadWorker(kept: Record<string, string> = {}, online: Record<string, string> = {}) {
   const handlers: Record<string, FetchHandler> = {};
   const self = {
     location: { origin: "https://geeta.local" },
     addEventListener: (name: string, fn: FetchHandler) => { handlers[name] = fn; },
   };
-  const caches = { open: async () => ({ put: async () => {}, match: async (key: string) => (key in kept ? new Response(kept[key]) : undefined) }) };
-  const fetchStub = async () => new Response("ok");
+  const later: Promise<unknown>[] = [];
+  const cache = {
+    put: async (key: string, res: Response) => void (kept[key] = await res.text()),
+    match: async (key: string) => (key in kept ? new Response(kept[key]) : undefined),
+    add: async (key: string) => {
+      if (!(key in online)) throw new TypeError("404");
+      kept[key] = online[key]!;
+    },
+  };
+  const caches = { open: async () => cache };
+  const fetchStub = async (key: string) => new Response(online[key] ?? "ok");
   const src = readFileSync(resolve(process.cwd(), "web/public/sw.js"), "utf8");
   new Function("self", "caches", "fetch", src)(self, caches, fetchStub);
   const answer = (url: string, method = "GET"): unknown => {
     let answered: unknown;
-    handlers.fetch!({ request: { url, method }, respondWith: (r) => { answered = r; } });
+    handlers.fetch!({ request: { url, method }, respondWith: (r) => { answered = r; }, waitUntil: (p) => void later.push(p) });
     return answered;
   };
   return Object.assign((url: string, method?: string): boolean => answer(url, method) !== undefined, {
     text: async (url: string) => ((await answer(url)) as Response).text(),
+    settled: () => Promise.all(later),
   });
 }
+
+describe("Just after a release", () => {
+  const page = (n: number) => `<style>@font-face{src:url(/fonts/big.woff2)}</style><script src="/assets/main-${n}.js"></script>`;
+
+  it("keeps a newer page only with its script, so a page kept for reading offline always works", async () => {
+    const kept: Record<string, string> = { "/": page(1), "/assets/main-1.js": "one" };
+    const online: Record<string, string> = { "/": page(2) };
+    const worker = loadWorker(kept, online);
+    // The page is the new one already, and its script is not everywhere yet.
+    expect(await worker.text("https://geeta.local/")).toBe(page(2));
+    await worker.settled();
+    expect(kept["/"]).toBe(page(1));
+    online["/assets/main-2.js"] = "two";
+    await worker.text("https://geeta.local/");
+    await worker.settled();
+    expect([kept["/"], kept["/assets/main-2.js"]]).toEqual([page(2), "two"]);
+    // Letters named in the style sheet are kept once they are used, not all at once.
+    expect(kept).not.toHaveProperty("/fonts/big.woff2");
+  });
+});
 
 describe("Service worker request scope", () => {
   it("never answers for another site, such as the Turnstile script", () => {

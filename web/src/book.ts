@@ -4,6 +4,7 @@ import { CHAPTERS, DAILY_REFS, TOPICS } from "./copy.js";
 import { add, button, el, reading, t, tag } from "./dom.js";
 import { keepPlace, keptPlace } from "./keep.js";
 import { calm } from "./motion.js";
+import { stir } from "./place.js";
 import { renderVerse, sanskritLines, verseWaits } from "./verse.js";
 
 export interface BookActions {
@@ -105,7 +106,11 @@ export async function showToday(home: HTMLElement, act: BookActions, step = 0): 
     clearTimeout(late);
     const page = renderVerse(bundle, { ask: () => act.ask(ref), card: () => act.card(ref) });
     page.classList.add("arrive", "unroll");
-    page.appendChild(button("btn btn-main", t("another"), () => void showToday(home, act, 1).then(() => window.scrollTo(0, 0))));
+    const another = button("btn btn-main", t("another"), () => {
+      stir();
+      void showToday(home, act, 1).then(() => window.scrollTo(0, 0));
+    });
+    page.appendChild(another);
     home.textContent = "";
     home.appendChild(page);
   } catch {

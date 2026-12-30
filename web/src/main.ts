@@ -7,16 +7,17 @@ import { parseVerseReference } from "../../src/shared/references.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import { helpLineFor, supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
 import type { ErrorCode, LangCode, VerseBundle } from "../../src/shared/types.js";
-import { credit, fetchAhead, hang, ORDER, paintingAt, PAINTINGS, type PaintingName } from "./art.js";
+import { ORDER, paintingAt, showPainting, type PaintingName } from "./art.js";
 import { fetchToday, showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
 import { renderCardMaker } from "./card.js";
 import { ERRORS, type CopyKey } from "./copy.js";
 import { add, button, byId, el, reading, t, tag } from "./dom.js";
 import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
 import { hush, listenButton } from "./listen.js";
+import { savedRefs } from "./keep.js";
 import { showMore, type Settings } from "./more.js";
-import { calm, move, openCurtain, still, wayBetween, type Way } from "./motion.js";
-import { arrivals, initPlace, nameControls, relight, stand } from "./place.js";
+import { calm, move, still, wayBetween, type Way } from "./motion.js";
+import { arrivals, initPlace, nameControls, relight, stand, type Pose, type Spot } from "./place.js";
 import { renderSoftHelp, renderSupport } from "./support.js";
 import { fold, renderVerse, verseWaits } from "./verse.js";
 
@@ -41,7 +42,7 @@ const state = {
   pending: null as AbortController | null,
   /** The last "Try again" button, until it is used or another question is sent. */
   retry: null as HTMLElement | null,
-  /** This talk has brought helplines. Until it is erased, no painting takes room above it on a phone. */
+  /** This talk has brought helplines. Until it is erased, nothing takes room above it, and nothing moves. */
   helplines: false,
   lastCorpusVersion: "synthetic-v1",
   lastLang: "en" as LangCode,
@@ -49,7 +50,7 @@ const state = {
 
 const settings: Settings = { lang: "hi", match: false, size: "m", bold: false, mood: "own", art: "auto" };
 let chosen = false;
-/** The one that hangs now, on every screen. Its theme gives the page its colours. */
+/** The one that hangs under today's verse now, and that a new card starts with. */
 let painting: PaintingName = "ocean";
 
 /* ---------- Settings ---------- */
@@ -161,20 +162,24 @@ const book: BookActions = {
   },
 };
 
-/** How much of a phone's screen the painting takes: all of it above the question, a band, or none. A computer always shows it. */
-type Frame = "full" | "band" | "none";
+/** The opening, the talk, or a room for reading. */
+type Stage = "start" | "talk" | "room";
 
-/** Shows a screen. `close` is how near the painting comes: 0 shows its whole scene, and each step in goes nearer to Krishna. */
-function show(view: View, stage: "start" | "talk" = "start", frame: Frame = "none", close = 0): void {
+/**
+ * Shows a screen. Every one is a view of the same place (place.ts), except beside the helplines for danger, where it is not
+ * there at all. `low` gives a phone's height to the words: the flower stands behind them from the start.
+ */
+function show(view: View, stage: Stage, pose: Pose | null, { low = false, ...spot }: Spot & { low?: boolean } = {}): void {
   const body = document.body.dataset;
   body.view = view;
   body.stage = stage;
-  body.frame = frame;
+  body.place = pose ? "lotus" : "none";
+  body.band = low ? "low" : "high";
   for (const v of VIEWS) byId(`view-${v}`).hidden = v !== view;
-  byId("view-ask").dataset.stage = stage;
+  if (stage !== "room") byId("view-ask").dataset.stage = stage;
   byId("tabs").hidden = view === "language";
   // Help stands at the top right everywhere. Beside it is Back, or on the first screens the app's name.
-  const opening = stage === "start" && (view === "ask" || view === "language");
+  const opening = stage === "start";
   byId("back-btn").hidden = opening;
   byId("mark").hidden = !opening;
   document.querySelectorAll<HTMLAnchorElement>("#tabs a").forEach((a, i) => {
@@ -188,21 +193,13 @@ function show(view: View, stage: "start" | "talk" = "start", frame: Frame = "non
   });
   document.title = `${t(TITLES[view])} · Geeta AI`;
 
-  // The opening, a wait and an answer are three views of one place, with the lotus. The reading rooms have a painting.
-  // Beside the helplines there is neither.
-  const pose = view !== "ask" && view !== "language" ? null : opening ? "home" : state.helplines ? null : state.busy ? "wait" : "answer";
-  body.place = pose ? "lotus" : view === "ask" ? "none" : "painting";
   byId("scene-controls").hidden = !pose;
-  stand(pose);
-  painted = body.place === "painting" ? hang(painting, close) : Promise.resolve(true);
-  const bar = body.place === "painting" && frame !== "none" ? PAINTINGS[painting].edge : getComputedStyle(document.body).getPropertyValue("--panel");
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar);
-  byId("art-credit").textContent = "";
-  if (body.place === "painting") credit(byId("art-credit"), painting, true);
+  stand(pose, spot);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.body).getPropertyValue("--panel"));
 }
 
-/** Resolves when the painting can be seen. */
-let painted: Promise<boolean> = Promise.resolve(false);
+/** A ring with more lights than this is only a line. */
+const MOST_LAMPS = 40;
 
 /** Draws the place in the address. Gives a promise when its words still have to come. */
 function route(): Promise<void> | void {
@@ -211,24 +208,29 @@ function route(): Promise<void> | void {
   if (!chosen && name !== "language") {
     // A shared address still opens after the language question.
     pendingPlace = place;
-    return show("language", "start", "full");
+    return show("language", "start", "home");
   }
-  if (name === "language") return show("language", "start", "full");
+  if (name === "language") return show("language", "start", "home");
   if (name === "today") {
-    show("today", "start", "band", 0.55);
+    show("today", "room", "today");
+    showPainting(byId("today-art"), painting);
     return showToday(byId("today-verse"), book);
   }
   if (name === "read" || name === "topic") {
     const inside = a !== undefined || name === "topic";
-    show("read", "start", inside ? "none" : "band", inside ? 0.8 : 0.3);
+    const [chapter, verse] = [Number(a), Number(b ?? 1)];
+    // A light for each chapter. The chapter someone opens turns to the top, and each verse turns the flower a little further.
+    if (!inside) show("read", "room", "read", { lamps: 18 });
+    else if (name === "topic") show("read", "room", "chapter", { low: true, turn: chapter * 20 });
+    else show("read", "room", "chapter", { low: true, turn: chapter * 20 + verse * 7, lamps: 18, lit: chapter - 1 });
     const home = byId("read-body");
     byId("read-title").hidden = a !== undefined;
-    if (name === "topic") return showTopic(home, Number(a), book);
-    if (a !== undefined) return showChapter(home, Number(a), Number(b ?? 1), book);
+    if (name === "topic") return showTopic(home, chapter, book);
+    if (a !== undefined) return showChapter(home, chapter, verse, book);
     return showContents(home, book);
   }
   if (name === "card" && a && b) {
-    show("card", "start", "none", 0.8);
+    show("card", "room", "card", { low: true });
     const home = byId("card-body");
     home.textContent = "";
     home.appendChild(verseWaits());
@@ -237,25 +239,19 @@ function route(): Promise<void> | void {
       .catch(() => void (home.textContent = t("loadFailed")));
   }
   if (name === "more") {
-    show("more", "start", "band", 0.15);
+    // Every verse they saved is a light round the lotus.
+    show("more", "room", "mine", { lamps: Math.min(MOST_LAMPS, savedRefs().length) });
     return showMore(byId("more-body"), {
       book,
       settings,
       change: (next) => {
         // The page takes its new light, words or size as one picture. The reader stays where they were, on the choice they made.
-        const take = () =>
-          move("light", current, current, () => {
-            changeSettings(next);
-            route();
-            const [key, value] = Object.entries(next)[0]!;
-            document.getElementById(typeof value === "boolean" ? `${key}-toggle` : `${key}-${value}`)?.focus({ preventScroll: true });
-            return painted;
-          });
-        const mine = ++choice;
-        if (!next.art) return take();
-        // The colours come with their painting, not before it. On a slow line they wait a moment at most.
-        const ahead = fetchAhead(next.art === "auto" ? paintingAt(new Date()) : next.art);
-        void Promise.race([ahead, new Promise((r) => setTimeout(r, 1_200))]).then(() => mine === choice && take());
+        move("light", current, current, () => {
+          changeSettings(next);
+          route();
+          const [key, value] = Object.entries(next)[0]!;
+          document.getElementById(typeof value === "boolean" ? `${key}-toggle` : `${key}-${value}`)?.focus({ preventScroll: true });
+        });
       },
       keepsHistory: () => state.localHistoryEnabled,
       keepHistory: (on) => {
@@ -269,11 +265,9 @@ function route(): Promise<void> | void {
   const talking = name === "talk" && byId("chat-feed").hasChildNodes();
   byId("last-answer").hidden = !byId("chat-feed").hasChildNodes();
   byId("ask-label").textContent = t(talking ? "askMore" : "askField");
-  show("ask", talking ? "talk" : "start", !talking ? "full" : state.helplines ? "none" : "band");
+  show("ask", talking ? "talk" : "start", !talking ? "home" : state.helplines ? null : state.busy ? "wait" : "answer");
 }
 let pendingPlace = "";
-/** Counts the choices made in My Gita, so that only the newest theme is taken when two are picked quickly. */
-let choice = 0;
 
 /* ---------- What is kept ---------- */
 
@@ -698,15 +692,12 @@ function initApp(): void {
   window.addEventListener("hashchange", () => navigate());
   // The reader's place in a list is kept here (navigate), so the browser need not guess it.
   history.scrollRestoration = "manual";
-  // The light changes with the day. Someone who comes back in the evening finds the evening's painting.
+  // Someone who comes back in the evening finds the evening's painting.
   document.addEventListener?.("visibilitychange", () => {
     if (document.hidden) return hush();
     if (settings.art !== "auto" || state.busy || state.helplines || paintingAt(new Date()) === painting) return;
-    move("light", current, current, () => {
-      applySettings();
-      void route();
-      return painted;
-    });
+    applySettings();
+    if (current === "today") showPainting(byId("today-art"), painting);
   });
   updateSendButton();
 
@@ -783,7 +774,6 @@ function initApp(): void {
 
   initPlace();
   navigate();
-  openCurtain(painted);
   // The flower opens with what is really arriving: the letters, today's verse, and this page itself.
   arrivals([Promise.resolve(), document.fonts?.ready ?? Promise.resolve(), Promise.resolve(fetchToday())]);
 }

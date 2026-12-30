@@ -408,7 +408,7 @@ describe("Helplines on the page", () => {
     expect(feed).not.toContain("Did this help");
   });
 
-  it("puts the numbers above everything in danger: no painting, then the words, then the question", async () => {
+  it("puts the numbers above everything in danger: no lotus, then the words, then the question", async () => {
     const danger = () =>
       new Response(
         'event: support\ndata: {"v":1,"seq":1,"level":"acute_crisis","message":"Please call now."}\n\n' +
@@ -417,18 +417,18 @@ describe("Helplines on the page", () => {
     const page = await openPage(async () => danger());
     page.ask("my own words");
     await settle();
-    expect(page.body.dataset.frame).toBe("none");
+    expect(page.body.dataset.place).toBe("none");
     const feed = page.$("chat-feed").textContent;
     expect(feed.indexOf("14416")).toBeLessThan(feed.indexOf("112"));
     expect(feed.indexOf("112")).toBeLessThan(feed.indexOf("Please call now."));
     expect(feed.indexOf("Please call now.")).toBeLessThan(feed.indexOf("my own words"));
-    // The painting stays away for the rest of this talk, and comes back once the chat is erased.
+    // The lotus stays away for the rest of this talk, and comes back once the chat is erased.
     await page.go("read");
     await page.go("talk");
-    expect(page.body.dataset.frame).toBe("none");
+    expect(page.body.dataset.place).toBe("none");
     await page.clear();
     await page.go("ask");
-    expect(page.body.dataset.frame).toBe("full");
+    expect(page.body.dataset.place).toBe("lotus");
   });
 
   it("does not pull someone back who is reading something else when the helplines come", async () => {
@@ -441,7 +441,7 @@ describe("Helplines on the page", () => {
     await settle();
     expect(page.body.dataset.view).toBe("read");
     await page.go("talk");
-    expect(page.body.dataset.frame).toBe("none");
+    expect(page.body.dataset.place).toBe("none");
     expect(page.$("chat-feed").textContent).toContain("14416");
   });
 
@@ -622,7 +622,7 @@ describe("An ordinary reply", () => {
     expect(more!.tagName).toBe("details");
     expect(more!.all("a").map((a) => (a as unknown as { href: string }).href)).toEqual(["tel:18008914416", "tel:112", "tel:1098"]);
     expect((more as unknown as { open?: boolean }).open).toBeFalsy();
-    // Not danger: the painting stays and the question stays on top.
-    expect(page.body.dataset.frame).toBe("band");
+    // Not danger: the lotus stays and the question stays on top.
+    expect(page.body.dataset.place).toBe("lotus");
   });
 });
