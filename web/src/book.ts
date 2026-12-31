@@ -273,7 +273,7 @@ function showFound(found: VerseBundle[], status: HTMLElement, cards: HTMLElement
   cards.textContent = "";
   status.textContent = "";
   status.appendChild(el("p", "note", found.length ? `${found.length} ${t("found")}` : t("notFound")));
-  for (const b of found) cards.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
+  for (const b of found) cards.appendChild(renderVerse(b, { ask: () => act.ask(b.ref), card: () => act.card(b.ref) }));
 }
 
 async function search(q: string, status: HTMLElement, cards: HTMLElement, act: BookActions): Promise<void> {
@@ -315,7 +315,7 @@ export async function showTopic(home: HTMLElement, index: number, act: BookActio
     const title = el("h2", "section-title", topicName(topic));
     title.dataset.land = "";
     home.appendChild(title);
-    for (const b of verses) home.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
+    for (const b of verses) home.appendChild(renderVerse(b, { ask: () => act.ask(b.ref), card: () => act.card(b.ref) }));
   } catch {
     topics = null;
     if (mine === opened) failed(home, () => void showTopic(home, index, act));
