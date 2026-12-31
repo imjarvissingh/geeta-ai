@@ -420,19 +420,19 @@
   "sha256": "9aa1fcaea100f63ee11639890e80e806b9de88c482ca99f967b2db9f0e3c6020"
  },
  {
-  "path": "web/looks/next/assets/main-B72Z5MNy.js",
-  "size": 118260,
-  "sha256": "18b9cd15837c64c8bcc19a004b32bb84eccbfc26e2ddf1cb0085140dcfc67717"
+  "path": "web/looks/next/assets/main-endoG03p.js",
+  "size": 118796,
+  "sha256": "225b223a2711db0110e65eb4dbab10291e1ba9db689c8ffad6fe73f16af34a0e"
  },
  {
   "path": "web/looks/next/index.html",
-  "size": 40305,
-  "sha256": "31690f80e5071ef986a1409af7f229288ddf41950dc9a7e5e0839cffddc2a5eb"
+  "size": 40498,
+  "sha256": "b89a334cdaabe47a6170037597315ca78f21beefa947612d02bbf16f60098ee9"
  },
  {
   "path": "web/looks/next/replies.js",
-  "size": 212149,
-  "sha256": "54cfa2a7253dbd9ff2d63d9f87ef4f2f865ee8221a4e793b01786c5678bbc257"
+  "size": 212684,
+  "sha256": "6e7c868d7f29015569fe0d82225618ee94498c737528d3af07d2187a7d3225bd"
  },
  {
   "path": "web/looks/next/settle.js",
@@ -441,8 +441,8 @@
  },
  {
   "path": "web/looks/next/support.html",
-  "size": 36587,
-  "sha256": "f21d9275b759a97bf3f37a4c701b586b701b29590a2b934f902214082e42c6bb"
+  "size": 36780,
+  "sha256": "860ca87d6ad91d60ad7571a3b421316f17fb9ecc6b077d33d1cfac7d94464b54"
  },
  {
   "path": "web/looks/notices/assets/index-DGeHJTmq.css",
