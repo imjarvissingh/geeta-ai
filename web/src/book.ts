@@ -34,12 +34,23 @@ function savedBook(): Promise<VerseBundle[]> {
   return wholeBook;
 }
 
+/** Chapter 13 has two verses that answer to 13.1. A number means the one the server gives for it: Krishna's (ch13-34). */
+const byRef = (all: VerseBundle[], ref: string): VerseBundle | undefined =>
+  all.find((v) => v.ref === ref && v.scheme === "ch13-34") ?? all.find((v) => v.ref === ref);
+
 function chapterVerses(chapter: number): Promise<VerseBundle[]> {
   let verses = chapters.get(chapter);
   if (!verses) {
     verses = getJson<{ verses: VerseBundle[] }>(`/api/browse/chapters/${chapter}`)
       .then((d) => d.verses)
       .catch(async () => (await savedBook()).filter((v) => v.chapter === chapter));
+    // A chapter already contains the full bundles used by cards and saved verses.
+    verses = verses.then((all) => {
+      for (const bundle of all) {
+        if (!single.has(bundle.ref)) single.set(bundle.ref, Promise.resolve(byRef(all, bundle.ref)!));
+      }
+      return all;
+    });
     chapters.set(chapter, verses);
     verses.catch(() => chapters.delete(chapter));
   }
@@ -64,7 +75,7 @@ async function fetchVerse(ref: string): Promise<VerseBundle> {
   try {
     return (await getJson<{ primary: VerseBundle }>(`/api/verses/${chapter}/${verse}`)).primary;
   } catch {
-    const saved = (await savedBook()).find((v) => v.ref === ref);
+    const saved = byRef(await savedBook(), ref);
     if (!saved) throw new Error(`No verse ${ref}`);
     return saved;
   }
@@ -88,15 +99,18 @@ export async function fetchToday(): Promise<void> {
 }
 
 let further = 0;
+let todayRequest = 0;
 
 /** Each reading screen that opens gets a number. A slow answer for an earlier one is dropped. */
 let opened = 0;
 
 export async function showToday(home: HTMLElement, act: BookActions, step = 0): Promise<void> {
+  const request = ++todayRequest;
   further += step;
   const ref = dailyRef(new Date(), further);
   // A verse that is here already needs no waiting shape.
   const late = setTimeout(() => {
+    if (request !== todayRequest) return;
     if (step || !home.hasChildNodes()) {
       home.textContent = "";
       home.appendChild(verseWaits());
@@ -105,17 +119,20 @@ export async function showToday(home: HTMLElement, act: BookActions, step = 0): 
   try {
     const bundle = await verseByRef(ref);
     clearTimeout(late);
+    if (request !== todayRequest) return;
     const page = renderVerse(bundle, { ask: () => act.ask(ref), card: () => act.card(ref) });
     page.classList.add("arrive", "unroll");
     const another = button("btn btn-main", t("another"), () => {
       stir();
-      void showToday(home, act, 1).then(() => window.scrollTo(0, 0));
+      void showToday(home, act, 1);
     });
     page.appendChild(another);
     home.textContent = "";
     home.appendChild(page);
+    if (step) window.scrollTo(0, 0);
   } catch {
     clearTimeout(late);
+    if (request !== todayRequest) return;
     failed(home, () => void showToday(home, act));
   }
 }
@@ -198,7 +215,12 @@ export function showContents(home: HTMLElement, act: BookActions, again = false)
   note.id = "search-note";
   const results = el("div");
   results.id = "search-results";
-  results.setAttribute("aria-live", "polite");
+  // Announce a short update without reading every verse and control aloud.
+  const status = el("div");
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-atomic", "true");
+  const cards = el("div");
+  add(results, status, cards);
   add(form, label, line, note);
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -206,7 +228,7 @@ export function showContents(home: HTMLElement, act: BookActions, again = false)
     if (!q) return input.focus();
     // The keyboard goes, and the page moves to where the verses will be. On a phone they are below the first screen.
     input.blur();
-    void search(q, results, act);
+    void search(q, status, cards, act);
     results.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
   });
   add(home, form, results);
@@ -241,24 +263,28 @@ export function showContents(home: HTMLElement, act: BookActions, again = false)
     )
     // Topics are an extra way in. Without them the chapters still work, so the heading just goes.
     .catch(() => title.remove());
-  if (lastFound) showFound(lastFound, results, act);
+  if (lastFound) showFound(lastFound, status, cards, act);
 }
 
 /** What the search on this page found. */
 let lastFound: VerseBundle[] | null = null;
-function showFound(found: VerseBundle[], results: HTMLElement, act: BookActions): void {
+function showFound(found: VerseBundle[], status: HTMLElement, cards: HTMLElement, act: BookActions): void {
   lastFound = found;
-  results.textContent = "";
-  results.appendChild(el("p", "note", found.length ? `${found.length} ${t("found")}` : t("notFound")));
-  for (const b of found) results.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
+  cards.textContent = "";
+  status.textContent = "";
+  status.appendChild(el("p", "note", found.length ? `${found.length} ${t("found")}` : t("notFound")));
+  for (const b of found) cards.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
 }
 
-async function search(q: string, results: HTMLElement, act: BookActions): Promise<void> {
+async function search(q: string, status: HTMLElement, cards: HTMLElement, act: BookActions): Promise<void> {
   // A verse number goes straight to the verse.
-  const ref = q.match(/^\D{0,12}(\d{1,2})\s*[.:\- ]\s*(\d{1,2})$/);
+  // Accept the digits printed in the Sanskrit text. Keep ordinary word searches intact.
+  const reference = q.replace(/[०-९]/g, digit => String(digit.charCodeAt(0) - "०".charCodeAt(0)));
+  const ref = reference.match(/^\D{0,12}(\d{1,2})\s*[.:\- ]\s*(\d{1,2})$/);
   if (ref) return act.go(`read-${Number(ref[1])}-${Number(ref[2])}`);
   lastFound = null;
-  results.textContent = t("finding");
+  cards.textContent = "";
+  status.textContent = t("finding");
   try {
     const res = await fetch("/api/verses/search", {
       method: "POST",
@@ -267,9 +293,11 @@ async function search(q: string, results: HTMLElement, act: BookActions): Promis
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const hits = ((await res.json()) as { results?: { ref: string }[] }).results ?? [];
-    showFound(await Promise.all(hits.map((h) => verseByRef(h.ref))), results, act);
+    showFound(await Promise.all(hits.map((h) => verseByRef(h.ref))), status, cards, act);
   } catch {
-    failed(results, () => void search(q, results, act));
+    status.textContent = "";
+    status.appendChild(el("p", "note", t("loadFailed")));
+    cards.appendChild(button("btn", t("tryAgain"), () => void search(q, status, cards, act)));
   }
 }
 

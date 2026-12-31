@@ -78,16 +78,23 @@ self.addEventListener("fetch", (event) => {
       }
       try {
         const networkRes = await fetch(cacheKey);
+        // An outage can return an HTTP error even when the phone is connected.
+        if (networkRes.status >= 500 && (CORE_ASSETS.includes(cacheKey) || cacheKey === "/data/hindi-meanings.json")) {
+          const saved = await caches.open(CACHE_NAME).then((cache) => cache.match(cacheKey)).catch(() => undefined);
+          if (saved) return saved;
+        }
         if (networkRes.ok && !networkRes.redirected) {
-          const cache = await caches.open(CACHE_NAME);
-          // Self-repair: replace stored copy on every good online load
-          if (cacheKey === "/" || cacheKey === "/support") event.waitUntil(keepPage(cache, cacheKey, networkRes.clone()).catch(() => {}));
-          else await cache.put(cacheKey, networkRes.clone());
+          // A slow or full cache must never delay or replace a good response.
+          const copy = networkRes.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then((cache) =>
+            cacheKey === "/" || cacheKey === "/support"
+              ? keepPage(cache, cacheKey, copy)
+              : cache.put(cacheKey, copy)
+          ).catch(() => {}));
         }
         return networkRes;
       } catch {
-        const cache = await caches.open(CACHE_NAME);
-        const cached = await cache.match(cacheKey);
+        const cached = await caches.open(CACHE_NAME).then((cache) => cache.match(cacheKey)).catch(() => undefined);
         if (cached) return cached;
         return new Response("Offline and this page has not been cached yet.", {
           status: 503,
