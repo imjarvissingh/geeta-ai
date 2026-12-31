@@ -8,7 +8,8 @@ import { fillHindi, hindiMeaning } from "./hindi.js";
 import { isSaved, toggleSaved } from "./keep.js";
 import { calm } from "./motion.js";
 import { stir } from "./place.js";
-import { listenButton, type Spoken } from "./listen.js";
+import { listenButton, preferredAudioLang, type Spoken } from "./listen.js";
+import { shareVerseText } from "./share-text.js";
 
 /** Stored passages carry zero-width marks and stray spaces before commas. Every letter stays as it is. */
 export function tidy(text: string): string {
@@ -74,9 +75,16 @@ export function verseWaits(): HTMLElement {
   return box;
 }
 
+/**
+ * A verse's number in its chapter's addresses. Chapter 13 opens with Arjuna's question, which only ch13-35 counts,
+ * so Krishna's reply stays 13.1, as the server has it, and the question before it is 13.0.
+ */
+export const placeNo = (v: VerseBundle): number => (v.chapter === 13 && v.scheme === "ch13-35" ? 0 : v.verse_no);
+
 export interface VerseActions {
   card?: () => void;
   ask?: () => void;
+  understand?: () => void;
 }
 
 /** A small answer in the hand, where the phone can give one. */
@@ -134,10 +142,14 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
   }
   if (bundle.transliteration) verse.appendChild(el("p", "src", tidy(bundle.transliteration.text)));
 
-  // What Copy and Listen use: the meaning that stands on the page.
-  let said: Spoken = { lang: "en", text: tidy(bundle.translations[0]?.text ?? "") };
+  // What Copy uses: the meaning that stands on the page.
+  // What Listen uses: the reader's audio language preference (auto = page language).
+  const englishSpoken: Spoken = { lang: "en", text: tidy(bundle.translations[0]?.text ?? "") };
+  const audioLang = preferredAudioLang(reading.lang, reading.audio);
+  let copyText = englishSpoken.text;
   let credit = englishCredit(bundle);
-  let listen = listenButton(reading.lang === "en" ? "en" : "hi", () => [said]);
+  let spoken: Spoken = englishSpoken;
+  let listen = listenButton(audioLang, () => [spoken]);
 
   // The reader's own language first; the other one is a tap away. Someone who reads Hinglish speaks Hindi, and today's Hindi
   // is nearer to them than the English of 1922.
@@ -149,15 +161,18 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
     void fillHindi(slot, bundle.verse_id).then(async (found) => {
       const hindi = found ? await hindiMeaning(bundle.verse_id) : null;
       if (hindi?.credit) {
-        said = { lang: "hi", text: hindi.text };
+        copyText = hindi.text;
         credit = `${t("seeHindi")}: readgita.com, ${hindi.credit.licence}`;
+        if (audioLang === "hi") spoken = { lang: "hi", text: hindi.text };
         return;
       }
       englishFold.open = true;
-      const english = listenButton("en", () => [said]);
-      act.insertBefore(english, listen);
-      listen.remove();
-      listen = english;
+      if (audioLang === "hi") {
+        const englishBtn = listenButton("en", () => [englishSpoken]);
+        act.insertBefore(englishBtn, listen);
+        listen.remove();
+        listen = englishBtn;
+      }
     });
   } else {
     add(verse, ...english(bundle));
@@ -167,6 +182,18 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
       if (hindiFold.open && !slot.hasChildNodes()) void fillHindi(slot, bundle.verse_id);
     });
     verse.appendChild(hindiFold);
+    if (audioLang === "hi") {
+      const inEnglish = () => {
+        const englishBtn = listenButton("en", () => [englishSpoken]);
+        act.insertBefore(englishBtn, listen);
+        listen.remove();
+        listen = englishBtn;
+      };
+      void hindiMeaning(bundle.verse_id).then((hindi) => {
+        if (hindi?.credit) spoken = { lang: "hi", text: hindi.text };
+        else inEnglish();
+      }, inEnglish);
+    }
   }
 
   const number = numberNote(bundle);
@@ -185,7 +212,7 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
 
   const act = el("div", "links");
   const copy = button("btn", t("copy"), () => {
-    void navigator.clipboard?.writeText(verseText(bundle, said.text, credit)).then(
+    void navigator.clipboard?.writeText(verseText(bundle, copyText, credit)).then(
       () => {
         tapFelt();
         saysDone(copy, t("copied"), t("copy"));
@@ -193,7 +220,21 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
       () => saysDone(copy, t("notCopied"), t("copy"))
     );
   });
-  add(act, saveButton(bundle.ref), listen, copy);
+  const shareBtn = button("btn", t("shareText"), () => {
+    void shareVerseText(`${t("gita")} ${bundle.ref}`, verseText(bundle, copyText, credit)).then((out) => {
+      if (out === "shared") {
+        tapFelt();
+        saysDone(shareBtn, t("shared"), t("shareText"));
+      } else if (out === "copied") {
+        tapFelt();
+        saysDone(shareBtn, t("copied"), t("shareText"));
+      } else if (out === "failed") {
+        saysDone(shareBtn, t("notCopied"), t("shareText"));
+      }
+    });
+  });
+  add(act, saveButton(bundle.ref), listen, copy, shareBtn);
+  if (actions.understand) act.appendChild(button("btn", t("understand"), actions.understand));
   if (actions.ask) act.appendChild(button("btn", t("askAbout"), actions.ask));
   if (actions.card) act.appendChild(button("btn", t("makeCard"), actions.card));
   verse.appendChild(act);

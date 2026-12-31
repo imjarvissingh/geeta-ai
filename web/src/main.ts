@@ -9,7 +9,8 @@ import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import { helpLineFor, isQuietHelp, supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
 import type { ErrorCode, LangCode, VerseBundle } from "../../src/shared/types.js";
 import { ORDER, paintingAt, showPainting, type PaintingName } from "./art.js";
-import { fetchToday, showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
+import { chapterVerses, fetchToday, showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
+import { renderUnderstand } from "./understand/view.js";
 import { reportAnswer } from "./report.js";
 import { renderCardMaker } from "./card.js";
 import { COPY, ERRORS, type CopyKey } from "./copy.js";
@@ -25,7 +26,7 @@ import { calm, move, still, watchMotion, wayBetween, type Way } from "./motion.j
 import { arrivals, initPlace, nameControls, relight, stand, type Pose, type Spot } from "./place.js";
 import { nextStep } from "./reflection.js";
 import { helpRoom, quietHelp, renderSoftHelp, renderSupport } from "./support.js";
-import { fold, renderVerse, verseWaits } from "./verse.js";
+import { fold, renderVerse, verseWaits, placeNo } from "./verse.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
 /** The server sends a sign of life every 2 s while it works, so this much silence means the connection is lost. */
@@ -90,7 +91,7 @@ const state = {
   step: null as HTMLElement | null,
 };
 
-const settings: Settings = { lang: "hi", match: false, voice: "krishna", size: "m", bold: false, mood: "own", art: "auto" };
+const settings: Settings = { lang: "hi", match: false, audio: "auto", voice: "krishna", size: "m", bold: false, mood: "own", art: "auto" };
 let chosen = false;
 /** The one that hangs under today's verse now, and that a new card starts with. */
 let painting: PaintingName = "ocean";
@@ -110,6 +111,7 @@ function loadSettings(): void {
     else if (saved.look === "light") settings.mood = "light";
     if (ORDER.includes(saved.art as PaintingName)) settings.art = saved.art!;
     settings.match = saved.match === true;
+    if (saved.audio === "hi" || saved.audio === "en") settings.audio = saved.audio;
     if (saved.voice === "plain") settings.voice = "plain";
     settings.bold = saved.bold === true;
   } catch {
@@ -128,6 +130,7 @@ function applySettings(): void {
   else delete root.dataset.theme;
 
   reading.lang = settings.lang;
+  reading.audio = settings.audio;
   root.lang = tag(settings.lang);
   byId("ai-line").dataset.t = settings.voice === "krishna" ? "aiLineVoice" : "aiLine";
   markLanguage();
@@ -212,9 +215,9 @@ let redrawing = false;
 
 /* ---------- Moving between screens. Each has an address, so the phone's own Back button works. ---------- */
 
-const VIEWS = ["language", "ask", "today", "read", "card", "more"] as const;
+const VIEWS = ["language", "ask", "today", "read", "card", "understand", "more"] as const;
 type View = (typeof VIEWS)[number];
-const TITLES: Record<View, CopyKey> = { language: "language", ask: "navAsk", today: "todayTitle", read: "readTitle", card: "cardTitle", more: "moreTitle" };
+const TITLES: Record<View, CopyKey> = { language: "language", ask: "navAsk", today: "todayTitle", read: "readTitle", card: "cardTitle", understand: "understandTitle", more: "moreTitle" };
 let depth = 0;
 /** Where the reader is, and how far down each place was when they left it. */
 let current = "";
@@ -260,6 +263,7 @@ const book: BookActions = {
   go,
   turn: (place) => location.replace(`#${place}`),
   card: (ref) => go(`card-${ref.replace(".", "-")}`),
+  understand: (place) => go(`understand-${place}`),
   ask: (ref) => {
     // An unfinished question belongs to the reader. Never replace their own words.
     const input = byId<HTMLTextAreaElement>("chat-input");
@@ -292,7 +296,7 @@ function show(view: View, stage: Stage, pose: Pose | null, { low = false, ...spo
   document.querySelectorAll<HTMLAnchorElement>("#tabs a").forEach((a, i) => {
     // On the opening there is room for its whole name.
     if (a.dataset.tab === "today") a.textContent = t((a.dataset.t = opening ? "todayTitle" : "navToday") as CopyKey);
-    const here = a.dataset.tab === (view === "card" ? "today" : view);
+    const here = a.dataset.tab === (view === "card" ? "today" : view === "understand" ? "read" : view);
     if (here) {
       a.setAttribute("aria-current", "page");
       byId("tabs").dataset.at = String(i);
@@ -337,10 +341,39 @@ function route(): Promise<void> | void {
     const home = byId("read-body");
     byId("read-title").hidden = a !== undefined;
     if (name === "topic") return showTopic(home, chapter, book);
-    if (a !== undefined) return showChapter(home, chapter, verse, book);
+    // With no number, a chapter opens at its first page, which in chapter 13 is not number 1.
+    if (a !== undefined) return showChapter(home, chapter, b === undefined ? -1 : verse, book);
     return showContents(home, book, redrawing);
   }
-  if (name === "card" && a && b) {
+  if (name === "understand" && a && b) {
+    const [chapter, verse] = [Number(a), Number(b)];
+    show("understand", "room", "chapter", { low: true, turn: chapter * 20 + verse * 7 });
+    const home = byId("understand-body");
+    home.textContent = "";
+    home.appendChild(verseWaits());
+    return chapterVerses(chapter)
+      .then((list) => {
+        // The reader has moved on while the chapter was on its way.
+        if (location.hash !== `#understand-${a}-${b}`) return;
+        const at = list.findIndex((v) => placeNo(v) === verse);
+        const bundle = list[at];
+        if (!bundle) throw new Error("No verse");
+        renderUnderstand(
+          home,
+          bundle,
+          {
+            ask: (ref) => book.ask(ref),
+            card: (ref) => book.card(ref),
+            readInChapter: (ch, v) => go(`read-${ch}-${v}`),
+            openVerse: (place) => go(`understand-${place}`),
+          },
+          list[at - 1] ?? null,
+          list[at + 1] ?? null
+        );
+      })
+      .catch(() => void (home.textContent = t("loadFailed")));
+  }
+    if (name === "card" && a && b) {
     show("card", "room", "card", { low: true });
     const home = byId("card-body");
     const picked = redrawing ? ORDER[[...home.querySelectorAll(".art-choice")].findIndex((c) => c.getAttribute("aria-pressed") === "true")] : undefined;

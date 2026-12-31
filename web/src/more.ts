@@ -3,13 +3,14 @@ import type { LangCode, VoiceId } from "../../src/shared/types.js";
 import { credit, ORDER, smallPicture, type PaintingName } from "./art.js";
 import { carryOn, savedList, type BookActions } from "./book.js";
 import { THEMES, type CopyKey } from "./copy.js";
-import { add, button, el, reading, t } from "./dom.js";
+import { add, button, el, reading, t, type AudioLang } from "./dom.js";
 import { forgetKept, savedRefs } from "./keep.js";
 import { fold } from "./verse.js";
 
 export interface Settings {
   lang: LangCode;
   match: boolean;
+  audio: AudioLang;
   voice: VoiceId;
   size: "m" | "l" | "xl";
   /** Every letter a little thicker, for eyes that find thin ones hard. */
@@ -114,6 +115,8 @@ export function showMore(home: HTMLElement, act: MoreActions): void {
   }
 
   const language = choices<LangCode>("language", "lang", [["hi", "हिन्दी", "hi"], ["hinglish", "Hinglish", "hi-Latn"], ["en", "English", "en"]], reading.lang, (lang) => act.change({ lang }));
+  const audio = choices<AudioLang>("audioLang", "audio", [["auto", t("audioAuto")], ["hi", "हिन्दी", "hi"], ["en", "English", "en"]], s.audio, (next) => act.change({ audio: next }));
+  audio.appendChild(el("p", "small", t("audioNote")));
 
   const voice = choices<VoiceId>("whoAnswers", "voice", [["krishna", t("voiceKrishna")], ["plain", t("voicePlain")]], s.voice, (next) => act.change({ voice: next }));
   voice.appendChild(el("p", "small", t("voiceNote")));
@@ -165,6 +168,7 @@ export function showMore(home: HTMLElement, act: MoreActions): void {
     tick(t("bolder"), "bold-toggle", s.bold, (bold) => act.change({ bold })),
     language,
     tick(t("matchMe"), "match-toggle", s.match, (match) => act.change({ match })),
+    audio,
     voice,
     onPhone,
     about
