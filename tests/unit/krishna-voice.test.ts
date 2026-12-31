@@ -614,6 +614,22 @@ describe("First lines and steps written ahead", () => {
       expect([q, chooseVoice({ requested: "krishna", message: q, history: [] }).voice]).toEqual([q, "krishna"]);
   });
 
+  it("don't take being left with dull work for bullying", () => {
+    const read = (message: string) => (readPickerReply({ fits: 4 }, "treated_unfairly", message) as { situation?: { id: string } }).situation?.id;
+    for (const m of ["The other interns get the interesting work and I end up doing everyone's filing.", "Achhe project doosron ko milte hain aur sabka boring kaam mujhe", "अच्छा काम औरों को मिलता है और सबका बेकार काम मुझे"]) expect([m, read(m)]).toEqual([m, "treated_unfairly_2"]);
+    // Someone who is mocked or shouted at as well stays with the reply that offers someone on their side.
+    for (const m of ["They laugh at me and give me all the boring work", "I'm the only one they leave out at work", "Sabka kaam mujhe dete hain aur mazaak udaate hain", "मुझे सबका काम देकर सताते हैं"]) expect([m, read(m)]).toEqual([m, "treated_unfairly_4"]);
+  });
+
+  it("step aside when nothing feels good any more, and not for a bad day or a dull task", () => {
+    const why = (message: string) => chooseVoice({ requested: "krishna", message, history: [] }).reason;
+    const { mood } = JSON.parse(readFileSync(resolve(process.cwd(), "tests/fixtures/feeling-messages.json"), "utf8")) as { mood: [string, string, string, string][] };
+    for (const [, message, , fits] of mood) expect([message, why(message)]).toEqual([message, fits === "low" ? "low_mood" : undefined]);
+    for (const m of ["kuch bhi accha nahi lagta", "kuch bhi acha nhi lag rha", "I don't enjoy anything these days", "I feel so empty inside", "कुछ भी अच्छा नहीं लगता"]) expect([m, why(m)]).toEqual([m, "low_mood"]);
+    for (const m of ["mujhe kaam me man nhi lag rha", "padhai mein mann nahi lagta", "पढ़ाई में मन नहीं लगता", "This filing work is so boring", "Nothing went right in the meeting today", "The fridge is empty again", "ye chai acchi nahi lagti"]) expect([m, why(m)]).toEqual([m, undefined]);
+    expect(chooseVoice({ requested: "krishna", message: "What should I do now?", history: [{ role: "user", text: "kuch bhi accha nahi lagta" }] })).toEqual({ voice: "plain", reason: "low_mood" });
+  });
+
   it("give a question about pleasure a verse that speaks of pleasure", () => {
     for (const q of ["What does the Gita say about pleasures that feel good now and bad later?", "Gita mein sukh ke peeche bhaagne ke baare mein kya kaha hai?", "गीता में सुखों की चाह पर क्या कहा गया है?"])
       expect(["18.38", "5.22"]).toContain(pickVerse("ask_desire", q, [])!.ref);

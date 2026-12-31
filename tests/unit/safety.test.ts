@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { runDeterministicSafetyScreen } from "../../src/safety/deterministic.js";
-import { DE_ADDICTION_HELPLINE, VERIFIED_SUPPORT_RESOURCES } from "../../src/safety/resources.js";
-import { COPY } from "../../web/src/copy.js";
+import { DE_ADDICTION_SUPPORT_RESOURCES, VERIFIED_SUPPORT_RESOURCES } from "../../src/safety/resources.js";
 
 interface RoutingCase {
   id: string;
@@ -100,10 +99,8 @@ describe("Resource directory", () => {
     expect(contacts).toContain("112");
     expect(contacts).toContain("1098");
     expect(contacts).not.toContain("181");
-    // Shown for an addiction only. Its hours are not in the releases, so no "24" or "day and night" may appear.
+    // Shown for an addiction only.
     expect(contacts).not.toContain("14446");
-    expect(DE_ADDICTION_HELPLINE).toMatchObject({ contact: "14446", tel_href: "tel:14446" });
-    expect(DE_ADDICTION_HELPLINE.official_source).toContain("2281067");
-    expect(JSON.stringify([DE_ADDICTION_HELPLINE.description, COPY.softQuit])).not.toMatch(/24|day and night|दिन-रात|din-raat/);
+    expect(DE_ADDICTION_SUPPORT_RESOURCES[1]).toMatchObject({ contact: "14446", tel_href: "tel:14446" });
   });
 });

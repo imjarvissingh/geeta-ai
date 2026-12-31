@@ -53,6 +53,7 @@ What the main codes mean:
 | `CHECK_FAILED` and a word | Cloudflare turned the check down. `INVALID_INPUT_SECRET`: the secret does not belong to the widget on the page. `TIMEOUT_OR_DUPLICATE`: the check was too old or used twice. `INVALID_INPUT_RESPONSE`: a made-up or damaged check, often a bot. `OTHER_ADDRESS`: passed on another site's address |
 | `UNHANDLED` | An unexpected error. Reproduce it locally |
 | `LEXICAL_ONLY` | Search by meaning failed and word search was used. Answers still work |
+| `MATTER_UNREAD` | The AI could not say what a message was about, so its verses were found by the wording alone. Answers still work, with weaker verses |
 
 Read the totals (read-only):
 

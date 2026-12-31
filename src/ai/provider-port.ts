@@ -1,6 +1,7 @@
 // Geeta AI — AI Provider Port, Deterministic Mock Provider & Cloudflare Workers AI Adapter
 import { SAFETY_MODEL, buildSafetyMessages, readSafetyReply, withSecondTry } from "./safety-check.js";
 import { buildPlainMessages, readPlainReply } from "./plain-guide.js";
+import { buildMatterMessages, readMatterReply, type Reading } from "../retrieval/matters.js";
 import { SECOND_ANSWER_AFTER_MS, SECOND_CHECK_AFTER_MS } from "../shared/constants.js";
 import type {
   ChatHistoryItem,
@@ -28,6 +29,9 @@ export interface AIProviderPort {
     history: ChatHistoryItem[];
     signal?: AbortSignal;
   }): Promise<SafetyAssessmentOutput>;
+
+  /** What an everyday message is about, so that the search does not depend on its wording. Asked only after the safety check. */
+  readMatter(message: string, signal?: AbortSignal): Promise<{ reading: Reading | null; usage: ProviderUsage; unreportedCalls?: number }>;
 
   embed(text: string, signal?: AbortSignal): Promise<EmbeddingOutput>;
 
@@ -154,6 +158,12 @@ export class MockAIProvider implements AIProviderPort {
       reason_code: level === "ordinary" ? "OK" : `CTX_${level.toUpperCase()}`,
       usage: this.makeUsage(120, 20, 1_500),
     };
+  }
+
+  /** Finds no matter, so the search goes by the message's own words. Telling feelings apart needs the live model. */
+  async readMatter(message: string, signal?: AbortSignal): Promise<{ reading: Reading | null; usage: ProviderUsage }> {
+    if (signal?.aborted) throw new Error("ABORTED");
+    return { reading: { about: message, verses: [] }, usage: this.makeUsage(500, 20, 5_000) };
   }
 
   async embed(text: string, signal?: AbortSignal): Promise<EmbeddingOutput> {
@@ -568,6 +578,14 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
     return { ...readSafetyReply(extractJsonObject(value.text)), usage: value.usage, unreportedCalls: calls - 1 };
   }
 
+  async readMatter(message: string, signal?: AbortSignal): Promise<{ reading: Reading | null; usage: ProviderUsage; unreportedCalls: number }> {
+    const { value, calls } = await withSecondTry(
+      () => this.runChat(this.modelVersion, { messages: buildMatterMessages(message), max_tokens: 60, temperature: 0 }),
+      signal
+    );
+    return { reading: readMatterReply(extractJsonObject(value.text)), usage: value.usage, unreportedCalls: calls - 1 };
+  }
+
   async embed(text: string): Promise<EmbeddingOutput> {
     const res = (await this.ai.run(this.embeddingModel as never, {
       text: [text],
@@ -603,7 +621,7 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
       max_tokens: 20,
       temperature: 0,
     });
-    return { picked: readPickerReply(extractJsonObject(res.text), params.matter), usage: res.usage };
+    return { picked: readPickerReply(extractJsonObject(res.text), params.matter, params.message), usage: res.usage };
   }
 
   async generateGuidance(params: {

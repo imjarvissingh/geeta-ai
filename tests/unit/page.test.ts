@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { validateChatRequest } from "../../src/worker/security.js";
 import { MAX_RAW_BODY_BYTES } from "../../src/shared/constants.js";
+import { DE_ADDICTION_SUPPORT_RESOURCES } from "../../src/safety/resources.js";
 import { openPage, openReply, settle } from "../support/page.js";
 
 afterEach(() => {
@@ -667,7 +668,7 @@ describe("An ordinary reply", () => {
   });
 
   it("puts the de-addiction number second, in sight, and not among the others", async () => {
-    const resources = ["in-tele-manas:14416 or 1-800-891-4416:14416", "in-erss-112:112:112", "in-de-addiction:14446:14446"].map((r) => {
+    const resources = ["in-tele-manas:14416 or 1-800-891-4416:14416", "in-erss-112:112:112", "in-de-addiction-14446:14446:14446"].map((r) => {
       const [id, contact, tel] = r.split(":");
       return { id, name: id, contact, tel_href: `tel:${tel}` };
     });
@@ -819,6 +820,20 @@ describe("An ordinary reply", () => {
     await settle();
     order(page, "14416", "गड़बड़ी हमारी तरफ़ हुई है");
     expect(page.$("chat-feed").textContent).not.toContain("temporarily");
+  });
+
+  it("names the de-addiction number in the page's own language, right after the first number and in sight", async () => {
+    const page = await openPage(
+      async (url) =>
+        url === "/api/chat"
+          ? new Response(event("warning", { seq: 1, code: "SUPPORT_AVAILABLE", message: "server words", resources: DE_ADDICTION_SUPPORT_RESOURCES }) + done("complete"))
+          : new Response(null, { status: 204 }),
+      { saved: { geeta_ai_reading_v1: '{"lang":"hi"}' } }
+    );
+    page.ask("शराब छूटती नहीं");
+    await settle();
+    order(page, "14416", "शराब या नशे की बात हो तो", "14446", "और नंबर", "112", "1098");
+    expect(page.$("chat-feed").textContent).not.toContain("National De-addiction");
   });
 
   it("answers someone who sounds low with one line of help above the answer, the other numbers folded", async () => {

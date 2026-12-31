@@ -53,7 +53,7 @@ export function renderSoftHelp(view: SupportPanel): HTMLElement {
   const line = talkTo(main);
 
   // Second, for someone who wrote about drinking or drugs.
-  const quit = view.resources.find((r) => r.id === "in-de-addiction");
+  const quit = view.resources.find((r) => r.id === "in-de-addiction-14446");
   const second = el("p");
   if (quit?.tel_href) {
     const [ahead, behind] = t("softQuit").split("{n}") as [string, string];

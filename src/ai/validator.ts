@@ -61,6 +61,26 @@ const SILENCE_CLAIMS: RegExp[] = [
   /\b(?:gita|text|granth)\s+me(?:in|n)?\b[^.!?]*\b(?:zikr|jawab|jawaab|baat|nirdesh|jaankari|kuch)\s+(?:\w+\s+){0,2}?nahin?\b/i,
 ];
 
+/** Words like "keh paungi" or "बता सकता हूँ", by which the AI would call itself a woman or a man. */
+const GENDERED_SELF: RegExp[] = [
+  /\b\w+(?:ta|ti|taa|tee)\s+(?:nahin?\s+)?(?:hu|hoo|hun|hoon)\b/i,
+  /\b(?:raha|rahi|rha|rhi|gaya|gayi|aaya|aayi|chuka|chuki)\s+(?:hu|hoo|hun|hoon)\b/i,
+  /\b\w*(?:u|oo)ng(?:a|i|aa|ee)\b/i,
+  /\bmain\b[^.!?]*\b(?:paya|payi|paaya|paayi|saka|saki)\b/i,
+  /(?:ता|ती|रहा|रही|गया|गई|गयी|आया|आई|चुका|चुकी)\s+(?:नहीं\s+)?(?:हूँ|हूं)/,
+  /(?:ऊँ|ऊं|ूँ|ूं)(?:गा|गी)/,
+  /मैं(?![\p{L}\p{M}])[^।.!?]*(?:पाया|पाई|पायी|सका|सकी)(?![\p{L}\p{M}])/u,
+];
+/** A question to put to oneself is in the reader's voice, not the AI's. */
+const TO_ONESELF = /\b(?:khud|apne\s*aap)\s+se\b|\b(?:sochiye|poochh?iye|puchh?iye)\b|(?:खुद|ख़ुद|अपने\s*आप)\s+से|सोचिए|पूछिए/i;
+
+function speaksAsManOrWoman(seg: DraftSegment): boolean {
+  // In a paragraph on a verse, "main" can be Krishna.
+  if (seg.lang === "en" || seg.kind === "explanation") return false;
+  const own = seg.text.replace(/"[^"]*"|“[^”]*”|'[^']*'|‘[^’]*’/g, " ");
+  return own.split(/(?<=[.!?।])/).some((s) => !TO_ONESELF.test(s) && GENDERED_SELF.some((re) => re.test(s)));
+}
+
 /**
  * Run the 5 deterministic evidence controls + deterministic output safety check BEFORE invoking the validator model.
  */
@@ -90,6 +110,16 @@ export function runDeterministicValidation(
         accepted: false,
         verdict: "WRONG_LANGUAGE",
         reason: "Not written in the language that was asked for.",
+      });
+      continue;
+    }
+
+    if (speaksAsManOrWoman(seg)) {
+      rejected.push({
+        segment_id: seg.segment_id,
+        accepted: false,
+        verdict: "GENDERED_SELF",
+        reason: "The AI speaks of itself as a man or a woman.",
       });
       continue;
     }

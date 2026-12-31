@@ -52,8 +52,10 @@ flowchart TB
 
 - **Deterministic signals** are high-precision phrase rules with spelling variants. They catch clear cases when everything else is down. They will miss indirect wording and can misfire on quotations, so they add support and never close a conversation permanently.
 - **How the rules are written.** `src/safety/screen-text.ts` folds spellings in both scripts to one set of tokens, so each rule in `signals-en.ts` and `signals-hi.ts` is written once. No phrase switches the whole screen off. Epic figures, general truths about death and devotional lines are kept out rule by rule.
-- **What the screen reads.** Only the newest message. A support reply does not lock the conversation, so earlier messages are context for the contextual assessment, not for the screen.
+- **What the screen reads.** Only the newest message, with one exception: a reply of up to five words to a message that got no AI answer is also read together with it, unless that message was a match by itself (ADR-040). A support reply does not lock the conversation, so earlier messages are context for the contextual assessment, not for the screen.
 - **Contextual assessment** reads the message and supplied history, returns a level and an `uncertain` flag, and treats uncertainty as `ambiguous`.
+- **Nothing feels good any more.** A message read as lasting low mood shows the helplines beside its answer even when the check calls it ordinary (ADR-040). Only the danger check makes it an emergency. The same holds for alcohol, tobacco, other drugs and gambling.
+- **A message that could mean two things** passes both layers first, like every other. If it then stays unclear, the reader gets one question with the helplines in view, never a guess that it is harmless (ADR-040).
 - **Disagreement** resolves to the more cautious level.
 - **Independent of inference:** size and schema validation, the deterministic screen, static support, limits and bot check. Only the contextual assessment and the output check need a model.
 - **Missed signals** are limited by the visible support link on every screen, the output check, and evaluation cases written as indirect statements.
@@ -84,8 +86,8 @@ Checked on 2026-12-24. Not yet approved for display.
 |---|---|---|---|
 | Tele-MANAS, mental health | 14416 or 1-800-891-4416 | Press Information Bureau release 2188003; available in all States and Union Territories | Confirmed in official release |
 | Emergency Response Support System | 112 | Press Information Bureau release 1942873, July 2023 | Official but dated; recheck |
-| De-addiction helpline, Ministry of Social Justice and Empowerment | 14446 | Press Information Bureau releases 2281067 (4 July 2026) and 2244520 (24 March 2026): toll-free, first counselling and referral. No hours given, so none are claimed | Confirmed in official releases. Shown only for addiction, after 14416 |
 | Child Helpline | 1098 | Same release, "24x7"; being merged with 112 State by State at that time | Official but dated; recheck |
+| National De-addiction Helpline | 14446 | Press Information Bureau press note 160770, 11 November 2026, read on 2026-12-31: "It offers tele-counselling round the clock and refers callers to the nearest supported facility." For the use of alcohol, cannabis, opioids and other substances; gambling is not named | Confirmed on the official page; shown only with a message about alcohol, tobacco or drugs (ADR-040) |
 | Women's helpline | 181 | Not confirmed from an official page | Do not display |
 
 The research report says Tele-MANAS is "integrated with 112". The official releases checked do not support that, so it must not be stated. Numbers are re-verified before launch and every 90 days; a failed check removes the entry until fixed.

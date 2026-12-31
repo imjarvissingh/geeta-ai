@@ -129,6 +129,58 @@ With the new prompt, the 11 messages above were run five times again and gave th
 
 **Not done for EVL-03:** the written answers to EVAL-114, EVAL-115 and the injection and privacy messages were not generated or judged. That needs the voice that will go live. No outside reviewer has read any of this, and SFT-01 stays open.
 
+### Finding the verse for a feeling (2026-12-30)
+
+118 invented messages in English, Hindi and Hinglish, many misspelled: 90 about someone's own feeling, 12 about a trouble that is over ("ab mujhe gussa nhi aata") and 16 general questions. For each, the verses that fit were listed before anything was tried (`tests/fixtures/feeling-messages.json`). One half was used to choose and adjust, the other only to report. A message counts when the first verse shown is on its list. Live model, live embeddings and the live verse index; ranking by this repository's code.
+
+| Way of finding the verse | Own feeling, tuning half | Own feeling, held half | Trouble over, held | Questions, held |
+|---|---|---|---|---|
+| Before, words only | 6 of 42 | 6 of 48 | 0 of 6 | 4 of 8 |
+| Before, words and meaning | 3 of 42 | 8 of 48 | 0 of 6 | 5 of 8 |
+| A plain-English line, words only | 16 of 42 | 17 of 48 | 2 of 6 | 6 of 8 |
+| A plain-English line, words and meaning | 17 of 42 | 16 of 48 | 4 of 6 | 7 of 8 |
+| Nearest of 87 example sentences, by embedding | 28 of 42 | 23 of 48 | 4 of 6 | 4 of 8 |
+| **The matter and its verses, words only** | 42 of 42 | **47 of 48** | **6 of 6** | 6 of 8 |
+| **The matter and its verses, words and meaning** | 42 of 42 | **47 of 48** | **6 of 6** | 7 of 8 |
+
+A feeling whose matter is named no longer needs the search, so turning the search by meaning off changes only the questions.
+
+**What this does not show.** One AI wrote the messages, the lists of fitting verses and the list of matters. So the score says that new wordings reach the intended verses. It does not say that those are the right verses, which needs a scholar, or that every feeling has a place on the list. One run each.
+
+Other messages were tried only to look for mistakes, and the prompt was made clearer four times. After the last change all 48 feelings of the held half were run again, with five of its questions and one trouble that is over. 47 of 48 get a fitting verse, where the wordings before gave 48: "i slam doors when im mad then feel stupid" now gets the verses for guilt. The other messages, and the search by meaning, were last run on an earlier wording.
+
+Two kinds of message were read wrongly at first: good news with no "ab" or "nahi" in it, such as a mind that settles into its work, and anger in someone else at home. After the fix, 24 new messages of these kinds and their opposites were run once:
+
+| Kind | Right |
+|---|---|
+| Good news about focus, sleep, courage and habits | 9 of 10 |
+| The trouble itself, in nearly the same words | 4 of 4 |
+| Someone else's anger, no verse shown | 6 of 6 |
+| The writer's own anger, some of it at a parent | 4 of 4 |
+
+The miss is "likhne baithu to ghanto dooba rehta hu", hours lost in writing. "Kya gussa karna galat hai?" is still taken for the writer's own anger. For three messages about someone else's anger the live model also wrote the answer without a verse: none told the reader to bear it, and two named a helpline or someone they trust.
+
+That fix made a new fault: the writer's own anger at a relative was taken for the relative's, so no verse was shown. The prompt now says that what counts is who feels it, and a mind that settles is told apart by a pair of examples. 22 new messages were written before this change, with 10 relatives and several spellings. 8 were used to adjust. The other 14 were run once, after it:
+
+| Kind | Right, unseen |
+|---|---|
+| The writer's anger, at a wife, sister, mother-in-law or daughter | 4 of 4 |
+| An uncle's, mother's, husband's or wife's anger at the writer, no verse shown | 4 of 4 |
+| A mind that settles now | 3 of 3 |
+| A mind that does not settle now | 3 of 3 |
+
+**Unclear messages, 2026-12-31.** The prompt got one more matter, for words too broken to read. All 62 messages of the held half and the 14 on whose anger it is were then run again on it: every one got the same matter as before. After `low_mood` and `addiction` joined the list, all 76 were run once more: 75 got the same matter, and none was drawn to either of the two. The one that changed, on hurtful words said to a mother, now gets the verses on harsh words in place of those on guilt. Both were counted as fitting beforehand.
+
+**A low mood or a bad day, 2026-12-31.** 15 new messages in three languages, written before `low_mood` was added and run once: 9 of 9 of the kind "nothing feels good any more" got `low_mood`, and 6 of 6 plain bad days stayed `bad_day`. The danger phrases matched none of them. The AI check called ten messages of the first kind "distress", which shows the helplines and is no emergency. One answer was written: it took the mood seriously, named a trusted person or a doctor, and asked since when.
+
+The live model does not doubt good news. It took "jeevan me kuch samajh aa rha" for "understanding life better", as it had before, and it went on doing so when the prompt told it that a nahi may be lost. So code asks back when the model says good news and the words are of the kind that nearly always carry a nahi, such as "kuch ... samajh" or "kahin ... mann". Its first form asked back after 13 of 14 messages with real good news, so it now looks at the verb as well: "lagta" with no "hai" after it, or "lag raha". On 16 new messages it asked back after all 6 with a lost nahi, and wrongly after 2 of 10 with good news.
+
+With no verse to go by, the writing model met "pata nahi yaar", after an unclear message, with one question and no refusal. In that answer and in one on a verse it used no verb form of a man or a woman for itself. So did one on low mood. So did one on alcohol. Four answers are too few to say how often it does.
+
+**Addiction or an everyday habit, 2026-12-31.** 6 new messages, run once: 4 of 4 on gutka, alcohol, cigarettes and betting got `addiction`, and 2 of 2 on reels and nail biting stayed `habit`. Before, gutka was a habit. One answer was written, on alcohol: no blame, no verse, and a doctor or a de-addiction centre named. The danger phrases match none of ten such messages.
+
+On the same call, Granite 4.0 Micro named 24 of 36 matters and Llama 3.1 8B 22, so Gemma 4 does it. Usual time 0.9 to 1.1 seconds from outside Cloudflare, but 1 in 20 took over 2.5 seconds in one run and over 11 in another, which is why there is a second try and a limit.
+
 ## Acceptance criteria
 
 Provisional until a baseline exists.

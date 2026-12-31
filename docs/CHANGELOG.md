@@ -45,6 +45,8 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - 2026-12-30, not merged or deployed, stuck answers: an answer, or the check of an answer, that gets stuck is asked a second time, and the check may take 20 seconds instead of 8. Before this, 1 of 24 test questions got verses and no answer. A question in Hinglish now searches "man" as the mind and not as "a man". See ADR-033.
 
+- 2026-12-30, not merged or deployed, the verse for a feeling: after the safety check, a short AI call says what a message is about, and the verses come from a fixed list for 31 everyday matters. Someone else's anger at home gets an answer without a verse. When nothing feels good any more, the answer takes it seriously and has the helplines beside it. So does a message about alcohol, gutka, other drugs or gambling, with no verse that could sound like blame, and for substances the National De-addiction Helpline is on the list. A message that can be read two ways gets one warm question back, with the helplines in view, and the AI no longer speaks of itself as a man or a woman in Hindi or Hinglish. Before this, a feeling told in Hinglish, slang or bad spelling mostly brought up verses that had nothing to do with it. The safety check is unchanged. An answer costs two fifths more of the day's AI. No scholar has checked the list. See ADR-040.
+
 ## Maintenance
 
 Record user-visible changes, fixes, security updates and migrations by release. Link evidence and ADRs; never list planned work as shipped.

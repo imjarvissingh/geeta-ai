@@ -58,11 +58,21 @@ export function buildPickerMessages(message: string, history: ChatHistoryItem[],
 /** `voice` without a situation: the verse line stands with a general step and no first line. */
 export type Picked = { leads: "voice"; situation?: Situation } | { leads: "support" } | { leads: "plain" };
 
+const BULLIED = /\b(?:bull(?:y|ied|ying)|humiliat\w*|insult\w*|threat\w*|harass\w*|mock\w*|laugh\w*|shout\w*|yell\w*|sataa?t\w*|mazaa?k|chill\w*|daa?nt\w*|zali?l|beizzat\w*)\b|सता|मज़ाक|मजाक|चिल्ला|डाँट|डांट|बेइज़्ज़त|बेइज्जत|ज़लील|धमक/iu;
+const LEFT_WITH_DULL_WORK =
+  /\b(?:every(?:one|body)(?:['’]s|\s+else['’]s)|all\s+the|(?:the\s+)?(?:boring|dull|grunt|menial|worst))\s+(?:\w+\s+)?(?:work|jobs?|tasks?|filing|photocop\w*|paper-?work|chores|errands|typing|data\s+entry)\b|\b(?:sab(?:ka|ke|ki)|bore?ing|bekaa?r)\s+(?:\w+\s+)?(?:kaam|filing|file|files|tasks?|photocopy)\b|(?:सबका|सबके|सबकी|बोरिंग|बेकार|उबाऊ)\s*(?:\S+\s*)?(?:काम|फ़ाइल|फाइल|फ़ाइलिंग|फोटोकॉपी)/iu;
+
+/** Being left with the dull work is unfair, and it is not bullying. The model gives both the same number, so the words decide. */
+function notBullying(situation: Situation | undefined, message: string): Situation | undefined {
+  if (situation?.id !== "treated_unfairly_4" || BULLIED.test(message) || !LEFT_WITH_DULL_WORK.test(message)) return situation;
+  return SITUATIONS.find((s) => s.id === "treated_unfairly_2");
+}
+
 /** A number from the list, 0 or "stop". Anything else is no reading of the message, so the voice stays silent. */
-export function readPickerReply(raw: unknown, matter: string): Picked {
+export function readPickerReply(raw: unknown, matter: string, message = ""): Picked {
   const fits = raw && typeof raw === "object" ? (raw as Record<string, unknown>).fits : undefined;
   if (typeof fits === "string" && /\bstop\b/i.test(fits)) return { leads: "support" };
   const n = typeof fits === "string" && /^\s*\d+\s*$/.test(fits) ? Number(fits) : fits;
   const list = situationsFor(matter);
-  return typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= list.length ? { leads: "voice", situation: list[n - 1] } : { leads: "plain" };
+  return typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= list.length ? { leads: "voice", situation: notBullying(list[n - 1], message.normalize("NFC")) } : { leads: "plain" };
 }

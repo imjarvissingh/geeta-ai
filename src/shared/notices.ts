@@ -109,6 +109,12 @@ export const FIXED_REPLIES = {
     en: "A doctor can help with this, whether it is about you or someone close to you. With alcohol and some drugs, stopping all at once can be dangerous, so please ask a doctor first.",
     hi: "इसमें डॉक्टर मदद कर सकते हैं, बात आपकी हो या आपके किसी अपने की। शराब और कुछ नशे एकदम से छोड़ना ख़तरनाक हो सकता है, इसलिए पहले डॉक्टर से पूछ लीजिए।",
     hinglish: "Isme doctor madad kar sakte hain, baat aapki ho ya aapke kisi apne ki. Sharab aur kuch nashe ekdam se chhodna khatarnaak ho sakta hai, isliye pehle doctor se pooch lijiye.",
+    },
+  /** Asked at most once in a row, when a message can be read in more than one way. No blame, no refusal, and no man's or woman's form. */
+  what_do_you_mean: {
+    en: "I want to understand you properly. Could you say a little more about what is on your mind?",
+    hi: "आपकी बात ठीक से समझना ज़रूरी है। थोड़ा और बताइए, मन में क्या चल रहा है?",
+    hinglish: "Aapki baat theek se samajhna zaroori hai. Thoda aur bataiye, mann me kya chal raha hai?",
   },
   not_the_gita: {
     en: "That is outside the scope of Geeta AI. It knows only the Bhagavad Gita. You can ask something else, or open Read to see its chapters.",

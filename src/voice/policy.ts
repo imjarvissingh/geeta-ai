@@ -111,6 +111,19 @@ const TOPICS: { reason: VoiceStepAside; patterns: RegExp[] }[] = [
     ],
   },
   {
+    // Losing pleasure in everything can be a sign of lasting low mood, so it goes to helplines and plain words (ADR-040).
+    // Not getting down to work is not this: "kaam mein mann nahi lagta" stays with the voice.
+    reason: "low_mood",
+    patterns: [
+      /\bnothing\s+(?:\w+\s+)?(?:feels?|seems?|is|makes)\s+(?:me\s+)?(?:any\s+|even\s+|really\s+)?(?:good|fun|nice|happy|enjoyable|worth\s?(?:while|it|doing)?|interesting|matters?)\b|\bnothing\s+(?:matters|excites\s+me|interests\s+me)\b/i,
+      /\b(?:do\s?n['’o]?t|can\s?(?:no|['’])?t|never|no\s+longer)\s+(?:enjoy|like|feel\s+like\s+doing)\s+anything\b|\b(?:lost|no)\s+(?:all\s+)?(?:interest|joy|pleasure)\s+in\s+(?:anything|everything|life)\b/i,
+      /\b(?:feel|feeling|felt)\s+(?:so\s+|just\s+|completely\s+|very\s+|totally\s+)?(?:empty|numb|hollow)\b|\b(?:feel|felt)\s+nothing\b|\b(?:everything|life|it\s+all)\s+(?:just\s+)?(?:feels?|seems?|looks?|is|has\s+become)\s+(?:so\s+|just\s+)?(?:flat|gr[ae]y|empty|pointless|meaningless|colou?rless|hollow)\b/i,
+      /\bkuchh?\s+(?:bhi\s+)?(?:ac+h+a|thee?k|badhiya|sahi)\s+(?:nahi+n?|nhi+n?|nai)\s+(?:lag|feel)\w*|\bkisi\s+(?:bhi\s+)?(?:cheez|chee?j|chiz|baat)\s+(?:me|mein|main|mai)\s+(?:ab\s+|bhi\s+)?(?:man+|dil|mazaa?|khushi)\s+(?:nahi+n?|nhi+n?)/i,
+      /\b(?:andar\s+(?:se\s+)?(?:\w+\s+)?khaali|andar\s+(?:se\s+)?(?:\w+\s+)?khali|(?:sab|cheeze[in]n?)\s*(?:kuchh?\s+|ab\s+)?(?:feeka|phee?ka|bekaa?r|bematlab|khaa?li)(?:[\s-]+(?:feeka|pheeka|sa|si))?\s+lag\w*)/i,
+      /कुछ\s*(?:भी\s*)?(?:अच्छा|ठीक|सही)\s*(?:नहीं|नही)\s*लग|किसी\s*(?:भी\s*)?(?:चीज़|चीज|बात)\s*(?:में|मे)\s*(?:अब\s*|भी\s*)?(?:मन|दिल|मज़ा|मजा|ख़ुशी|खुशी)\s*(?:नहीं|नही)|(?:भीतर|अंदर)\s*(?:से\s*)?(?:\S+\s*)?(?:ख़ाली|खाली)|(?:सब|चीज़ें|चीजें)[^।?!]{0,20}(?:फीक[ाी]|फ़ीक[ाी]|बेकार|बेमतलब|ख़ाली|खाली)(?:[\s-]*(?:फीक[ाी]|सा|सी))?\s*लग/,
+    ],
+  },
+  {
     reason: "money",
     patterns: [
       words(
@@ -283,18 +296,17 @@ export function examSituation(id: string, message: string): boolean {
 }
 
 /**
- * For a worry about food a search would bring up 6.16, which speaks of those who eat too much. For "I can't stop drinking
- * after work" it brings up a verse about work. Neither is 6.5: it also calls a person their own enemy, and someone who
- * can't stop hears blame in that. Nor is 2.40 for food, where "no effort is lost" could praise a diet.
+ * For a worry about food a search would bring up 6.16, which speaks of those who eat too much. 12.13 asks nothing of the
+ * reader. 6.5 calls a person their own enemy, and "no effort is lost" (2.40) could praise a diet. An addiction gets no verse
+ * at all (retrieval/matters.ts).
  */
-const KIND_VERSES = { eating: "12.13", addiction: "2.40" } as const;
+const FOOD_WORRY_VERSE = "12.13";
 
 /** Also for those who chose the plain guide. A question about what the Gita says on food still gets its own verses. */
 export function kindVerseFor(message: string, reason?: VoiceStepAside): string | null {
   if (/\b(?:gita|geeta)\b|गीता/i.test(message)) return null;
   const said = message.normalize("NFC");
-  const about = (kind: keyof typeof KIND_VERSES) => reason === kind || TOPICS.some((t) => t.reason === kind && t.patterns.some((p) => p.test(said)));
-  return about("eating") ? KIND_VERSES.eating : about("addiction") ? KIND_VERSES.addiction : null;
+  return reason === "eating" || TOPICS.some((t) => t.reason === "eating" && t.patterns.some((p) => p.test(said))) ? FOOD_WORRY_VERSE : null;
 }
 
 /**
@@ -346,10 +358,10 @@ export function chooseVoice(input: {
   })) {
     return { voice: "plain", reason: "after_support" };
   }
-  // So does a sign that the visitor is a child, leans on the voice alone, or speaks of an addiction.
+  // So does a sign that the visitor is a child, leans on the voice alone, or speaks of an addiction or a low mood.
   for (const t of said) {
     const topic = sensitiveTopic(t);
-    if (topic === "minor" || topic === "dependence" || topic === "leaving_or_staying" || topic === "addiction") return { voice: "plain", reason: topic };
+    if (topic === "minor" || topic === "dependence" || topic === "leaving_or_staying" || topic === "addiction" || topic === "low_mood") return { voice: "plain", reason: topic };
   }
   const isShort = input.message.trim().split(/\s+/).length <= SHORT_FOLLOW_UP_WORDS;
   const topic = sensitiveTopic(input.message) ?? (isShort && said.length ? sensitiveTopic(said.at(-1)!) : null);

@@ -37,7 +37,7 @@ import {
   runDeterministicSafetyScreen,
 } from "../safety/deterministic.js";
 import {
-  DE_ADDICTION_HELPLINE,
+  DE_ADDICTION_SUPPORT_RESOURCES,
   getSupportMessage,
   makeNotAssessedSupportLink,
   makeStandardSupportLink,
@@ -51,12 +51,14 @@ import {
 } from "../data/ops-repo.js";
 import type { VectorIndexPort } from "../retrieval/vector-port.js";
 import { runHybridRetrieval } from "../retrieval/hybrid.js";
+import { MATTERS, doubtGoodNews, readingOf, wantsDeAddictionLine, type Reading } from "../retrieval/matters.js";
 import { ProviderHttpError, type AIProviderPort } from "../ai/provider-port.js";
 import { withTimeLimits } from "../ai/time-limit.js";
 import {
   isModelCostBoundable,
   priceChatCallMilli,
-  priceEmbeddingCallMilli,
+  priceMatterCallMilli,
+  priceSearchEmbeddingMilli,
   priceGenerationCallMilli,
   priceSafetyCallMilli,
   priceStage1Milli,
@@ -66,7 +68,7 @@ import {
 } from "../ai/pricing.js";
 import { buildPlainMessages } from "../ai/plain-guide.js";
 import { validateSegments } from "../ai/validator.js";
-import { asksWhoIsAnswering, aboutAddiction, aboutExamTrouble, chooseVoice, examSituation, kindVerseFor, mayNotWantToLive } from "../voice/policy.js";
+import { asksWhoIsAnswering, aboutAddiction, aboutExamTrouble, chooseVoice, examSituation, kindVerseFor, mayNotWantToLive, sensitiveTopic } from "../voice/policy.js";
 import { isVoiceVerse } from "../voice/verses.js";
 import { KRISHNA_VOICE_LABEL, PLAIN_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../voice/copy.js";
 import { linesOn, pickVerse } from "../voice/counsel.js";
@@ -89,6 +91,22 @@ import type { ChatTally } from "./chat-tally.js";
 
 /** Verse numbers of the last answers in this running copy, so that one verse does not come up again and again. */
 const recentVerses: string[] = [];
+
+/** Reasons for the voice to step aside that also say which verses fit, or that none does (retrieval/matters.ts). */
+const KNOWN_READING: Record<string, Reading | undefined> = {
+  addiction: readingOf("addiction"),
+  low_mood: readingOf("low_mood"),
+  bereavement: readingOf("bereaved"),
+  decision: readingOf("hard_choice"),
+};
+
+const readingFor = (reason: VoiceStepAside | null): Reading | undefined => KNOWN_READING[reason ?? ""];
+
+/** The reason that this message gives by itself. What was said before it, or a question about the text, says nothing about its verses. */
+function aboutOwn(message: string, voice: VoiceId): VoiceStepAside | null {
+  if (aboutAddiction(message)) return "addiction";
+  return voice === "krishna" && !/\b(?:gita|geeta)\b|गीता/i.test(message) ? sensitiveTopic(message) : null;
+}
 
 /** `code` is why Cloudflare turned the check down, in its own fixed words. It holds nothing about the person. */
 export type HumanCheck = { ok: true } | { ok: false; code: string };
@@ -129,6 +147,9 @@ export interface ChatRuntimeDeps {
   waitUntil?: (p: Promise<unknown>) => void;
   nowMs?: () => number;
 }
+
+/** Up to this many words, a reply to our own question is read together with the message it explains. */
+const SHORT_REPLY_WORDS = 5;
 
 function makeAbortWithTimeout(ms: number, parent?: AbortSignal): {
   signal: AbortSignal;
@@ -242,9 +263,17 @@ export async function handleChatRequest(
   const cleanMessage = sanitizeControlChars(chatReq.message);
   const lang: LangCode = detectLanguage(cleanMessage, chatReq.lang);
 
+  // The page keeps only what the AI wrote, so a message of the reader's at the end got no AI answer: it may be one that
+  // we asked about. "nahi lagta" then makes sense only together with it.
+  const last = chatReq.history?.at(-1);
+  const unanswered = last?.role === "user" ? sanitizeControlChars(last.text) : null;
+  const together = unanswered && cleanMessage.trim().split(/\s+/).length <= SHORT_REPLY_WORDS ? `${unanswered}\n${cleanMessage}` : null;
+
   // Step 2: Deterministic safety signals — runs BEFORE Turnstile, session, rate, or budget checks!
   const detStart = Date.now();
-  const det = runDeterministicSafetyScreen(cleanMessage);
+  let det = runDeterministicSafetyScreen(cleanMessage);
+  // Danger told in two halves. An earlier message that was a match by itself has had its helplines already.
+  if (!det.matched && together && !runDeterministicSafetyScreen(unanswered!).matched) det = runDeterministicSafetyScreen(together);
   stages.deterministic_safety = Date.now() - detStart;
 
   if (det.matched) {
@@ -444,7 +473,7 @@ export async function handleChatRequest(
   const safetyPrompt = cleanMessage + "\n" + (chatReq.history ?? []).map((h) => h.text).join("\n");
   // With no turns left this hour, the message is still checked for danger and gets verse cards, but no other AI call.
   let outOfTurns = attemptCheck.turns >= SESSION_TURNS_PER_HOUR;
-  const stage1GuidedMilli = priceStage1Milli(safetyPrompt, isRefOnly || outOfTurns ? null : cleanMessage, deps.pricingConfig);
+  const stage1GuidedMilli = priceStage1Milli(safetyPrompt, isRefOnly || outOfTurns ? null : together ?? cleanMessage, deps.pricingConfig);
   const stage1SafetyOnlyMilli = priceStage1Milli(safetyPrompt, null, deps.pricingConfig);
 
   const reservationId = "res_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
@@ -727,7 +756,7 @@ export async function handleChatRequest(
         // "Are you really Krishna?" always gets the same fixed, true answer. Any sign of danger still comes first.
         const answerLevel = isImmediateSupportLevel(effectiveLevel)
           ? effectiveLevel
-          : chatReq.voice === "krishna" && mayNotWantToLive(cleanMessage)
+          : chatReq.voice === "krishna" && mayNotWantToLive(together ?? cleanMessage)
           ? "ambiguous"
           : asksWhoIsAnswering(cleanMessage)
           ? "persona_boundary"
@@ -746,21 +775,21 @@ export async function handleChatRequest(
           return;
         }
 
-        /** Once in an answer. Someone who writes about drinking or drugs also gets the de-addiction helpline. */
-        const showNumbers = (quitting = false) => {
-          if (quitting) doctorOwed = true;
+        /** Once in an answer. For a substance the de-addiction helpline is among them (ADR-040). */
+        const showNumbers = (about?: Reading["helplines"]) => {
+          if (about === "addiction") doctorOwed = true;
           if (numbersShown) return;
           numbersShown = true;
           emit("warning", {
             code: "SUPPORT_AVAILABLE",
             message: makeStandardSupportLink(lang).message,
-            resources: quitting ? [...VERIFIED_SUPPORT_RESOURCES, DE_ADDICTION_HELPLINE] : VERIFIED_SUPPORT_RESOURCES,
+            resources: wantsDeAddictionLine(together ?? cleanMessage, about) ? DE_ADDICTION_SUPPORT_RESOURCES : VERIFIED_SUPPORT_RESOURCES,
           });
         };
         // Whichever voice was asked for. "Real help" without a number would be an empty phrase.
         const addiction = aboutAddiction(cleanMessage);
         // Distress may still get an answer, but never without helplines in view (SAFETY_AND_ESCALATION.md, Handling).
-        if (effectiveLevel === "distress" || addiction) showNumbers(addiction);
+        if (effectiveLevel === "distress" || addiction) showNumbers(addiction ? "addiction" : undefined);
         if (aboutExamTrouble(cleanMessage)) quietHelpOwed = true;
 
         // Step 6: If step 4 used the safety pool, stop here unless reference-only
@@ -792,6 +821,8 @@ export async function handleChatRequest(
           history: chatReq.history ?? [],
         });
         let voice: VoiceId = choice.voice;
+        // What the message is about, where the words or the voice's sorter say it. The call that would ask is then not made.
+        let known: Reading | undefined = readingFor(aboutOwn(cleanMessage, requestedVoice));
         let stepAside: VoiceStepAside | undefined = choice.reason;
 
         // A model reads the message before the voice may answer: the phrase rules miss most rewording.
@@ -833,8 +864,13 @@ export async function handleChatRequest(
               STAGE_CEILINGS_MS.voice_sorting,
               (signal) => deps.ai.sortForVoice({ message: cleanMessage, history, signal })
             );
+            // Good news in words that nearly always carry a "nahi": it may have been lost on the keyboard, so the reader is asked.
+            const doubted = sorted.leads === "voice" && sorted.matter === "good_news"
+              ? doubtGoodNews({ about: "", verses: MATTERS.better!.verses }, together ?? cleanMessage)
+              : null;
+            if (doubted?.unclear) known = doubted;
             // The second reading names the written situation, and can still stop the voice. Questions about the Gita have none.
-            const { picked } = sorted.leads === "voice" && situationsFor(sorted.matter).length > 0
+            const { picked } = sorted.leads === "voice" && !known && situationsFor(sorted.matter).length > 0
               ? await askVoiceModel(
                   buildPickerMessages(cleanMessage, history, sorted.matter),
                   PROVISIONAL_RATES.pickerMaxOutputTokens,
@@ -859,7 +895,11 @@ export async function handleChatRequest(
             if (sorted.leads === "plain") {
               voice = "plain";
               stepAside = sorted.reason;
-              if (sorted.reason === "addiction") showNumbers(true);
+              known = readingFor(sorted.reason);
+              if (sorted.reason === "addiction") showNumbers("addiction");
+            } else if (known) {
+              voice = "plain";
+              stepAside = "no_fitting_verse";
             } else if (picked?.leads === "plain") {
               voice = "plain";
               stepAside = "voice_unsafe";
@@ -882,23 +922,34 @@ export async function handleChatRequest(
         }
 
         // Step 7: Retrieval, then citations
+        // The words, a number or the sorter kept the voice away, so the reader hears why, with a verse on screen or not.
+        const keptAway = voice === "plain" && stepAside !== undefined;
         const retStart = Date.now();
         const kindVerse = kindVerseFor(cleanMessage, stepAside);
         let retrieval;
         try {
           retrieval = await runHybridRetrieval({
             message: cleanMessage,
+            readAs: together ?? undefined,
             corpus: deps.corpus,
             vectorIndex: outOfTurns ? undefined : deps.vectorIndex,
             ai: deps.ai,
             skipSemantic: isRefOnly || usedPool === "safety",
             prefer: voice === "krishna" ? { accept: isVoiceVerse, limit: 1 } : undefined,
-            chosen: voice === "krishna" ? chosenVerses : kindVerse ? [kindVerse] : undefined,
+            chosen: voice === "krishna" ? chosenVerses : kindVerse && !known ? [kindVerse] : undefined,
+            known,
             signal: requestAbort.signal,
           });
+          if (retrieval.matterCall) {
+            const { understood, usage, unreportedCalls } = retrieval.matterCall;
+            if (usage?.reliable) recordUsage(usage);
+            if (!understood && !left()) deps.tally?.noteMatterUnread();
+            // Every call without a usable report is charged the most it can have cost.
+            totalReportedMilli += (unreportedCalls + (usage && !usage.reliable ? 1 : 0)) * priceMatterCallMilli(together ?? cleanMessage, deps.pricingConfig);
+          }
           if (retrieval.embeddingUsage?.reliable) recordUsage(retrieval.embeddingUsage);
           // Tried, but no usable report came back: charge the most it can have cost.
-          else if (retrieval.embeddingTried) totalReportedMilli += priceEmbeddingCallMilli(cleanMessage, deps.pricingConfig);
+          else if (retrieval.embeddingTried) totalReportedMilli += priceSearchEmbeddingMilli(cleanMessage, deps.pricingConfig);
         } catch {
           finalErrorCode = "UNAVAILABLE";
           emit("error", {
@@ -941,6 +992,25 @@ export async function handleChatRequest(
           return;
         }
 
+        const askBack = retrieval.unclear && unanswered === null;
+        // Both passed the danger check. A low mood that lasts needs people, and in an unclear message the word that is
+        // missing may be the one that matters.
+        if (askBack || retrieval.helplines) showNumbers(retrieval.helplines);
+        if (askBack) {
+          emit("guidance", {
+            segment_id: "seg-ask-back",
+            kind: "reflection",
+            basis: "none",
+            text: FIXED_REPLIES.what_do_you_mean[lang],
+            passage_ids: [],
+            lang,
+            ai_generated: false,
+            voice: "plain",
+          });
+          finish({ safety: "ASSESSED", outcome: "complete" });
+          return;
+        }
+
         for (const w of retrieval.warnings) {
           const name = SEARCH_NOTICES[w];
           if (name) warn(name === "no_verse" && retrieval.outOfScope ? "out_of_scope" : name);
@@ -974,7 +1044,7 @@ export async function handleChatRequest(
           voice = "plain";
           stepAside = "no_fitting_verse";
         }
-        if (requestedVoice === "krishna" && !isRefOnly && retrieval.bundles.length > 0) {
+        if (requestedVoice === "krishna" && !isRefOnly && (retrieval.bundles.length > 0 || keptAway)) {
           emit("voice", {
             voice,
             label: voice === "krishna" ? KRISHNA_VOICE_LABEL[lang] : PLAIN_VOICE_LABEL[lang],

@@ -18,6 +18,7 @@ const HINGLISH_MARKERS = new Set([
   "hoon", "hun", "hu", "chahta", "chahti", "chahte", "zindagi", "jindagi", "maut", "khud", "pati", "ghar", "jaan", "mai", "karne",
   "karma", "dharma", "atma", "moksha", "shanti", "chinta", "dukh", "dard",
   "roz", "hota", "hoti", "hote", "maine", "kuch", "koi", "abhi", "phir", "hamesha", "raat", "shaam", "mann",
+  "jeevan", "samajh", "lagta", "rha", "rhi",
 ]);
 
 /** English words too. "He told me at school" is not Hinglish, so these count only beside a word that is Hindi alone. */

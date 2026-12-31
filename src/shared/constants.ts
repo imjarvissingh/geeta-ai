@@ -34,6 +34,7 @@ export const HEARTBEAT_INTERVAL_MS = 2_000;
 
 export const STAGE_CEILINGS_MS = {
   safety: 4_000,
+  matter: 4_000,
   embedding: 2_000,
   vector: 1_000,
   generation: 20_000,
@@ -56,8 +57,9 @@ export const PROVISIONAL_RATES = {
   chatOutputPerMillion: 27_273,
   embeddingInputPerMillion: 1_075,
   chatOverheadBytes: 512, // instructions and chat formatting, in tokens
-  // The three output limits match max_tokens in ai/provider-port.ts. A test compares them.
+  // The four output limits match max_tokens in ai/provider-port.ts. A test compares them.
   safetyMaxOutputTokens: 30,
+  matterMaxOutputTokens: 60,
   generationMaxOutputTokens: 600,
   validationMaxOutputTokens: 200,
   sorterMaxOutputTokens: 60,

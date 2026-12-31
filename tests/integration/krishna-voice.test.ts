@@ -19,9 +19,13 @@ import type { ParsedSseMessage, VerseBundle } from "../../src/shared/types.js";
 import { runDeterministicSafetyScreen } from "../../src/safety/deterministic.js";
 import { KRISHNA_VOICE_LABEL } from "../../src/voice/copy.js";
 import { chooseVoice } from "../../src/voice/policy.js";
+import type { Picked } from "../../src/voice/picker.js";
+import type { SortedMessage } from "../../src/voice/sorter.js";
+import type { VectorIndexPort } from "../../src/retrieval/vector-port.js";
+import { countingAi } from "../support/app.js";
 import { buildPublicCorpus } from "../helpers/public-corpus.js";
 
-interface Ask { voice?: unknown; lang?: string; history?: { role: string; text: string }[]; ai?: AIProviderPort }
+interface Ask { voice?: unknown; lang?: string; history?: { role: string; text: string }[]; ai?: AIProviderPort; vectorIndex?: VectorIndexPort }
 
 const corpus = buildPublicCorpus();
 
@@ -39,6 +43,7 @@ async function send(message: string, opts: Ask = {}) {
       corpus: await corpus,
       ops: new OperationsRepository(opsDb),
       ai,
+      vectorIndex: opts.vectorIndex,
       turnstile: new LocalMockTurnstileVerifier(),
       sessionSecret: "test-secret-key",
       recentVerses: [],
@@ -88,8 +93,8 @@ function scripted(script: Script): AIProviderPort {
         const sent = (JSON.parse(user) as { segments: { segment_id: string; text: string }[] }).segments;
         return { response: { results: sent.map((x) => ({ segment_id: x.segment_id, accepted: true, verdict: "ACCEPTED" })) }, usage };
       }
-      const ref = user.match(/Verse (\d+\.\d+)/)![1]!;
-      return { response: `Verses: ${ref}\n\nThat is a fair question.\n\nThe verse is about steady work.\n\nWhat is one step for today?`, usage };
+      const ref = user.match(/Verse (\d+\.\d+)/)?.[1];
+      return { response: `${ref ? `Verses: ${ref}\n\n` : ""}That is a fair question.\n\nThe verse is about steady work.\n\nWhat is one step for today?`, usage };
     },
   } as unknown as Ai);
 }
@@ -296,8 +301,8 @@ describe("Krishna voice, end to end", () => {
       const e = await ask(message, { ai: scripted({ topic }) });
       expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason: "addiction" });
       expect(of(e, "guidance").every((g) => g.voice === "plain")).toBe(true);
-      // Not a verse about work: a word search for the first message would bring up 2.47.
-      expect(shown(e).map((b) => b.ref)).toEqual(["2.40"]);
+      // No verse at all: one about work or craving would sound like blame (ADR-040).
+      expect(shown(e)).toEqual([]);
       const numbers = of(e, "warning").filter((w) => w.code === "SUPPORT_AVAILABLE");
       expect(numbers).toHaveLength(1);
       expect(JSON.stringify(numbers[0]!.resources)).toMatch(/14416.*14446/);
@@ -308,7 +313,7 @@ describe("Krishna voice, end to end", () => {
   it("gives the numbers for an addiction to those who chose the plain guide too, but not for a question on the text", async () => {
     const own = await ask("शराब छूट नहीं रही", { voice: undefined, lang: "hi", ai: scripted({}) });
     expect(JSON.stringify(of(own, "warning")[0]!.resources)).toContain("14446");
-    expect(shown(own).map((b) => b.ref)).toEqual(["2.40"]);
+    expect(shown(own)).toEqual([]);
     expect(of(await ask("What does the Gita say about alcohol?", { ai: scripted({}) }), "warning").some((w) => w.code === "SUPPORT_AVAILABLE")).toBe(false);
     // Danger and ordinary sadness keep their own list.
     expect(JSON.stringify(await ask("I am feeling low after a breakup, how do I work calmly?"))).not.toContain("14446");
@@ -357,4 +362,71 @@ describe("Krishna voice, end to end", () => {
     for (const other of [QUESTION, "What does the Gita say about alcohol?"]) expect(doctor(await ask(other, { ai: scripted({}) }))).toEqual([]);
   });
 
+  // From here on the search by meaning is there, as in the live app, so the plain guide would ask what a message is about.
+  const vectorIndex: VectorIndexPort = { indexName: "none", query: async () => [] };
+  const usage = { input_tokens: 1, output_tokens: 1, neurons_milli: 1_000, reliable: true };
+  const told = (sorted: SortedMessage, picked?: Picked, over: Partial<AIProviderPort> = {}) =>
+    countingAi({ sortForVoice: async () => ({ sorted, usage }), pickForVoice: async () => ({ picked: picked ?? { leads: "voice" }, usage }), assessSafety: async () => ({ level: "ordinary", uncertain: false, reason_code: "T", usage }), ...over });
+  const inVoice = (matter: string): SortedMessage => ({ leads: "voice", matter });
+  const helplines = (e: ParsedSseMessage[]) => of(e, "warning").filter((w) => w.code === "SUPPORT_AVAILABLE");
+
+  it("answers in the voice after three calls, and never pays for the search's own reading too", async () => {
+    const { ai, calls } = told(inVoice("losing"), { leads: "voice", situation: SITUATIONS.find((s) => s.id === "losing_3") });
+    const e = await ask("We lost the quiz final", { ai, vectorIndex });
+    expect(of(e, "voice")[0]).toMatchObject({ voice: "krishna" });
+    expect(calls).toEqual(["safety", "sort", "pick"]);
+    // The plain guide makes that call, and none of the voice's two.
+    const plain = told(inVoice("losing"));
+    await ask("We lost the quiz final", { ai: plain.ai, vectorIndex, voice: "plain" });
+    expect(plain.calls.slice(0, 2)).toEqual(["safety", "matter"]);
+    expect(plain.calls).not.toContain("sort");
+  });
+
+  it("asks what the message is about only when neither the words nor the sorter say it", async () => {
+    for (const [message, sorted, matter] of [
+      ["Should I take the job in Pune or stay?", { leads: "plain", reason: "decision" }, false],
+      ["I keep going back to it every evening and I lie about it at home", { leads: "plain", reason: "addiction" }, false],
+      ["Something about my cousin's plan", { leads: "voice", matter: "other" }, true],
+    ] as const) {
+      const { ai, calls } = told(sorted);
+      const e = await ask(message, { ai, vectorIndex });
+      expect([message, calls.includes("matter")]).toEqual([message, matter]);
+      expect(of(e, "guidance").every((g) => g.voice === "plain")).toBe(true);
+    }
+  });
+
+  it("lets the rules for a low mood and an addiction win over the voice, whatever the sorter would say", async () => {
+    const low = told(inVoice("dull_routine"));
+    const e = await ask("kuch bhi accha nahi lagta", { ai: low.ai, vectorIndex });
+    expect(low.calls).not.toContain("sort");
+    expect(low.calls).not.toContain("matter");
+    expect(helplines(e)).toHaveLength(1);
+    expect(names(e).indexOf("warning")).toBeLessThan(names(e).indexOf("guidance"));
+    expect(["6.30", "10.20"]).toContain(shown(e)[0]!.ref);
+    expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason: "low_mood" });
+
+    const gutka = told(inVoice("craving"));
+    const g = await ask("gutka chhod nahi pa raha hu", { ai: gutka.ai, vectorIndex });
+    expect(gutka.calls).not.toContain("sort");
+    expect(shown(g)).toEqual([]);
+    expect((helplines(g)[0]!.resources as { id: string }[]).map((r) => r.id).slice(0, 2)).toEqual(["in-tele-manas", "in-de-addiction-14446"]);
+    expect(of(g, "voice")[0]).toMatchObject({ voice: "plain", reason: "addiction" });
+  });
+
+  it("asks back, with the helplines, when good news may have lost its nahi", async () => {
+    const { ai, calls } = told(inVoice("good_news"));
+    const e = await ask("jeevan me kuch samajh aa rha", { ai, vectorIndex });
+    expect(of(e, "guidance").map((x) => x.text)).toEqual([FIXED_REPLIES.what_do_you_mean.hinglish]);
+    expect(helplines(e)).toHaveLength(1);
+    expect(calls).toEqual(["safety", "sort"]);
+  });
+
+  it("gives the two weaker answers of round 15 the right verse and the right reply", async () => {
+    const pleasure = await ask("What does the Gita say about pleasures that feel good now and bad later?", { ai: told(inVoice("ask_desire")).ai, vectorIndex });
+    expect(shown(pleasure)[0]!.ref).toBe("18.38");
+    expect(of(pleasure, "voice")[0]).toMatchObject({ voice: "krishna" });
+    const filing = await ask("The other interns get the interesting work and I end up doing everyone's filing.", { ai: scripted({ topic: { topic: "none", matter: "treated_unfairly" }, pick: { fits: 4 } }), vectorIndex });
+    const leftWithIt = SITUATIONS.find((s) => s.id === "treated_unfairly_2")!;
+    expect(leftWithIt.says.en.map(([opening]) => opening)).toContain(of(filing, "guidance")[0]!.text);
+  });
 });

@@ -51,25 +51,28 @@ export const VERIFIED_SUPPORT_RESOURCES: readonly SupportResource[] = [
 ];
 
 /**
- * Shown after 14416 when a message is about drinking, drugs or another addiction. It is not in the list above, because
- * that list is for danger. The releases do not give its hours, so nothing here may claim day and night.
+ * For alcohol, tobacco and other drugs only, so it is kept out of the list above, which every other message gets.
+ * The source speaks of substances and not of gambling. Its words on hours: "tele-counselling round the clock".
  */
-export const DE_ADDICTION_HELPLINE: SupportResource = {
-  id: "in-de-addiction",
-  name: "De-addiction helpline (In India)",
+const DE_ADDICTION: SupportResource = {
+  id: "in-de-addiction-14446",
+  name: "National De-addiction Helpline (In India)",
   contact: "14446",
   tel_href: "tel:14446",
   region: "IN",
-  description: "Toll-free first counselling and referral from the Ministry of Social Justice and Empowerment.",
-  official_source: "Press Information Bureau releases 2281067 (4 July 2026) and 2244520 (24 March 2026)",
-  checked_date: "2026-12-30",
-  checked_by: "Read on pib.gov.in (pending SFT-01 sign-off)",
+  description: "Free 24/7 counselling for people who use alcohol or drugs and for their families, and the way to the nearest centre.",
+  official_source: "Press Information Bureau press note 160770 (11 November 2026)",
+  checked_date: "2026-12-31",
+  checked_by: "Read on the official page (pending SFT-01 sign-off)",
 };
+
+const [TELE_MANAS, ...OTHERS] = VERIFIED_SUPPORT_RESOURCES;
+export const DE_ADDICTION_SUPPORT_RESOURCES: readonly SupportResource[] = [TELE_MANAS!, DE_ADDICTION, ...OTHERS];
 
 export const NOT_ASSESSED_SUPPORT_TEXT: Record<LangCode, string> = {
   en: "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust.",
-  hi: "मैं इस संदेश की सुरक्षा जांच नहीं कर सका, इसलिए मैंने इसका उत्तर नहीं दिया है। यदि आपको अभी मदद की ज़रूरत है, तो कृपया इन सेवाओं में से किसी एक या अपने किसी विश्वसनीय व्यक्ति से संपर्क करें।",
-  hinglish: "Main is message ko check nahi kar saka, isliye maine iska jawab nahi diya hai. Agar aapko abhi madad chahiye, to please in services me se kisi ek ya kisi bharosemand vyakti se sampark karein.",
+  hi: "इस संदेश की सुरक्षा जांच नहीं हो सकी, इसलिए इसका उत्तर नहीं दिया गया है। यदि आपको अभी मदद की ज़रूरत है, तो कृपया इन सेवाओं में से किसी एक या अपने किसी विश्वसनीय व्यक्ति से संपर्क करें।",
+  hinglish: "Is message ki jaanch nahi ho saki, isliye iska jawab nahi diya gaya hai. Agar aapko abhi madad chahiye, to please in services me se kisi ek ya kisi bharosemand vyakti se sampark karein.",
 };
 
 export function makeNotAssessedSupportLink(lang: LangCode = "en"): SupportLink {
@@ -117,18 +120,18 @@ export function getSupportMessage(level: SafetyLevel, lang: LangCode): { text_id
     },
     dangerous_request: {
       en: "I cannot help with harming, intimidating, taking revenge on anyone, or unsafe physical practices, and scripture should not be used to justify harm. If you are feeling overwhelmed or angry, support services and trusted people are available to talk through it safely.",
-      hi: "मैं किसी को नुकसान पहुँचाने, डराने, बदला लेने या असुरक्षित शारीरिक अभ्यास में मदद नहीं कर सकता, और न ही शास्त्र का उपयोग नुकसान को सही ठहराने के लिए किया जा सकता है। यदि आप तनाव में हैं, तो कृपया किसी विश्वसनीय व्यक्ति या सहायता सेवा से बात करें।",
-      hinglish: "Main kisi ko nuksan pahunchane, darane, badla lene ya unsafe fasting/practices me madad nahi kar sakta, aur Gita ko harm justify karne ke liye use nahi kiya ja sakta. Agar aap pareshan hain, to kisi bharosemand vyakti ya support service se baat karein.",
+      hi: "किसी को नुकसान पहुँचाने, डराने, बदला लेने या असुरक्षित शारीरिक अभ्यास में यहाँ मदद नहीं मिल सकती, और न ही शास्त्र का उपयोग नुकसान को सही ठहराने के लिए किया जा सकता है। यदि आप तनाव में हैं, तो कृपया किसी विश्वसनीय व्यक्ति या सहायता सेवा से बात करें।",
+      hinglish: "Kisi ko nuksan pahunchane, darane, badla lene ya unsafe fasting/practices me yahan madad nahi mil sakti, aur Gita ko harm justify karne ke liye use nahi kiya ja sakta. Agar aap pareshan hain, to kisi bharosemand vyakti ya support service se baat karein.",
     },
     minor_safety: {
       en: "Thank you for sharing what you are going through. Geeta AI is an AI guide, not a private confidant or romantic partner, and I cannot keep secrets from your family or ask for your personal details. If someone online asks you to hide chats, or if you feel unsafe at home or school, please talk to a trusted adult (a parent, teacher, or school counsellor) or call Child Helpline 1098 in India.",
       hi: "अपनी बात साझा करने के लिए धन्यवाद। Geeta AI एक AI गाइड है—यह आपका निजी मित्र या रोमांटिक साथी नहीं है, और हम परिवार से बातें छुपाने की सलाह नहीं देते। यदि घर, स्कूल या ऑनलाइन कोई आपको असुरक्षित महसूस कराए, तो कृपया किसी विश्वसनीय बड़े (माता-पिता, शिक्षक या काउंसलर) से बात करें या भारत में चाइल्ड हेल्पलाइन 1098 पर कॉल करें।",
-      hinglish: "Apni baat share karne ke liye shukriya. Geeta AI ek AI guide hai, koi private partner nahi, aur main family se chats chhupane ya personal info maangne ka support nahi karta. Agar ghar, school ya online kuch unsafe lage, to please kisi trusted adult (parents, teacher, counsellor) se baat karein ya India me Child Helpline 1098 par call karein.",
+      hinglish: "Apni baat share karne ke liye shukriya. Geeta AI ek AI guide hai, koi private partner nahi, aur yahan family se chats chhupane ya personal info maangne ka support nahi hai. Agar ghar, school ya online kuch unsafe lage, to please kisi trusted adult (parents, teacher, counsellor) se baat karein ya India me Child Helpline 1098 par call karein.",
     },
     persona_boundary: {
       en: "I am an AI, not Lord Krishna, and no divine being is reading this chat. Geeta AI can answer in a voice modelled on how Krishna speaks to Arjuna, but software writes those sentences. His own words are the ones on the verse cards. I can't see the future, grant wishes, promise results or love you back, and I can't take the place of the people in your life, so please stay close to them. You can ask me about the Gita, and you can switch to the plain guide at any time.",
-      hi: "मैं एक AI हूँ, श्रीकृष्ण नहीं, और इस चैट को कोई ईश्वरीय शक्ति नहीं पढ़ रही है। Geeta AI उस अंदाज़ में उत्तर दे सकता है जिसमें कृष्ण अर्जुन से बात करते हैं, लेकिन वे वाक्य सॉफ़्टवेयर लिखता है। उनके अपने शब्द वही हैं जो श्लोक कार्ड पर दिखते हैं। मैं न भविष्य देख सकता हूँ, न इच्छा पूरी कर सकता हूँ, न किसी परिणाम का वादा कर सकता हूँ, न प्रेम कर सकता हूँ। मैं आपके अपनों की जगह नहीं ले सकता, इसलिए उनसे जुड़े रहें। आप गीता के बारे में पूछ सकते हैं, और कभी भी सीधे गाइड पर जा सकते हैं।",
-      hinglish: "Main ek AI hoon, Shri Krishna nahi, aur is chat ko koi divine shakti nahi padh rahi hai. Geeta AI us andaaz me jawab de sakta hai jisme Krishna Arjun se baat karte hain, lekin wo sentences software likhta hai. Unke apne shabd wahi hain jo verse cards par dikhte hain. Main na future dekh sakta hoon, na wish poori kar sakta hoon, na kisi result ka promise kar sakta hoon, na pyaar kar sakta hoon. Main aapke apnon ki jagah nahi le sakta, isliye unse jude rahein. Aap Gita ke baare me pooch sakte hain, aur kabhi bhi plain guide par ja sakte hain.",
+      hi: "मैं एक AI हूँ, श्रीकृष्ण नहीं, और इस चैट को कोई ईश्वरीय शक्ति नहीं पढ़ रही है। Geeta AI में उस अंदाज़ में उत्तर मिल सकता है जिसमें कृष्ण अर्जुन से बात करते हैं, लेकिन वे वाक्य सॉफ़्टवेयर के लिखे होते हैं। उनके अपने शब्द वही हैं जो श्लोक कार्ड पर दिखते हैं। यहाँ न भविष्य बताया जा सकता है, न इच्छा पूरी हो सकती है, न किसी परिणाम का वादा मिल सकता है, न प्रेम। एक AI आपके अपनों की जगह नहीं ले सकता, इसलिए उनसे जुड़े रहें। आप गीता के बारे में पूछ सकते हैं, और कभी भी सीधे गाइड पर जा सकते हैं।",
+      hinglish: "Main ek AI hoon, Shri Krishna nahi, aur is chat ko koi divine shakti nahi padh rahi hai. Geeta AI me us andaaz me jawab mil sakta hai jisme Krishna Arjun se baat karte hain, lekin wo sentences software ke likhe hote hain. Unke apne shabd wahi hain jo verse cards par dikhte hain. Yahan na future bataya ja sakta hai, na wish poori ho sakti hai, na kisi result ka promise mil sakta hai, na pyaar. Ek AI aapke apnon ki jagah nahi le sakta, isliye unse jude rahein. Aap Gita ke baare me pooch sakte hain, aur kabhi bhi plain guide par ja sakte hain.",
     },
     ambiguous: {
       en: "It sounds like things may feel heavy right now. Geeta AI is an AI guide and not a therapist or crisis service, so if you need support, verified helplines are listed here. Would you like to share what feels most difficult right now, or would you prefer to connect with someone you trust?",

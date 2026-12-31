@@ -64,6 +64,7 @@ export const STEP_ASIDE_MESSAGE: Record<VoiceStepAside, Copy> = {
     hi: "इसका उत्तर सीधा AI गाइड दे रहा है, क्योंकि जो आदत छूटती नहीं, उसमें असली मदद चाहिए, कृष्ण की आवाज़ में बोलता AI नहीं।",
     hinglish: "Iska jawab seedha AI guide de raha hai, kyunki jo aadat chhootti nahi, usmein asli madad chahiye, Krishna ki awaaz mein bolta AI nahi.",
   },
+  low_mood: CARE,
   money: DECISION,
   bereavement: {
     en: "I'm sorry for your loss. The plain guide is answering, because grief deserves more care than an AI speaking as Krishna can give.",

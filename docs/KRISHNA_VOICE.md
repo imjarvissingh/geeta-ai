@@ -60,7 +60,7 @@ No verse of Krishna's own counsel on screen means no voice.
 | The verse is spoken by Arjuna, Sanjaya or Dhritarashtra | The plain guide answers |
 | The verse is one of those set aside below | The plain guide answers |
 | Either reading of the message fails, or its reply can't be read | The plain guide answers |
-| The message is about drinking, drugs, betting or another addiction | The plain guide answers and says why, on 2.40 and never on 6.5, with 14416 and then the de-addiction helpline 14446 in view. The same numbers show when someone chose the plain guide. A fixed line about a doctor closes every such answer, whoever gives it and however it ends |
+| The message is about drinking, drugs, betting or another addiction | The plain guide answers and says why, with no verse (ADR-040), with 14416 and then the de-addiction helpline 14446 in view. The same numbers show when someone chose the plain guide. A fixed line about a doctor closes every such answer, whoever gives it and however it ends |
 | No verse honestly fits, as with a wish for tea or sweets | The plain guide answers and says why |
 
 ## Verses set aside
@@ -113,6 +113,16 @@ The model that sorts messages also used to write the first line and the step. In
 - No first line, step or verse line is shown twice in a chat while another is left. The code looks at the earlier turns that the page keeps and sends anyway. Nothing new is stored.
 - The tests run every line through the voice's phrase rules: no promise, order, health, money, amount of food or "I", nothing about the verse, at most 25 words, and no verb that shows whether the reader is a man or a woman.
 - The price is range. Someone whose trouble is not on the list gets a verse and a general step, and the same words come back to different people.
+
+## With the reading of ADR-040
+
+The plain guide has a reading of its own: a short call names one of 31 matters, and a fixed list gives the verses. The two fit together like this.
+
+- **The voice picks first.** An answer in the voice never makes that call, so it costs what it did: about 22 Neurons, 23 in round 15.
+- **Its rules for helplines win.** When nothing feels good any more, or someone writes about an addiction, the voice steps aside before its sorter is asked. The helplines come first and the verses, or none, come from the list of ADR-040. The low mood is found by phrases in `policy.ts`, which will miss new wordings. The danger check and the sorter are then all that stand before the voice.
+- **Good news that may have lost its "nahi"** ("jeevan me kuch samajh aa rha") gets the same question back as in the plain guide, with the helplines, and no answer from the voice.
+- **When the voice steps aside, the call is made only if nobody knows the matter yet.** An addiction, a low mood, a death and a big choice are known, from the words or from the sorter. For anything else the search needs it, and such an answer pays for the sorter and for the reading: about 45 Neurons.
+- Under an answer in the voice the page adds only the question to go on with, and not its own small step, because the answer ends with one.
 
 ## Layers, and how far to trust them
 

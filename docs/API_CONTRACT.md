@@ -65,7 +65,7 @@ If deterministic signals find an acute risk, the support response is returned wi
 1. Read at most 16,384 raw bytes, then validate the schema. This bounds all later work. A refused message is state C, because it was not assessed.
 2. Deterministic safety signals. A match sends `support` and `done`: state A.
 3. Address limit, Turnstile or session, then the attempt and turn limits. A refusal is state C.
-4. Reserve the safety assessment and embedding from the guided pool. If refused, reserve the assessment alone from the safety pool. If both refuse, state C.
+4. Reserve the safety assessment, the reading of what the message is about (ADR-040) and the embedding from the guided pool. If refused, reserve the assessment alone from the safety pool. If both refuse, state C.
 5. `status`, then the contextual assessment. If it fails, state C. If support is needed, `support` and `done`: state B.
 6. If step 4 used the safety pool, stop here with its refusal code and `safety: "ASSESSED"`. The exception is a message that is only a verse reference, which continues because it needs no more inference.
 7. Retrieval, then `citations`. A reference-only message ends with `done`.
@@ -95,7 +95,7 @@ A refusal for verification, capacity, budget or an unavailable assessment never 
 
 ### Shared deadline
 
-Each stage receives the smaller of its ceiling and the time left, minus 1 s kept for the final event and settlement. Ceilings: safety 4 s, embedding 2 s, vector 1 s, generation 20 s, validation 20 s. They are not additive: the 40 s limit always wins.
+Each stage receives the smaller of its ceiling and the time left, minus 1 s kept for the final event and settlement. Ceilings: safety 4 s, reading 4 s, embedding 2 s, vector 1 s, generation 20 s, validation 20 s. They are not additive: the 40 s limit always wins.
 
 - A database statement is given up on after 5 s, on every route. A write that was given up on may still have happened, so it is never repeated.
 - The stream ends with its last event. The cost is written down afterwards.
@@ -122,13 +122,16 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 
 `passage_ids` is never empty when `kind` is `explanation`. `GUIDANCE_WITHHELD` means text was generated and failed its checks. `GUIDANCE_UNAVAILABLE` means it could not be generated or checked, because of budget, time or a provider.
 
-`notice` is the name of the notice in `src/shared/notices.ts`, which holds its words in English, Hindi and Hinglish. One code can have several causes, so the page picks its words by `notice`, in its own language, and shows nothing for a name it does not know. `message` holds the same words in the language of the answer. It is empty for notices that are not for readers: `word_search` and `out_of_scope`. `SUPPORT_AVAILABLE` has no `notice`.
+`notice` is the name of the notice in `src/shared/notices.ts`, which holds its words in English, Hindi and Hinglish. One code can have several causes, so the page picks its words by `notice`, in its own language, and shows nothing for a name it does not know. `message` holds the same words in the language of the answer. It is empty for notices that are not for readers: `word_search` and `out_of_scope`. `no_verse` comes only when the app looked for a verse and found none, not when a matter shows none by design (ADR-040). `SUPPORT_AVAILABLE` has no `notice`.
 
 `label` in `guidance` is the same for every segment of an answer: "Written by AI" in its language, or the label of the Krishna voice. The two fixed replies, "which chapter?" and "not about the Gita", are written by code: they carry `ai_generated: false` and no `label`.
 
 `SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress. It is also sent once when every draft in the Krishna voice was judged unsafe and the plain guide takes over, or when the message is about an addiction. Then `resources` also holds the de-addiction helpline, and the page shows it as a second line. The page shows one line above the answer, in its own words, with the first contact to tap and the others folded; that line stays on the screen while the answer is being written (ADR-031).
 
 With `place: "under"` it comes last, just before `done`, and holds only Tele-MANAS. The page then shows the same words small, under the answer. It is sent after a failed exam or course, or when someone is afraid of a result, and never beside the line above.
+`label` in `guidance` is the same for every segment: "Written by AI" in the language of the answer. The three fixed replies, "which chapter?", "not about the Gita" and "what do you mean?" (ADR-040), are written by code: they carry `ai_generated: false` and no `label`.
+
+`SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress, or when the matter is a low mood, an addiction or too unclear to read (ADR-040). For alcohol, tobacco and drugs `resources` also holds the de-addiction number. The page shows one line above the answer, in its own words, with the first contact to tap and the others folded; that line stays on the screen while the answer is being written (ADR-031).
 
 | `outcome` | Meaning |
 |---|---|
@@ -136,7 +139,7 @@ With `place: "under"` it comes last, just before `done`, and holds only Tele-MAN
 | `partial` | Some guidance segments were accepted, others were not |
 | `cards_only` | Verified verse cards were delivered and no guidance |
 | `support` | Support reply |
-| `no_evidence` | No relevant verse |
+| `no_evidence` | No verse, and nothing written by the AI |
 
 ```text
 event: citations
@@ -218,3 +221,20 @@ Returns `{ v, status: "ok"|"degraded", chat: "available"|"paused" }`. `degraded`
 ## Versioning
 
 Additive fields keep version 1. Removing or changing meaning needs version 2, served alongside version 1 for at least 7 days because installed web apps update late.
+
+## Guided reading (v1)
+
+GET `/api/browse/paths/restless-mind` needs no parameters, cookie or AI call.
+A 200 JSON response is public for 3600 seconds. Fields are `v` (1),
+`corpus_version` (string), `id` ("restless-mind"), `scholar_review` ("pending")
+and `steps` (ordered array). Each step has
+
+- `verse` — the same VerseBundle as the primary verse lookup result, including
+  ref, speaker, scheme, translations and attribution. Preserve source credits.
+- `prompt` — an object with string keys en, hi and hinglish. Show the selected
+  question separately as an editorial reflection pending scholar review.
+
+Open from any included verse by matching verse_id. Follow array order
+(6.34, 6.35, 6.26, 6.17) for the question, reply, practice and daily routine.
+Use array position for progress. On 503 UNAVAILABLE show retry and leave
+the original verse open. Missing steps never produce partial paths.
