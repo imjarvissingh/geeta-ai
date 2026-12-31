@@ -531,6 +531,26 @@ describe("Helplines on the page", () => {
     expect(at).not.toContain(-1);
   });
 
+  it("says why the plain guide answers once, also when the doctor's line opens a card of its own", async () => {
+    const event = (name: string, data: object) => `event: ${name}\ndata: ${JSON.stringify({ v: 1, ...data })}\n\n`;
+    const why = event("voice", { seq: 1, voice: "plain", label: "Plain guide (AI)", reason: "addiction", message: "Why the plain guide." });
+    const words = event("guidance", { seq: 2, label: "Written by AI", lang: "en", text: "The AI's words.", voice: "plain", passage_ids: [] });
+    const doctor = (seq: number) => event("guidance", { seq, lang: "en", text: "A doctor can help.", voice: "plain", ai_generated: false, passage_ids: [] });
+    const reply = async (body: string) => {
+      const page = await openPage(async (url) => (url === "/api/chat" ? new Response(body) : new Response(null, { status: 204 })));
+      page.ask("I can't stop");
+      await settle();
+      return page.$("chat-feed").textContent;
+    };
+    const both = await reply(why + words + doctor(3) + event("done", { seq: 4, outcome: "complete" }));
+    expect(both.split("Why the plain guide.")).toHaveLength(2);
+    const at = ["The AI's words.", "Why the plain guide.", "A doctor can help."].map((w) => both.indexOf(w));
+    expect(at).toEqual([...at].sort((x, y) => x - y));
+    expect(at).not.toContain(-1);
+    // When the AI wrote nothing, the doctor's line is the answer, and the reason still stands under it.
+    expect((await reply(why + doctor(2) + event("done", { seq: 3, outcome: "no_evidence" }))).split("Why the plain guide.")).toHaveLength(2);
+  });
+
   it("keeps the server's AI label at the top of the answer", async () => {
     const line = (seq: number, text: string) =>
       `event: guidance\ndata: {"v":1,"seq":${seq},"label":"AI label from the server","lang":"en","text":"${text}"}\n\n`;

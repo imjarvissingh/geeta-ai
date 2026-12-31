@@ -768,6 +768,8 @@ async function sendChatMessage(message: string): Promise<void> {
           if (last && !foot) {
             foot = card.appendChild(el("p", "foot", last));
             foot.lang = tag(lang);
+            // Said once. The doctor's line opens a card of its own, and would bring the reason a second time.
+            whyPlain = "";
           }
           room.remove();
           add(turn, card, wait);
