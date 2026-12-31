@@ -44,7 +44,3 @@ Every page round the lotus (ADR-037), and another language in one tap, quicker a
 ## UXR-02 · Give presses, verses and answers quick feedback
 
 Merged into main, not yet live. Local mock verification only.
-
-## UXR-02 · Today view
-
-The draft keeps the last requested verse on screen when responses arrive out of order. The local test uses mock verses.

@@ -34,6 +34,10 @@ function savedBook(): Promise<VerseBundle[]> {
   return wholeBook;
 }
 
+/** Chapter 13 has two verses that answer to 13.1. A number means the one the server gives for it: Krishna's (ch13-34). */
+const byRef = (all: VerseBundle[], ref: string): VerseBundle | undefined =>
+  all.find((v) => v.ref === ref && v.scheme === "ch13-34") ?? all.find((v) => v.ref === ref);
+
 function chapterVerses(chapter: number): Promise<VerseBundle[]> {
   let verses = chapters.get(chapter);
   if (!verses) {
@@ -43,7 +47,7 @@ function chapterVerses(chapter: number): Promise<VerseBundle[]> {
     // A chapter already contains the full bundles used by cards and saved verses.
     verses = verses.then((all) => {
       for (const bundle of all) {
-        if (!single.has(bundle.ref)) single.set(bundle.ref, Promise.resolve(bundle));
+        if (!single.has(bundle.ref)) single.set(bundle.ref, Promise.resolve(byRef(all, bundle.ref)!));
       }
       return all;
     });
@@ -71,7 +75,7 @@ async function fetchVerse(ref: string): Promise<VerseBundle> {
   try {
     return (await getJson<{ primary: VerseBundle }>(`/api/verses/${chapter}/${verse}`)).primary;
   } catch {
-    const saved = (await savedBook()).find((v) => v.ref === ref);
+    const saved = byRef(await savedBook(), ref);
     if (!saved) throw new Error(`No verse ${ref}`);
     return saved;
   }
@@ -291,7 +295,8 @@ async function search(q: string, status: HTMLElement, cards: HTMLElement, act: B
     const hits = ((await res.json()) as { results?: { ref: string }[] }).results ?? [];
     showFound(await Promise.all(hits.map((h) => verseByRef(h.ref))), status, cards, act);
   } catch {
-    status.textContent = t("loadFailed");
+    status.textContent = "";
+    status.appendChild(el("p", "note", t("loadFailed")));
     cards.appendChild(button("btn", t("tryAgain"), () => void search(q, status, cards, act)));
   }
 }
