@@ -121,7 +121,7 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 
 `passage_ids` is never empty when `kind` is `explanation`. `GUIDANCE_WITHHELD` means text was generated and failed its checks. `GUIDANCE_UNAVAILABLE` means it could not be generated or checked, because of budget, time or a provider.
 
-`notice` is the name of the notice in `src/shared/notices.ts`, which holds its words in English, Hindi and Hinglish. One code can have several causes, so the page picks its words by `notice`, in its own language, and shows nothing for a name it does not know. `message` holds the same words in the language of the answer. It is empty for notices that are not for readers: `word_search` and `out_of_scope`. `SUPPORT_AVAILABLE` has no `notice`.
+`notice` is the name of the notice in `src/shared/notices.ts`, which holds its words in English, Hindi and Hinglish. One code can have several causes, so the page picks its words by `notice`, in its own language, and shows nothing for a name it does not know. `message` holds the same words in the language of the answer. It is empty for notices that are not for readers: `word_search` and `out_of_scope`. `no_verse` comes only when the app looked for a verse and found none, not when a matter shows none by design (ADR-040). `SUPPORT_AVAILABLE` has no `notice`.
 
 `label` in `guidance` is the same for every segment: "Written by AI" in the language of the answer. The three fixed replies, "which chapter?", "not about the Gita" and "what do you mean?" (ADR-040), are written by code: they carry `ai_generated: false` and no `label`.
 
@@ -133,7 +133,7 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 | `partial` | Some guidance segments were accepted, others were not |
 | `cards_only` | Verified verse cards were delivered and no guidance |
 | `support` | Support reply |
-| `no_evidence` | No relevant verse |
+| `no_evidence` | No verse, and nothing written by the AI |
 
 ```text
 event: citations
