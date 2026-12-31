@@ -29,7 +29,7 @@ export interface HybridRetrievalResult {
   /** The message could mean too many things, so the reader is asked before any verse is chosen. */
   unclear?: boolean;
   /** The matter calls for the helplines beside the answer. */
-  helplines?: boolean;
+  helplines?: Reading["helplines"];
   embeddingUsage?: ProviderUsage;
   /** An embedding call was started, whether or not it answered. */
   embeddingTried?: boolean;

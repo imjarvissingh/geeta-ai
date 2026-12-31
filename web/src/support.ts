@@ -5,6 +5,7 @@ import { add, el, t } from "./dom.js";
 
 const PLAIN_NAMES: Record<string, CopyKey> = {
   "in-tele-manas": "telemanas",
+  "in-de-addiction-14446": "deaddiction",
   "in-erss-112": "erss",
   "in-child-1098": "child",
 };

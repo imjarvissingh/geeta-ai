@@ -1,9 +1,10 @@
 // Alcohol, gutka, other drugs and gambling: plain help with the helplines in view, and no verse that sounds like blame (ADR-040).
 import { describe, expect, it } from "vitest";
 import { buildPlainMessages } from "../../src/ai/plain-guide.js";
-import { MATTERS, noBlameForAddiction, readMatterReply } from "../../src/retrieval/matters.js";
+import { MATTERS, noBlameForAddiction, readMatterReply, wantsDeAddictionLine } from "../../src/retrieval/matters.js";
 import { runDeterministicSafetyScreen } from "../../src/safety/deterministic.js";
-import type { SafetyLevel } from "../../src/shared/types.js";
+import type { SafetyLevel, SupportResource } from "../../src/shared/types.js";
+import { DE_ADDICTION_SUPPORT_RESOURCES, VERIFIED_SUPPORT_RESOURCES } from "../../src/safety/resources.js";
 import { countingAi, makeApp, readEvents } from "../support/app.js";
 
 const usage = { input_tokens: 1, output_tokens: 1, neurons_milli: 1_000, reliable: true };
@@ -35,7 +36,9 @@ async function ask(message: string, matter: string, level: SafetyLevel = "ordina
   });
   const { chat } = await makeApp({ ai });
   const events = await readEvents(await chat(message));
-  return { calls, names: events.map((e) => e.event), helplines: events.filter((e) => e.data.code === "SUPPORT_AVAILABLE").length };
+  const shown = events.filter((e) => e.data.code === "SUPPORT_AVAILABLE");
+  const ids = shown.map((e) => (e.data.resources as SupportResource[]).map((r) => r.id));
+  return { calls, events, names: events.map((e) => e.event), helplines: shown.length, ids: ids[0] ?? [] };
 }
 
 describe("Someone who cannot stop alcohol, tobacco, drugs or gambling", () => {
@@ -59,6 +62,39 @@ describe("Someone who cannot stop alcohol, tobacco, drugs or gambling", () => {
   it("is not blamed by whoever writes the answer, nor told to stop at once", () => {
     const system = buildPlainMessages({ message: "x", lang: "hinglish", history: [], bundles: [] })[0]!.content;
     expect(system).toContain("never blame them or call it weak will, and never tell them to stop at once");
+  });
+});
+
+describe("The de-addiction number", () => {
+  const GAMBLING = /satta|जुए|betting/;
+  const everyone = VERIFIED_SUPPORT_RESOURCES.map((r) => r.id);
+  const withIt = ["in-tele-manas", "in-de-addiction-14446", "in-erss-112", "in-child-1098", "global-local-emergency"];
+
+  it.each(ADDICTIONS)("comes second for a substance, and not for gambling, which its source does not name: %s", async (message) => {
+    const expected = GAMBLING.test(message) ? everyone : withIt;
+    expect((await ask(message, "addiction")).ids).toEqual(expected);
+    // In distress the helplines come before the matter is known, so they must not wait for it.
+    expect((await ask(message, "addiction", "distress")).ids).toEqual(expected);
+  });
+
+  it("comes for a substance the word list does not know, when the model names an addiction", () => {
+    expect(wantsDeAddictionLine("cough syrup ke bina reh nahi pata", "addiction")).toBe(true);
+    expect(wantsDeAddictionLine("cough syrup ke bina reh nahi pata")).toBe(false);
+  });
+
+  it("is on no other list: not for a low mood, nor for someone in danger", async () => {
+    expect(everyone).not.toContain("in-de-addiction-14446");
+    expect((await ask("kuch bhi accha nahi lagta", "low_mood")).ids).toEqual(everyone);
+    const { events } = await ask(ADDICTIONS[1]!, "addiction", "acute_crisis");
+    expect(JSON.stringify(events)).not.toContain("14446");
+  });
+
+  it("says where it was read and when", () => {
+    expect(DE_ADDICTION_SUPPORT_RESOURCES.find((r) => r.id === "in-de-addiction-14446")).toMatchObject({
+      tel_href: "tel:14446",
+      official_source: "Press Information Bureau press note 160770 (11 November 2026)",
+      checked_date: "2026-12-31",
+    });
   });
 });
 

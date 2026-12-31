@@ -33,6 +33,7 @@ import {
   runDeterministicSafetyScreen,
 } from "../safety/deterministic.js";
 import {
+  DE_ADDICTION_SUPPORT_RESOURCES,
   getSupportMessage,
   makeNotAssessedSupportLink,
   makeStandardSupportLink,
@@ -46,6 +47,7 @@ import {
 } from "../data/ops-repo.js";
 import type { VectorIndexPort } from "../retrieval/vector-port.js";
 import { runHybridRetrieval } from "../retrieval/hybrid.js";
+import { wantsDeAddictionLine, type Reading } from "../retrieval/matters.js";
 import { ProviderHttpError, type AIProviderPort } from "../ai/provider-port.js";
 import { withTimeLimits } from "../ai/time-limit.js";
 import {
@@ -701,8 +703,12 @@ export async function handleChatRequest(
         }
 
         // Distress may still get an answer, but never without helplines in view (SAFETY_AND_ESCALATION.md, Handling).
-        const showHelplines = () =>
-          emit("warning", { code: "SUPPORT_AVAILABLE", message: makeStandardSupportLink(lang).message, resources: VERIFIED_SUPPORT_RESOURCES });
+        const showHelplines = (matter?: Reading["helplines"]) =>
+          emit("warning", {
+            code: "SUPPORT_AVAILABLE",
+            message: makeStandardSupportLink(lang).message,
+            resources: wantsDeAddictionLine(together ?? cleanMessage, matter) ? DE_ADDICTION_SUPPORT_RESOURCES : VERIFIED_SUPPORT_RESOURCES,
+          });
         if (effectiveLevel === "distress") showHelplines();
 
         // Step 6: If step 4 used the safety pool, stop here unless reference-only
@@ -794,7 +800,7 @@ export async function handleChatRequest(
         const askBack = retrieval.unclear && unanswered === null;
         // Both passed the danger check. A low mood that lasts needs people, and in an unclear message the word that is
         // missing may be the one that matters.
-        if ((askBack || retrieval.helplines) && effectiveLevel !== "distress") showHelplines();
+        if ((askBack || retrieval.helplines) && effectiveLevel !== "distress") showHelplines(retrieval.helplines);
         if (askBack) {
           emit("guidance", {
             segment_id: "seg-ask-back",

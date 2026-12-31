@@ -87,6 +87,7 @@ Checked on 2026-12-24. Not yet approved for display.
 | Tele-MANAS, mental health | 14416 or 1-800-891-4416 | Press Information Bureau release 2188003; available in all States and Union Territories | Confirmed in official release |
 | Emergency Response Support System | 112 | Press Information Bureau release 1942873, July 2023 | Official but dated; recheck |
 | Child Helpline | 1098 | Same release, "24x7"; being merged with 112 State by State at that time | Official but dated; recheck |
+| National De-addiction Helpline | 14446 | Press Information Bureau press note 160770, 11 November 2026, read on 2026-12-31: "It offers tele-counselling round the clock and refers callers to the nearest supported facility." For the use of alcohol, cannabis, opioids and other substances; gambling is not named | Confirmed on the official page; shown only with a message about alcohol, tobacco or drugs (ADR-040) |
 | Women's helpline | 181 | Not confirmed from an official page | Do not display |
 
 The research report says Tele-MANAS is "integrated with 112". The official releases checked do not support that, so it must not be stated. Numbers are re-verified before launch and every 90 days; a failed check removes the entry until fixed.
