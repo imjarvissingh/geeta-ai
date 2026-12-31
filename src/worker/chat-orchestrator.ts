@@ -66,7 +66,7 @@ import {
 } from "../ai/pricing.js";
 import { buildPlainMessages } from "../ai/plain-guide.js";
 import { validateSegments } from "../ai/validator.js";
-import { asksWhoIsAnswering, aboutAddiction, chooseVoice, KIND_VERSE, mayNotWantToLive, needsKindVerse } from "../voice/policy.js";
+import { asksWhoIsAnswering, aboutAddiction, chooseVoice, kindVerseFor, mayNotWantToLive } from "../voice/policy.js";
 import { isVoiceVerse } from "../voice/verses.js";
 import { KRISHNA_VOICE_LABEL, PLAIN_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../voice/copy.js";
 import { buildKrishnaMessages, fixedReply, REWRITE_ADVICE } from "../voice/prompt.js";
@@ -825,6 +825,7 @@ export async function handleChatRequest(
 
         // Step 7: Retrieval, then citations
         const retStart = Date.now();
+        const kindVerse = kindVerseFor(cleanMessage, stepAside);
         let retrieval;
         try {
           retrieval = await runHybridRetrieval({
@@ -834,7 +835,7 @@ export async function handleChatRequest(
             ai: deps.ai,
             skipSemantic: isRefOnly || usedPool === "safety",
             prefer: voice === "krishna" ? { accept: isVoiceVerse, limit: 1 } : undefined,
-            chosen: voice === "krishna" ? chosenVerses : needsKindVerse(cleanMessage, stepAside) ? [KIND_VERSE] : undefined,
+            chosen: voice === "krishna" ? chosenVerses : kindVerse ? [kindVerse] : undefined,
             signal: requestAbort.signal,
           });
           if (retrieval.embeddingUsage?.reliable) recordUsage(retrieval.embeddingUsage);

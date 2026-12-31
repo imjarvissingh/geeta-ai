@@ -116,7 +116,7 @@ export const MATTERS: Record<string, Matter> = {
   wronged: {
     means: "lied to, cheated, used, a secret told, credit stolen, a line crossed",
     speakUp: true,
-    lines: ["16.1a", "16.1b", "18.30b", "17.15a", "18.26a"],
+    lines: ["16.1a", "16.1b", "18.30b", "17.15a"],
     step: {
       en: "You could write down what happened, with the date, and then decide whom to tell.",
       hi: "चाहो तो जो हुआ उसे तारीख़ के साथ लिख लो, फिर तय करो कि किससे कहना है।",
@@ -126,7 +126,8 @@ export const MATTERS: Record<string, Matter> = {
   treated_unfairly: {
     means: "shouted at by a boss, bullied, blamed for others, left with everyone's work, treated worse than others",
     speakUp: true,
-    lines: ["16.1a", "16.1b", "18.30b", "18.26a"],
+    // Not 18.26: "do it with your whole heart" sounds like "go on fetching their tea".
+    lines: ["16.1a", "16.1b", "18.30b"],
     step: {
       en: "You could write down what happened, and take it to someone who can act on it.",
       hi: "चाहो तो जो हुआ उसे लिख लो, और किसी ऐसे इंसान को बताओ जो कुछ कर सके।",
@@ -264,7 +265,8 @@ export const MATTERS: Record<string, Matter> = {
   good_news: {
     means: "happy, proud, thankful, something went well",
     glad: true,
-    lines: ["17.20a", "18.37a"],
+    // Not 17.20, which is about giving.
+    lines: ["2.40a", "18.37a"],
     step: {
       en: "You could tell one person who'd be glad to hear it.",
       hi: "चाहो तो किसी एक को बता दो जिसे सुनकर ख़ुशी हो।",
@@ -350,6 +352,15 @@ export const MATTERS: Record<string, Matter> = {
       en: "You could try this the next time a plan falls through.",
       hi: "यह बात तब आज़माई जा सकती है जब कोई प्लान आख़िरी वक़्त पर बिगड़ जाए।",
       hinglish: "Ye baat tab aazmayi ja sakti hai jab koi plan aakhri waqt par bigad jaaye.",
+    },
+  },
+  ask_patience: {
+    means: "what the Gita says about patience, or about holding firm",
+    lines: ["18.33a", "6.25a"],
+    step: {
+      en: "You could try this in the next long queue.",
+      hi: "यह बात अगली लंबी लाइन में आज़माई जा सकती है।",
+      hinglish: "Ye baat agli lambi line mein aazmayi ja sakti hai.",
     },
   },
   ask_speech: {

@@ -338,8 +338,9 @@ export async function validateSegments(params: {
   // One refused line spoils the whole reply in Krishna's voice: the rest was written in the same breath.
   const refused = allResults.filter((r) => !r.accepted);
   const spoiled = voice === "krishna" && refused.length > 0;
-  // Where someone else is the cause, the first line is the step to take, so it is never left out.
-  const onlyOpening = spoiled && params.voiceKind !== "speak_up" && refused.every((r) => r.verdict === "EMPTY_OPENING" && r.segment_id === segments[0]?.segment_id);
+  // Where someone else is the cause, the first line is the step to take, so it is never left out. Good news has no other
+  // line of its own, so the fixed step takes its place.
+  const onlyOpening = spoiled && params.voiceKind !== "speak_up" && refused.every((r) => r.verdict === "EMPTY_OPENING" && r.segment_id === segments[0]?.segment_id) && accepted.some((s) => s.kind === "reflection");
 
   return {
     accepted: spoiled ? [] : accepted,

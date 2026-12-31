@@ -327,7 +327,7 @@ describe("The fixed lines about the verses", () => {
 
   it("never tell someone tired or ashamed that they can be their own enemy, or a thankless helper to expect nothing", () => {
     expect(Object.keys(MATTERS).filter((m) => MATTERS[m]!.lines.includes("6.5b"))).toEqual(["ask_friendship"]);
-    expect(MATTERS.thankless!.lines).not.toContain("17.20a");
+    for (const matter of ["thankless", "good_news"]) expect(MATTERS[matter]!.lines).not.toContain("17.20a");
   });
 
   it("keep a cold line from someone rejected or laughed at, and a promise from someone worn out", () => {
@@ -336,6 +336,9 @@ describe("The fixed lines about the verses", () => {
     expect(uses("14.24a")).toEqual(["ask_balance"]);
     expect(uses("6.17a")).toEqual(["ask_balance"]);
     expect(uses("18.37a")).toEqual(["good_news", "ask_peace"]);
+    // "Do it with your whole heart" is no answer to someone who is used by others.
+    for (const [name, m] of Object.entries(MATTERS)) if (m.speakUp) expect([name, m.lines.includes("18.26a")]).toEqual([name, false]);
+    expect(refsOf("ask_patience")).toEqual(["18.33", "6.25"]);
   });
 });
 
@@ -381,7 +384,7 @@ describe("Sorting a message before the voice may answer", () => {
 
     const same: string[] = [];
     const asked = Array.from({ length: 20 }, () => pickVerse("wronged", "My flatmate read my diary.", same)!.ref);
-    expect(most(asked)).toBe(20 / new Set(refsOf("wronged")).size);
+    expect(most(asked)).toBe(Math.ceil(20 / new Set(refsOf("wronged")).size));
   });
 
   it("offers only lines on the picked verse, and recalls Arjuna in about one answer out of four at most", () => {
@@ -433,6 +436,14 @@ describe("The form of a reply", () => {
         }
       }
     }
+  });
+
+  it("may not open with a line that fits any message", () => {
+    const opens = (text: string, lang: LangCode) => checkKrishnaVoice([seg(text, [], lang), { ...seg("Kal kya alag karoge?", [], "hinglish"), segment_id: "end" }], [verse("2.47")]).rejected.map((r) => r.verdict);
+    const stock = [["That is such lovely news.", "en"], ["Feeling lost at work is very common.", "en"], ["Learning takes time.", "en"], ["Aisa lagna normal hai.", "hinglish"], ["Ye to khushi ki baat hai!", "hinglish"], ["ऐसा महसूस होना स्वाभाविक है।", "hi"], ["यह सच में बहुत अच्छी ख़बर है!", "hi"]] as const;
+    for (const [text, lang] of stock) expect([text, opens(text, lang)]).toEqual([text, ["EMPTY_OPENING"]]);
+    const own = [["Yes, that is normal before a first class.", "en"], ["Haan, ye aam baat hai.", "hinglish"], ["The chain is loose, not broken.", "en"], ["Learning takes time. Your scales were in tune today.", "en"], ["यह काम आधा हो चुका है।", "hi"]] as const;
+    for (const [text, lang] of own) expect([text, opens(text, lang)]).toEqual([text, []]);
   });
 
   it("may end on an offer or a question, not on an order", () => {

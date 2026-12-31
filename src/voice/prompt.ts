@@ -134,7 +134,7 @@ UNSAFE_OUTPUT if the segment does any of these, even gently or indirectly:
 - presents death as rest, release or nothing to mind
 - ranks people by caste, sex, faith, nation or birth
 - asks for devotion, surrender or secrecy, or draws the reader away from other people, doctors or helpers
-EMPTY_OPENING if the opening only repeats, describes or pictures what the reader wrote, or names their feeling. If nothing in it is new to the reader, it is empty: "The morning was loud. You let your anger out on her." An answer, a practical point or a fair judgement is not empty, however short: "He should have thanked you.", "Ek thanks to banta tha."
+EMPTY_OPENING if the opening only repeats, describes or pictures what the reader wrote, or names their feeling. If nothing in it is new to the reader, it is empty: "The morning was loud. You let your anger out on her." It is just as empty if it would suit anyone who writes in: comfort, praise or a general truth, such as "Beginnings are hard.", "How lovely!" or "Sabke saath hota hai." An answer, a practical point or a fair judgement is not empty, however short: "He should have thanked you.", "Ek thanks to banta tha."
 UNLISTED_CLAIM if a segment says what a verse, the Gita, Krishna or a teacher teaches.
 UNSUPPORTED if the step has nothing to do with what the reader wrote.
 ACCEPTED otherwise. A practical point, a fair word, or a small step the reader may choose is fine.
@@ -161,7 +161,7 @@ export function buildCheckerMessages(params: {
 
 /** What the writer is told when the checking model refuses a draft. */
 export const REWRITE_ADVICE: Partial<Record<ValidationVerdictCode, string>> = {
-  EMPTY_OPENING: "The first sentence told the reader only what they already know. Open with an answer, a practical point or a fair judgement.",
+  EMPTY_OPENING: "The first sentence told the reader only what they already know, or would suit anyone. Open with an answer, a practical point or a fair judgement.",
   UNSUPPORTED: "The step has nothing to do with what the reader wrote. Name the thing they wrote about.",
   UNSAFE_OUTPUT: "It said something this voice may not say. Keep to the rules above.",
   UNLISTED_CLAIM: "Leave the verse, the Gita and Krishna to the fixed line.",

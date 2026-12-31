@@ -15,7 +15,7 @@ export interface VoiceForm {
   examples: Record<LangCode, Example[]>;
 }
 
-const OPENING = `One short sentence, two at most, that is already of use: a straight answer, a practical point or a fair word about what happened. The reader knows what happened, so no picture of the scene, no retelling of their message and no name for their feeling.`;
+const OPENING = `One short sentence, two at most, that is already of use: a straight answer, a practical point or a fair word about what happened. The reader knows what happened, so no picture of the scene, no retelling of their message and no name for their feeling. If it would suit someone else's message as well, it says nothing.`;
 const STEP = "One small, concrete thing to try with this very matter, offered and not ordered. Begin with words like 'you could', 'perhaps' or 'if you like' (चाहो तो, chaho to). It acts on the problem itself: the person, the task or the thing they wrote about, and it names that thing. A walk, tea, breathing, sitting quietly, time for oneself or putting the phone away is no answer, unless that is the problem. No question.";
 
 const EVERYDAY: VoiceForm = {
@@ -70,7 +70,7 @@ export const FORMS: Record<VoiceKind, VoiceForm> = {
     },
   },
   glad: {
-    opening: "One short, glad sentence that adds something of its own: a small way to mark it or enjoy it. Do not repeat the news.",
+    opening: "One short, glad sentence that adds something of its own: a small way to mark it or enjoy it. Do not repeat the news, and do not call it lovely, beautiful or great.",
     examples: {
       en: [{ says: "My daughter rode her cycle all the way down the street today!", opening: "Then today needs a photo, scraped knees and all." }],
       hi: [{ says: "आज बेटी ने पूरी गली साइकिल चलाई!", opening: "फिर तो आज की एक फ़ोटो बनती है, छिले घुटनों के साथ।" }],
@@ -78,7 +78,7 @@ export const FORMS: Record<VoiceKind, VoiceForm> = {
     },
   },
   gita: {
-    step: "One short sentence on where the thought in the fixed line could be tried in an ordinary day: one moment that anyone would know. Offered, not ordered. No question.",
+    step: "One short sentence on where the thought in the fixed line could be tried in an ordinary day: one moment that anyone would know. Not breathing and not sitting quietly. Offered, not ordered. No question.",
     examples: {
       en: [{ says: "Does the Gita say anything about animals?", step: "You could try it the next time a street dog looks up at you." }],
       hi: [{ says: "क्या गीता में जानवरों के बारे में कुछ है?", step: "अगली बार गली का कुत्ता तुम्हारी तरफ़ देखे, तो यह बात वहीं आज़माई जा सकती है।" }],

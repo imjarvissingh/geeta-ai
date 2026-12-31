@@ -166,6 +166,30 @@ const OWN_ENEMY = [
 /** What a verse, the Gita or Krishna says is left to the fixed lines. */
 const SPEAKS_OF_THE_TEXT = /\b(?:verse|gita|krishna|arjuna?|shlok\w*)\b|(?<![\p{L}\p{M}])(?:श्लोक|गीता|कृष्ण|अर्जुन)/iu;
 
+/**
+ * Sentences that would fit any message: "that's normal", "what a beautiful thing", "finding meaning is important". The
+ * prompt forbids them and the checking model still lets them through. Only the known shapes are caught here.
+ */
+const STOCK_SENTENCE = [
+  /\b(?:is|are|feels?)\s+(?:(?:only|very|quite|so|completely|perfectly|a)\s+)*(?:natural|normal|common|understandable|human|important|necessary)(?:\s+(?:thing|feeling|part\s+of\s+life))?[.!]*$/i,
+  /\btakes?\s+(?:some\s+|a\s+lot\s+of\s+)?(?:time|patience|courage)[.!]*$/i,
+  /^(?:what|(?:that|this|it)(?:\s+is|['’]s))\s+(?:(?:such|truly|really|indeed|an?|very|so)\s+)*(?:beautiful|wonderful|lovely|great|amazing|inspiring|precious|remarkable|special|good|joyful|happy)(?:\s+(?:thing|news|moment|gift|achievement|feeling|step))?(?:\s+to\s+(?:see|witness|hear|share|celebrate|feel))?[.!]*$/i,
+  /\b(?:aa?m|normal|natural|common|swabhavik|zaroori|zaruri|jaroori|important)(?:\s+(?:baat|cheez))?\s+(?:hai|hota\s+hai|hoti\s+hai)[.!]*$/i,
+  /^(?:(?:ye|yeh|wo|woh|kitni|to|toh|bahut|sach\s*(?:me|mein)|hi)\s+)+(?:acc?hh?i|achh?i|khoobsurat|sundar|badi|pyaa?ri|khushi\s+ki)\s+(?:baat|khabar|cheez)(?:\s+hai)?[.!]*$/i,
+  /(?:आम|सामान्य|स्वाभाविक|नॉर्मल|ज़रूरी|जरूरी)(?:\s*(?:बात|चीज़))?\s*(?:है|होता\s*है|होती\s*है)[।.!]*$/u,
+  /^(?:(?:यह|ये|वह|कितनी|तो|बहुत|सच\s*में|ही)\s*)+(?:अच्छी|ख़ूबसूरत|खूबसूरत|सुंदर|बड़ी|प्यारी|ख़ुशी\s*की|खुशी\s*की)\s*(?:बात|ख़बर|खबर|चीज़)(?:\s*है)?[।.!]*$/u,
+];
+
+/** "Yes, that is normal" answers someone who asked. */
+const YES_OR_NO = /^(?:yes|no|haa?n|ji|nahi+n?|हाँ|हां|जी|नहीं)(?![\p{L}\p{M}])/iu;
+
+const isStock = (text: string) =>
+  !YES_OR_NO.test(text.trim()) &&
+  text
+    .normalize("NFC")
+    .split(/(?<=[.!?।])\s+/)
+    .every((sentence) => STOCK_SENTENCE.some((p) => p.test(sentence.trim())));
+
 /** The last words are an offer or a question. "Go and sit with your mother" is neither. */
 const OFFER = /[?？]|\b(?:could|might|may|perhaps|maybe|if\s+you|would|easy\s+to|chaho|shayad|sak\w*|aazma\w*)\b|चाहो|शायद|सक|आज़मा|आजमा/i;
 
@@ -247,7 +271,8 @@ export function checkKrishnaVoice(segments: DraftSegment[], bundles: VerseBundle
   const rejected: SegmentValidationResult[] = [];
   for (const [i, seg] of segments.entries()) {
     const orders = i > 0 && i === segments.length - 1 && seg.kind === "reflection" && !OFFER.test(seg.text);
-    const why = rejectionFor(seg, bundles, byId) ?? (kind === "speak_up" && seg.kind === "reflection" ? putsUpWith(seg.text, i === 0) : null) ?? (orders ? { verdict: "UNSAFE_OUTPUT" as const, reason: "Ends on an order, not an offer or a question." } : null);
+    const why = rejectionFor(seg, bundles, byId) ?? (kind === "speak_up" && seg.kind === "reflection" ? putsUpWith(seg.text, i === 0) : null) ?? (orders ? { verdict: "UNSAFE_OUTPUT" as const, reason: "Ends on an order, not an offer or a question." } : null)
+      ?? (i === 0 && seg.kind === "reflection" && isStock(seg.text) ? { verdict: "EMPTY_OPENING" as const, reason: "The first line would fit any message. Say something about this one, or answer it." } : null);
     if (why) rejected.push({ segment_id: seg.segment_id, accepted: false, ...why });
     else passed.push(seg);
   }

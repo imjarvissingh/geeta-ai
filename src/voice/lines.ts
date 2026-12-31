@@ -381,7 +381,7 @@ export const VERSE_LINES: Record<string, VerseLine> = {
     en: "Act firmly and with heart, and without pride. Let neither success nor failure change you.",
     hi: "मज़बूती से और पूरे मन से करो, बिना घमंड के। न जीत तुम्हें बदले, न हार।",
     hinglish: "Mazbooti se aur poore mann se karo, bina ghamand ke. Na jeet tumhe badle, na haar.",
-    note: "Besant writes 'confidence'. The Sanskrit, utsaha, is nearer to energy or zeal. For unfair treatment it rests on 'firmly' and is wider than the verse, which is about the doer of any work.",
+    note: "Besant writes 'confidence'. The Sanskrit, utsaha, is nearer to energy or zeal. Not for unfair treatment, where it can sound like 'go on doing what they make you do'.",
   },
   "18.30a": {
     en: "Clear judgement knows when to act and when to hold back. It knows what to fear, and what not to.",

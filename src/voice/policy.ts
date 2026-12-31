@@ -230,17 +230,18 @@ export function aboutAddiction(message: string): boolean {
 }
 
 /**
- * 6.5: be a friend to yourself. For a worry about food a search would bring up 6.16, which speaks of those who eat too
- * much. For "I can't stop drinking after work" it brings up a verse about work.
+ * For a worry about food a search would bring up 6.16, which speaks of those who eat too much. For "I can't stop drinking
+ * after work" it brings up a verse about work. Neither is 6.5: it also calls a person their own enemy, and someone who
+ * can't stop hears blame in that. Nor is 2.40 for food, where "no effort is lost" could praise a diet.
  */
-export const KIND_VERSE = "6.5";
+const KIND_VERSES = { eating: "12.13", addiction: "2.40" } as const;
 
 /** Also for those who chose the plain guide. A question about what the Gita says on food still gets its own verses. */
-export function needsKindVerse(message: string, reason?: VoiceStepAside): boolean {
+export function kindVerseFor(message: string, reason?: VoiceStepAside): string | null {
+  if (/\b(?:gita|geeta)\b|गीता/i.test(message)) return null;
   const said = message.normalize("NFC");
-  const kind = (r?: string) => r === "eating" || r === "addiction";
-  const named = TOPICS.some((t) => kind(t.reason) && t.patterns.some((p) => p.test(said)));
-  return (kind(reason) || named) && !/\b(?:gita|geeta)\b|गीता/i.test(message);
+  const about = (kind: keyof typeof KIND_VERSES) => reason === kind || TOPICS.some((t) => t.reason === kind && t.patterns.some((p) => p.test(said)));
+  return about("eating") ? KIND_VERSES.eating : about("addiction") ? KIND_VERSES.addiction : null;
 }
 
 /**

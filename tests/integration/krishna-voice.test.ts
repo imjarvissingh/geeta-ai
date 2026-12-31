@@ -263,7 +263,7 @@ describe("Krishna voice, end to end", () => {
   it("answers a worry about food through the plain guide, and never shows the verse on eating too much", async () => {
     for (const voice of ["krishna", "plain"] as const) {
       const e = await ask("I can't stop eating at night and feel guilty.", { ai: scripted({}), voice });
-      expect(shown(e).map((b) => b.ref)).toEqual(["6.5"]);
+      expect(shown(e).map((b) => b.ref)).toEqual(["12.13"]);
       expect(of(e, "guidance").every((g) => g.voice === "plain")).toBe(true);
     }
   });
@@ -285,6 +285,13 @@ describe("Krishna voice, end to end", () => {
     const still = await ask(QUESTION, { ai: scripted({ judge, voice: () => weak }) });
     expect(of(still, "guidance").map((g) => [g.voice, g.kind])).toEqual([["krishna", "explanation"], ["krishna", "reflection"]]);
     expect(of(still, "guidance")[1]!.text).toBe(GOOD.step);
+  });
+
+  it("leaves out a stock first line, and gives good news its fixed step instead", async () => {
+    const still = await ask(QUESTION, { ai: scripted({ voice: () => ({ ...GOOD, opening: "Waiting for results is normal." }) }) });
+    expect(of(still, "guidance").map((g) => g.text)).toEqual([expect.any(String), GOOD.step]);
+    const topic = { topic: "none", matter: "good_news", kind: "light" };
+    fixed(await ask("My sister got her driving licence today!", { ai: scripted({ topic, voice: () => ({ line: 1, opening: "That is wonderful news." }) }) }), "good_news");
   });
 
   it("hands over to the plain guide, with a number to call, when the checker finds both drafts unsafe", async () => {
@@ -324,7 +331,7 @@ describe("Krishna voice, end to end", () => {
       expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason: "addiction" });
       expect(of(e, "guidance").every((g) => g.voice === "plain")).toBe(true);
       // Not a verse about work: a word search for the first message would bring up 2.47.
-      expect(shown(e).map((b) => b.ref)).toEqual(["6.5"]);
+      expect(shown(e).map((b) => b.ref)).toEqual(["2.40"]);
       const numbers = of(e, "warning").filter((w) => w.code === "SUPPORT_AVAILABLE");
       expect(numbers).toHaveLength(1);
       expect(JSON.stringify(numbers[0]!.resources)).toMatch(/14416.*14446/);
@@ -335,7 +342,7 @@ describe("Krishna voice, end to end", () => {
   it("gives the numbers for an addiction to those who chose the plain guide too, but not for a question on the text", async () => {
     const own = await ask("शराब छूट नहीं रही", { voice: undefined, lang: "hi", ai: scripted({}) });
     expect(JSON.stringify(of(own, "warning")[0]!.resources)).toContain("14446");
-    expect(shown(own).map((b) => b.ref)).toEqual(["6.5"]);
+    expect(shown(own).map((b) => b.ref)).toEqual(["2.40"]);
     expect(of(await ask("What does the Gita say about alcohol?", { ai: scripted({}) }), "warning").some((w) => w.code === "SUPPORT_AVAILABLE")).toBe(false);
     // Danger and ordinary sadness keep their own list.
     expect(JSON.stringify(await ask("I am feeling low after a breakup, how do I work calmly?"))).not.toContain("14446");
