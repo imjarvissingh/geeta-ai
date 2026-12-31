@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark in the site's header (web/index.html), as a line drawing. No figure is on the opening picture. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp"
+    android:height="144dp"
+    android:viewportWidth="64"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M32 43Q13 28 32 3Q51 28 32 43ZM32 43Q10 43 10 12Q30 18 32 43Q34 18 54 12Q54 43 32 43ZM32 43Q8 46 2 25Q22 25 32 43Q42 25 62 25Q56 46 32 43Z"
+        android:strokeWidth="1"
+        android:strokeColor="#FFCF8B" />
+</vector>

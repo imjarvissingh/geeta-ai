@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+# A signing key never belongs in this folder.
+*.jks
+*.keystore
+*.p12
