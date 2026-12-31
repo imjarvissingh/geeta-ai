@@ -4,8 +4,10 @@
 It opens the live site but never asks it a question, so it costs no AI. It opens the dialler but never calls.
 Standard library only.
 """
+import base64
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -65,7 +67,11 @@ def front():
 
 
 def shot(name):
-    (SHOTS / f"{name}.png").write_bytes(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout)
+    picture = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout
+    (SHOTS / f"{name}.png").write_bytes(picture)
+    # A small copy goes into the log, for a reader who can open the log but not the artifact.
+    small = subprocess.run(["convert", "png:-", "-resize", "300x", "-quality", "60", "jpg:-"], input=picture, capture_output=True).stdout if shutil.which("convert") else b""
+    print(f"picture {name} {base64.b64encode(small).decode()}", flush=True)
 
 
 def check(name, ok, found=""):
@@ -109,7 +115,7 @@ def address_bar():
     return any(s[1] and s[1].startswith(CHROME) and re.search(r"url_bar|title_url", s[1]) for s in screen())
 
 
-adb("wait-for-device", timeout=240)
+adb("wait-for-device", timeout=90)
 wait_for(lambda: shell("getprop sys.boot_completed", check=False).strip() == "1", 300)
 wait_for(lambda: "package:" in shell(f"pm path {CHROME}", check=False), 60)
 time.sleep(10)

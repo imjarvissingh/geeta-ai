@@ -47,7 +47,10 @@ jobs:
     name: try it on an emulator
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 20
+    env:
+      # The two tools look in different folders by themselves.
+      ANDROID_AVD_HOME: /home/runner/avd
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,13 +68,14 @@ jobs:
       - name: Get an Android 16 phone with Chrome
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          mkdir -p "$ANDROID_AVD_HOME"
           sdkmanager --install "emulator" "platform-tools" "system-images;android-36;google_apis;x86_64" < /dev/null > sdk.log 2>&1 || { tail -40 sdk.log; exit 1; }
           echo no | avdmanager create avd -n phone -k "system-images;android-36;google_apis;x86_64" -d pixel_6
       - name: Try the app
         run: |
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           nohup emulator -avd phone -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4 > emulator.log 2>&1 &
-          python3 android/emulator_test.py out/man-ki-geeta-test.apk shots
+          python3 android/emulator_test.py out/man-ki-geeta-test.apk shots || { echo "--- the emulator's log"; tail -30 emulator.log; exit 1; }
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
