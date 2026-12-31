@@ -12,6 +12,7 @@ Version: 0.3 | Date: 2026-12-24
 
 - Built on `267261a`. Decisions: ADR-037 to ADR-039. Tests: `page.test.ts`, `touch.test.ts`, `settle.test.ts`.
 - To check before release: an Android phone, an iPhone, and a screen reader when the language changes in a long talk.
+- On top of it: five design rules (ADR-041). Test: `styles.test.ts`. To check: the glass on a real phone, and its speed on a cheap one.
 
 ## Next assignment
 

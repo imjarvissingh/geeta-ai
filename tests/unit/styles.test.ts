@@ -88,3 +88,46 @@ describe("The box to tick, and the two controls", () => {
     expect(set("[data-past] .scene-controls:not(:focus-within) button")["pointer-events"]).toBe("none");
   });
 });
+
+describe("Five design rules (ADR-041)", () => {
+  const files = ["styles.css", "language.css", "touch.css"].map((f) => readFileSync(`web/src/${f}`, "utf8").replace(/\/\*[\s\S]*?\*\//g, ""));
+  // What a person in danger sees is left as it was tested.
+  const lines = files.join("\n").split("\n").filter((l) => !/\.support|\.call|soft-help|help-room/.test(l));
+  const one = (selector: string) => Object.assign({}, ...SHEET.filter((r) => !r.media && r.selector === selector).map((r) => r.set)) as Record<string, string>;
+
+  it("uses five sizes of letters, none under 15px, and only credits that small", () => {
+    const named = [...lines.join("\n").matchAll(/--t-(\w+):/g)].map((m) => m[1]);
+    expect(named).toEqual(["small", "body", "lead", "title", "hero"]);
+    expect(parseFloat(one(":root")["--t-small"]!) * 18).toBeGreaterThanOrEqual(15);
+    // The app's name on the first screen, and controls that must fit on one line, measure themselves by the screen.
+    const loose = lines.filter((l) => /font-size: (?!var\(--t-)/.test(l) && !/^\s*(html|\.wordmark)|clamp\(18px|min\(var\(--t-hero\)|font-size: 18px/.test(l));
+    expect(loose).toEqual([]);
+    expect(SHEET.filter((r) => r.set["font-size"] === "var(--t-small)").map((r) => r.selector)).toEqual([".cred", ".overline"]);
+  });
+
+  it("keeps the room between things on the grid", () => {
+    const off = lines.flatMap((l) => [...l.matchAll(/(?<![\w-])(?:margin(?:-top|-bottom|-left|-right|-block|-inline)?|(?:row-|column-)?gap): ([^;}]+)/g)].map((m) => m[1]!)).filter((v) => /[\d.]+rem/.test(v) && !/3\.4rem/.test(v));
+    expect(off).toEqual([]);
+  });
+
+  it("keeps the letters clear on the glass, over the brightest or darkest thing behind it, with the veil or without", () => {
+    const mix = (a: string, b: string, share: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
+    const part = (name: string, from = one(":root")) => parseInt(from[name]!) / 100;
+    const veiled = SHEET.find((r) => r.media && r.selector === 'body[data-place]:not([data-stage="start"])' && "--glass" in r.set)!.set;
+    for (const [selector, behind] of [["body[data-place]", "#ffffff"], ['[data-theme="light"] body[data-place]', "#000000"]] as const) {
+      const own = { ...one(":root"), ...(selector.includes("light") ? one('[data-theme="light"]') : {}), ...one(selector) };
+      // The shine is there at the top of the card and gone at its foot.
+      for (const [veil, glass, sheen] of [part("--sheen", own), 0].flatMap((s) => [[part("--veil"), part("--glass", veiled), s], [0, part("--glass"), s]] as const)) {
+        const under = mix(own["--panel"]!, behind, veil);
+        const ground = mix(own["--tap"]!, mix(own["--shine"]!.replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3"), mix(own["--panel"]!, under, glass), sheen), part("--glow"));
+        for (const ink of ["--ink", "--soft", "--tap"]) expect(contrast(ground, own[ink]!), `${selector} ${ink}, veil ${veil}`).toBeGreaterThanOrEqual(ink === "--ink" ? 7 : 4.5);
+      }
+    }
+  });
+
+  it("blurs only where the lotus is drawn, and never for someone who asked for less", () => {
+    const css = files[0]!;
+    expect(css.match(/[^-]backdrop-filter: blur/g)).toHaveLength(2);
+    expect(css).toMatch(/prefers-reduced-transparency: no-preference\) and \(prefers-reduced-motion: no-preference\)[^@]*\[data-flower="drawn"\]:not\(\[data-still\]\)[^@]*backdrop-filter: blur/);
+  });
+});
