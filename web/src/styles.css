@@ -4,6 +4,7 @@
    Large words in Latin letters are Gelasio, the Gita's own verses are Tiro, everything else is Anek. Gold words are the ones to tap. */
 @import "./language.css";
 @import "./touch.css";
+@import "./understand/understand.css";
 
 /* Type. Files, sources and licences: web/public/fonts/README.md */
 @font-face { font-family: Anek; font-weight: 400; src: url("/fonts/anek-latin-400.woff2") format("woff2"); font-display: swap;
@@ -57,7 +58,7 @@
 [hidden] { display: none !important; }
 
 /* The whole page is measured in rem, so the reader's text size moves everything together. */
-html { font-size: 112.5%; -webkit-text-size-adjust: 100%; background: var(--panel); }
+html { font-size: 112.5%; -webkit-text-size-adjust: 100%; background: var(--panel); scroll-padding-bottom: 6rem; }
 html[data-size="l"] { font-size: 131.25%; }
 html[data-size="xl"] { font-size: 156.25%; }
 body {
@@ -131,7 +132,7 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .write { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s4) var(--s8); margin-block: var(--s16) var(--s8); padding: var(--s4) var(--s8); border: 1.5px solid color-mix(in srgb, var(--tap) 62%, transparent); border-radius: 34px; }
 .write:focus-within { border-color: var(--tap); box-shadow: 0 0 0 1px var(--tap); }
 .write textarea {
-  flex: 999 1 calc(5.2em + var(--s8)); min-width: 0; display: block; min-height: 48px; max-height: 9.5em; padding: var(--s8) 0 var(--s8) var(--s8); resize: none;
+  flex: 999 1 11em; min-width: 0; display: block; min-height: 48px; max-height: 9.5em; padding: var(--s8) 0 var(--s8) var(--s8); resize: none;
   background: none; border: 0; outline: 0; font-size: var(--t-lead); line-height: var(--tight); caret-color: var(--tap);
 }
 .write .btn { flex: 1 0 auto; justify-content: center; font-size: var(--t-body); min-height: max(50px, calc(var(--t-lead) * var(--tight) + 2 * var(--s8))); padding: 0 var(--s24); border-radius: 2rem; background: var(--tap); color: var(--panel); text-decoration: none; }
@@ -318,7 +319,7 @@ figure { margin: 0; }
 .carry-on { margin-top: var(--s16); }
 .row .chap-name .sa { font-size: var(--t-lead); line-height: 1.6; color: var(--ink); font-weight: 400; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .saved-list .sa:empty { display: none; }
-.where select { min-height: 48px; padding: 0; background: var(--panel); border: 0; border-bottom: 2px solid var(--ink); }
+.where select { min-height: 48px; padding: 0 var(--s8); color: var(--tap); font-weight: 600; background: var(--panel); border: 1px solid var(--line); border-radius: var(--s8); }
 .pager { touch-action: manipulation; display: flex; justify-content: space-between; gap: var(--s16); margin-top: var(--s32); }
 
 /* Card */

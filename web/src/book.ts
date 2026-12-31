@@ -6,7 +6,7 @@ import { add, button, el, reading, t, tag } from "./dom.js";
 import { keepPlace, keptPlace } from "./keep.js";
 import { calm } from "./motion.js";
 import { stir } from "./place.js";
-import { renderVerse, sanskritLines, verseWaits } from "./verse.js";
+import { placeNo, renderVerse, sanskritLines, verseWaits } from "./verse.js";
 
 export interface BookActions {
   go: (place: string) => void;
@@ -14,7 +14,12 @@ export interface BookActions {
   turn: (place: string) => void;
   card: (ref: string) => void;
   ask: (ref: string) => void;
+  /** Opens the guided screen at a place in the book, as "chapter-number". */
+  understand?: (place: string) => void;
 }
+
+const guided = (act: BookActions, v: VerseBundle) =>
+  act.understand && { understand: () => act.understand!(`${v.chapter}-${placeNo(v)}`) };
 
 const chapters = new Map<number, Promise<VerseBundle[]>>();
 let wholeBook: Promise<VerseBundle[]> | null = null;
@@ -38,7 +43,7 @@ function savedBook(): Promise<VerseBundle[]> {
 const byRef = (all: VerseBundle[], ref: string): VerseBundle | undefined =>
   all.find((v) => v.ref === ref && v.scheme === "ch13-34") ?? all.find((v) => v.ref === ref);
 
-function chapterVerses(chapter: number): Promise<VerseBundle[]> {
+export function chapterVerses(chapter: number): Promise<VerseBundle[]> {
   let verses = chapters.get(chapter);
   if (!verses) {
     verses = getJson<{ verses: VerseBundle[] }>(`/api/browse/chapters/${chapter}`)
@@ -120,7 +125,7 @@ export async function showToday(home: HTMLElement, act: BookActions, step = 0): 
     const bundle = await verseByRef(ref);
     clearTimeout(late);
     if (request !== todayRequest) return;
-    const page = renderVerse(bundle, { ask: () => act.ask(ref), card: () => act.card(ref) });
+    const page = renderVerse(bundle, { ask: () => act.ask(ref), card: () => act.card(ref), ...guided(act, bundle) });
     page.classList.add("arrive", "unroll");
     const another = button("btn btn-main", t("another"), () => {
       stir();
@@ -273,7 +278,7 @@ function showFound(found: VerseBundle[], status: HTMLElement, cards: HTMLElement
   cards.textContent = "";
   status.textContent = "";
   status.appendChild(el("p", "note", found.length ? `${found.length} ${t("found")}` : t("notFound")));
-  for (const b of found) cards.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
+  for (const b of found) cards.appendChild(renderVerse(b, { ask: () => act.ask(b.ref), card: () => act.card(b.ref), ...guided(act, b) }));
 }
 
 async function search(q: string, status: HTMLElement, cards: HTMLElement, act: BookActions): Promise<void> {
@@ -315,7 +320,7 @@ export async function showTopic(home: HTMLElement, index: number, act: BookActio
     const title = el("h2", "section-title", topicName(topic));
     title.dataset.land = "";
     home.appendChild(title);
-    for (const b of verses) home.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
+    for (const b of verses) home.appendChild(renderVerse(b, { ask: () => act.ask(b.ref), card: () => act.card(b.ref), ...guided(act, b) }));
   } catch {
     topics = null;
     if (mine === opened) failed(home, () => void showTopic(home, index, act));
@@ -334,7 +339,7 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
   try {
     const verses = await chapterVerses(chapter);
     if (mine !== opened) return;
-    const at = Math.max(0, verses.findIndex((v) => v.verse_no === verse));
+    const at = Math.max(0, verses.findIndex((v) => placeNo(v) === verse));
     const bundle = verses[at];
     if (!bundle) throw new Error("Empty chapter");
     home.textContent = "";
@@ -350,7 +355,7 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
     pick.setAttribute("aria-label", t("goTo"));
     for (const v of verses) {
       const o = el("option", "", `${t("verse")} ${v.verse_no} ${t("of")} ${verses.length}`);
-      o.value = String(v.verse_no);
+      o.value = String(placeNo(v));
       o.selected = v === bundle;
       pick.appendChild(o);
     }
@@ -360,16 +365,16 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
     far.style.transform = `scaleX(${(at + 1) / verses.length})`;
     add(where, names, pick, far);
 
-    const page = renderVerse(bundle, { card: () => act.card(bundle.ref), ask: () => act.ask(bundle.ref) });
+    const page = renderVerse(bundle, { card: () => act.card(bundle.ref), ask: () => act.ask(bundle.ref), ...guided(act, bundle) });
     page.classList.add("unroll");
     const pager = el("div", "pager");
     const before = verses[at - 1];
     const after = verses[at + 1];
     add(
       pager,
-      before ? button("btn", `← ${t("prev")}`, () => act.turn(`read-${chapter}-${before.verse_no}`)) : el("span"),
+      before ? button("btn", `← ${t("prev")}`, () => act.turn(`read-${chapter}-${placeNo(before)}`)) : el("span"),
       after
-        ? button("btn btn-main", `${t("next")} →`, () => act.turn(`read-${chapter}-${after.verse_no}`))
+        ? button("btn btn-main", `${t("next")} →`, () => act.turn(`read-${chapter}-${placeNo(after)}`))
         : chapter < 18
         ? button("btn btn-main", `${t("chapter")} ${chapter + 1} →`, () => act.turn(`read-${chapter + 1}`))
         : el("span")
@@ -378,8 +383,8 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
     keepPlace(bundle.ref);
     turnBySwipe(
       page,
-      before && (() => act.turn(`read-${chapter}-${before.verse_no}`)),
-      after && (() => act.turn(`read-${chapter}-${after.verse_no}`))
+      before && (() => act.turn(`read-${chapter}-${placeNo(before)}`)),
+      after && (() => act.turn(`read-${chapter}-${placeNo(after)}`))
     );
   } catch {
     if (mine === opened) failed(home, () => void showChapter(home, chapter, verse, act));

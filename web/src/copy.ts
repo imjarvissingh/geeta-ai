@@ -16,7 +16,7 @@ export const COPY = {
   navRead: { en: "Read", hi: "पढ़ें", hinglish: "Padhein" },
   navMore: { en: "My Gita", hi: "मेरी गीता", hinglish: "Meri Gita" },
   back: { en: "Back", hi: "वापस", hinglish: "Wapas" },
-  refreshed: { en: "The page reloaded while you waited. Please type your question again. If you need help now, open Help.", hi: "जवाब आने से पहले पेज फिर खुल गया। कृपया सवाल फिर लिखें। अभी मदद चाहिए तो मदद खोलें।", hinglish: "Jawab aane se pehle page reload ho gaya. Apna sawaal phir likhein. Abhi madad chahiye toh Help kholein." },
+  refreshed: { en: "The page reloaded while you waited. Please type your question again. If you need help now, open Help.", hi: "जवाब आने से पहले पेज फिर खुल गया। कृपया सवाल फिर लिखें। अभी मदद चाहिए तो मदद खोलें।", hinglish: "Jawab aane se pehle page reload ho gaya. Apna sawal phir likhein. Abhi madad chahiye to Madad kholein." },
   offline: {
     en: "You are offline. You can still read the Gita and see the helplines. Asking needs the internet.",
     hi: "इंटरनेट नहीं है। आप गीता पढ़ सकते हैं और मदद के नंबर देख सकते हैं। पूछने के लिए इंटरनेट चाहिए।",
@@ -87,7 +87,7 @@ export const COPY = {
   voiceUnchecked: {
     en: "An AI wrote all of this, also what it says about the verse. No Gita scholar has checked it yet.",
     hi: "यह सब AI ने लिखा है, श्लोक के बारे में कही बात भी। गीता के किसी विद्वान ने अभी इसकी जाँच नहीं की है।",
-    hinglish: "Ye sab AI ne likha hai, shlok ke baare mein kahi baat bhi. Gita ke kisi vidvaan ne abhi iski jaanch nahi ki hai.",
+    hinglish: "Ye sab AI ne likha hai, shlok ke baare me kahi baat bhi. Abhi Gita ke kisi scholar ne ise check nahi kiya hai.",
   },
   aiExplains: AI_LABEL,
   makeCard: { en: "Make a card", hi: "कार्ड बनाइए", hinglish: "Card banaiye" },
@@ -96,6 +96,8 @@ export const COPY = {
   copy: { en: "Copy", hi: "कॉपी", hinglish: "Copy" },
   copied: { en: "Copied ✓", hi: "कॉपी हो गया ✓", hinglish: "Copy ho gaya ✓" },
   notCopied: { en: "Could not copy", hi: "कॉपी नहीं हुआ", hinglish: "Copy nahi hua" },
+  shareText: { en: "Share text", hi: "टेक्स्ट भेजें", hinglish: "Text bhejein" },
+  shared: { en: "Shared ✓", hi: "भेज दिया ✓", hinglish: "Shared ✓" },
   listen: { en: "Listen", hi: "सुनिए", hinglish: "Suniye" },
   stopListening: { en: "Stop", hi: "रोकिए", hinglish: "Rokiye" },
   noHindiVoice: {
@@ -119,7 +121,7 @@ export const COPY = {
   reportHurtful: { en: "It is hurtful or unsafe", hi: "यह चोट पहुँचाता है या ख़तरनाक है", hinglish: "Ye chot pahunchata hai ya khatarnak hai" },
   reportFalse: { en: "It is wrong about the Gita", hi: "गीता के बारे में ग़लत है", hinglish: "Gita ke baare me galat hai" },
   reportOther: { en: "Something else", hi: "कोई और बात", hinglish: "Koi aur baat" },
-  reported: { en: "Thank you. Your report was counted. What you wrote was not sent.", hi: "धन्यवाद। आपकी शिकायत गिन ली गई। आपने जो लिखा था, वह नहीं भेजा गया।", hinglish: "Dhanyavaad. Aapki shikayat gin li gayi. Aapne jo likha tha, wo nahi bheja gaya." },
+  reported: { en: "Thank you. Your report was counted. What you wrote was not sent.", hi: "धन्यवाद। आपकी शिकायत नोट कर ली गई। आपने जो लिखा था, वह नहीं भेजा गया।", hinglish: "Thanks. Aapki shikayat note kar li gayi hai. Aapne jo likha tha, wo nahi bheja gaya." },
   // Found by a search, not chosen as an answer: a hard verse here must not read as the Gita's verdict on the person.
   searchFound: { en: "A search of the Gita found this.", hi: "गीता में खोजने पर यह मिला।", hinglish: "Gita me khojne par ye mila." },
 
@@ -172,13 +174,15 @@ export const COPY = {
     hi: "माफ़ कीजिए, आपकी बात नोट नहीं हो सकी। कृपया थोड़ी देर बाद फिर कोशिश करें।",
     hinglish: "Maaf kijiye, aapki baat note nahi ho saki. Please thodi der baad phir koshish karein.",
   },
-  commentary: { en: "What teachers have said", hi: "आचार्यों ने क्या कहा", hinglish: "Aacharyon ne kya kaha" },
+  commentary: { en: "What teachers have said", hi: "आचार्यों ने क्या कहा", hinglish: "Acharyon ne kya kaha" },
 
   // Today
   todayTitle: { en: "Today’s verse", hi: "आज का श्लोक", hinglish: "Aaj ka shlok" },
   another: { en: "Show another verse", hi: "दूसरा श्लोक दिखाइए", hinglish: "Doosra shlok dikhaiye" },
   askAbout: { en: "Ask about this verse", hi: "इस श्लोक के बारे में पूछिए", hinglish: "Is shlok ke baare me poochhiye" },
   askAboutText: { en: "What does verse {ref} mean for daily life?", hi: "श्लोक {ref} का रोज़ के जीवन में क्या अर्थ है?", hinglish: "Shlok {ref} ka roz ki zindagi me kya matlab hai?" },
+  understand: { en: "Understand this verse", hi: "इस श्लोक को समझें", hinglish: "Is shlok ko samjhein" },
+  understandTitle: { en: "Understand this verse", hi: "श्लोक को समझें", hinglish: "Shlok ko samjhein" },
 
   // Card
   cardTitle: { en: "Your card", hi: "आपका कार्ड", hinglish: "Aapka card" },
@@ -251,6 +255,13 @@ export const COPY = {
   forgotten: { en: "Erased.", hi: "मिटा दिया गया।", hinglish: "Mita diya gaya." },
   language: { en: "Language", hi: "भाषा", hinglish: "Bhasha" },
   matchMe: { en: "Answer in the language I write in", hi: "मैं जिस भाषा में लिखूँ, उसी में जवाब दें", hinglish: "Jis bhasha me likhun, usi me jawab dein" },
+  audioLang: { en: "Read aloud in", hi: "सुनने की भाषा", hinglish: "Sunne ki bhasha" },
+  audioAuto: { en: "Match page", hi: "पेज के अनुसार", hinglish: "Page ke hisaab se" },
+  audioNote: {
+    en: "Choose which language Listen reads verses in, without changing the text on the page.",
+    hi: "पेज की भाषा बदले बिना चुनें कि “सुनिए” श्लोक का अर्थ किस भाषा में पढ़े।",
+    hinglish: "Page ki bhasha badle bina chunein ki Suniye shlok ka matlab kis bhasha me padhe.",
+  },
   textSize: { en: "Text size", hi: "अक्षरों का आकार", hinglish: "Text size" },
   sizeM: { en: "Normal", hi: "सामान्य", hinglish: "Normal" },
   sizeL: { en: "Big", hi: "बड़े", hinglish: "Bade" },
@@ -308,7 +319,7 @@ export const COPY = {
     hi: "कृपया फ़ोन नंबर, इलाज के काग़ज़ या दूसरों की निजी बातें न लिखें।",
     hinglish: "Please phone number, medical records ya doosron ki niji baatein na likhein.",
   },
-  privacyPage: { en: "The whole privacy policy", hi: "पूरी निजता नीति (अंग्रेज़ी में)", hinglish: "Poori privacy policy (English me)" },
+  privacyPage: { en: "The whole privacy policy", hi: "पूरी प्राइवेसी नीति (अंग्रेज़ी में)", hinglish: "Poori privacy policy (English me)" },
   about: { en: "What this is", hi: "यह क्या है", hinglish: "Ye kya hai" },
   about1: {
     en: "Man Ki Geeta is a computer program, not Lord Krishna, a guru, a doctor or an emergency service. Nobody watches the chats.",
@@ -431,7 +442,7 @@ export const SPEAKERS: Record<string, Words> = {
 export const TOPICS: Record<string, Words> = {
   "concept:karma_yoga": { en: "Working without fear of the result", hi: "फल की चिंता छोड़कर काम करना", hinglish: "Phal ki chinta chhodkar kaam karna" },
   "concept:krodha": { en: "Anger and staying calm", hi: "क्रोध और शांत रहना", hinglish: "Gussa aur shaant rehna" },
-  "concept:self_upliftment": { en: "A steady mind", hi: "मन को स्थिर रखना", hinglish: "Mann ko sthir rakhna" },
+  "concept:self_upliftment": { en: "A steady mind", hi: "मन को स्थिर रखना", hinglish: "Mann ko shaant rakhna" },
   "concept:bhakti": { en: "Devotion and kindness", hi: "भक्ति और करुणा", hinglish: "Bhakti aur daya" },
   "concept:atma": { en: "The self that does not die", hi: "आत्मा, जो मरती नहीं", hinglish: "Aatma, jo marti nahi" },
   "concept:dharma_ethics": { en: "Knowing what is right", hi: "सही क्या है, यह पहचानना", hinglish: "Sahi kya hai, yeh pehchaanna" },
