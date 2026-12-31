@@ -40,6 +40,13 @@ function chapterVerses(chapter: number): Promise<VerseBundle[]> {
     verses = getJson<{ verses: VerseBundle[] }>(`/api/browse/chapters/${chapter}`)
       .then((d) => d.verses)
       .catch(async () => (await savedBook()).filter((v) => v.chapter === chapter));
+    // A chapter already contains the full bundles used by cards and saved verses.
+    verses = verses.then((all) => {
+      for (const bundle of all) {
+        if (!single.has(bundle.ref)) single.set(bundle.ref, Promise.resolve(bundle));
+      }
+      return all;
+    });
     chapters.set(chapter, verses);
     verses.catch(() => chapters.delete(chapter));
   }
