@@ -8,6 +8,6 @@ const add = (path, policy) => { h += `\n${path}\n  ! Content-Security-Policy\n  
 const shut = "frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 add("/looks/*", `Content-Security-Policy: default-src 'none'; script-src 'sha256-nRBtQ+ClSEAjNrc1mS0AVgo8luLcPc4a6Wb/YT7GO8Y='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'none'; ${shut}`);
 add("/looks/phone*", `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; frame-src 'self'; ${shut}`);
-for (const page of ["close", "voice", "notices", "wide", "draft", "motion", "lotus", "world", "rooms", "next", "answers"]) add(`/looks/${page}/*`, app);
+for (const page of ["close", "voice", "notices", "wide", "draft", "motion", "lotus", "world", "rooms", "next", "answers", "five"]) add(`/looks/${page}/*`, app);
 fs.writeFileSync(out + "headers.txt", h + "\n");
 fs.copyFileSync("test-copy/kept.txt", out + "kept.txt");

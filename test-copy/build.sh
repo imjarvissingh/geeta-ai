@@ -31,6 +31,8 @@ cp -r test-copy/looks-rooms test-copy/built/web/looks/rooms
 cp -r test-copy/looks-next test-copy/built/web/looks/next
 # Drafts 34 and 31 joined, with sample answers for a low mood, an addiction and an unclear message: /looks/answers/. Its words are samples, its helplines come from the app.
 cp -r test-copy/looks-answers test-copy/built/web/looks/answers
+# Draft 34 with five plain design rules (one hero, even spacing, few text sizes, glass, one glow), the same way: /looks/five/.
+cp -r test-copy/looks-five test-copy/built/web/looks/five
 cp test-copy/looks-phone/phone.js test-copy/built/web/looks/phone.js
 mkdir test-copy/built/migrations && cp migrations/ops/*.sql test-copy/built/migrations/
 sed -i 's/"name": "Geeta AI[^"]*"/"name": "Geeta AI (test version)"/; s/"short_name": "Geeta AI"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest
