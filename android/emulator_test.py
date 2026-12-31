@@ -146,7 +146,7 @@ check("until the site names the app, the browser shows the address on top", addr
 shot("3-test-apk-today")
 
 # 3. As it will be once the site names the app: Chrome is told to take the link between app and site as proven.
-chrome_flags(f'--disable-digital-asset-link-verification-for-url=\\"https://{HOST}\\"')
+chrome_flags(f'--disable-digital-asset-link-verification-for-url="https://{HOST}"')
 stop_all()
 start()
 check("once linked, the site opens", wait_for(lambda: CHROME in front() and words("English"), 90))

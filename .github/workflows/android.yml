@@ -70,7 +70,7 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           mkdir -p "$ANDROID_AVD_HOME"
           sdkmanager --install "emulator" "platform-tools" "system-images;android-36;google_apis;x86_64" < /dev/null > sdk.log 2>&1 || { tail -40 sdk.log; exit 1; }
-          sudo apt-get install -y -q imagemagick > apt.log 2>&1 || echo "No small pictures in the log this time."
+          (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends imagemagick) > apt.log 2>&1 || echo "No small pictures in the log this time."
           echo no | avdmanager create avd -n phone -k "system-images;android-36;google_apis;x86_64" -d pixel_6
       - name: Try the app
         run: |

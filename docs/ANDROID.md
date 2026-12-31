@@ -66,6 +66,7 @@ Then merge and deploy, and open `/.well-known/assetlinks.json` on the live site 
 
 - It opens the site in the browser that the person has, normally Chrome (a Trusted Web Activity). The human check, the cookie and the site's own offline copy work exactly as they do there. A change on the site reaches the app without a new upload.
 - Without a browser that can do this, the site opens in a browser tab.
+- On a phone where Chrome was never opened, Chrome shows its own welcome screen once, before the site.
 - The first opening without internet shows the helplines, which are inside the app. So does a long press on the app's icon.
 - A tap on a number opens the phone's own dialler. The person makes the call.
 - It asks for two permissions: internet, and seeing whether there is a connection.
