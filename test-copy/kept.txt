@@ -45,3 +45,6 @@
 /looks/answers/assets/main-BPF6UzsA.js 6fecfb709b18f9166cc26324796d5e61 124273
 /assets/main-xX56Ixts.js 5a3cef9f8508cfeff706be225b1c7345 124259
 /looks/answers/assets/main-DlmjMaze.js 250c67dbea35e6b299bcb2aafeb39721 124273
+/fonts/gelasio-ai.woff2 0fa2a061fb8673ef0699304eae1f1e40 1216
+/assets/main-iigSW3rP.js 32276e448ed645abda01fe830966121f 124677
+/looks/answers/assets/main-C9ihqqCH.js 894e168ffb2e95bd7f89a601c0542b8f 124691

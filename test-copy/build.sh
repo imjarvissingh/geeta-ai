@@ -35,7 +35,8 @@ cp -r test-copy/looks-answers test-copy/built/web/looks/answers
 cp -r test-copy/looks-five test-copy/built/web/looks/five
 cp test-copy/looks-phone/phone.js test-copy/built/web/looks/phone.js
 mkdir test-copy/built/migrations && cp migrations/ops/*.sql test-copy/built/migrations/
-sed -i 's/"name": "Geeta AI[^"]*"/"name": "Geeta AI (test version)"/; s/"short_name": "Geeta AI"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest
+sed -i 's/"name": "Man Ki Geeta"/"name": "Man Ki Geeta (test version)"/; s/"short_name": "Man Ki Geeta"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest
+grep -q "test version" test-copy/built/web/manifest.webmanifest && grep -q "Geeta TEST" test-copy/built/web/manifest.webmanifest || { echo "The app's name in the manifest changed"; exit 1; }
 printf '  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet\n' >> test-copy/built/web/_headers
 node test-copy/pages.js
 rm -f test-copy/built/web/fonts/README.md test-copy/built/web/art/README.md

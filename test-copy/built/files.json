@@ -6,8 +6,8 @@
  },
  {
   "path": "kept.txt",
-  "size": 3196,
-  "sha256": "d9208d8ec283f6a0ffb3ee59573832ebd1aeef97ff1e70883778f2a0dd98ad5c"
+  "size": 3402,
+  "sha256": "a20161cbad2c6d78901321b9f5d326f9f098aea5c7e13b96f33c3ecc7cc9cde3"
  },
  {
   "path": "migrations/0001_ops_schema.sql",
@@ -28,6 +28,11 @@
   "path": "web/_headers",
   "size": 654,
   "sha256": "a00cf11e55097d6f3846731ed9226bb7f88d7ba4d0683743e833540ace093120"
+ },
+ {
+  "path": "web/.well-known/assetlinks.json",
+  "size": 3,
+  "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
  },
  {
   "path": "web/apple-touch-icon.png.b64",
@@ -210,9 +215,9 @@
   "sha256": "9aa1fcaea100f63ee11639890e80e806b9de88c482ca99f967b2db9f0e3c6020"
  },
  {
-  "path": "web/assets/main-iigSW3rP.js",
-  "size": 124677,
-  "sha256": "32276e448ed645abda01fe830966121f5a4e233b236fde8bd6fdbc20ad3c0433"
+  "path": "web/assets/main-D29cA_1R.js",
+  "size": 130106,
+  "sha256": "30f168dccb98ce190c7c7e666653fb2f46e1215a64a047cc3eff890fb326e53e"
  },
  {
   "path": "web/data/chapters.json",
@@ -255,11 +260,6 @@
   "sha256": "bd2966aa52fbe4215f0836a98b4f5039e040ea9409360cff61a15ec4f1a1c6b4"
  },
  {
-  "path": "web/fonts/gelasio-ai.woff2.b64",
-  "size": 1624,
-  "sha256": "0fa2a061fb8673ef0699304eae1f1e40309b55da339f74346b6be47834dff4eb"
- },
- {
   "path": "web/fonts/gelasio-latin.woff2.b64",
   "size": 22972,
   "sha256": "ceaa3b54db7e8b125bed4213a989a70269d039912492e8c543d7f3131e8babb5"
@@ -291,8 +291,8 @@
  },
  {
   "path": "web/index.html",
-  "size": 40946,
-  "sha256": "6a9f482caba498cfff3c57c38e3833c7ed79bd34501df2304dc6a10ec58a722c"
+  "size": 44425,
+  "sha256": "8009388f3cfddb003d8e408f1691f7ffa8017aed40983945502c8bc95f65f774"
  },
  {
   "path": "web/looks/answers/assets/lotus-D2fTLLb8.js",
@@ -300,14 +300,14 @@
   "sha256": "9aa1fcaea100f63ee11639890e80e806b9de88c482ca99f967b2db9f0e3c6020"
  },
  {
-  "path": "web/looks/answers/assets/main-C9ihqqCH.js",
-  "size": 124691,
-  "sha256": "894e168ffb2e95bd7f89a601c0542b8f70ca783eb497516a8d6836457b79e4f5"
+  "path": "web/looks/answers/assets/main-DxbZsW3v.js",
+  "size": 130120,
+  "sha256": "c91c1c558a193ad44fe638cf95d421d2e002594b2b2a4b2e6c0891418a423268"
  },
  {
   "path": "web/looks/answers/index.html",
-  "size": 40701,
-  "sha256": "884bdb6991f205c888e9207fd0b3761b45fb6aeb697f46327d5aa696e59df597"
+  "size": 44180,
+  "sha256": "9fa8edc332262191536be2f949e3f0e555cddef426f5d62261a8d43539824dc6"
  },
  {
   "path": "web/looks/answers/replies.js",
@@ -616,8 +616,13 @@
  },
  {
   "path": "web/manifest.webmanifest",
-  "size": 925,
-  "sha256": "9a5427626ec11476e9b92ec09a2b5610ecdcfce0a051013889648e8fcccd6c5f"
+  "size": 929,
+  "sha256": "e51f6d64812327144fc7556a2e9fd1186f4d271127bec95b09b3f3cfee896d59"
+ },
+ {
+  "path": "web/privacy.html",
+  "size": 5205,
+  "sha256": "1c0a2b9c40b3ff820e3beaba4888faf5af85e97271ffc85ed3ebf85adfd0a684"
  },
  {
   "path": "web/settle.js",
@@ -626,17 +631,17 @@
  },
  {
   "path": "web/support.html",
-  "size": 37233,
-  "sha256": "7b242cb37e5e6cdf5690cae0911e8260e80983c6380990da28aab2be020d9b81"
+  "size": 40611,
+  "sha256": "a128248f9be2f0ff5ecb8b62ae99a2af4d5e9defe68891ab858b6fd020ba3900"
  },
  {
   "path": "web/sw.js",
-  "size": 4129,
-  "sha256": "0665725faddfca1ec1586be065a2b65d5b048cc5b8e16579060206f8bc36ce88"
+  "size": 4386,
+  "sha256": "6d359fc23c94789919bb9050fb161bfa439d7a10986df6bfa94a57a1f78ed13a"
  },
  {
   "path": "worker.js",
-  "size": 688671,
-  "sha256": "4e6de466467b7a265701c0501a219f2a6f75ff60ad3ef039d67b50e00ff4ce32"
+  "size": 689161,
+  "sha256": "a5eccd104c270396b9f2f433b6fdb315f5ed9ef1a16affe0815d4458244f13b2"
  }
 ]
