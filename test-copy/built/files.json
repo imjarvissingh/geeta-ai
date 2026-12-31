@@ -6,8 +6,8 @@
  },
  {
   "path": "kept.txt",
-  "size": 2251,
-  "sha256": "dc942ee46ba4d9f79ccf8dda5f49cd83694eadb5d8892827406b0e0ec21fad73"
+  "size": 2316,
+  "sha256": "adeaf329748ef2b3c2df77ce548c310d20a0e81bfd14892980cfdaf04b5c1e7e"
  },
  {
   "path": "migrations/0001_ops_schema.sql",
@@ -300,19 +300,19 @@
   "sha256": "9aa1fcaea100f63ee11639890e80e806b9de88c482ca99f967b2db9f0e3c6020"
  },
  {
-  "path": "web/looks/answers/assets/main-BdIOitKN.js",
-  "size": 119203,
-  "sha256": "0bf99e8218a1bedd9e29cc2a7a052c1dc7191ee6a4a67b73add35c943c480cba"
+  "path": "web/looks/answers/assets/main-CdI38tWu.js",
+  "size": 119739,
+  "sha256": "095eb49a894763f1bc8c4f9dba1d88f55c4f9a56111d2e7b937fa91fbf0cdf6b"
  },
  {
   "path": "web/looks/answers/index.html",
-  "size": 40314,
-  "sha256": "de180f780d325ecc52cb3491700626f612986e777d04da6340ccef86e0143b55"
+  "size": 40507,
+  "sha256": "3755795e1f355d04e2c54f93a78839d2ca7ff79fe2d2302ec2dbac8d07e5b846"
  },
  {
   "path": "web/looks/answers/replies.js",
-  "size": 225382,
-  "sha256": "1102645480b66da9b173c88b45dfa69982f6f2d74505134ed533b45c36538270"
+  "size": 225716,
+  "sha256": "7f1b872940fb2fb31314a85e1ca116a10a983e6a3ad5292e635b4928f4a4c825"
  },
  {
   "path": "web/looks/answers/settle.js",
@@ -321,8 +321,8 @@
  },
  {
   "path": "web/looks/answers/support.html",
-  "size": 36587,
-  "sha256": "f21d9275b759a97bf3f37a4c701b586b701b29590a2b934f902214082e42c6bb"
+  "size": 36780,
+  "sha256": "860ca87d6ad91d60ad7571a3b421316f17fb9ecc6b077d33d1cfac7d94464b54"
  },
  {
   "path": "web/looks/close/assets/main-BnCCHu1V.js",

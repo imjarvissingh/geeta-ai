@@ -32,3 +32,4 @@
 /assets/main-BiN_4I_P.js cee2cf2132e115d0f1787648225c4945 114313
 /assets/styles-B2tWQneU.css ea1a3aec60747bc61b208a88d47ed71b 30598
 /assets/lotus-CsFCygjR.js 64e23c9f411ef0f82997b5d07676b4dd 20253
+/assets/main-BtqgSTVW.js 9da83c2353fe37d2ab500dee228b7a46 119189
