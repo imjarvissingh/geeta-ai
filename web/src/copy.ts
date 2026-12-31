@@ -35,9 +35,9 @@ export const COPY = {
     hinglish: "Man Ki Geeta. Jawab AI likhta hai, Gita ke aadhar par. Ye swayam Shri Krishna nahi hain. Cloudflare Workers AI aapka message padhta hai. Naam aur phone number na likhein.",
   },
   aiLineVoice: {
-    en: "An AI writes the answers, in the way Krishna speaks in the Gita. It is not Krishna.",
-    hi: "जवाब AI लिखता है, गीता में श्रीकृष्ण के बोलने के अंदाज़ पर। यह स्वयं श्रीकृष्ण नहीं हैं।",
-    hinglish: "Jawab AI likhta hai, Gita me Shri Krishna ke bolne ke andaaz par. Ye swayam Shri Krishna nahi hain.",
+    en: "An AI writes the answers, in the way Krishna speaks in the Gita. It is not Krishna. Cloudflare Workers AI processes your message. Leave out names and phone numbers.",
+    hi: "जवाब AI लिखता है, गीता में श्रीकृष्ण के बोलने के अंदाज़ पर। यह स्वयं श्रीकृष्ण नहीं हैं। Cloudflare Workers AI आपका संदेश पढ़ता है। नाम और फ़ोन नंबर न लिखें।",
+    hinglish: "Jawab AI likhta hai, Gita me Shri Krishna ke bolne ke andaaz par. Ye swayam Shri Krishna nahi hain. Cloudflare Workers AI aapka message padhta hai. Naam aur phone number na likhein.",
   },
   whoAnswers: { en: "Who answers", hi: "जवाब कौन दे", hinglish: "Jawab kaun de" },
   voiceKrishna: { en: "Krishna’s voice, written by AI", hi: "श्रीकृष्ण के अंदाज़ में, AI का लिखा", hinglish: "Shri Krishna ke andaaz me, AI ka likha" },
