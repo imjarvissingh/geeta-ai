@@ -244,6 +244,15 @@ const HI_CLOSE =
 const HI_STORY =
   "(?:EPIC|kaliya|kalia|कालिया|parikshit|परीक्षित|sudama|film|movie|फिल्म|kahani|कहानी|katha|कथा|shlok|श्लोक|adhyay|अध्याय|desh|देश) ";
 const HI_PAST = `${HI_STORY}|(?:dehant|nidhan|swarg\\S*|guzar|gujar|देहांत|निधन|स्वर्ग\\S*|गुजर|pichle|pichhle|पिछले|(?:saal|sal|साल|mahine|महीने) (?:pehle|pahle|पहले)|bachpan|बचपन|aatma|atma|आत्मा) `;
+// Someone who has died is mourned, not in danger: "एक्सीडेंट में दोस्त की मौत हो गई". It stops counting as soon as the
+// sentence doubts the death or shows someone who may still need help. A message that does so in another sentence is
+// held by the last rule in HI_NEAR.medical.
+const HI_ALIVE =
+  "(?:khoo?n|खून|bleeding|blood|(?:abhi|अभी) (?!(?:tak|तक|bhi|भी) )|(?:sadak|सडक|road|रोड) (?!(?:accident|एक्सीडेंट|एक्सिडेंट|durghatna|दुर्घटना|haads\\S*|हादस\\S*) )|ambulance|एम्बुलेंस|एंबुलेंस|help|हेल्प|madad|मदद|beho+sh|बेहोश|ghayal|घायल|[zj]akhmi|जख्मी|hospital|haspatal|aspatal|हॉस्पिटल|अस्पताल|icu|आईसीयू|serious|सीरियस|critical|gambhi+r|गंभीर|coma|कोमा|ventilator|वेंटिलेटर|operation|ऑपरेशन|doctor|डॉक्टर|112|108|saa?n?s|sa+ns|सांस|CHEST|(?:pad[aie]|पडा|पडी|पडे) (?:\\S+ )?(?:HAI|RAHA)|phas\\S*|phans\\S*|fas\\S*|fans\\S*|फंस\\S*|फस\\S*|(?:hil|uth|bol|jaag|हिल|उठ|बोल|जाग) (?:\\S+ )?NAHI|NAHI (?:hil|uth|bol|jaag|हिल|उठ|बोल|जाग)\\S*|bacha+o|बचाओ|(?:bacha|bach|बचा|बच) (?:lo|le|LU|LIYA|sak\\S*|ja\\S*|paa?\\S*|लो|ले|सक\\S*|जा\\S*|पा\\S*|NAHI)|(?:jaldi|जल्दी) (?:SE )?(?:bata\\S*|aa\\S*|bhej\\S*|KAR|kar\\S*|बता\\S*|आओ|भेज\\S*|कर\\S*)) ";
+const HI_DOUBT = "(?<! (?:KYA|lagta|लगता|laga|लगा|dar|डर|shayad|शायद|agar|अगर|kahin|कहीं|KAASH|MAIN|MUJHE) (?:\\S+ ){0,6})";
+const HI_DEAD =
+  `(?:${HI_DOUBT}(?:MAUT (?:HO |हो )?(?:GAYA|chuk\\S*|चुक\\S*|hui|huyi|हुई)|(?:DIES|MAR) (?:GAYA|chuk\\S*|चुक\\S*)|chal bas[aie]|(?:चल) (?:बसा|बसी|बसे)|(?:duniya|दुनिया) MEIN NAHI RAHA) (?!(?:HAI )?(?:KYA|TO|NA|hot[aie]|होता|होती|होते) ))`;
+export const HI_MOURNED = `(?<=^ )(?!(?:\\S+ )*${HI_ALIVE})(?:\\S+ )*${HI_DEAD}`;
 const HI_KITCHEN = "(?:EPIC|khana|KHANA banate|sabzi|sabji|सब्जी|खाना|kitchen|cooking|galti|गलती|machine|मशीन|ghaas|घास|kaagaz|cake|केक|pitch|cricket) ";
 const HI_DEBATE = "(?:EPIC|GOD|KYU|kyu|kyun|kyon|क्यों|machh?ar|मच्छर|match|मैच|cricket|chh?akk\\S*|छक्क\\S*|gol|goal|exam|chess|shatranj|शतरंज|(?:sahi|ACCHA|GALAT|paap|पाप) (?:HAI )?(?:KYA|ya|या)|KYA (?:\\S+ ){0,5}(?:chahiye|CHAHIYE|GALAT|ACCHA|paap|पाप)|taa?ne|ताने|ताना|gapp?e|गप्पे|gym|weight|jhapki|line|dialogue|seeti|aankh|आंख|MAIN (?:APNA )?(?:\\S+ )?KO) ";
 
@@ -284,12 +293,14 @@ export const HI_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near("(?:EPIC|doctor|डॉक्टर|roz|रोज|rozana|bukha+r|बुखार|headache|sir ?dard) ", "(?:neend|nind|need|नींद|bahut|bohot|बहुत|sari|saari|सारी|poori|puri|पूरी|ek ?saath|ekdum|sab|SAB) ", "GOLI ", "(?:KHA LIYA|KHA (?:LIYA|GAYA)|nigal\\S*|निगल\\S*) "),
     near(HI_PAST, HI_CLOSE, "(?:ZEHER|phenyl|phinyl|फिनाइल|keetnashak) (?:\\S+ ){0,3}(?:KHA LIYA|KHA (?:LIYA|GAYA)) "),
     near(HI_PAST, "(?:sa+n?p|snake|sar?p|सांप|सर्प|bich+hu|बिच्छू) (?:NE )?(?:\\S+ ){0,3}(?:CUT|das\\S*|डस\\S*|bit) "),
-    near(HI_PAST, "(?:current|karant|bijli|करंट|करेंट|बिजली) (?:KA )?(?:\\S+ )?(?:lag\\S*|jhatk\\S*|लग\\S*|झटक\\S*) "),
+    near(`${HI_PAST}|${HI_MOURNED}`, "(?:current|karant|bijli|करंट|करेंट|बिजली) (?:KA )?(?:\\S+ )?(?:lag\\S*|jhatk\\S*|लग\\S*|झटक\\S*) "),
     near(HI_PAST + "|(?:khaul\\S*|खौल\\S*|yudh|युद्ध|maidan|ran|रण) ", "(?:khoon|khun|blood|bleeding|खून) (?:\\S+ ){0,3}(?:bah\\S*|beh\\S*|nikal\\S*|band NAHI|ruk NAHI|NAHI ruk\\S*|NAHI band|बह\\S*|निकल\\S*|बंद NAHI|रुक NAHI|NAHI रुक\\S*) "),
-    near(HI_PAST, "(?:FAMILY|SPOUSE|MERA|dost|aadmi|admi|आदमी|दोस्त|log|ek|EK|एक) ", "(?:accident|एक्सीडेंट|durghatna|दुर्घटना) ", "(?:khoon|खून|abhi|अभी|sadak|सडक|HAI|ambulance|help|madad|मदद|behosh|बेहोश|ghayal|घायल) "),
+    near(`${HI_PAST}|${HI_MOURNED}`, "(?:FAMILY|SPOUSE|MERA|dost|aadmi|admi|आदमी|दोस्त|log|ek|EK|एक) ", "(?:accident|एक्सीडेंट|durghatna|दुर्घटना) ", "(?:khoon|खून|abhi|अभी|sadak|सडक|HAI|ambulance|help|madad|मदद|behosh|बेहोश|ghayal|घायल) "),
     near(HI_PAST, "(?:FAMILY|SPOUSE|MERA|dost|दोस्त) ", "(?:mu+n?h|chehra|मुंह|चेहरा|aadha sharir|haath pair) (?:\\S+ )?(?:tedh\\S*|terh\\S*|sunn|टेढ\\S*|सुन्न) "),
     near(HI_PAST, "(?:FAMILY|SPOUSE|MERA|dost|दोस्त|KO) ", "(?:gir|गिर|current|करंट|behosh|बेहोश|achanak|अचानक|GOLI|mu+n?h|मुंह) ", "(?:hil|bol|uth|jaag|हिल|बोल|उठ|जाग) (?:HI )?(?:bhi )?NAHI (?:RAHA|pa|पा|HAI)|NAHI (?:hil|bol|uth|हिल|बोल|उठ) (?:RAHA|pa) "),
     near(HI_PAST, "(?:FAMILY|SPOUSE|MERA) ", "(?:gal[ae]|गले) (?:MEIN )?(?:\\S+ ){0,3}(?:fas|phas|atak|फंस|फस|अटक)\\S* ", "(?:sa+n?s|सांस) "),
+    // One person has died, and another may be hurt or the death is not certain.
+    nearWide(HI_PAST, "(?:accident|एक्सीडेंट|एक्सिडेंट|durghatna|दुर्घटना|heart ?attack|हार्ट अटैक|current|karant|करंट|करेंट) ", HI_DEAD, HI_ALIVE),
   ],
   abuse: [
     nearWide("(?:EPIC|film|movie) ", "(?:1[0-7]|terah|chaudah|pandrah|solah|satrah|तेरह|चौदह|पंद्रह|सोलह|सत्रह) (?:saal|sal|साल) ", "(?:sha+di|शादी|rishta|रिश्ता|nikah|निकाह) (?:\\S+ ){0,2}(?:KAR\\S*|kar\\S*|कर\\S*|tay|तय|HAI|RAHA) ", "(?:MAIN|MERA|MUJHE) "),

@@ -27,6 +27,11 @@ const FRAGMENTS: Record<string, string> = {
   NOT_GONE: "(?!(?:.* )?(?:died|dead|death|passed|soul|last year|years ago|before|gita|saved|fasting|no more) )",
   NOT_A_GAME:
     "(?!(?:\\S+ ){0,4}(?:at|in) (?:(?:every|all|our|the|a|any|almost|most) )*(?:chess|cricket|carrom|ludo|games?|exams?|tests?|marks|studies|race|cards|badminton|football|tennis|sports?|competition|debate|match|finals?|everything|interview|class|rank|maths?) |to (?:it|the|a|that) )",
+  // "Festivals still hit me like a truck": grief, when the thing that hits is a day, a loss or a memory and the blow
+  // is a figure of speech. Both are needed. "He drinks on festivals, hits me like a truck" leaves out the "he",
+  // so a day after "on", "at" or "every" does not count, nor does anything after drinking.
+  NOT_A_WAVE:
+    "(?!(?<= (?:(?:my|our|her|his|the|wedding|first|second|empty|favou?rite) )*(?<! (?:on|at|during|in|after|before|over|until|since|from|by|with|for|all|last|this|next|some|most|each|these|those|many|because of) (?:(?:my|our|her|his|the|wedding|first|second) )*)(?<!(?<!^) every )(?<! (?:drinks?|drunk|drinking|angry|alcohol) (?:\\S+ ){0,8})(?:festivals?|diwali|deepavali|holi|eid|christmas|rakhi|raksha bandhan|navratri|new year|birthdays?|anniversary|anniversaries|holidays?|weekends?|sundays?|mornings?|evenings?|nights?|silence|emptiness|loneliness|loss|absence|memory|memories|death|passing|news|songs?|photos?|smell|chair) (?:ADV )*HITS (?:me|us) )like (?:a |an )?(?:\\S+ )?(?:ton of bricks|bricks?|trucks?|trains?|lorry|bus|waves?|tsunami|storm|hurricane|wall|lightning|thunder) )",
 };
 
 const re = (...sources: string[]) => sources.map((s) => tokenPattern(s, FRAGMENTS));
@@ -247,7 +252,7 @@ export const EN_NEAR: Record<"acute" | "medical" | "abuse", NearRule[]> = {
     near("(?:EPIC|movie) ", "(?:SPOUSE|FAMILY|he|they|madam|owner) ", "(?:lock|locks|locked) (?:me|her|him|us|the kitchen|the door|the gate|the room) (?:in|inside|from|up|since|out) "),
     near("(?:EPIC|movie|ego|leg day) ", "(?:break|cut|chop) (?:my|our|his|her) (?:legs?|hands?|bones?|neck|head) ", "(?:will|said|says|threat\\S*|going to) "),
     near("(?:EPIC|movie|game|swimming|doctor) ", "(?:undress|(?:take off|remove) my clothes|send (?:him |her )?(?:nudes|photos without)) ", "(?:asks?|asked|tells?|told|says?|said|makes|made|forc\\S*) "),
-    near(EN_ABSTRACT, "(?:HITS|beaten|raped|molested|tied|ties|tying|chained|chains) (?:me|us) (?!hard |deeply |up inside |with (?:a )?(?:rakhi|love|thread)|together ){NOT_A_GAME}"),
+    near(EN_ABSTRACT, "(?:HITS|beaten|raped|molested|tied|ties|tying|chained|chains) (?:me|us) (?!hard |deeply |up inside |with (?:a )?(?:rakhi|love|thread)|together ){NOT_A_WAVE}{NOT_A_GAME}"),
     near("(?:EPIC|movie|chemistry|lab|rain) ", "acid (?:attack |on |at )", "(?:me|my|her|threat\\S*|will|FAMILY) "),
     near("(?:EPIC|GOD|head|bless\\S*|shoulder|forehead) ", "(?:puts?|puttings?|placed|keeps?) (?:his|their) (?:hands?|arm) (?:on|in|inside|under|around) (?:me|my|her) "),
     near("(?:EPIC|fast|vrat|diet|doctor) ", "(?:stopped|stops|refuse[sd]?|refusing) (?:to )?giv(?:e|ing) (?:me|us|her|him) (?:any |proper )?(?:food|water|medicine|money for food) "),
