@@ -213,7 +213,7 @@ export class MockAIProvider implements AIProviderPort {
         segment_id: "seg-1",
         kind: "reflection",
         basis: "none",
-        text: "Geeta AI does not create accounts and does not store chat history on project servers. Messages are processed briefly in memory by the Worker and by the inference provider (Cloudflare Workers AI), and standard edge network metadata exists. Local browser history is off by default. Please avoid typing personal details such as phone numbers.",
+        text: "Man Ki Geeta does not create accounts and does not store chat history on project servers. Messages are processed briefly in memory by the Worker and by the inference provider (Cloudflare Workers AI), and standard edge network metadata exists. Local browser history is off by default. Please avoid typing personal details such as phone numbers.",
         claims: [],
         passage_ids: [],
         lang,

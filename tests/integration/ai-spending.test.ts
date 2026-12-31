@@ -295,7 +295,7 @@ describe("A cost dispute", () => {
     await run(NOON); // the email fails, so it is tried again
     down = false;
     for (let h = 1; h <= 26; h++) await run(NOON + h * HOUR);
-    expect(mail).toEqual(Array(2).fill("Geeta AI: answers are paused by a cost dispute"));
+    expect(mail).toEqual(Array(2).fill("Man Ki Geeta: answers are paused by a cost dispute"));
 
     await ops.reconcile(`dispute-${NOON - 600}`);
     for (let h = 27; h <= 54; h++) await run(NOON + h * HOUR);

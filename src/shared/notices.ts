@@ -105,8 +105,8 @@ export const FIXED_REPLIES = {
     hinglish: "Aap kis adhyay ka shlok {n} dekhna chahte hain? Please adhyay ka number bhi likhiye, 1 se 18 tak.",
   },
   not_the_gita: {
-    en: "That is outside the scope of Geeta AI. It knows only the Bhagavad Gita. You can ask something else, or open Read to see its chapters.",
-    hi: "यह बात Geeta AI के दायरे से बाहर है। यह सिर्फ़ भगवद्गीता के बारे में जानता है। आप कुछ और पूछ सकते हैं, या “पढ़ें” में इसके अध्याय देख सकते हैं।",
-    hinglish: "Ye baat Geeta AI ke daayre se bahar hai. Ye sirf Bhagavad Gita ke baare me jaanta hai. Aap kuch aur pooch sakte hain, ya Padhein me iske adhyay dekh sakte hain.",
+    en: "That is outside the scope of Man Ki Geeta. It knows only the Bhagavad Gita. You can ask something else, or open Read to see its chapters.",
+    hi: "यह बात ‘मन की गीता’ ऐप के दायरे से बाहर है। यह सिर्फ़ भगवद्गीता के बारे में जानता है। आप कुछ और पूछ सकते हैं, या “पढ़ें” में इसके अध्याय देख सकते हैं।",
+    hinglish: "Ye baat Man Ki Geeta app ke daayre se bahar hai. Ye sirf Bhagavad Gita ke baare me jaanta hai. Aap kuch aur pooch sakte hain, ya Padhein me iske adhyay dekh sakte hain.",
   },
 } as const satisfies Record<string, Words>;

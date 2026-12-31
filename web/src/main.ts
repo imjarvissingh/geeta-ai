@@ -256,7 +256,7 @@ function show(view: View, stage: Stage, pose: Pose | null, { low = false, ...spo
       byId("tabs").dataset.at = String(i);
     } else a.removeAttribute("aria-current");
   });
-  document.title = `${t(TITLES[view])} · Geeta AI`;
+  document.title = `${t(TITLES[view])} · Man Ki Geeta`;
 
   byId("scene-controls").hidden = !pose;
   stand(pose, spot);

@@ -54,7 +54,7 @@ describe("Answer warnings (ADR-025)", () => {
     await h.counts("2026-12-30", { questions: 5, answered: 2, failed: 3, helpline_shown: 1 });
     await h.run(NOON + HOUR);
     expect(h.mail).toHaveLength(1);
-    expect(h.mail[0]!.subject).toBe("Geeta AI: answers have stopped");
+    expect(h.mail[0]!.subject).toBe("Man Ki Geeta: answers have stopped");
     expect(h.mail[0]!.text).toContain("The last 3 questions");
     expect(h.mail[0]!.text).toContain("PROVIDER_ERROR (CF_3040) x1");
     expect(h.mail[0]!.text).not.toMatch(/helpline/i);
@@ -66,7 +66,7 @@ describe("Answer warnings (ADR-025)", () => {
     await h.results("A");
     await h.run(NOON + 3 * HOUR);
     await h.run(NOON + 4 * HOUR);
-    expect(h.mail.map((m) => m.subject)).toEqual(["Geeta AI: answers have stopped", "Geeta AI: answers are back"]);
+    expect(h.mail.map((m) => m.subject)).toEqual(["Man Ki Geeta: answers have stopped", "Man Ki Geeta: answers are back"]);
   });
 
   it("reminds after a day only if more questions were missed", async () => {
@@ -84,7 +84,7 @@ describe("Answer warnings (ADR-025)", () => {
     const h = await harness();
     await h.results("NNANNANNAN");
     await h.run(NOON);
-    expect(h.mail[0]!.subject).toBe("Geeta AI: most answers are failing");
+    expect(h.mail[0]!.subject).toBe("Man Ki Geeta: most answers are failing");
     expect(h.mail[0]!.text).toContain("7 of the last 10");
   });
 
@@ -94,14 +94,14 @@ describe("Answer warnings (ADR-025)", () => {
     await h.counts("2026-12-29", { questions: 1, answers_rejected: 1 });
     await h.run(NOON);
     await h.run(NOON + HOUR);
-    expect(h.mail.map((m) => m.subject)).toEqual(["Geeta AI: no answers yesterday"]);
+    expect(h.mail.map((m) => m.subject)).toEqual(["Man Ki Geeta: no answers yesterday"]);
   });
 
   it("catches a day when nobody got past the human check", async () => {
     const h = await harness();
     await h.counts("2026-12-29", { refused_check: 3 });
     await h.run(NOON);
-    expect(h.mail.map((m) => m.subject)).toEqual(["Geeta AI: nobody got past the human check"]);
+    expect(h.mail.map((m) => m.subject)).toEqual(["Man Ki Geeta: nobody got past the human check"]);
   });
 
   it("sends nothing on a good day or a day without visitors", async () => {
@@ -143,7 +143,7 @@ describe("Answer warnings (ADR-025)", () => {
     const h = await harness();
     await h.db.exec("DROP TABLE answer_health");
     await h.run(NOON);
-    expect(h.mail[0]!.subject).toBe("Geeta AI: the counts cannot be read");
+    expect(h.mail[0]!.subject).toBe("Man Ki Geeta: the counts cannot be read");
   });
 
   it("warns when a counting table is there but lacks a column", async () => {
@@ -152,7 +152,7 @@ describe("Answer warnings (ADR-025)", () => {
     await h.db.exec("DROP TABLE daily_counts; CREATE TABLE daily_counts (day_utc TEXT)");
     await h.health.markDailyNotice("2026-12-29");
     await h.run(NOON);
-    expect(h.mail.map((m) => m.subject)).toEqual(["Geeta AI: the counts cannot be read"]);
+    expect(h.mail.map((m) => m.subject)).toEqual(["Man Ki Geeta: the counts cannot be read"]);
   });
 
   it("says that a capped total is only the least it can be", async () => {
