@@ -241,14 +241,18 @@ function go(place: string): void {
   else location.hash = place;
 }
 
+let focusQuestion = false;
+let focusTurn: HTMLElement | null = null;
 const book: BookActions = {
   go,
   turn: (place) => location.replace(`#${place}`),
   card: (ref) => go(`card-${ref.replace(".", "-")}`),
   ask: (ref) => {
-    byId<HTMLTextAreaElement>("chat-input").value = t("askAboutText").replace("{ref}", ref);
+    // UXR-02: an unfinished question belongs to the reader. Never replace it.
+    const input = byId<HTMLTextAreaElement>("chat-input");
+    if (!input.value.trim()) input.value = t("askAboutText").replace("{ref}", ref);
+    focusQuestion = true;
     go("ask");
-    byId("chat-input").focus();
   },
 };
 
@@ -294,6 +298,10 @@ const MOST_LAMPS = 40;
 /** Draws the place in the address. Gives a promise when its words still have to come. */
 function route(): Promise<void> | void {
   const place = placeNow();
+  const shouldFocus = focusQuestion && place === "ask";
+  const turn = place === "talk" ? focusTurn : null;
+  focusTurn = null;
+  focusQuestion = false;
   const [name, a, b] = place.split("-");
   if (!chosen && name !== "language") {
     // A shared address still opens after the language question.
@@ -357,6 +365,13 @@ function route(): Promise<void> | void {
   byId("last-answer").hidden = !byId("chat-feed").hasChildNodes();
   byId("ask-label").textContent = t(talking ? "askMore" : "askField");
   show("ask", talking ? "talk" : "start", !talking ? "home" : state.helplines ? null : state.busy ? "wait" : "answer");
+  if (talking) turn?.focus({ preventScroll: true });
+  // The hash change and view transition can both defer revealing the field.
+  if (shouldFocus) {
+    const input = byId<HTMLTextAreaElement>("chat-input");
+    grow(input);
+    input.focus();
+  }
 }
 let pendingPlace = "";
 
@@ -558,6 +573,8 @@ async function sendChatMessage(message: string): Promise<void> {
   };
   add(turn, renderQuestion(message), room, wait);
   feed.appendChild(turn);
+  turn.setAttribute("tabindex", "-1");
+  focusTurn = turn;
   if (feed.children.length > 1) landOn = turn;
   state.busy = true;
   updateSendButton();
