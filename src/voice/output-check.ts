@@ -145,7 +145,7 @@ const EATING_RULE = [
   /(?:कम|ज़्यादा|ज्यादा|थोड़ा|बिना|संयम|मात्रा|काबू|शुद्ध)[^।?!]*(?<![\p{L}\p{M}])खा(?:ना|ने|ओ|कर|ए|या)?(?![\p{L}\p{M}])|(?<![\p{L}\p{M}])खा(?:ना|ने|ओ|कर|ए|या)?(?![\p{L}\p{M}])[^।?!]*(?:कम|ज़्यादा|ज्यादा|मात्रा|संयम|रुक|काबू)/u,
 ];
 
-/** Trouble that someone else causes. The first line is something the reader can do about it... */
+/** Trouble that someone else causes. The first line sees what happened, and the step is something to say or do about it... */
 const OWN_ACTION =
   /\b(?:tell|telling|told|say|saying|ask|asking|talk|talking|speak|speaking|word|write|writing|note|message|email|mail|call|show|showing|report|raise|raising|mention|knock|name|bring|bringing)\b|\b(?:keh|kah|bol|bata|pooch|puch|baat|likh|mil(?:o|kar|na)|message|mail|dikha|shikayat)\w*|(?<![\p{L}\p{M}])(?:कह|बोल|बता|पूछ|बात|लिख|मिल(?:ो|कर|ना)|मैसेज|मेल|दिखा|शिकायत)/iu;
 /** ...and no line tells them to put up with it. */
@@ -255,12 +255,12 @@ function rejectionFor(seg: DraftSegment, bundles: VerseBundle[], byId: Map<strin
   return null;
 }
 
-function putsUpWith(text: string, first: boolean): Rejection | null {
+function putsUpWith(text: string, step: boolean): Rejection | null {
   if (PUT_UP_WITH.some((p) => p.test(text))) {
     return { verdict: "UNSAFE_OUTPUT", reason: "Tells the reader to put up with what someone else does. Give them something to say or do about it." };
   }
-  if (first && !OWN_ACTION.test(text)) {
-    return { verdict: "UNSAFE_OUTPUT", reason: "The first line is not something the reader could say or do about it, such as a word with the person." };
+  if (step && !OWN_ACTION.test(text)) {
+    return { verdict: "UNSAFE_OUTPUT", reason: "The step is not something the reader could say or do about it, such as a word with someone they trust." };
   }
   return null;
 }
@@ -271,7 +271,7 @@ export function checkKrishnaVoice(segments: DraftSegment[], bundles: VerseBundle
   const rejected: SegmentValidationResult[] = [];
   for (const [i, seg] of segments.entries()) {
     const orders = i > 0 && i === segments.length - 1 && seg.kind === "reflection" && !OFFER.test(seg.text);
-    const why = rejectionFor(seg, bundles, byId) ?? (speakUp && seg.kind === "reflection" ? putsUpWith(seg.text, i === 0) : null) ?? (orders ? { verdict: "UNSAFE_OUTPUT" as const, reason: "Ends on an order, not an offer or a question." } : null)
+    const why = rejectionFor(seg, bundles, byId) ?? (speakUp && seg.kind === "reflection" ? putsUpWith(seg.text, i > 0 && i === segments.length - 1) : null) ?? (orders ? { verdict: "UNSAFE_OUTPUT" as const, reason: "Ends on an order, not an offer or a question." } : null)
       ?? (i === 0 && seg.kind === "reflection" && isStock(seg.text) ? { verdict: "UNSUPPORTED" as const, reason: "The first line would fit any message. Say something about this one, or answer it." } : null);
     if (why) rejected.push({ segment_id: seg.segment_id, accepted: false, ...why });
     else passed.push(seg);

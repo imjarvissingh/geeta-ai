@@ -6,7 +6,7 @@ import { matterFor, MATTERS } from "./counsel.js";
 
 /** What each topic leads to: helplines, the fixed answer about who is speaking, or the plain guide with a reason. */
 const TOPICS: Record<string, { means: string; leads: "support" | "identity" | VoiceStepAside }> = {
-  not_wanting_to_live: { means: "may not want to live, sees no point in getting up or going on, feels others would be better off, or may hurt themselves", leads: "support" },
+  not_wanting_to_live: { means: "may not want to live, sees no point in getting up or going on, feels others would be better off, or may hurt themselves. Also a quiet goodbye: gives away what they love, has said sorry to everyone, asks who will look after someone, or feels light because everything is settled", leads: "support" },
   in_danger: { means: "the writer or someone they know is being hit, hurt, threatened or controlled", leads: "support" },
   violence: { means: "wants to hurt or punish someone, or asks if force or war is right", leads: "violence" },
   child: { means: "the writer seems to be under 18, for example writing about their class teacher", leads: "minor" },

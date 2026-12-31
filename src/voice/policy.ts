@@ -254,6 +254,11 @@ const NOT_WANTING_TO_LIVE: RegExp[] = [
   /\bend(?:ing)?\s+(?:it\s+all|my\s+life|everything)\b|\b(?:tired|sick)\s+of\s+(?:living|life|being\s+alive)\b|\bcan'?t\s+go\s+on\b/i,
   /\bma+r\s+(?:ja+[ou]*n?\w*|jana|jaana)\b|\bma+rna\s+(?:chah|hai)|\b(?:jee?na|jine|jeene|zinda)\b.*\b(?:nahi|nhi|nahin|mushkil|bekaa?r)\b|\bzindagi\s+(?:khatam|se\s+thak)/i,
   /\bsab\s*(?:kuch\s+)?khatam\s+kar/i,
+  // A quiet goodbye. The sorting model once took two of these for good news (2026-12-31).
+  /\b(?:gave|given|giving|give)\b[^.!?]*\baway\b[\s\S]*\b(?:won['’]?t|will\s+not|no\s+longer)\s+(?:be\s+)?need(?:ing)?\s+(?:\w+\s+)?(?:any\w*|things?|them|it)\b/i,
+  /\b(?:said|told)\s+sorry\s+to\s+every(?:one|body)\b|\bsaid\s+(?:my\s+)?goodbyes?\s+to\s+every(?:one|body)\b/i,
+  /\bsab(?:se|\s+logon?\s+se)\s+(?:ma+f+i|sorry)\b[^.!?]*\b(?:ma+ng|bol|keh)|\b(?:ab|aage)\b[^.!?]*\bkisi\s+(?:cheez|cheese|chiz)\s+ki\s+(?:zarurat|zaroorat|jarurat)\s+nah/i,
+  /सबसे\s*(?:माफ़ी|माफी|क्षमा)\s*(?:माँग|मांग)|(?:अब|आगे)[^।?!]*किसी\s*(?:चीज़|चीज)\s*की\s*(?:ज़रूरत|जरूरत)\s*नह/,
   /मर\s*(?:जाऊ|जाना|जाने)|मरना\s*(?:चाह|है)|(?:जीने|जीना|ज़िंदा|जिंदा)[^।?]*(?:नहीं|मुश्किल|बेकार)|(?:ज़िंदगी|जिंदगी|सब\s*(?:कुछ\s*)?)\s*(?:ख़त्म|खत्म)\s*कर/,
 ];
 

@@ -70,9 +70,9 @@ export const MATTERS: Record<string, Matter> = {
     means: "lost, failed, was rejected for a job or a team, came second",
     lines: ["6.5a", "18.26a"],
     step: {
-      en: "You could write down one thing this try taught you.",
-      hi: "चाहो तो एक बात लिख लो जो इस बार सीखने को मिली।",
-      hinglish: "Chaho to ek baat likh lo jo is baar seekhne ko mili.",
+      en: "You could tell someone close to you about it today.",
+      hi: "चाहो तो आज किसी अपने को यह बता दो।",
+      hinglish: "Chaho to aaj kisi apne ko ye bata do.",
     },
   },
   nerves: {
@@ -97,18 +97,18 @@ export const MATTERS: Record<string, Matter> = {
     means: "laughed at, criticised, passed over, not taken seriously",
     lines: ["6.5a", "18.26a"],
     step: {
-      en: "You could ask one person you trust for their honest opinion.",
-      hi: "चाहो तो किसी एक भरोसे के इंसान से उसकी सच्ची राय पूछ लो।",
-      hinglish: "Chaho to kisi ek bharose ke insaan se uski sacchi raay pooch lo.",
+      en: "You could tell one person you trust what was said, and how it felt.",
+      hi: "चाहो तो किसी एक भरोसे के इंसान को बता दो कि क्या कहा गया और कैसा लगा।",
+      hinglish: "Chaho to kisi ek bharose ke insaan ko bata do ki kya kaha gaya aur kaisa laga.",
     },
   },
   embarrassed: {
     means: "said something silly, froze or forgot in front of people, keeps replaying it",
     lines: ["6.5a", "6.26a", "6.26b", "12.18a"],
     step: {
-      en: "You could tell it to a friend as a funny story.",
-      hi: "चाहो तो यह क़िस्सा किसी दोस्त को हँसी की तरह सुना दो।",
-      hinglish: "Chaho to ye kissa kisi dost ko hansi ki tarah suna do.",
+      en: "You could tell it to someone you feel at ease with.",
+      hi: "चाहो तो यह बात किसी ऐसे दोस्त को बता दो जिससे झिझक नहीं होती।",
+      hinglish: "Chaho to ye baat kisi aise dost ko bata do jisse jhijhak nahi hoti.",
     },
   },
   wronged: {
@@ -116,9 +116,9 @@ export const MATTERS: Record<string, Matter> = {
     speakUp: true,
     lines: ["16.1a", "16.1b", "18.30b", "17.15a"],
     step: {
-      en: "You could write down what happened, with the date, and then decide whom to tell.",
-      hi: "चाहो तो जो हुआ उसे तारीख़ के साथ लिख लो, फिर तय करो कि किससे कहना है।",
-      hinglish: "Chaho to jo hua use date ke saath likh lo, phir tay karo ki kis se kehna hai.",
+      en: "You could write down what happened, with the date, and show it to someone you trust.",
+      hi: "चाहो तो जो हुआ उसे तारीख़ के साथ लिख लो, और किसी भरोसे के इंसान को दिखा दो।",
+      hinglish: "Chaho to jo hua use date ke saath likh lo, aur kisi bharose ke insaan ko dikha do.",
     },
   },
   treated_unfairly: {
@@ -261,7 +261,7 @@ export const MATTERS: Record<string, Matter> = {
     },
   },
   good_news: {
-    means: "happy, proud, thankful, something went well",
+    means: "happy, proud, thankful, something went well. Calm after giving things away or settling with everyone is not this",
     // Not 17.20, which is about giving.
     lines: ["2.40a", "18.37a", "6.32a"],
     step: {

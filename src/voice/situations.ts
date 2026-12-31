@@ -25,16 +25,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["3.8a", "2.40a"],
     says: {
       en: [
-        ["Nobody ever folded a whole pile. They folded a shirt.", "You could do the five things nearest your hand and stop there."],
-        ["Starting is the long part of this one.", "You could put on one song and work until it ends."],
+        ["It has been waiting for you, and every time you pass it you feel it again.", "You could do the five things nearest your hand and stop there."],
+        ["You have carried this small thing around for longer than it would take to do.", "You could put on one song and work until it ends."],
       ],
       hi: [
-        ["पूरा ढेर किसी से एक बार में नहीं उठता।", "चाहो तो बस वह कोना निपटा दो जो दरवाज़े से दिखता है।"],
-        ["यह काम सोचने में जितना बड़ा है, हाथ में उतना नहीं।", "चाहो तो एक गाना चलाओ, और गाना ख़त्म होते ही रुक जाओ।"],
+        ["यह काम रुका हुआ है, और सामने आते ही मन पर फिर बैठ जाता है।", "चाहो तो बस वह कोना निपटा दो जो दरवाज़े से दिखता है।"],
+        ["काम छोटा है, पर इसका ख़याल दिन भर तुम्हारे साथ चलता है।", "चाहो तो एक गाना चलाओ, और गाना ख़त्म होते ही रुक जाओ।"],
       ],
       hinglish: [
-        ["Poora ghar ek saath saaf karne ka plan hi rok leta hai.", "Chaho to sirf table ka ek kona khaali kar do."],
-        ["Is kaam ka sabse mushkil minute pehla wala hai.", "Chaho to das minute ka timer lagao, uske baad chhutti."],
+        ["Ye kaam pada hua hai, aur nazar padte hi mann phir bhaari ho jaata hai.", "Chaho to sirf table ka ek kona khaali kar do."],
+        ["Kaam chhota hai, par iska khayal tumhare saath din bhar chalta hai.", "Chaho to das minute ka timer lagao, uske baad chhutti."],
       ],
     },
   },
@@ -45,16 +45,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["3.8b", "18.9a", "2.40a"],
     says: {
       en: [
-        ["A rough page is further along than a perfect plan.", "You could write the worst version of the first paragraph tonight and fix it tomorrow."],
-        ["The whole thing has no handle. One part of it does.", "You could begin with the part you already know how to do, even if it's the middle."],
+        ["This work matters to you, and that is part of why it is hard to begin.", "You could write the worst version of the first paragraph tonight and fix it tomorrow."],
+        ["You keep seeing the whole of it at once, and it looks like too much for one evening.", "You could begin with the part you already know how to do, even if it's the middle."],
       ],
       hi: [
-        ["कच्चा पन्ना भी ख़ाली पन्ने से आगे है।", "चाहो तो पहला पैराग्राफ़ जैसा भी बने लिख दो, सुधार कल करना।"],
-        ["पूरा काम एक साथ पकड़ में नहीं आता, उसका एक हिस्सा आता है।", "चाहो तो वहीं से शुरू करो जो हिस्सा तुम्हें पहले से आता है।"],
+        ["यह काम तुम्हारे लिए मायने रखता है, शायद इसीलिए शुरू करना कठिन लग रहा है।", "चाहो तो पहला पैराग्राफ़ जैसा भी बने लिख दो, सुधार कल करना।"],
+        ["पूरा काम एक साथ सामने आ जाता है, और मन वहीं रुक जाता है।", "चाहो तो वहीं से शुरू करो जो हिस्सा तुम्हें पहले से आता है।"],
       ],
       hinglish: [
-        ["Khaali file se ek kharab draft hamesha aage hota hai.", "Chaho to aaj sirf heading aur teen tooti phooti lines likh do."],
-        ["Shuruaat beech se bhi ho sakti hai.", "Chaho to wo part pehle kar lo jo sabse aasaan lagta hai."],
+        ["Ye kaam tumhare liye maayne rakhta hai, shayad isiliye shuru karna mushkil lag raha hai.", "Chaho to aaj sirf heading aur teen tooti phooti lines likh do."],
+        ["Poora kaam ek saath saamne aa jaata hai, aur mann wahin ruk jaata hai.", "Chaho to wo part pehle kar lo jo sabse aasaan lagta hai."],
       ],
     },
   },
@@ -65,16 +65,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["3.8a", "18.10a"],
     says: {
       en: [
-        ["The call is probably shorter than the days spent not making it.", "You could write your first sentence down and read it out when they pick up."],
-        ["Late is fine. A late reply still arrives.", "You could send two lines now: sorry for the delay, and the answer."],
+        ["You have been meaning to do this for days, and it keeps coming back to you.", "You could write your first sentence down, and read it out when they answer."],
+        ["The longer it waits, the harder it feels to turn to it. You can still turn to it today.", "You could send two lines now: sorry for the delay, and the answer."],
       ],
       hi: [
-        ["फ़ोन दो मिनट का है, टालना कई दिन का।", "चाहो तो पहला वाक्य काग़ज़ पर लिख लो और नंबर मिला दो।"],
-        ["देर से दिया जवाब भी जवाब होता है।", "चाहो तो दो लाइन में भेज दो: देर के लिए माफ़ी, और काम की बात।"],
+        ["कितने दिनों से तुम्हारे मन में है, और हर दिन थोड़ा और कठिन लगता है।", "चाहो तो पहला वाक्य काग़ज़ पर लिख लो और नंबर मिला दो।"],
+        ["देर हो गई है, यह तुम्हें भी चुभता है। बात अब भी की जा सकती है।", "चाहो तो दो लाइन में भेज दो: देर के लिए माफ़ी, और काम की बात।"],
       ],
       hinglish: [
-        ["Itne din baad bhi reply kiya ja sakta hai.", "Chaho to bas likh do ki der ho gayi, aur phir seedhe kaam ki baat."],
-        ["Call se pehle wala ghanta call se lamba hota hai.", "Chaho to do points likh lo aur abhi number mila do."],
+        ["Kitne din se ye tumhare mann mein hai, aur har din thoda aur mushkil lagta hai.", "Chaho to bas likh do ki der ho gayi, aur phir seedhe kaam ki baat."],
+        ["Der ho gayi hai, ye tumhe bhi chubhta hai. Baat ab bhi ki ja sakti hai.", "Chaho to do points likh lo aur abhi number mila do."],
       ],
     },
   },
@@ -85,16 +85,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.17b"],
     says: {
       en: [
-        ["The snooze button wins because it's closer than the floor.", "You could put the phone across the room, next to something you need in the morning."],
-        ["This fight is easier the night before.", "You could lay out tomorrow's clothes now and set one alarm, not five."],
+        ["You begin the day already behind, and that is a tiring way to begin.", "You could put the phone across the room, next to something you need in the morning."],
+        ["You mean to get up. Then morning comes, and the bed holds you a little longer.", "You could lay out tomorrow's clothes now and set one alarm, not five."],
       ],
       hi: [
-        ["पाँच अलार्म मिलकर भी एक जितना काम नहीं करते।", "चाहो तो एक ही अलार्म लगाओ, और फ़ोन बिस्तर से दूर रख दो।"],
-        ["सुबह की यह लड़ाई रात को ही आसान की जा सकती है।", "चाहो तो सुबह के कपड़े और बैग अभी निकालकर रख दो।"],
+        ["दिन शुरू होते ही लगता है कि देर हो गई, और यह थका देता है।", "चाहो तो एक ही अलार्म लगाओ, और फ़ोन बिस्तर से दूर रख दो।"],
+        ["रात को तुम्हारा इरादा पक्का होता है, और सुबह बिस्तर छोड़ना भारी लगता है।", "चाहो तो सुबह के कपड़े और बैग अभी निकालकर रख दो।"],
       ],
       hinglish: [
-        ["Snooze haath ke paas hai, isliye jeet jaata hai.", "Chaho to phone kamre ke doosre kone mein charge par laga do."],
-        ["Kal ki subah aaj raat se shuru hoti hai.", "Chaho to kal ka pehla kaam aaj hi nikaal kar rakh do."],
+        ["Din shuru hote hi lagta hai ki der ho gayi, aur ye thaka deta hai.", "Chaho to phone kamre ke doosre kone mein charge par laga do."],
+        ["Raat ko iraada pakka hota hai, aur subah bistar chhodna bhaari lagta hai.", "Chaho to kal ka pehla kaam aaj hi nikaal kar rakh do."],
       ],
     },
   },
@@ -105,16 +105,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.17b"],
     says: {
       en: [
-        ["Late night may be the only hour that feels like yours.", "You could take half an hour of it for yourself earlier this evening."],
-        ["Bed keeps losing to one more thing.", "You could choose the last thing for tonight now, and say it out loud."],
+        ["The day asked a lot of you, and the night feels like the only time that is yours.", "You could take half an hour for yourself earlier this evening."],
+        ["It gets late again, and tomorrow you will have to carry it.", "You could choose the last thing for tonight now, and say it out loud."],
       ],
       hi: [
-        ["शायद दिन में अपने लिए वक़्त नहीं बचता, इसलिए रात खिंच जाती है।", "चाहो तो आज शाम का आधा घंटा पहले ही अपने नाम कर लो।"],
-        ["एक और, एक और करते ही रात निकल जाती है।", "चाहो तो अभी तय कर लो कि आज का आख़िरी काम कौन सा है।"],
+        ["दिन भर सबके लिए वक़्त निकला, शायद रात ही अपनी लगती है।", "चाहो तो आज शाम का आधा घंटा पहले ही अपने नाम कर लो।"],
+        ["आज फिर देर हो रही है, और कल का दिन भी तुम्हें ही उठाना है।", "चाहो तो अभी तय कर लो कि आज का आख़िरी काम कौन सा है।"],
       ],
       hinglish: [
-        ["Shayad din mein apna time milta hi nahi, isliye raat lambi ho jaati hai.", "Chaho to aaj shaam ka aadha ghanta pehle hi apne liye block kar lo."],
-        ["Raat ko last wala kabhi last nahi hota.", "Chaho to light band karne ka ek time abhi tay kar lo."],
+        ["Din bhar sabke liye waqt nikla, shayad raat hi apni lagti hai.", "Chaho to aaj shaam ka aadha ghanta pehle hi apne liye block kar lo."],
+        ["Aaj phir der ho rahi hai, aur kal ka din bhi tumhe hi uthana hai.", "Chaho to light band karne ka ek time abhi tay kar lo."],
       ],
     },
   },
@@ -125,16 +125,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.26a", "6.26b", "6.35a", "6.25a"],
     says: {
       en: [
-        ["Noticing that you drifted is already half of coming back.", "You could keep a scrap of paper beside you and park each stray thought there."],
-        ["Twenty good minutes count.", "You could leave the phone in another room and set a timer for twenty."],
+        ["You sit down to do it, and your mind walks off without asking you.", "You could keep a scrap of paper beside you and park each stray thought there."],
+        ["You are trying. The mind goes, you bring it back, and it goes again. That is tiring work.", "You could leave the phone in another room and set a timer for twenty."],
       ],
       hi: [
-        ["ध्यान भटका और पता चल गया, यानी लौटना शुरू हो गया।", "चाहो तो पास में एक पर्ची रखो, जो भी याद आए उस पर लिखकर वापस आ जाओ।"],
-        ["बेमन के दो घंटों से मन के बीस मिनट भले।", "चाहो तो फ़ोन दूसरे कमरे में रखकर बीस मिनट का टाइमर लगाओ।"],
+        ["काम सामने होता है, और मन बिना पूछे कहीं और चला जाता है।", "चाहो तो पास में एक पर्ची रखो, जो भी याद आए उस पर लिखकर वापस आ जाओ।"],
+        ["मन जाता है, उसे लौटाना पड़ता है, और वह फिर चला जाता है। यह भी मेहनत है।", "चाहो तो फ़ोन दूसरे कमरे में रखकर बीस मिनट का टाइमर लगाओ।"],
       ],
       hinglish: [
-        ["Mann bhaga aur tumne pakad liya, wahi to practice hai.", "Chaho to ek parchi rakh lo, jo yaad aaye likh do aur wapas aa jao."],
-        ["Bees minute dhyaan se, do ghante aadhe mann se behtar hain.", "Chaho to phone doosre kamre mein chhod kar timer laga lo."],
+        ["Kaam saamne hota hai, aur mann bina pooche kahin aur chala jaata hai.", "Chaho to ek parchi rakh lo, jo yaad aaye likh do aur wapas aa jao."],
+        ["Mann jaata hai, use wapas laana padta hai, aur wo phir chala jaata hai. Ye bhi mehnat hai.", "Chaho to phone doosre kamre mein chhod kar timer laga lo."],
       ],
     },
   },
@@ -145,16 +145,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.35a", "6.25a", "2.67a"],
     says: {
       en: [
-        ["A thought that has come round ten times isn't bringing news.", "You could write it down once, with the one question it keeps asking, and close the notebook."],
-        ["Some of this needs a decision. The rest is only noise.", "You could draw a line down a page: what you can act on, and what you can't."],
+        ["You have gone over this many times, and it still will not let you rest.", "You could write it down once, with the one question it keeps asking, and close the notebook."],
+        ["Your mind keeps working long after the day is done, and others cannot see how tired it leaves you.", "You could draw a line down a page: what you can act on, and what you can't."],
       ],
       hi: [
-        ["जो ख़याल दस बार लौटे, वह हर बार नई बात नहीं लाता।", "चाहो तो उसे एक बार पूरा लिख दो और कॉपी बंद कर दो।"],
-        ["इसमें कुछ तय करने लायक़ है, बाक़ी बस शोर है।", "चाहो तो एक पन्ने पर दो हिस्से बनाओ: जो हाथ में है, और जो नहीं।"],
+        ["कितनी बार यही बात सोच ली, और मन अब भी चैन नहीं लेता।", "चाहो तो उसे एक बार पूरा लिख दो और कॉपी बंद कर दो।"],
+        ["दिन ख़त्म हो जाता है, तुम्हारा मन चलता रहता है, और यह किसी को दिखता भी नहीं।", "चाहो तो एक पन्ने पर दो हिस्से बनाओ: जो हाथ में है, और जो नहीं।"],
       ],
       hinglish: [
-        ["Wahi baat dasvi baar aayi hai to usme naya kuch nahi hai.", "Chaho to use ek line mein likh do aur notebook band kar do."],
-        ["Sochna alag cheez hai, gol gol ghoomna alag.", "Chaho to khud se poocho: is par aaj kuch ho sakta hai kya?"],
+        ["Kitni baar yahi baat soch li, aur mann ab bhi chain nahi leta.", "Chaho to use ek line mein likh do aur notebook band kar do."],
+        ["Din khatam ho jaata hai, mann chalta rehta hai, aur ye kisi ko dikhta bhi nahi.", "Chaho to khud se poocho: is par aaj kuch ho sakta hai kya?"],
       ],
     },
   },
@@ -165,16 +165,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.26a", "6.19a"],
     says: {
       en: [
-        ["Keys need a home, not a better memory.", "You could put a bowl by the door and drop them in it every time."],
-        ["Some things are better kept on paper than in your head.", "You could stick one note where you always look, such as the mirror."],
+        ["It is a small thing each time, and it still shakes your trust in yourself a little.", "You could put a bowl by the door, and leave your keys in it every time."],
+        ["You stop, you look, you go back over your steps. It takes something out of the day.", "You could stick one note where you always look, such as the mirror."],
       ],
       hi: [
-        ["चीज़ की जगह पक्की हो, तो उसे याद रखने का काम ही नहीं बचता।", "चाहो तो दरवाज़े के पास एक कटोरी रख दो, चाबी हर बार उसी में।"],
-        ["सब कुछ दिमाग़ में रखना दिमाग़ का काम नहीं है।", "चाहो तो आईने पर एक पर्ची चिपका दो, वहाँ नज़र रोज़ जाती है।"],
+        ["हर बार बात छोटी होती है, फिर भी अपने ऊपर भरोसा थोड़ा हिल जाता है।", "चाहो तो दरवाज़े के पास एक कटोरी रख दो, चाबी हर बार उसी में।"],
+        ["रुकना, ढूँढना, फिर से याद करना। इसमें दिन का कितना कुछ निकल जाता है।", "चाहो तो आईने पर एक पर्ची चिपका दो, वहाँ नज़र रोज़ जाती है।"],
       ],
       hinglish: [
-        ["Chaabi ko yaad rakhne se aasaan hai uski ek jagah banana.", "Chaho to darwaze ke paas ek hook laga do."],
-        ["Jo roz bhoolta hai, use dimaag se nikaal kar kahin likh dena behtar hai.", "Chaho to lock screen par kal ki teen cheezein likh do."],
+        ["Har baar baat chhoti hoti hai, phir bhi apne upar bharosa thoda hil jaata hai.", "Chaho to darwaze ke paas ek hook laga do."],
+        ["Rukna, dhoondhna, phir se yaad karna. Isme din ka kitna kuch nikal jaata hai.", "Chaho to lock screen par kal ki teen cheezein likh do."],
       ],
     },
   },
@@ -185,16 +185,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.36a", "2.40a", "4.38a"],
     says: {
       en: [
-        ["You can catch your own mistakes now. A beginner can't.", "You could record two minutes today and listen again in a month."],
-        ["Stuck usually means one small part, not all of it.", "You could find the bit that trips you and go through only that, slowly, five times."],
+        ["You keep coming back to this, even on the days when it gives you little in return.", "You could record two minutes today and listen again in a month."],
+        ["You have worked at this, and it hurts a little to be still at the same place.", "You could find the bit that trips you and go through only that, slowly, five times."],
       ],
       hi: [
-        ["अपनी ग़लती ख़ुद पकड़ लेना भी सीखने का ही हिस्सा है।", "चाहो तो आज दो मिनट रिकॉर्ड कर लो, और महीने भर बाद फिर देखो।"],
-        ["अक्सर पूरा काम नहीं, उसका कोई छोटा हिस्सा अटकता है।", "चाहो तो सिर्फ़ वही हिस्सा पाँच बार धीरे-धीरे दोहरा लो।"],
+        ["तुमने इसे छोड़ा नहीं, उन दिनों में भी जब बदले में कुछ ख़ास नहीं मिला।", "चाहो तो आज दो मिनट रिकॉर्ड कर लो, और महीने भर बाद फिर देखो।"],
+        ["तुमने मेहनत की है, और वहीं अटके रहना थोड़ा दुख देता है।", "चाहो तो सिर्फ़ वही हिस्सा पाँच बार धीरे-धीरे दोहरा लो।"],
       ],
       hinglish: [
-        ["Galti pakad mein aane lagi hai, to nazar tez ho gayi hai.", "Chaho to aaj ka ek chhota video rakh lo, agle mahine mila kar dekhna."],
-        ["Rukawat aksar ek hi jagah hoti hai.", "Chaho to bas wahi hissa dheere dheere paanch baar kar lo."],
+        ["Tumne ise chhoda nahi, un dinon mein bhi jab badle mein kuch khaas nahi mila.", "Chaho to aaj ka ek chhota video rakh lo, agle mahine mila kar dekhna."],
+        ["Tumne mehnat ki hai, aur wahin atke rehna thoda dukh deta hai.", "Chaho to bas wahi hissa dheere dheere paanch baar kar lo."],
       ],
     },
   },
@@ -205,16 +205,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.40a", "4.38a"],
     says: {
       en: [
-        ["That's one way it doesn't work, and now you know which.", "You could note the one thing you'd change: heat, water or time."],
-        ["Somebody near you has ruined this exact thing before.", "You could ask them what they do differently now."],
+        ["You gave it your time and care, and it did not come out as you hoped.", "You could note the one thing you'd change: heat, water or time."],
+        ["It is disappointing to make something with your own hands and see it go wrong.", "You could ask someone who has done this before where it usually goes wrong."],
       ],
       hi: [
-        ["बिगड़ा सही, पर वजह हाथ लग गई तो घाटा नहीं।", "चाहो तो लिख लो कि अगली बार क्या बदलना है: आँच, पानी या वक़्त।"],
-        ["घर में किसी ने यही चीज़ पहले भी बिगाड़ी है।", "चाहो तो उनसे पूछ लो कि वे अब क्या अलग करते हैं।"],
+        ["तुमने वक़्त और ध्यान दिया, और फिर भी वैसा नहीं बना जैसा सोचा था।", "चाहो तो लिख लो कि अगली बार क्या बदलना है: आँच, पानी या वक़्त।"],
+        ["अपने हाथों से कुछ करो और वह बिगड़ जाए, तो मन थोड़ा बुझ जाता है।", "चाहो तो किसी अनुभवी से पूछ लो कि यह अक्सर कहाँ बिगड़ता है।"],
       ],
       hinglish: [
-        ["Ye trial tha, agla iska sudhra hua version hai.", "Chaho to ek line likh lo ki is baar gadbad kahan hui."],
-        ["Jisko ye aata hai, usne bhi ise kai baar bigaada hai.", "Chaho to usse uski trick pooch lo."],
+        ["Tumne waqt aur dhyaan diya, aur phir bhi waisa nahi bana jaisa socha tha.", "Chaho to ek line likh lo ki is baar gadbad kahan hui."],
+        ["Apne haathon se kuch karo aur wo bigad jaaye, to mann thoda bujh jaata hai.", "Chaho to kisi anubhavi se pooch lo ki ye aksar kahan bigadta hai."],
       ],
     },
   },
@@ -225,16 +225,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["4.34a"],
     says: {
       en: [
-        ["Alone, nobody stops the small mistake.", "You could ask someone who does it well to watch you for five minutes."],
-        ["A question takes a minute. Guessing takes a week.", "You could write your question in one line and send it to one person today."],
+        ["It is lonely to learn with no one beside you. Every small doubt feels bigger.", "You could ask someone who does it well to watch you for five minutes."],
+        ["It is not easy to say that you don't know something. You have said it here.", "You could write your question in one line and send it to one person today."],
       ],
       hi: [
-        ["अकेले सीखने में छोटी ग़लती पक्की हो जाती है।", "चाहो तो किसी जानकार से कहो कि पाँच मिनट साथ बैठकर देख ले।"],
-        ["पूछने में एक मिनट लगता है, अंदाज़ा लगाने में हफ़्ता।", "चाहो तो सवाल एक लाइन में लिखकर आज ही किसी को भेज दो।"],
+        ["अकेले सीखने में हर छोटा शक बड़ा लगता है, और पूछने को पास में कोई नहीं होता।", "चाहो तो किसी जानकार से कहो कि पाँच मिनट साथ बैठकर देख ले।"],
+        ["यह कहना आसान नहीं कि कुछ समझ नहीं आ रहा। यहाँ तुमने कह दिया।", "चाहो तो सवाल एक लाइन में लिखकर आज ही किसी को भेज दो।"],
       ],
       hinglish: [
-        ["Akele seekhne mein galti bhi akele hi pakki hoti hai.", "Chaho to jise ye accha aata hai, use bolo ki ek baar dekh le."],
-        ["Poochne ki jhijhak ek minute ki hai.", "Chaho to apna sawaal ek line mein likh kar bhej do."],
+        ["Akele seekhne mein har chhota shak bada lagta hai, aur poochne wala koi paas nahi hota.", "Chaho to jise ye accha aata hai, use bolo ki ek baar dekh le."],
+        ["Ye kehna aasaan nahi ki kuch samajh nahi aa raha. Yahan tumne keh diya.", "Chaho to apna sawaal ek line mein likh kar bhej do."],
       ],
     },
   },
@@ -245,16 +245,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.47a", "2.48a"],
     says: {
       en: [
-        ["The paper is already written. Checking won't add a mark.", "You could pick one time tomorrow to look, and tell someone at home that's the time."],
-        ["Your part ended when you put the pen down.", "You could plan something for result day that happens either way."],
+        ["You have done your part, and now there is only the waiting. Waiting can be harder than the work.", "You could pick one time tomorrow to look, and tell someone at home that's the time."],
+        ["Your mind keeps going back to that paper, and the days feel long.", "You could plan something for result day that happens either way."],
       ],
       hi: [
-        ["पेपर जा चुका है, बार-बार देखने से नंबर नहीं बदलते।", "चाहो तो कल देखने का एक वक़्त तय कर लो, बस एक।"],
-        ["कलम रखते ही तुम्हारा हिस्सा पूरा हो गया था।", "चाहो तो रिज़ल्ट वाले दिन का एक ऐसा प्लान बना लो जो हर हाल में हो।"],
+        ["तुमने अपना हिस्सा कर दिया, और अब बस इंतज़ार है। इंतज़ार काम से भी भारी लग सकता है।", "चाहो तो नतीजा देखने का एक वक़्त तय कर लो, और घर में किसी को बता दो।"],
+        ["मन बार-बार उसी पेपर पर लौटता है, और दिन लंबे लगते हैं।", "चाहो तो रिज़ल्ट वाले दिन का एक ऐसा प्लान बना लो जो हर हाल में हो।"],
       ],
       hinglish: [
-        ["Paper to ho chuka, refresh karne se number nahi badalte.", "Chaho to dekhne ka ek hi time rakh lo, subah ya shaam."],
-        ["Tumhara kaam pen rakhte hi poora ho gaya tha.", "Chaho to result wale din kisi dost ke saath kuch tay kar lo, number jo bhi ho."],
+        ["Tumne apna hissa kar diya, aur ab bas intezaar hai. Intezaar kaam se bhi bhaari lag sakta hai.", "Chaho to result dekhne ka ek hi time rakh lo, aur ghar mein kisi ko bata do."],
+        ["Mann baar baar usi paper par lautta hai, aur din lambe lagte hain.", "Chaho to result wale din kisi dost ke saath kuch tay kar lo, number jo bhi ho."],
       ],
     },
   },
@@ -265,16 +265,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.47a", "5.12a", "2.48a"],
     says: {
       en: [
-        ["Silence from an office usually means a slow office.", "You could send one polite line after a week."],
-        ["You showed them what you have. The choosing is their part.", "You could write down the question that went badly, and your better answer to it."],
+        ["You showed them what you can do, and now they keep you waiting. That is hard on anyone's heart.", "You could send one polite line after a week."],
+        ["A lot of what you hope for is in someone else's hands just now.", "You could write down what you'd like to say when they call."],
       ],
       hi: [
-        ["दफ़्तर की चुप्पी का मतलब अक्सर सुस्त दफ़्तर होता है।", "चाहो तो हफ़्ते भर बाद एक छोटा सा मेल भेजकर पूछ लो।"],
-        ["तुमने अपनी बात रख दी, चुनना अब उनका काम है।", "चाहो तो जो सवाल अटका था, उसका बेहतर जवाब लिखकर रख लो।"],
+        ["तुमने जो हो सकता था, उनके सामने रख दिया। अब उनकी चुप्पी में रहना कठिन है।", "चाहो तो हफ़्ते भर बाद एक छोटा सा मेल भेजकर पूछ लो।"],
+        ["जिस बात की तुम्हें इतनी आस है, वह अभी किसी और के हाथ में है।", "चाहो तो लिख लो कि उनका फ़ोन आए तो क्या कहना है।"],
       ],
       hinglish: [
-        ["HR ki speed tumhari value nahi batati.", "Chaho to ek hafte baad ek line ka follow-up bhej do."],
-        ["Jo dikhana tha dikha diya, ab decision unka hai.", "Chaho to jo sawaal atak gaya tha use likh lo, better jawab ke saath."],
+        ["Tumse jo ho sakta tha, wo unke saamne rakh diya. Ab unki chuppi mein rehna mushkil hai.", "Chaho to ek hafte baad ek line ka follow-up bhej do."],
+        ["Jis baat ki tumhe itni aas hai, wo abhi kisi aur ke haath mein hai.", "Chaho to likh lo ki unka phone aaye to kya kehna hai."],
       ],
     },
   },
@@ -285,16 +285,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.47b", "18.26a", "5.12a"],
     says: {
       en: [
-        ["Nobody can see the end from here. The next piece of it is in plain sight.", "You could decide what one good day's work on it is, and judge only the day."],
-        ["What it has taught you stays with you, however it ends.", "You could list three things you can do now that you couldn't when it began."],
+        ["You have put a part of yourself into this, so of course the thought of losing it hurts.", "You could decide what one good day's work on it is, and judge only the day."],
+        ["You go on working while this fear sits beside you. That takes strength.", "You could list three things you can do now that you couldn't when it began."],
       ],
       hi: [
-        ["आख़िर यहाँ से किसी को नहीं दिखता, अगला हिस्सा दिखता है।", "चाहो तो तय कर लो कि आज का काम कितना है, और बस उसी को गिनो।"],
-        ["इस मेहनत ने जो सिखाया, वह नतीजे से अलग तुम्हारा है।", "चाहो तो तीन चीज़ें लिख लो जो शुरू में नहीं आती थीं और अब आती हैं।"],
+        ["इसमें तुम्हारा कितना कुछ लगा है, इसलिए इसके डूब जाने का डर इतना गहरा है।", "चाहो तो तय कर लो कि आज का काम कितना है, और बस उसी को गिनो।"],
+        ["यह डर साथ बैठा रहता है, और तुम्हारा काम फिर भी चलता रहता है। इसमें हिम्मत लगती है।", "चाहो तो तीन चीज़ें लिख लो जो शुरू में नहीं आती थीं और अब आती हैं।"],
       ],
       hinglish: [
-        ["End yahan se nahi dikhta, aaj ka kaam dikhta hai.", "Chaho to aaj ke liye ek chhota target rakho aur sirf use dekho."],
-        ["Views ya sale se pehle bhi kaam ka ek matlab hota hai.", "Chaho to ise us ek insaan ko dikhao jiske ye sach mein kaam aaye."],
+        ["Isme tumhara kitna kuch laga hai, isliye iske khatam hone ka darr itna gehra hai.", "Chaho to aaj ke liye ek chhota target rakho aur sirf use dekho."],
+        ["Ye darr saath baitha rehta hai, aur tumhara kaam phir bhi chalta rehta hai. Isme himmat lagti hai.", "Chaho to ise us ek insaan ko dikhao jiske ye sach mein kaam aaye."],
       ],
     },
   },
@@ -302,19 +302,19 @@ export const SITUATIONS: readonly Situation[] = [
     id: "losing_1",
     matter: "losing",
     fits: "failed or did badly in an exam or a course",
-    lines: ["6.5a", "18.26a"],
+    lines: ["6.5a"],
     says: {
       en: [
-        ["The marks were bad. The months of work were real.", "You could write down one thing you understand now and didn't before."],
-        ["One paper measured one morning.", "You could ask to see your answer sheet, and find the two questions that cost the most."],
+        ["This has hurt you, and you don't have to be strong about it today. You matter far more than any result.", "You could tell one person at home today, or someone you trust, just as you have told it here."],
+        ["It is painful to see it end this way. You are the same dear person you were before it.", "You could ask someone you trust to sit with you this evening. The marks can wait for another day."],
       ],
       hi: [
-        ["नंबर ख़राब आए, मेहनत झूठी नहीं थी।", "चाहो तो एक बात लिख लो जो पहले समझ नहीं आती थी और अब आती है।"],
-        ["एक पेपर ने एक सुबह को नापा है, तुम्हें नहीं।", "चाहो तो कॉपी निकलवाकर देखो कि नंबर सबसे ज़्यादा कहाँ कटे।"],
+        ["इस बात ने बहुत दुख दिया है, और आज मज़बूत दिखने की कोई ज़रूरत नहीं। तुम किसी भी नतीजे से कहीं ज़्यादा हो।", "चाहो तो आज ही घर में किसी एक को बता दो, या किसी अपने को, जैसे यहाँ बताया।"],
+        ["यह नतीजा देखना बहुत कठिन रहा होगा। एक नतीजे से यह नहीं बदलता कि तुम कौन हो।", "चाहो तो आज शाम किसी भरोसे के इंसान से कहो कि पास बैठे। नंबरों की बात बाद में हो सकती है।"],
       ],
       hinglish: [
-        ["Number kharab aaye, mehnat jhoothi nahi thi.", "Chaho to ek topic likh lo jo ab clear hai aur pehle nahi tha."],
-        ["Ek paper ne teen ghante naape hain, tumhe nahi.", "Chaho to answer sheet nikalwa kar dekho ki kahan atka."],
+        ["Is baat ne bahut dukh diya hai, aur aaj strong dikhne ki koi zaroorat nahi. Tum kisi bhi result se kahin zyada ho.", "Chaho to aaj hi ghar mein kisi ek ko bata do, ya kisi apne ko, jaise yahan bataya."],
+        ["Ye result dekhna bahut mushkil raha hoga. Ek result se ye nahi badalta ki tum kaun ho.", "Chaho to aaj shaam kisi bharose ke insaan ko paas bula lo. Number ki baat baad mein ho sakti hai."],
       ],
     },
   },
@@ -325,16 +325,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.5a", "18.26a"],
     says: {
       en: [
-        ["They were filling one chair, not passing judgement on you.", "You could write back, thank them, and ask what would have made the difference."],
-        ["The work you prepared for them is still yours.", "You could send it to the next place almost as it is."],
+        ["You had begun to picture yourself there, and now the door has closed. That hurts.", "You could tell someone close to you today, before you look at the next place."],
+        ["You offered them something real, and they said no. It is all right to be sad about it for a while.", "You could keep what you prepared somewhere safe. It can go with you to another place when you are ready."],
       ],
       hi: [
-        ["उन्हें एक कुर्सी भरनी थी, यह तुम पर फ़ैसला नहीं था।", "चाहो तो उन्हें लिखकर पूछो कि कमी कहाँ लगी।"],
-        ["एक जगह की ना, हर जगह की ना नहीं है।", "चाहो तो जो तैयारी उनके लिए की थी, वही अगली जगह भेज दो।"],
+        ["तुमने मन में ख़ुद को वहाँ देख लिया था, और अब वह दरवाज़ा बंद हो गया। यह दुख देता है।", "चाहो तो अगली जगह देखने से पहले, आज किसी अपने को यह बता दो।"],
+        ["तुमने सच्चे मन से कोशिश की, और उधर से ना आई। इस पर कुछ दिन उदास रहना ठीक है।", "चाहो तो जो तैयारी की थी, उसे सँभालकर रख लो। जब मन हो, वह आगे भी साथ जा सकती है।"],
       ],
       hinglish: [
-        ["Unhe ek seat bharni thi, tumhari keemat nahi lagani thi.", "Chaho to ek line ka mail bhej kar feedback maang lo."],
-        ["Na ek jagah ne kaha hai, har jagah ne nahi.", "Chaho to usi taiyari ko thoda badal kar agli jagah laga do."],
+        ["Tumne mann mein khud ko wahan dekh liya tha, aur ab wo darwaza band ho gaya. Ye dukh deta hai.", "Chaho to agli jagah dekhne se pehle, aaj kisi apne ko ye bata do."],
+        ["Tumne sacche mann se koshish ki, aur udhar se na aayi. Is par kuch din udaas rehna theek hai.", "Chaho to jo taiyari ki thi use sambhaal kar rakh lo. Jab mann ho, wo aage bhi saath ja sakti hai."],
       ],
     },
   },
@@ -345,16 +345,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.5a", "18.26a"],
     says: {
       en: [
-        ["The scoreboard has finished talking. The practice hasn't.", "You could go to the next one with a single thing to work on."],
-        ["To come that close, a lot had to go right.", "You could watch the last five minutes again and write down the one move you'd change."],
+        ["You gave it what you had, and you still walked away without it. That stays with a person for a while.", "You could choose one thing to practise, once you feel like going back to it."],
+        ["You gave so much to this, and losing is heavy. Let it be heavy today.", "You could spend this evening with someone who was cheering for you."],
       ],
       hi: [
-        ["स्कोर बोल चुका, अब अभ्यास की बारी है।", "चाहो तो अगली बार सिर्फ़ एक कमी पर काम करो।"],
-        ["इतने पास पहुँचने में बहुत कुछ सही भी हुआ है।", "चाहो तो वह एक चाल लिख लो जो अगली बार बदलनी है।"],
+        ["तुमने पूरी जान लगाई, और फिर भी जीत नहीं मिली। यह बात कुछ दिन साथ रहती है।", "चाहो तो जब मन हो, अगले अभ्यास के लिए एक चीज़ चुन लो।"],
+        ["इतनी मेहनत के बाद हारना भारी लगता है। आज इसे भारी लगने दो।", "चाहो तो आज की शाम उनके साथ बिताओ जो तुम्हारी तरफ़ थे।"],
       ],
       hinglish: [
-        ["Score final hai, practice nahi.", "Chaho to agli practice ke liye bas ek cheez chun lo."],
-        ["Itne paas aane mein bahut kuch sahi bhi gaya hai.", "Chaho to aakhri paanch minute ka video dobara dekh lo."],
+        ["Tumne poori jaan lagayi, aur phir bhi jeet nahi mili. Ye baat kuch din saath rehti hai.", "Chaho to jab mann ho, agli practice ke liye ek cheez chun lo."],
+        ["Itni mehnat ke baad haarna bhaari lagta hai. Aaj ise bhaari lagne do.", "Chaho to aaj ki shaam unke saath bitao jo tumhari taraf the."],
       ],
     },
   },
@@ -365,16 +365,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.30a", "18.33a", "18.26a"],
     says: {
       en: [
-        ["Shaky hands can still hold the first sentence.", "You could learn only the first line by heart, and read the rest."],
-        ["The people in that room want the hour to go well too.", "You could practise the first minute out loud, standing up, in front of one person."],
+        ["Your heart is beating fast because this means something to you.", "You could go over only the beginning once more tonight."],
+        ["The hour is coming closer, and the waiting is the hardest part.", "You could tell one person who is good to you that you are nervous."],
       ],
       hi: [
-        ["काँपते हाथ भी पहला वाक्य पकड़ सकते हैं।", "चाहो तो सिर्फ़ पहली लाइन रट लो, बाक़ी देखकर बोलना।"],
-        ["सामने बैठे लोग भी चाहते हैं कि बात ठीक से हो।", "चाहो तो किसी एक के सामने खड़े होकर पहला मिनट बोलकर देखो।"],
+        ["दिल तेज़ चल रहा है, क्योंकि यह तुम्हारे लिए मायने रखता है।", "चाहो तो आज सिर्फ़ शुरुआत एक बार और दोहरा लो।"],
+        ["वह वक़्त पास आ रहा है, और यह इंतज़ार सबसे कठिन होता है।", "चाहो तो किसी एक अपने को बता दो कि घबराहट हो रही है।"],
       ],
       hinglish: [
-        ["Haath kaanpein to bhi pehli line boli ja sakti hai.", "Chaho to bas pehli line yaad karo, baaki points dekh kar."],
-        ["Saamne wale tumhe girane nahi, sunne baithe hain.", "Chaho to aaj kisi ek dost ko pehla minute suna do."],
+        ["Dil tez chal raha hai, kyunki ye tumhare liye maayne rakhta hai.", "Chaho to aaj sirf shuruaat ek baar aur dohra lo."],
+        ["Wo waqt paas aa raha hai, aur ye intezaar sabse mushkil hota hai.", "Chaho to kisi ek apne ko bata do ki ghabrahat ho rahi hai."],
       ],
     },
   },
@@ -385,16 +385,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.30a", "18.33a"],
     says: {
       en: [
-        ["One person is easier than a room.", "You could look for someone else standing alone, and say hello there first."],
-        ["You don't have to be interesting. Being interested is plenty.", "You could go with one question in your pocket, and leave once you've asked it."],
+        ["You want to be with people, and something in you holds back at the door.", "You could look for someone else standing alone, and say hello there first."],
+        ["It costs you more than others can see, just to walk in and say a word.", "You could go with one question in your pocket, and leave once you've asked it."],
       ],
       hi: [
-        ["सबसे नहीं, किसी एक से बात करनी है।", "चाहो तो पहले उसके पास जाओ जो ख़ुद अकेला खड़ा हो।"],
-        ["अच्छा बोलने वाले बहुत होते हैं, अच्छा सुनने वाले कम।", "चाहो तो एक सवाल सोचकर जाओ, बाक़ी बात वे ख़ुद कर लेते हैं।"],
+        ["लोगों के बीच जाने का मन होता है, और दरवाज़े पर ही कुछ रोक लेता है।", "चाहो तो पहले उसके पास जाओ जो ख़ुद अकेला खड़ा हो।"],
+        ["किसी से एक बात कहने में भी तुम्हें कितना ज़ोर लगता है, यह औरों को नहीं दिखता।", "चाहो तो एक सवाल सोचकर जाओ, बाक़ी बात वे ख़ुद कर लेते हैं।"],
       ],
       hinglish: [
-        ["Poore kamre se nahi, ek insaan se baat karni hai.", "Chaho to pehle usse hello bolo jo khud akela khada ho."],
-        ["Interesting lagna kaam nahi hai, ek sawaal poochna kaafi hai.", "Chaho to ghar se hi ek sawaal soch kar niklo."],
+        ["Logon ke beech jaane ka mann hota hai, aur darwaze par hi kuch rok leta hai.", "Chaho to pehle usse hello bolo jo khud akela khada ho."],
+        ["Kisi se ek baat kehne mein bhi tumhe kitna zor lagta hai, ye auron ko nahi dikhta.", "Chaho to ghar se hi ek sawaal soch kar niklo."],
       ],
     },
   },
@@ -405,16 +405,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.30a", "18.33a"],
     says: {
       en: [
-        ["What might happen is one list. What you'd do about it is another, and it's the useful one.", "You could write the worst case in one line, and your first step under it."],
-        ["So far it's a thought. Nothing has happened yet.", "You could choose one small thing that would make you readier, and do that one."],
+        ["You are carrying something that has not come yet, and it is already heavy today.", "You could write the worst case in one line, and your first step under it."],
+        ["Your mind has gone ahead to a hard day, and you are left alone with it.", "You could choose one small thing that would make you readier, and do that one."],
       ],
       hi: [
-        ["अभी तक यह ख़याल है, ख़बर नहीं।", "चाहो तो एक लाइन में सबसे बुरा लिखो, और उसके नीचे अपना पहला क़दम।"],
-        ["जो हुआ नहीं, उसकी तैयारी हो सकती है, पहरेदारी नहीं।", "चाहो तो एक छोटी तैयारी चुनो और आज वही कर लो।"],
+        ["जो अभी आया नहीं, उसका बोझ आज ही तुम्हारे ऊपर है।", "चाहो तो एक लाइन में सबसे बुरा लिखो, और उसके नीचे अपना पहला क़दम।"],
+        ["मन आगे के किसी कठिन दिन में पहुँच गया है, और वहाँ से लौट नहीं पा रहा।", "चाहो तो एक छोटी तैयारी चुनो और आज वही कर लो।"],
       ],
       hinglish: [
-        ["Abhi ye khayal hai, khabar nahi.", "Chaho to likh lo: agar aisa hua, to sabse pehla kaam kya."],
-        ["Is dar mein ek khaali jagah hai, jahan plan hona chahiye.", "Chaho to wahan do line ka plan likh do."],
+        ["Jo abhi aaya nahi, uska bojh aaj hi tumhare upar hai.", "Chaho to likh lo: agar aisa hua, to sabse pehla kaam kya."],
+        ["Mann aage ke kisi mushkil din mein pahunch gaya hai, aur wahan se laut nahi pa raha.", "Chaho to ek chhoti taiyari chuno aur aaj wahi kar lo."],
       ],
     },
   },
@@ -425,16 +425,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.63a", "16.2a", "5.23a"],
     says: {
       en: [
-        ["The shouting is done. What follows it is still yours to choose.", "You could go back and say one thing: that the shouting wasn't their fault."],
-        ["It gives a sign first: a tight jaw, a faster voice.", "You could agree on a word at home that means you're stepping out for two minutes."],
+        ["You love them, and this is not how you wanted to speak to them.", "You could go back and say one thing: that the shouting wasn't their fault."],
+        ["The words came out louder than you meant, and now you are the one it hurts too.", "You could agree on a word at home that means you're stepping out for two minutes."],
       ],
       hi: [
-        ["चिल्लाना हो चुका, उसके बाद की बात अभी तुम्हारे हाथ में है।", "चाहो तो लौटकर इतना कह दो कि चिल्लाना उनकी ग़लती से नहीं हुआ।"],
-        ["ग़ुस्से से पहले जबड़ा कसता है या आवाज़ तेज़ होती है।", "चाहो तो घर में एक शब्द तय कर लो, जिसका मतलब हो: दो मिनट बाहर।"],
+        ["वे तुम्हारे अपने हैं, और उनसे इस तरह बोलना तुम्हें भी अच्छा नहीं लगा।", "चाहो तो लौटकर इतना कह दो कि चिल्लाना उनकी ग़लती से नहीं हुआ।"],
+        ["आवाज़ ऊँची हो गई, और अब वह बात तुम्हें भी चुभ रही है।", "चाहो तो घर में एक शब्द तय कर लो, जिसका मतलब हो: दो मिनट बाहर।"],
       ],
       hinglish: [
-        ["Chillana ho gaya, par baat wahan khatam nahi hui.", "Chaho to wapas jaakar bol do ki awaaz unchi karna galat tha."],
-        ["Gussa aane se pehle ek signal deta hai.", "Chaho to agli baar us signal par do minute ke liye kamre se nikal jao."],
+        ["Wo tumhare apne hain, aur unse is tarah bolna tumhe bhi accha nahi laga.", "Chaho to wapas jaakar bol do ki awaaz unchi karna galat tha."],
+        ["Awaaz unchi ho gayi, aur ab wo baat tumhe bhi chubh rahi hai.", "Chaho to ghar mein ek shabd tay kar lo, jiska matlab ho: do minute bahar."],
       ],
     },
   },
@@ -445,16 +445,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.62b", "3.37a", "5.23a"],
     says: {
       en: [
-        ["Anger over a small thing is often about an earlier one.", "You could look back tonight for what was already bothering you."],
-        ["There's a gap between the spark and the words. It's short, but it's yours.", "You could fill it with one act: put down whatever is in your hand."],
+        ["It rises before you can stop it, and afterwards you are left with it.", "You could look back tonight for what was already bothering you."],
+        ["Something small happens, and all at once you are burning. It wears you out.", "You could put down whatever is in your hand before you answer."],
       ],
       hi: [
-        ["छोटी बात पर आया ग़ुस्सा अक्सर किसी और बात का होता है।", "चाहो तो रात को सोचो कि आज सबसे पहले क्या चुभा था।"],
-        ["चिंगारी और शब्दों के बीच थोड़ी जगह होती है।", "चाहो तो उस पल हाथ की चीज़ नीचे रख दो, फिर बोलो।"],
+        ["ग़ुस्सा सोचने से पहले उठ जाता है, और बाद में उसका बोझ तुम्हारे पास रह जाता है।", "चाहो तो रात को सोचो कि आज सबसे पहले क्या चुभा था।"],
+        ["छोटी सी बात होती है, और भीतर आग लग जाती है। यह तुम्हें भी थकाता है।", "चाहो तो उस पल हाथ की चीज़ नीचे रख दो, फिर बोलो।"],
       ],
       hinglish: [
-        ["Choti baat par itna gussa aaye to asli baat koi aur hoti hai.", "Chaho to raat ko likh lo ki aaj pehle kya khatka tha."],
-        ["Bolne se pehle ka ek second tumhara hota hai.", "Chaho to us second mein bas haath ki cheez neeche rakh do."],
+        ["Gussa sochne se pehle uth jaata hai, aur baad mein uska bojh tumhare paas reh jaata hai.", "Chaho to raat ko likh lo ki aaj pehle kya khatka tha."],
+        ["Chhoti si baat hoti hai, aur andar aag lag jaati hai. Ye tumhe bhi thakata hai.", "Chaho to us pal haath ki cheez neeche rakh do, phir bolo."],
       ],
     },
   },
@@ -465,16 +465,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.63a", "16.2a"],
     says: {
       en: [
-        ["If it's true tonight, it's true tomorrow.", "You could write it all in your notes and not in the chat, and read it over breakfast."],
-        ["Angry words travel faster than corrections.", "You could cut it down to the one sentence you'd stand by next week."],
+        ["You are hurt, and you want them to know it. That is a fair thing to want.", "You could write it all in your notes and not in the chat, and read it over breakfast."],
+        ["There is a lot in you just now, and it wants to go out all at once.", "You could cut it down to the one sentence you'd stand by next week."],
       ],
       hi: [
-        ["जो बात सही है, वह सुबह भी सही रहती है।", "चाहो तो उसे नोट्स में लिखकर रख दो, चैट में नहीं।"],
-        ["भेजा हुआ मैसेज लौटकर नहीं आता।", "चाहो तो उसमें से बस वह एक वाक्य रखो जिस पर अगले हफ़्ते भी टिका जा सके।"],
+        ["तुम्हें चोट लगी है, और मन चाहता है कि उन्हें पता चले। यह चाहना ग़लत नहीं है।", "चाहो तो उसे नोट्स में लिखकर रख दो, चैट में नहीं।"],
+        ["भीतर बहुत कुछ भरा है, और वह सब एक साथ निकलना चाहता है।", "चाहो तो उसमें से बस वह एक वाक्य रखो जिस पर अगले हफ़्ते भी टिका जा सके।"],
       ],
       hinglish: [
-        ["Jo sach hai wo subah bhi sach rehta hai.", "Chaho to abhi notes mein likh do, send ka faisla kal."],
-        ["Delete karne se pehle bhi log padh lete hain.", "Chaho to poore message ko ek seedhi line bana do."],
+        ["Tumhe chot lagi hai, aur mann chahta hai ki unhe pata chale. Ye chahna galat nahi hai.", "Chaho to abhi notes mein likh do, send ka faisla kal."],
+        ["Andar bahut kuch bhara hai, aur wo sab ek saath nikalna chahta hai.", "Chaho to poore message ko ek seedhi line bana do."],
       ],
     },
   },
@@ -485,16 +485,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.5a", "18.26a"],
     says: {
       en: [
-        ["Laughing took them a second. It settles nothing about you.", "You could ask one of them, alone, what they meant by it."],
-        ["They saw one minute of you.", "You could tell it to the person whose opinion you'd ask for anyway."],
+        ["They laughed, and you had to stand there and take it. That was unkind of them.", "You could tell someone who is always fair to you what happened, before you decide anything."],
+        ["You showed them something of yourself, and they did not take care with it.", "You could keep the idea, and show it first to someone who listens well."],
       ],
       hi: [
-        ["हँस देना जवाब देना नहीं होता।", "चाहो तो उनमें से किसी एक से अकेले में पूछ लो कि बात क्या थी।"],
-        ["उन्होंने तुम्हारा एक मिनट देखा है, पूरी बात नहीं।", "चाहो तो यह उसे बताओ जिसकी राय तुम्हारे लिए मायने रखती है।"],
+        ["वे हँसे, और तुम्हें वहीं खड़े रहकर सुनना पड़ा। उन्होंने अच्छा नहीं किया।", "चाहो तो कुछ तय करने से पहले, यह बात किसी ऐसे को बता दो जो तुम्हारे साथ हमेशा सच्चा रहा है।"],
+        ["तुमने अपना कुछ उनके सामने रखा, और उन्होंने उसकी क़द्र नहीं की।", "चाहो तो अगली बार पहले उसे दिखाओ जो ध्यान से सुनता है।"],
       ],
       hinglish: [
-        ["Hansne mein ek second lagta hai, samajhne mein zyada.", "Chaho to unme se ek se alag se pooch lo ki problem kahan lagi."],
-        ["Unki hansi tumhara report card nahi hai.", "Chaho to ye us dost ko bata do jo seedha bolta hai."],
+        ["Wo hanse, aur tumhe wahin khade reh kar sunna pada. Unhone accha nahi kiya.", "Chaho to kuch tay karne se pehle, ye baat kisi aise ko bata do jo hamesha tumhare saath raha hai."],
+        ["Tumne apna kuch unke saamne rakha, aur unhone uski kadar nahi ki.", "Chaho to agli baar pehle use dikhao jo dhyaan se sunta hai."],
       ],
     },
   },
@@ -505,16 +505,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.5a", "18.26a"],
     says: {
       en: [
-        ["Part of it may be useful, and the tone can still be wrong.", "You could take the one point you agree with, and leave the rest in that room."],
-        ["They judged a piece of work, however they put it.", "You could go back with one question: what would a good version look like?"],
+        ["Those words were hard, and they are still with you. You could have been told with respect.", "You could tell someone you trust exactly what was said, and see how it sounds outside your own head."],
+        ["You were doing your work, and you were spoken to as if you were worth less. You are not.", "You could write down the one part that helps you, and let a friend read the rest with you."],
       ],
       hi: [
-        ["बात में कुछ काम का हो सकता है, लहजा फिर भी ग़लत था।", "चाहो तो एक काम की बात रख लो, बाक़ी वहीं छोड़ दो।"],
-        ["उन्होंने एक काम पर कहा है, पूरे इंसान पर नहीं।", "चाहो तो जाकर पूछो कि सही किया हुआ कैसा दिखता।"],
+        ["वे शब्द कठोर थे, और अब भी तुम्हारे साथ हैं। यही बात इज़्ज़त से भी कही जा सकती थी।", "चाहो तो किसी भरोसे के इंसान को बताओ कि ठीक-ठीक क्या कहा गया।"],
+        ["उनका लहजा भीतर तक उतर गया। इससे तुम्हारी क़ीमत कम नहीं होती।", "चाहो तो जो एक बात काम की लगे, उसे लिख लो, और बाक़ी किसी दोस्त को सुना दो।"],
       ],
       hinglish: [
-        ["Point sahi ho sakta hai aur tone phir bhi galat.", "Chaho to ek kaam ki baat rakh lo, baaki us kamre mein hi chhod do."],
-        ["Comment kaam par tha, tum par nahi.", "Chaho to unse pooch lo ki accha version kaisa hota."],
+        ["Wo shabd kathor the, aur ab bhi tumhare saath hain. Yahi baat izzat se bhi kahi ja sakti thi.", "Chaho to kisi bharose ke insaan ko batao ki theek theek kya kaha gaya."],
+        ["Unka lehja andar tak utar gaya. Isse tumhari keemat kam nahi hoti.", "Chaho to jo ek baat kaam ki lage use likh lo, aur baaki kisi dost ko suna do."],
       ],
     },
   },
@@ -525,16 +525,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.5a", "18.26a"],
     says: {
       en: [
-        ["Being overlooked isn't the same as being weighed.", "You could ask the person who decided what they'd need to see next time."],
-        ["They may not know what you're after.", "You could ask for ten minutes, and name the role or the work you'd like."],
+        ["You have been giving your best, and they looked past you. That hurts more than people think.", "You could ask the person who decided what they'd need to see next time."],
+        ["You had something to offer, and nobody asked you for it.", "You could ask for ten minutes, and name the role or the work you'd like."],
       ],
       hi: [
-        ["नज़र न पड़ना और परखा जाना, दो अलग बातें हैं।", "चाहो तो जिसने तय किया, उनसे पूछो कि अगली बार क्या देखना है।"],
-        ["हो सकता है उन्हें पता ही न हो कि तुम्हें क्या चाहिए।", "चाहो तो दस मिनट माँगो और साफ़ कह दो कि कौन सा काम चाहिए।"],
+        ["तुमने अपना पूरा मन लगाया, और उनकी नज़र तुम पर नहीं ठहरी। यह दुखता है।", "चाहो तो जिसने तय किया, उनसे पूछो कि अगली बार क्या देखना है।"],
+        ["तुम्हारे पास देने को कुछ था, और किसी ने पूछा तक नहीं।", "चाहो तो दस मिनट माँगो और साफ़ कह दो कि कौन सा काम चाहिए।"],
       ],
       hinglish: [
-        ["Unki nazar nahi padi, aur wo faisla nahi hota.", "Chaho to decide karne wale se seedha pooch lo ki unhe kya dekhna tha."],
-        ["Shayad unhe pata hi nahi ki tumhe kya chahiye.", "Chaho to ek chhoti meeting maango aur saaf bol do."],
+        ["Tumne poora mann lagaya, aur unki nazar tum par nahi thehri. Ye dukhta hai.", "Chaho to decide karne wale se seedha pooch lo ki unhe kya dekhna tha."],
+        ["Tumhare paas dene ko kuch tha, aur kisi ne poocha tak nahi.", "Chaho to ek chhoti meeting maango aur saaf bol do."],
       ],
     },
   },
@@ -545,16 +545,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.5a", "12.18a"],
     says: {
       en: [
-        ["You remember it in close-up. They saw it in the middle of a busy day.", "You could tell it yourself, as a funny story, before the week is out."],
-        ["Try to recall an awkward thing someone else did last week. It takes a while.", "You could message one person who was there, about something else entirely."],
+        ["Your face still feels warm when you think of it. You meant no harm by it.", "You could tell it to someone who is fond of you, in your own words."],
+        ["You wish you could take that moment back. You did not mean it to go that way.", "You could message one person who was there, about something else entirely."],
       ],
       hi: [
-        ["तुम्हें वह पल पास से दिखता है, उन्हें भीड़ में से दिखा था।", "चाहो तो यह क़िस्सा किसी दोस्त को हँसी की तरह सुना दो।"],
-        ["पिछले हफ़्ते किसी और ने क्या गड़बड़ की थी, याद है?", "चाहो तो वहाँ मौजूद किसी एक को किसी और ही बात पर मैसेज कर दो।"],
+        ["याद आते ही अब भी शर्म सी आती है। तुम्हारे मन में कुछ बुरा नहीं था।", "चाहो तो यह बात किसी ऐसे को बता दो जिसके सामने झिझक नहीं होती।"],
+        ["मन करता है कि वह पल वापस ले लिया जाए। तुमने ऐसा नहीं चाहा था।", "चाहो तो वहाँ मौजूद किसी एक को किसी और ही बात पर मैसेज कर दो।"],
       ],
       hinglish: [
-        ["Tumhe wo scene zoom karke dikhta hai, baaki log scroll kar gaye.", "Chaho to ye kissa khud hi kisi ko suna do, hansi ke saath."],
-        ["Doosron ki aisi galtiyan kitni yaad hain? Unhe bhi bas utni hi.", "Chaho to group mein kisi aur baat ka message daal do."],
+        ["Yaad aate hi ab bhi sharm si aati hai. Tumhare mann mein kuch bura nahi tha.", "Chaho to ye baat kisi aise ko bata do jiske saamne jhijhak nahi hoti."],
+        ["Mann karta hai ki wo pal wapas le liya jaaye. Tumne aisa nahi chaha tha.", "Chaho to group mein kisi aur baat ka message daal do."],
       ],
     },
   },
@@ -565,16 +565,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.5a", "12.18a"],
     says: {
       en: [
-        ["That pause was long only from the inside.", "You could send the point you lost, in two lines, to the people who were there."],
-        ["Forgetting the words isn't forgetting the subject.", "You could keep three words on a card next time, just three."],
+        ["It slipped away from you in front of everyone. That is a lonely moment.", "You could send the point you lost, in two lines, to the people who were there."],
+        ["You had prepared for this, and in that one moment it would not come.", "You could keep three words on a card next time, just three."],
       ],
       hi: [
-        ["वह चुप्पी अंदर से लंबी थी, बाहर से कुछ सेकंड की।", "चाहो तो जो बात छूट गई, वह दो लाइन में लिखकर भेज दो।"],
-        ["शब्द भूलना और बात न जानना अलग हैं।", "चाहो तो अगली बार हथेली जितनी पर्ची पर तीन शब्द लिख लो।"],
+        ["सबके सामने अचानक सब कुछ हाथ से निकल गया। उस पल में बहुत अकेलापन होता है।", "चाहो तो जो बात छूट गई, वह दो लाइन में लिखकर भेज दो।"],
+        ["बात तुम्हारे मन में थी, और उस एक पल में बाहर नहीं आई।", "चाहो तो अगली बार हथेली जितनी पर्ची पर तीन शब्द लिख लो।"],
       ],
       hinglish: [
-        ["Andar se wo pause lamba tha, bahar se do second ka.", "Chaho to jo point chhoot gaya, wo mail mein bhej do."],
-        ["Line bhooli thi, topic nahi.", "Chaho to agli baar ek card par bas teen words rakh lo."],
+        ["Sabke saamne achanak sab kuch haath se nikal gaya. Us pal mein bahut akelapan hota hai.", "Chaho to jo point chhoot gaya, wo mail mein bhej do."],
+        ["Baat tumhare mann mein thi, aur us ek pal mein bahar nahi aayi.", "Chaho to agli baar ek card par bas teen words rakh lo."],
       ],
     },
   },
@@ -585,16 +585,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.26a", "6.26b"],
     says: {
       en: [
-        ["It has been replayed far more often than it happened.", "You could write it down once, right to the end, and put today's date on it."],
-        ["The person in that memory had only that day's knowledge to work with.", "You could say to them what you'd say to a friend."],
+        ["It was long ago, and it still finds you when things go quiet.", "You could write it down once, right to the end, and put today's date on it."],
+        ["You have been hard on yourself over this for a long time.", "You could say to yourself what you'd say to a friend."],
       ],
       hi: [
-        ["वह पल एक बार हुआ, चला सौ बार है।", "चाहो तो उसे एक बार पूरा लिख दो, तारीख़ के साथ।"],
-        ["उस दिन जितना पता था, उतने में ही किया था।", "चाहो तो ख़ुद से वही कहो जो किसी दोस्त से कहा जाता।"],
+        ["बात पुरानी है, फिर भी अकेले में लौट आती है।", "चाहो तो उसे एक बार पूरा लिख दो, तारीख़ के साथ।"],
+        ["इस एक बात के लिए तुमने बहुत दिनों से ख़ुद को माफ़ नहीं किया।", "चाहो तो ख़ुद से वही कहो जो किसी दोस्त से कहा जाता।"],
       ],
       hinglish: [
-        ["Hua ek baar tha, replay roz hota hai.", "Chaho to use ek baar likh kar us par aaj ki date daal do."],
-        ["Us din tumhare paas aaj wali samajh nahi thi.", "Chaho to khud ko wahi bolo jo kisi dost ko bola jaata."],
+        ["Baat purani hai, phir bhi akele mein laut aati hai.", "Chaho to use ek baar likh kar us par aaj ki date daal do."],
+        ["Is ek baat ke liye tumne bahut dino se khud ko maaf nahi kiya.", "Chaho to khud ko wahi bolo jo kisi dost ko bola jaata."],
       ],
     },
   },
@@ -605,16 +605,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["16.1a", "16.1b", "17.15a"],
     says: {
       en: [
-        ["Your name belongs on it, and that's worth saying out loud.", "You could send the file round yourself next time, with your name and the date on it."],
-        ["Tell them once, directly, before you take it higher.", "You could say it plainly: I made this, and it should carry my name."],
+        ["You made this with your own effort, and someone else was thanked for it. That was not right of them.", "You could tell someone you trust at work what happened, and send the next file yourself, with your name and the date on it."],
+        ["You had to watch another name go on your work. It is all right that this hurts.", "You could write down when you made it and who saw it, and show that to a senior who has been fair to you."],
       ],
       hi: [
-        ["काम तुम्हारा है, यह बात नाम लेकर कहने लायक़ है।", "चाहो तो अगली बार फ़ाइल ख़ुद भेजो, नाम और तारीख़ के साथ।"],
-        ["पहले उसी से सीधे बात, फिर ऊपर।", "चाहो तो बस इतना कहो: यह मेरा काम है, इस पर नाम भी मेरा हो।"],
+        ["मेहनत तुम्हारी थी, और सराहना किसी और को मिली। उन्होंने यह ठीक नहीं किया।", "चाहो तो अपने भरोसे के किसी साथी को यह बता दो, और अगली फ़ाइल अपने नाम और तारीख़ के साथ ख़ुद भेजो।"],
+        ["अपने काम पर किसी और का नाम देखना पड़ा, और यह बात मन में बैठ गई है।", "चाहो तो लिख लो कि तुमने इसे कब बनाया और किसने देखा, और वह किसी निष्पक्ष सीनियर को दिखा दो।"],
       ],
       hinglish: [
-        ["Kaam tumhara hai to naam bhi bolna banta hai.", "Chaho to agli file khud mail karo, sabko CC mein rakh kar."],
-        ["Ye baat pehle usi se akele mein karne wali hai.", "Chaho to seedha bolo: ye mera kaam hai, agli baar mera naam bhi likhna."],
+        ["Mehnat tumhari thi, aur taareef kisi aur ko mili. Unhone ye theek nahi kiya.", "Chaho to apne bharose ke kisi saathi ko ye bata do, aur agli file apne naam aur date ke saath khud bhejo."],
+        ["Apne kaam par kisi aur ka naam dekhna pada, aur ye baat mann mein baith gayi hai.", "Chaho to likh lo ki tumne ise kab banaya aur kisne dekha, aur wo kisi fair senior ko dikha do."],
       ],
     },
   },
@@ -625,16 +625,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["17.15a", "16.1a", "18.30b"],
     says: {
       en: [
-        ["Start with what you know for sure, and say only that.", "You could ask them one plain question about it, and wait for the whole answer."],
-        ["Write down what was said and when, while it's fresh.", "You could show it to someone fair before you choose what comes next."],
+        ["You believed them, and they did not deal honestly with you. You did nothing foolish by trusting them.", "You could tell one person you trust the whole of it first, before you say anything to the one who did this."],
+        ["You gave your trust, and it was not kept. That takes time to settle in the heart.", "You could write down what was said and when, and show it to someone who is on your side."],
       ],
       hi: [
-        ["पहले उतना ही कहो जितना पक्का पता है।", "चाहो तो एक सीधा सवाल पूछो और जवाब पूरा सुन लो।"],
-        ["क्या कहा गया और कब, यह अभी लिख लेना काम आता है।", "चाहो तो आगे कुछ करने से पहले किसी निष्पक्ष इंसान को दिखा लो।"],
+        ["तुमने भरोसा किया, और उन्होंने तुमसे सच नहीं कहा। ग़लती भरोसा करने में नहीं थी।", "चाहो तो उनसे कुछ कहने से पहले, पूरी बात किसी अपने को बता दो।"],
+        ["जिस पर भरोसा था, उसी से यह मिला। यह बात जल्दी नहीं उतरती।", "चाहो तो क्या कहा गया और कब, यह लिख लो, और किसी ऐसे को दिखाओ जो तुम्हारे साथ है।"],
       ],
       hinglish: [
-        ["Jo pakka pata hai, baat wahin se shuru hoti hai.", "Chaho to ek seedha sawaal poocho, aur jawab poora sun lo."],
-        ["Kya bola gaya aur kab, ye aaj hi likh lena kaam aata hai.", "Chaho to kisi fair insaan ko dikha kar agla step socho."],
+        ["Tumne bharosa kiya, aur unhone tumse sach nahi kaha. Galti bharosa karne mein nahi thi.", "Chaho to unse kuch kehne se pehle, poori baat kisi apne ko bata do."],
+        ["Jis par bharosa tha, usi se ye mila. Ye baat jaldi nahi utarti.", "Chaho to kya kaha gaya aur kab, ye likh lo, aur kisi aise ko dikhao jo tumhare saath hai."],
       ],
     },
   },
@@ -645,16 +645,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["16.1a", "17.15a", "18.30b"],
     says: {
       en: [
-        ["This one is worth telling them to their face: that was private.", "You could say what you want from now on, such as asking before they touch your phone."],
-        ["Ask them who else knows. It's a fair question.", "You could write to those people yourself, in your own words."],
+        ["That was yours to share or to keep, and they took the choice from you.", "You could tell someone you trust how far it has gone, and think together about what to say."],
+        ["Something private of yours was not kept safe. It is no small thing.", "You could write down, just for yourself first, what you want to ask of them from now on."],
       ],
       hi: [
-        ["यह बात उनसे सीधे कहने की है कि वह निजी था।", "चाहो तो साफ़ बता दो कि आगे से क्या नहीं चलेगा।"],
-        ["उनसे पूछ लेना ठीक है कि और किस-किस को पता है।", "चाहो तो उन लोगों को अपनी बात ख़ुद बता दो।"],
+        ["वह बात तुम्हारी अपनी थी। किसे बतानी है, यह तुम्हें तय करना था, उन्हें नहीं।", "चाहो तो किसी भरोसे के इंसान को बताओ कि बात कहाँ तक गई, और साथ बैठकर सोचो कि क्या कहना है।"],
+        ["तुम्हारी निजी बात सँभालकर नहीं रखी गई। यह छोटी बात नहीं है।", "चाहो तो पहले अपने लिए लिख लो कि आगे से उनसे क्या चाहिए।"],
       ],
       hinglish: [
-        ["Unhe bolna banta hai ki ye private tha.", "Chaho to ek baat saaf rakh do: bina pooche phone nahi chhoona."],
-        ["Pehle ye pooch lo ki baat kahan tak gayi.", "Chaho to un logon ko khud bata do, apne shabdon mein."],
+        ["Wo baat tumhari apni thi. Kise batani hai, ye tumhe tay karna tha, unhe nahi.", "Chaho to kisi bharose ke insaan ko batao ki baat kahan tak gayi, aur saath baith kar socho ki kya kehna hai."],
+        ["Tumhari private baat sambhaal kar nahi rakhi gayi. Ye chhoti baat nahi hai.", "Chaho to pehle apne liye likh lo ki aage se unse kya chahiye."],
       ],
     },
   },
@@ -665,16 +665,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["16.1b", "18.30b"],
     says: {
       en: [
-        ["Tell them before the next time, not in the middle of it.", "You could say which days work for you, and that the other days need a question first."],
-        ["It's fair to say it: a favour is something people ask for.", "You could answer the next one with a day of your own choosing."],
+        ["You come when they call. When the need is over, they go quiet, and you notice it each time.", "You could tell them which days work for you, and that you'd like to be asked first."],
+        ["You give gladly, and it still hurts to be remembered only for what you can do.", "You could tell them, the next time they ask, which day suits you."],
       ],
       hi: [
-        ["यह बात अगली बार से पहले कहने की है, उसी वक़्त नहीं।", "चाहो तो बता दो कि कौन से दिन ठीक हैं, बाक़ी दिन पहले पूछ लिया जाए।"],
-        ["मदद माँगी जाती है, मान नहीं ली जाती। यह कहा जा सकता है।", "चाहो तो अगली बार जवाब उसी वक़्त मत दो, शाम को दो।"],
+        ["उनके काम के वक़्त तुम्हें याद किया जाता है, और काम निकलते ही फिर वही चुप्पी।", "चाहो तो बता दो कि कौन से दिन ठीक हैं, बाक़ी दिन पहले पूछ लिया जाए।"],
+        ["तुमने हमेशा मन से मदद की। फिर भी दुख होता है जब याद सिर्फ़ काम के लिए किया जाए।", "चाहो तो अगली बार बस इतना कहो: शाम को बताना ठीक रहेगा?"],
       ],
       hinglish: [
-        ["Ye baat agli baar se pehle bolne ki hai, us waqt nahi.", "Chaho to do din bata do jo tumhe suit karte hain, baaki din pehle pooch kar."],
-        ["Favour poocha jaata hai, assume nahi kiya jaata. Itna bolna theek hai.", "Chaho to agli call par bas itna bolo: dekh kar shaam ko batana theek rahega?"],
+        ["Unke kaam ke waqt tumhe yaad kiya jaata hai, aur kaam hote hi phir wahi chuppi.", "Chaho to do din bata do jo tumhe suit karte hain, baaki din pehle pooch kar."],
+        ["Tumne hamesha mann se madad ki. Phir bhi dukh hota hai jab yaad sirf kaam ke liye kiya jaaye.", "Chaho to agli baar bas itna bolo: shaam ko batana theek rahega?"],
       ],
     },
   },
@@ -685,16 +685,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["16.1a", "16.1b", "18.30b"],
     says: {
       en: [
-        ["Write down the day, the words and who was there.", "You could take that note to HR, or to a senior you trust, before you speak to the person."],
-        ["Work can be corrected without shouting, and it's fair to say so.", "You could ask in writing for feedback to be given in private from now on."],
+        ["You were spoken to in a way that hurt you. No one should speak to you like that.", "You could write down the day and the words, and show the note to HR or a senior you trust."],
+        ["You went to do your work, and you came away hurt. The fault is in how they spoke.", "You could tell someone there who has been kind to you, and ask them to come along if you raise it."],
       ],
       hi: [
-        ["तारीख़, शब्द और वहाँ कौन था, यह लिख लेना काम आता है।", "चाहो तो उसे लेकर किसी भरोसेमंद सीनियर के पास जाओ।"],
-        ["ग़लती चिल्लाए बिना भी बताई जा सकती है, और यह कहना जायज़ है।", "चाहो तो लिखकर कहो कि आगे से बात अकेले में हो।"],
+        ["वहाँ तुम्हारी इज़्ज़त नहीं रखी गई। तुमसे इस तरह बात करने का हक़ किसी को नहीं है।", "चाहो तो वह दिन और वे शब्द लिख लो, और अपने भरोसे के किसी सीनियर को दिखा दो।"],
+        ["उनके शब्द तुम्हारे साथ घर तक चले आए। कमी उनके बोलने के ढंग में थी।", "चाहो तो वहाँ के किसी भले साथी को बताओ, और बात उठानी हो तो उसे साथ रखो।"],
       ],
       hinglish: [
-        ["Date, shabd aur wahan kaun tha, ye likh lena kaam aata hai.", "Chaho to wo note HR ya kisi bharosemand senior ko dikha do."],
-        ["Feedback bina chillaye bhi diya jaata hai, ye bolna galat nahi.", "Chaho to mail mein likh do ki aage se baat akele mein ho."],
+        ["Wahan tumhari izzat nahi rakhi gayi. Tumse is tarah baat karne ka haq kisi ko nahi hai.", "Chaho to wo din aur wo shabd likh lo, aur apne bharose ke kisi senior ko dikha do."],
+        ["Unke shabd tumhare saath ghar tak chale aaye. Kami unke bolne ke tareeke mein thi.", "Chaho to wahan ke kisi bhale saathi ko batao, aur baat uthani ho to use saath rakho."],
       ],
     },
   },
@@ -705,16 +705,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["16.1b", "18.30b"],
     says: {
       en: [
-        ["Name the jobs out loud. Most of them can't be seen until someone says them.", "You could put the week's list on the fridge and ask each person to pick two."],
-        ["Say which one you're not doing this week, before the week starts.", "You could hand it to one person by name, with a day."],
+        ["You do what everyone has left undone, and by the end nothing is left of your day. This should not all be on you.", "You could put the week's list on the fridge and ask each person to pick two."],
+        ["You have been doing the work of many people, and nobody has asked if you are tired.", "You could tell them one job you won't be doing this week, and give it to one person by name."],
       ],
       hi: [
-        ["कामों के नाम बोलकर गिनाओ, बिना कहे ये किसी को दिखते नहीं।", "चाहो तो हफ़्ते की लिस्ट दीवार पर लगा दो और सबसे कहो कि दो-दो चुन लें।"],
-        ["पहले ही बता दो कि इस हफ़्ते कौन सा काम तुम्हारे हिस्से में नहीं है।", "चाहो तो वह काम किसी एक को नाम लेकर सौंप दो।"],
+        ["सब अपना काम छोड़ देते हैं, और वह तुम्हारे हिस्से आ जाता है। यह सब अकेले तुम पर नहीं होना चाहिए।", "चाहो तो हफ़्ते की लिस्ट दीवार पर लगा दो और सबसे कहो कि दो-दो चुन लें।"],
+        ["इतने लोगों का काम तुमने उठा रखा है, और किसी ने नहीं पूछा कि तुम पर क्या बीत रही है।", "चाहो तो पहले से बता दो कि इस हफ़्ते कौन सा काम तुमसे नहीं होगा, और उसे किसी एक को सौंप दो।"],
       ],
       hinglish: [
-        ["Kaam ki list bol kar sunao, bina bole kisi ko dikhti nahi.", "Chaho to list fridge par laga do aur sabko do do kaam chunne bolo."],
-        ["Pehle hi bata do ki is hafte kaunsa kaam tumhara nahi hai.", "Chaho to wo kaam kisi ek ko naam lekar de do, din ke saath."],
+        ["Sab apna kaam chhod dete hain, aur wo tumhare hisse aa jaata hai. Ye sab akele tum par nahi hona chahiye.", "Chaho to list fridge par laga do aur sabko do do kaam chunne bolo."],
+        ["Itne logon ka kaam tumne utha rakha hai, aur kisi ne nahi poocha ki tum par kya beet rahi hai.", "Chaho to pehle se bata do ki is hafte kaunsa kaam tumse nahi hoga, aur wo kisi ek ko de do."],
       ],
     },
   },
@@ -725,16 +725,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["16.1a", "16.1b", "18.30b"],
     says: {
       en: [
-        ["Say what happened, in order, without guessing at anyone's reasons.", "You could write it in five lines and send it to the person who blamed you."],
-        ["Ask them what they were told, and by whom.", "You could bring the message or the mail that shows it."],
+        ["You know what really happened, and still the blame was put on you. That is a lonely place to stand.", "You could write down what happened, in order, and show it first to someone fair."],
+        ["You are carrying something that is not yours, and it is heavy because it is not yours.", "You could keep the message or the mail that shows it, and tell a person who can put it right."],
       ],
       hi: [
-        ["जो हुआ, उसी क्रम में बता दो, किसी की नीयत पर कुछ कहे बिना।", "चाहो तो पाँच लाइन में लिखकर उन्हें भेज दो।"],
-        ["उनसे पूछो कि उन्हें बताया क्या गया, और किसने बताया।", "चाहो तो वह मैसेज या मेल भी साथ दिखा दो।"],
+        ["सच तुम्हें पता है, और इल्ज़ाम फिर भी तुम पर आया। ऐसे में बहुत अकेला लगता है।", "चाहो तो जो हुआ, उसे क्रम से लिख लो, और पहले किसी निष्पक्ष इंसान को दिखाओ।"],
+        ["जो तुमने किया ही नहीं, उसका भार तुम पर रख दिया गया। यह तुम्हारे साथ ग़लत हुआ।", "चाहो तो वह मैसेज या मेल सँभालकर रखो, और उसे बताओ जो इसे ठीक कर सकता है।"],
       ],
       hinglish: [
-        ["Jo hua, use time ke hisaab se bata do, bas.", "Chaho to paanch line mein likh kar bhej do."],
-        ["Pehle ye poocho ki unhe bataya kisne.", "Chaho to wo chat ya mail dikha do jisme sab saaf hai."],
+        ["Sach tumhe pata hai, aur ilzaam phir bhi tum par aaya. Aise mein bahut akela lagta hai.", "Chaho to jo hua, use order mein likh lo, aur pehle kisi fair insaan ko dikhao."],
+        ["Jo tumne kiya hi nahi, uska bojh tum par rakh diya gaya. Ye tumhare saath galat hua.", "Chaho to wo message ya mail sambhaal kar rakho, aur use batao jo ise theek kar sakta hai."],
       ],
     },
   },
@@ -745,16 +745,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["16.1a", "18.30b"],
     says: {
       en: [
-        ["This is more than one person should sort out alone. Tell someone who can act on it.", "You could keep the messages, with dates, and show them to that person."],
-        ["Talk to one person who has seen it happen.", "You could ask them to come along when you report it."],
+        ["What they are doing to you is wrong, and you did nothing to earn it. You should not have to face it alone.", "You could tell someone older you trust, today if you can, and ask them to stay with you in this."],
+        ["This has been going on, and it weighs on you every time. It is good that you said it here.", "You could keep the messages and dates, and show them to someone who can step in for you."],
       ],
       hi: [
-        ["यह अकेले सुलझाने की बात नहीं, किसी ज़िम्मेदार को बताने की है।", "चाहो तो मैसेज और तारीख़ें सँभालकर उन्हें दिखा दो।"],
-        ["जिसने यह होते देखा है, पहले उससे बात करो।", "चाहो तो शिकायत करने जाते वक़्त उन्हें साथ ले जाओ।"],
+        ["तुम्हारे साथ जो हो रहा है, वह ग़लत है, और इसमें तुम्हारा कोई दोष नहीं। यह अकेले उठाने की बात नहीं है।", "चाहो तो आज ही किसी भरोसे के बड़े या सीनियर को बता दो, और उनसे कहो कि इसमें तुम्हारे साथ रहें।"],
+        ["यह सब चलता रहता है, और हर बार इसका भार तुम पर आता है। तुमने यहाँ कह दिया, यह अच्छा किया।", "चाहो तो मैसेज और तारीख़ें सँभालकर रखो, और किसी ऐसे को दिखाओ जो बीच में आ सके।"],
       ],
       hinglish: [
-        ["Ye akele sambhalne ki baat nahi, kisi zimmedaar ko batane ki hai.", "Chaho to screenshots date ke saath rakh lo aur unhe dikha do."],
-        ["Jisne ye hote dekha hai, pehle usse baat karo.", "Chaho to complaint ke time use saath le jao."],
+        ["Tumhare saath jo ho raha hai, wo galat hai, aur isme tumhari koi galti nahi. Ye akele uthane ki baat nahi hai.", "Chaho to aaj hi kisi bharose ke bade ya senior ko bata do, aur unse kaho ki isme tumhare saath rahein."],
+        ["Ye sab chalta rehta hai, aur har baar iska bojh tum par aata hai. Tumne yahan keh diya, ye accha kiya.", "Chaho to messages aur dates sambhaal kar rakho, aur kisi aise ko dikhao jo beech mein aa sake."],
       ],
     },
   },
@@ -765,16 +765,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.32a", "17.15a"],
     says: {
       en: [
-        ["No answer says very little about why.", "You could send one line that needs no reply, like an old photo of the two of you."],
-        ["Friendships go quiet for dull reasons too: work, exams, a broken phone.", "You could ring once, at an hour when they used to pick up."],
+        ["You reach out, and no answer comes, and you are left wondering what you did.", "You could send one line that needs no reply, like an old photo of the two of you."],
+        ["You miss them. The silence hurts more because it comes from someone close.", "You could ring once, at an hour when they used to pick up."],
       ],
       hi: [
-        ["जवाब न आना, अपने आप में कोई जवाब नहीं है।", "चाहो तो कोई पुरानी फ़ोटो भेज दो, जिस पर कुछ कहना न पड़े।"],
-        ["कई बार वजह बस काम होती है।", "चाहो तो एक बार फ़ोन मिला लो, उसी वक़्त जब पहले बात होती थी।"],
+        ["तुम्हारी तरफ़ से बात जाती है, उधर से जवाब नहीं आता, और मन पूछता रहता है कि क्या हुआ।", "चाहो तो कोई पुरानी फ़ोटो भेज दो, जिस पर कुछ कहना न पड़े।"],
+        ["तुम्हें उनकी कमी लगती है। जो इतने पास हो, उसकी चुप्पी ज़्यादा चुभती है।", "चाहो तो एक बार फ़ोन मिला लो, उसी वक़्त जब पहले बात होती थी।"],
       ],
       hinglish: [
-        ["Seen ka matlab sirf seen hota hai.", "Chaho to ek purani photo bhej do, bina kisi sawaal ke."],
-        ["Reply na aane ki wajah aksar boring hoti hai.", "Chaho to text chhod kar ek baar call kar lo."],
+        ["Tumhari taraf se baat jaati hai, udhar se jawab nahi aata, aur mann poochta rehta hai ki kya hua.", "Chaho to ek purani photo bhej do, bina kisi sawaal ke."],
+        ["Tumhe unki kami lagti hai. Jo itna paas ho, uski chuppi zyada chubhti hai.", "Chaho to text chhod kar ek baar call kar lo."],
       ],
     },
   },
@@ -785,16 +785,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.32a", "16.1b"],
     says: {
       en: [
-        ["Ask before you decide what it meant.", "You could tell one of them that you'd have liked to come."],
-        ["Wanting to be asked is fair.", "You could make the next plan yourself, with the one friend you missed most."],
+        ["They were together, and you were not told. It hurts to find that out afterwards.", "You could spend this evening with one person who is glad of your company, or ring them."],
+        ["You thought you were one of them, and now you are not sure. That is a sad thing to carry.", "You could tell the friend you trust most among them that you would have liked to be there."],
       ],
       hi: [
-        ["मतलब निकालने से पहले एक बार पूछ लेना ठीक है।", "चाहो तो उनमें से किसी एक से कह दो कि तुम्हारा भी मन था।"],
-        ["बुलाए जाने की चाह ग़लत नहीं है।", "चाहो तो अगला प्लान ख़ुद बनाओ, उस दोस्त के साथ जिसकी कमी सबसे ज़्यादा लगी।"],
+        ["वे सब साथ थे, और तुम्हें किसी ने बताया नहीं। बाद में पता चलना दुख देता है।", "चाहो तो आज की शाम किसी ऐसे के साथ बिताओ जिसे तुम्हारा साथ अच्छा लगता है, या उसे फ़ोन कर लो।"],
+        ["तुम्हें लगता था कि वे तुम्हारे अपने हैं, और अब मन में शक आ गया है।", "चाहो तो उनमें से जिस दोस्त पर सबसे ज़्यादा भरोसा है, उसे बता दो कि तुम्हारा भी मन था।"],
       ],
       hinglish: [
-        ["Plan ka baad mein pata chale, to itna bola ja sakta hai ki bura laga.", "Chaho to ek dost ko bol do ki agli baar pehle bata de."],
-        ["Ho sakta hai unhone socha hi na ho, aur ye poochne se hi khulta hai.", "Chaho to agla plan tum rakho, chhota sa, do logon ka."],
+        ["Wo sab saath the, aur tumhe kisi ne bataya nahi. Baad mein pata chalna dukh deta hai.", "Chaho to aaj ki shaam kisi aise ke saath bitao jise tumhara saath accha lagta hai, ya use phone kar lo."],
+        ["Tumhe lagta tha ki wo tumhare apne hain, aur ab mann mein shak aa gaya hai.", "Chaho to unme se jis dost par sabse zyada bharosa hai, use bata do ki tumhara bhi mann tha."],
       ],
     },
   },
@@ -805,16 +805,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.32a"],
     says: {
       en: [
-        ["The friendship used to have a place. Now it needs a time.", "You could fix one call, the same day every month."],
-        ["You both have days now that the other hasn't seen.", "You could send a voice note about something ordinary from today."],
+        ["Someone who was part of your days is now far from them, and you feel the empty place.", "You could fix one call, the same day every month."],
+        ["Nothing went wrong between you, and still something has changed. It is all right to miss it.", "You could send a voice note about something ordinary from today."],
       ],
       hi: [
-        ["पहले दोस्ती की एक जगह थी, अब उसे एक वक़्त चाहिए।", "चाहो तो महीने का एक दिन पक्का कर लो, बस उस फ़ोन के लिए।"],
-        ["दोनों के दिन बदल गए, यानी बताने को नई बातें भी हैं।", "चाहो तो आज की कोई मामूली बात वॉइस नोट में भेज दो।"],
+        ["जो तुम्हारे हर दिन में था, वह अब दूर है, और उसकी जगह ख़ाली लगती है।", "चाहो तो महीने का एक दिन पक्का कर लो, बस उस फ़ोन के लिए।"],
+        ["जो साथ रोज़ का था, वह अब रोज़ का नहीं रहा। उसकी याद आना ठीक है।", "चाहो तो आज की कोई मामूली बात वॉइस नोट में भेज दो।"],
       ],
       hinglish: [
-        ["Pehle milne ki jagah thi, ab call ka time chahiye.", "Chaho to mahine ka ek Sunday isi ke naam rakh do."],
-        ["Ab dono ke paas aisi baatein hain jo doosre ne suni nahi.", "Chaho to aaj ka ek random voice note bhej do."],
+        ["Jo tumhare har din mein tha, wo ab door hai, aur uski jagah khaali lagti hai.", "Chaho to mahine ka ek Sunday isi ke naam rakh do."],
+        ["Jo saath roz ka tha, wo ab roz ka nahi raha. Uski yaad aana theek hai.", "Chaho to aaj ki koi chhoti si baat voice note mein bhej do."],
       ],
     },
   },
@@ -825,16 +825,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.32a", "18.20a"],
     says: {
       en: [
-        ["A place starts to know you when you keep turning up in the same corner of it.", "You could pick one tea stall or park and go at the same hour this week."],
-        ["Home took years to become home.", "You could ring someone there tonight while you walk down a street you don't know yet."],
+        ["The evenings are the hardest, when the day's work is over and no one is waiting for you.", "You could pick one tea stall or park and go at the same hour this week."],
+        ["You are far from the people who know you, and everything here has to be learned again.", "You could ring someone at home tonight, and tell them about one street you have found here."],
       ],
       hi: [
-        ["शहर तब अपना लगने लगता है जब कोई दुकान वाला पहचानने लगे।", "चाहो तो इस हफ़्ते रोज़ एक ही वक़्त एक ही दुकान पर जाओ।"],
-        ["घर भी बरसों में घर बना था।", "चाहो तो आज शाम फ़ोन पर घर वालों को अपनी नई गली दिखाओ।"],
+        ["दिन तो निकल जाता है, शाम कठिन होती है, जब कोई राह देखने वाला नहीं होता।", "चाहो तो इस हफ़्ते रोज़ एक ही वक़्त एक ही दुकान पर जाओ।"],
+        ["जो तुम्हें जानते हैं वे दूर हैं, और यहाँ सब कुछ नया है।", "चाहो तो आज शाम फ़ोन पर घर वालों को अपनी नई गली दिखाओ।"],
       ],
       hinglish: [
-        ["Naya sheher tab apna lagta hai jab chai wala naam jaan jaaye.", "Chaho to is hafte ek hi tapri par roz jao."],
-        ["Ghar bhi ek din mein ghar nahi bana tha.", "Chaho to aaj ghar video call karo aur unhe apna mohalla dikhao."],
+        ["Din to nikal jaata hai, shaam mushkil hoti hai, jab koi raah dekhne wala nahi hota.", "Chaho to is hafte ek hi tapri par roz jao."],
+        ["Jo tumhe jaante hain wo door hain, aur yahan sab kuch naya hai.", "Chaho to aaj ghar video call karo aur unhe apna mohalla dikhao."],
       ],
     },
   },
@@ -845,16 +845,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.32a", "18.20a"],
     says: {
       en: [
-        ["You need one familiar face, not the whole floor.", "You could ask one person something small, such as where people go for lunch."],
-        ["Everyone there was new once, and most of them remember it.", "You could sit near the same person two days running."],
+        ["They all seem to know each other, and you sit among them with no one to turn to.", "You could ask one person something small, such as where people go for lunch."],
+        ["It is tiring to be new every day, and to go home without a real word with anyone.", "You could sit near the same person two days running."],
       ],
       hi: [
-        ["सबसे नहीं, पहले एक चेहरे से पहचान चाहिए।", "चाहो तो किसी एक से छोटी सी बात पूछो, जैसे कि लंच के लिए सब कहाँ जाते हैं।"],
-        ["वहाँ बैठा हर इंसान कभी नया था।", "चाहो तो दो दिन लगातार एक ही इंसान के पास बैठकर देखो।"],
+        ["सब एक दूसरे को जानते हैं, और उनके बीच तुम्हारा कोई अपना नहीं है।", "चाहो तो किसी एक से छोटी सी बात पूछो, जैसे कि लंच के लिए सब कहाँ जाते हैं।"],
+        ["रोज़ नए बनकर जाना थकाता है, और लौटते वक़्त भी मन की बात मन में रहती है।", "चाहो तो दो दिन लगातार एक ही इंसान के पास बैठकर देखो।"],
       ],
       hinglish: [
-        ["Ek insaan se jaan pehchaan kaafi hai, abhi ke liye.", "Chaho to ek chhota sawaal poocho, jaise lunch ke liye log kahan jaate hain."],
-        ["Wahan har koi kabhi naya tha, aur unhe yaad bhi hai.", "Chaho to do din lagataar ek hi insaan ke paas baitho."],
+        ["Sab ek doosre ko jaante hain, aur unke beech tumhara koi apna nahi hai.", "Chaho to ek chhota sawaal poocho, jaise lunch ke liye log kahan jaate hain."],
+        ["Roz naye bankar jaana thakata hai, aur lautte waqt bhi mann ki baat mann mein rehti hai.", "Chaho to do din lagataar ek hi insaan ke paas baitho."],
       ],
     },
   },
@@ -865,16 +865,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["17.15a", "16.1b"],
     says: {
       en: [
-        ["They may not know how it sounds on your side. Tell them.", "You could knock in the daytime, when nobody is angry, and name the hour that matters."],
-        ["Write down the hours for three days.", "You could show that to the building office if a word at the door changes nothing."],
+        ["You need your quiet, and it is taken from you again and again in your own home.", "You could knock in the daytime, when nobody is angry, and name the hour that matters."],
+        ["You have borne this for a while, and it is wearing you down.", "You could note the hours for three days, and show that to the building office if a word at the door changes nothing."],
       ],
       hi: [
-        ["हो सकता है उन्हें पता ही न हो कि आवाज़ इधर कितनी आती है। बता देना ठीक है।", "चाहो तो दिन में जाकर कहो, जब कोई ग़ुस्से में न हो।"],
-        ["तीन दिन तक लिख लो कि शोर कब-कब होता है।", "चाहो तो बात न बनने पर वही पर्ची सोसाइटी को दिखा दो।"],
+        ["अपने ही घर में तुम्हें चैन नहीं मिलता, और यह रोज़ की बात हो गई है।", "चाहो तो दिन में जाकर कहो, जब कोई ग़ुस्से में न हो।"],
+        ["आराम का वक़्त आता है, और शोर फिर शुरू हो जाता है। यह तुम्हें थका रहा है।", "चाहो तो तीन दिन लिख लो कि शोर कब होता है, और बात न बने तो वही सोसाइटी को दिखा दो।"],
       ],
       hinglish: [
-        ["Unhe shayad pata hi nahi ki awaaz idhar kitni aati hai. Ek baar bolna banta hai.", "Chaho to din mein jaakar bolo, raat ke jhagde mein nahi."],
-        ["Teen din shor ka time likh lo.", "Chaho to baat na bane to society office ko wahi dikha do."],
+        ["Apne hi ghar mein tumhe chain nahi milta, aur ye baar baar hota hai.", "Chaho to din mein jaakar bolo, raat ke jhagde mein nahi."],
+        ["Aaraam ka waqt aata hai, aur shor phir shuru ho jaata hai. Ye tumhe thaka raha hai.", "Chaho to teen din likh lo ki shor kab hota hai, aur baat na bane to wahi society ko dikha do."],
       ],
     },
   },
@@ -885,16 +885,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["17.15a", "16.1b"],
     says: {
       en: [
-        ["This one is worth telling them the same day.", "You could say which things are fine to borrow, and which need a question first."],
-        ["Ask for it back by name and by day.", "You could put your name on it, half as a joke and half not."],
+        ["You take care of your things, and they are used as if you had no say in it.", "You could say which things are fine to borrow, and which need a question first."],
+        ["It is more than the thing itself. You would have liked to be asked.", "You could ask for it back by name, and by day."],
       ],
       hi: [
-        ["यह बात उसी दिन कह देने लायक़ है।", "चाहो तो बता दो कि कौन सी चीज़ ले सकते हैं, और कौन सी पूछकर।"],
-        ["चीज़ का नाम और दिन बताकर वापस माँगना ठीक है।", "चाहो तो उस पर अपने नाम की पर्ची लगा दो।"],
+        ["चीज़ तुम्हारी होती है, और लेते वक़्त तुमसे पूछा तक नहीं जाता।", "चाहो तो बता दो कि कौन सी चीज़ ले सकते हैं, और कौन सी पूछकर।"],
+        ["बात उस चीज़ से बड़ी है। तुमसे पूछ लिया जाता तो अच्छा लगता।", "चाहो तो चीज़ का नाम और दिन बताकर उसे वापस माँग लो।"],
       ],
       hinglish: [
-        ["Ye baat usi din bol dene wali hai.", "Chaho to bata do ki kya share ho sakta hai aur kya pooch kar."],
-        ["Cheez ka naam lekar seedha bolo ki kab wapas chahiye.", "Chaho to us par apne naam ka sticker chipka do."],
+        ["Cheez tumhari hoti hai, aur lete waqt tumse poocha tak nahi jaata.", "Chaho to bata do ki kya share ho sakta hai aur kya pooch kar."],
+        ["Baat us cheez se badi hai. Tumse pooch liya jaata to accha lagta.", "Chaho to cheez ka naam lekar bolo ki wo kab tak wapas chahiye."],
       ],
     },
   },
@@ -905,16 +905,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["17.15a", "18.30b"],
     says: {
       en: [
-        ["Say it once, clearly: the line starts back there.", "You could say it to the person at the counter too. Keeping order is their job."],
-        ["Tell them what you need, not what they are.", "You could ask for their name, and write it down if it comes to that."],
+        ["You waited and you were polite, and you were treated without care. That was not fair to you.", "You could tell the person at the counter. Keeping order is their job."],
+        ["A stranger's rudeness can stay with you for the rest of the day.", "You could ask for their name, and write it down if it comes to that."],
       ],
       hi: [
-        ["एक बार साफ़ कहना काफ़ी है: लाइन पीछे से है।", "चाहो तो काउंटर वाले से भी कह दो, यह देखना उनका काम है।"],
-        ["उन्हें यह बताओ कि तुम्हें क्या चाहिए, यह नहीं कि वे कैसे हैं।", "चाहो तो उनका नाम पूछकर लिख लो।"],
+        ["तुमने अपनी बारी की राह देखी, और सामने वाले ने तुम्हारा लिहाज़ नहीं किया।", "चाहो तो काउंटर पर बैठे इंसान से कह दो, यह देखना उनका काम है।"],
+        ["अनजान की बदतमीज़ी भी दिन भर मन में घूमती रहती है।", "चाहो तो उनका नाम पूछकर लिख लो।"],
       ],
       hinglish: [
-        ["Ek baar saaf bolna kaafi hai: line peeche se hai.", "Chaho to counter wale ko bhi bol do, ye dekhna uska kaam hai."],
-        ["Unhe ye bolo ki tumhe kya chahiye, ye nahi ki wo kaise hain.", "Chaho to staff ka naam pooch kar note kar lo."],
+        ["Tumne theek se baat ki, aur saamne wale ne tumhara lihaaz nahi kiya.", "Chaho to counter par baithe insaan se bol do, ye dekhna unka kaam hai."],
+        ["Kisi anjaan ki badtameezi bhi din bhar mann mein ghoomti rehti hai.", "Chaho to staff ka naam pooch kar note kar lo."],
       ],
     },
   },
@@ -925,16 +925,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["16.1b", "18.30b"],
     says: {
       en: [
-        ["Say it on an ordinary day, not at the door with the bags already down.", "You could say which days are fine, and ask for a call the evening before."],
-        ["Helping is one thing and being assumed is another. You can say that.", "You could name one day this week when the answer is no."],
+        ["You care for them, and still your own day is given away before anyone has asked you.", "You could say which days are fine, and ask for a call the evening before."],
+        ["You find it hard to refuse them, and so it keeps coming to you.", "You could tell them one day this week when it won't be possible."],
       ],
       hi: [
-        ["यह बात दरवाज़े पर नहीं, किसी आम दिन फ़ोन पर कहने की है।", "चाहो तो बता दो कि कौन से दिन ठीक हैं, और एक शाम पहले फ़ोन आ जाए।"],
-        ["मदद करना और मान लिया जाना अलग बातें हैं, यह कहा जा सकता है।", "चाहो तो इस हफ़्ते का एक दिन साफ़ बता दो जब यह नहीं हो पाएगा।"],
+        ["तुम्हें उनकी परवाह है, फिर भी तुम्हारा दिन तुमसे पूछे बिना बाँट दिया जाता है।", "चाहो तो बता दो कि कौन से दिन ठीक हैं, और एक शाम पहले फ़ोन आ जाए।"],
+        ["अपनों को मना करना कठिन है, और इसी में हर बार यह तुम्हारे हिस्से आ जाता है।", "चाहो तो इस हफ़्ते का एक दिन साफ़ बता दो जब यह नहीं हो पाएगा।"],
       ],
       hinglish: [
-        ["Ye darwaze par nahi, ek normal din call karke bolne ki baat hai.", "Chaho to bolo ki kaunse din theek hain, aur ek din pehle phone aa jaaye."],
-        ["Help karna alag hai, assume kiya jaana alag. Itna bola ja sakta hai.", "Chaho to is hafte ek din clear bol do ki us din nahi ho paayega."],
+        ["Tumhe unki parwah hai, phir bhi tumhara din tumse pooche bina baant diya jaata hai.", "Chaho to bolo ki kaunse din theek hain, aur ek din pehle phone aa jaaye."],
+        ["Apnon ko mana karna mushkil hai, aur isi mein har baar ye tumhare hisse aa jaata hai.", "Chaho to is hafte ek din clear bol do ki us din nahi ho paayega."],
       ],
     },
   },
@@ -945,16 +945,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["3.21a", "6.32a", "17.15a"],
     says: {
       en: [
-        ["From across the room it's noise. At their height it's a sentence.", "You could sit down, ask for one thing, and wait."],
-        ["A choice of two goes further than an order.", "You could ask which comes first, the bag or the bath."],
+        ["You have said it so many times today, and you are tired of your own voice.", "You could sit down, ask for one thing, and wait."],
+        ["You want what is good for this child, and it is hard when they turn away from you.", "You could ask which comes first, the bag or the bath."],
       ],
       hi: [
-        ["दूर से कही बात शोर लगती है, पास बैठकर कही बात सुनाई देती है।", "चाहो तो उनकी ऊँचाई पर बैठकर सिर्फ़ एक बात कहो।"],
-        ["हुक्म से ज़्यादा काम दो में से एक चुनने देना करता है।", "चाहो तो पूछो कि पहले बस्ता लगेगा या पहले नहाना होगा।"],
+        ["एक ही बात कितनी बार कहनी पड़ती है, अब अपनी ही आवाज़ थका देती है।", "चाहो तो उनकी ऊँचाई पर बैठकर सिर्फ़ एक बात कहो।"],
+        ["तुम्हारे मन में इस बच्चे का भला है, और उसका मुँह फेर लेना तुम्हें दुख देता है।", "चाहो तो पूछो कि पहले बस्ता लगेगा या पहले नहाना होगा।"],
       ],
       hinglish: [
-        ["Door se bola to shor hai, paas baith kar bola to baat hai.", "Chaho to neeche baith kar sirf ek cheez maango."],
-        ["Order se zyada choice chalti hai.", "Chaho to poocho: pehle homework ya pehle bag?"],
+        ["Ek hi baat kitni baar bolni padti hai, ab apni hi awaaz thaka deti hai.", "Chaho to neeche baith kar sirf ek cheez maango."],
+        ["Tumhare mann mein is bacche ka bhala hai, aur uska munh pher lena tumhe dukh deta hai.", "Chaho to poocho: pehle homework ya pehle bag?"],
       ],
     },
   },
@@ -965,16 +965,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["3.21a", "5.23a", "17.15a"],
     says: {
       en: [
-        ["First the noise, then the lesson. They don't fit in the same minute.", "You could hear each child alone for five minutes, without the other one there."],
-        ["They copy the volume before they copy the words.", "You could say the next thing more quietly than feels normal."],
+        ["There is so much noise around you, and everyone is looking to you to make it stop.", "You could hear each child alone for five minutes, without the other one there."],
+        ["You love them, and by evening there is very little left in you.", "You could say the next thing more quietly than feels normal."],
       ],
       hi: [
-        ["पहले शोर थमे, समझाना बाद में।", "चाहो तो दोनों को पाँच मिनट अलग बिठाकर एक-एक की सुनो।"],
-        ["बच्चे शब्द से पहले आवाज़ का सुर पकड़ते हैं।", "चाहो तो अगली बात जान-बूझकर धीमे बोलो।"],
+        ["चारों तरफ़ शोर है, और सब तुम्हारी ओर देखते हैं कि तुम सँभालो।", "चाहो तो दोनों को पाँच मिनट अलग बिठाकर एक-एक की सुनो।"],
+        ["प्यार बहुत है, फिर भी शाम तक तुम्हारे भीतर कुछ बचता नहीं।", "चाहो तो अगली बात जान-बूझकर धीमे बोलो।"],
       ],
       hinglish: [
-        ["Pehle shor ruke, lecture baad mein.", "Chaho to dono ko alag bitha kar ek ek ki suno."],
-        ["Bacche volume pehle copy karte hain, baat baad mein.", "Chaho to agli line jaan boojh kar dheere bolo."],
+        ["Chaaron taraf shor hai, aur sab tumhari taraf dekhte hain ki tum sambhaalo.", "Chaho to dono ko alag bitha kar ek ek ki suno."],
+        ["Pyaar bahut hai, phir bhi shaam tak tumhare andar kuch bachta nahi.", "Chaho to agli line jaan boojh kar dheere bolo."],
       ],
     },
   },
@@ -985,16 +985,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["4.22a", "6.5a"],
     says: {
       en: [
-        ["Their good news took nothing away from you.", "You could congratulate them in one line today, and then pick up your own work again."],
-        ["You're holding their last page beside your middle one.", "You could ask them what the hard part was."],
+        ["You wanted to be only happy for them, and something in you hurt instead. You are honest to say so.", "You could congratulate them in one line today, and then pick up your own work again."],
+        ["You have been waiting for something of your own, and their news touched that place.", "You could tell someone close to you what you are waiting for."],
       ],
       hi: [
-        ["उनकी ख़बर से तुम्हारा कुछ कम नहीं हुआ।", "चाहो तो आज एक लाइन में बधाई दे दो, और फिर अपने काम पर लौट आओ।"],
-        ["उनका आख़िरी पन्ना तुम्हारे बीच वाले पन्ने के साथ रखा है।", "चाहो तो उनसे पूछो कि सबसे मुश्किल हिस्सा कौन सा था।"],
+        ["तुम्हारा मन था कि बस ख़ुशी हो, और भीतर कुछ दुख गया। यह मान लेना सच्चाई है।", "चाहो तो आज एक लाइन में बधाई दे दो, और फिर अपने काम पर लौट आओ।"],
+        ["तुम्हें भी अपनी किसी बात का इंतज़ार है, और उनकी ख़बर ने उसी जगह को छू लिया।", "चाहो तो किसी अपने को बता दो कि तुम्हें किस बात का इंतज़ार है।"],
       ],
       hinglish: [
-        ["Unki jeet tumhare khaate se nahi kati.", "Chaho to ek line ki badhai bhej do aur apne kaam par wapas aa jao."],
-        ["Unki highlight dikhti hai, rehearsal nahi.", "Chaho to unse pooch lo ki sabse mushkil kya tha."],
+        ["Tumhara mann tha ki bas khushi ho, aur andar kuch dukh gaya. Ye maan lena sacchai hai.", "Chaho to ek line ki badhai bhej do aur apne kaam par wapas aa jao."],
+        ["Tumhe bhi apni kisi baat ka intezaar hai, aur unki khabar ne usi jagah ko chhu liya.", "Chaho to kisi apne ko bata do ki tumhe kis baat ka intezaar hai."],
       ],
     },
   },
@@ -1005,16 +1005,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["4.22a", "2.62a", "2.70a"],
     says: {
       en: [
-        ["The thing is new for a month. The wanting moves on to the next one.", "You could name what it stands for, such as comfort, respect or time."],
-        ["Before you saw theirs, you weren't missing it.", "You could wait a month and see if you still remember the colour."],
+        ["You see what they have, and your own life looks bare beside it for a while.", "You could name what it stands for, such as comfort, respect or time."],
+        ["You have been wanting this for some time, and it is hard to see it in another's hands.", "You could wait a month, and see if you still want it as much."],
       ],
       hi: [
-        ["चीज़ महीने भर नई रहती है, फिर मन अगली पर चला जाता है।", "चाहो तो सोचो कि उसमें असल में क्या अच्छा लगा: आराम, इज़्ज़त या वक़्त।"],
-        ["देखने से पहले तक इसकी कमी नहीं थी।", "चाहो तो एक महीना रुककर देखो कि रंग भी याद रहता है या नहीं।"],
+        ["उनके पास देखकर कुछ देर अपना सब कुछ कम लगने लगता है।", "चाहो तो सोचो कि उसमें असल में क्या अच्छा लगा: आराम, इज़्ज़त या वक़्त।"],
+        ["जो तुम्हें कब से चाहिए, वह किसी और के पास देखना आसान नहीं।", "चाहो तो एक महीना रुककर देखो कि मन तब भी उतना ही करता है या नहीं।"],
       ],
       hinglish: [
-        ["Nayi cheez ek mahine mein normal ho jaati hai, unke liye bhi.", "Chaho to socho ki usme kya pasand aaya: aaraam, izzat ya time."],
-        ["Dekhne se pehle tak iski kami nahi thi.", "Chaho to apni teen cheezein likho jo badalni nahi hain."],
+        ["Unke paas dekh kar kuch der apna sab kuch kam lagne lagta hai.", "Chaho to socho ki usme kya pasand aaya: aaraam, izzat ya time."],
+        ["Jo tumhe kab se chahiye, wo kisi aur ke paas dekhna aasaan nahi.", "Chaho to apni teen cheezein likho jo badalni nahi hain."],
       ],
     },
   },
@@ -1025,16 +1025,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.5a", "2.70a"],
     says: {
       en: [
-        ["Beside theirs, any work looks wrong. Beside your last one, it can be read.", "You could put your newest one next to your oldest."],
-        ["They began on another day, from another place.", "You could pick one thing in theirs that you'd like to learn, and ask how it's done."],
+        ["You do your work honestly, and then you look at theirs and your heart sinks.", "You could put your newest work next to your oldest."],
+        ["You have been measuring yourself against them, and it has taken the joy out of what you do.", "You could pick one thing in theirs that you'd like to learn, and ask how it's done."],
       ],
       hi: [
-        ["दूसरे के साथ रखो तो अपना काम हमेशा छोटा दिखता है।", "चाहो तो अपने नए काम को अपने ही पुराने काम के साथ रखकर देखो।"],
-        ["उनकी शुरुआत किसी और दिन, किसी और जगह से हुई थी।", "चाहो तो उनके काम की एक बात चुनो जो सीखनी है, और पूछ लो।"],
+        ["तुमने मन से काम किया, और फिर उनका काम देखकर दिल बैठ गया।", "चाहो तो अपने नए काम को अपने ही पुराने काम के साथ रखकर देखो।"],
+        ["उनके साथ अपने को नापते-नापते, अपने काम की ख़ुशी कहीं पीछे रह गई।", "चाहो तो उनके काम की एक बात चुनो जो सीखनी है, और पूछ लो।"],
       ],
       hinglish: [
-        ["Unka start alag tha, to speed milana bhi galat hai.", "Chaho to apne pehle wale kaam se aaj wala mila kar dekho."],
-        ["Kisi aur ke saath rakho to apna kaam hamesha adhoora lagta hai.", "Chaho to unka ek tareeka chuno aur seekh lo."],
+        ["Tumne mann se kaam kiya, aur phir unka kaam dekh kar dil baith gaya.", "Chaho to apne pehle wale kaam se aaj wala mila kar dekho."],
+        ["Unke saath apne ko naapte naapte, apne kaam ki khushi kahin peeche reh gayi.", "Chaho to unka ek tareeka chuno aur seekh lo."],
       ],
     },
   },
@@ -1045,16 +1045,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.38a", "2.67a"],
     says: {
       en: [
-        ["The feed has no last page, so you'd have to bring one.", "You could charge the phone outside the bedroom, and leave a book where it used to lie."],
-        ["The next video exists so that there is always a next video.", "You could set the screen to grey from eleven o'clock."],
+        ["The night was meant for rest, and you look up and it is almost gone.", "You could charge the phone outside the bedroom, and leave a book where it used to lie."],
+        ["You are tired, and still you stay up with it. The day may not have given you enough of what you needed.", "You could set the screen to grey from eleven o'clock."],
       ],
       hi: [
-        ["इसका आख़िरी पन्ना होता नहीं, वह ख़ुद लगाना पड़ता है।", "चाहो तो फ़ोन कमरे के बाहर चार्ज करो, और उसकी जगह कोई किताब रख दो।"],
-        ["अगला वीडियो बना ही इसलिए है कि रुकना न हो।", "चाहो तो ग्यारह बजे का अलार्म लगाओ, उठने का नहीं, फ़ोन रखने का।"],
+        ["रात आराम के लिए थी, और पता चला कि वह लगभग निकल गई।", "चाहो तो फ़ोन कमरे के बाहर चार्ज करो, और उसकी जगह कोई किताब रख दो।"],
+        ["नींद आती है, फिर भी उँगली चलती रहती है। शायद दिन में मन को कुछ मिला नहीं।", "चाहो तो ग्यारह बजे का एक अलार्म लगाओ, जो बताए कि फ़ोन रखने का वक़्त है।"],
       ],
       hinglish: [
-        ["Ek aur, ye app ka design hai, tumhari kami nahi.", "Chaho to phone kamre ke bahar charge karo aur alarm ke liye alag ghadi rakho."],
-        ["Reels ka last episode nahi hota, isliye raat pehle khatam hoti hai.", "Chaho to gyarah baje ke baad screen black and white kar do."],
+        ["Raat aaraam ke liye thi, aur pata chala ki wo lagbhag nikal gayi.", "Chaho to phone kamre ke bahar charge karo aur alarm ke liye alag ghadi rakho."],
+        ["Neend aati hai, phir bhi ungli chalti rehti hai. Shayad din mein mann ko kuch mila nahi.", "Chaho to gyarah baje ke baad screen black and white kar do."],
       ],
     },
   },
@@ -1065,16 +1065,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.62a", "2.67a"],
     says: {
       en: [
-        ["The phone hasn't rung. Your hand goes there by itself.", "You could switch off the alerts for that one app until Sunday."],
-        ["Each look asks the same question and gets the same answer.", "You could choose three times a day to check, and put them on paper."],
+        ["Some part of you is waiting for an answer, and each time you look, you hope a little.", "You could switch off the alerts for that one app until Sunday."],
+        ["Your mind keeps going back to it, and you come away with nothing in your hands.", "You could choose three times a day to check, and put them on paper."],
       ],
       hi: [
-        ["फ़ोन ने नहीं बुलाया, हाथ ख़ुद गया था।", "चाहो तो उस एक ऐप का नोटिफ़िकेशन इतवार तक बंद कर दो।"],
-        ["हर बार वही सवाल, हर बार वही स्क्रीन।", "चाहो तो दिन में तीन वक़्त तय कर लो, बस तभी देखना।"],
+        ["मन को किसी के जवाब का इंतज़ार है, इसलिए हाथ बार-बार वहीं जाता है।", "चाहो तो उस एक ऐप का नोटिफ़िकेशन इतवार तक बंद कर दो।"],
+        ["हर बार देखने पर थोड़ी आस जगती है, और फिर वही ख़ालीपन।", "चाहो तो दिन में तीन वक़्त तय कर लो, बस तभी देखना।"],
       ],
       hinglish: [
-        ["Phone baja nahi, haath apne aap gaya.", "Chaho to us ek app ki notification Sunday tak off kar do."],
-        ["Likes dekhne se badhte nahi.", "Chaho to post karke app ko ek ghante ke liye kisi folder mein chhupa do."],
+        ["Mann ko kisi ke jawab ka intezaar hai, isliye haath baar baar wahin jaata hai.", "Chaho to us ek app ki notification Sunday tak off kar do."],
+        ["Har baar dekhne par thodi aas jagti hai, aur phir wahi khaalipan.", "Chaho to post karke app ko ek ghante ke liye kisi folder mein chhupa do."],
       ],
     },
   },
@@ -1085,16 +1085,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.38a", "5.22a"],
     says: {
       en: [
-        ["It's a good game. It just isn't built to end.", "You could stop right after a win, for once, and see how the evening feels."],
-        ["The hours go in small change: ten minutes, and ten minutes more.", "You could guess tonight's screen time first, and then look at it."],
+        ["You sat down with it for a little while, and then the day was gone.", "You could decide how long it will be before you pick it up, and set an alarm for then."],
+        ["You feel sorry afterwards for the hours that are gone.", "You could guess tonight's screen time first, and then look at it."],
       ],
       hi: [
-        ["खेल अच्छा है, बस ख़त्म होना नहीं जानता।", "चाहो तो आज जीतते ही फ़ोन रख दो और देखो कि शाम कैसी लगती है।"],
-        ["घंटे एक साथ नहीं जाते, दस-दस मिनट करके जाते हैं।", "चाहो तो रात को स्क्रीन टाइम देखने से पहले अंदाज़ा लगाओ।"],
+        ["थोड़ी देर के लिए लिया था, और दिन हाथ से निकल गया।", "चाहो तो फ़ोन उठाने से पहले तय कर लो कि कितनी देर, और उतने का अलार्म लगा लो।"],
+        ["बाद में उन घंटों का दुख होता है जो निकल गए।", "चाहो तो रात को स्क्रीन टाइम देखने से पहले अंदाज़ा लगाओ।"],
       ],
       hinglish: [
-        ["Game accha hai, bas khatam hona nahi jaanta.", "Chaho to aaj jeetne ke baad wahin rok do."],
-        ["Ghante ek saath nahi jaate, das das minute karke jaate hain.", "Chaho to raat ko screen time check karo, pehle guess karke."],
+        ["Thodi der ke liye liya tha, aur din haath se nikal gaya.", "Chaho to phone uthane se pehle tay kar lo ki kitni der, aur utne ka alarm laga lo."],
+        ["Baad mein un ghanton ka dukh hota hai jo nikal gaye.", "Chaho to raat ko screen time check karo, pehle guess karke."],
       ],
     },
   },
@@ -1105,16 +1105,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.70a", "18.38a"],
     says: {
       en: [
-        ["Your hands start before you know about it.", "You could tie a thread round one finger for a day, only to notice when."],
-        ["It usually has an hour of its own: meetings, films, traffic.", "You could keep something small in your pocket for that hour."],
+        ["You have told yourself so often to leave it, and then you find your hands at it again.", "You could tie a thread round one finger for a day, only to notice when."],
+        ["It is a small thing, and it still troubles you.", "You could keep something small in your pocket for your hands to hold."],
       ],
       hi: [
-        ["हाथ पहले चलता है, पता बाद में चलता है।", "चाहो तो एक उँगली पर धागा बाँध लो, बस यह देखने के लिए कि कब होता है।"],
-        ["इसका भी अपना एक वक़्त होता है, जैसे मीटिंग या फ़िल्म।", "चाहो तो उस वक़्त के लिए जेब में कोई छोटी चीज़ रख लो।"],
+        ["कितनी बार सोचा कि अब नहीं, और फिर हाथ वहीं पहुँच जाता है।", "चाहो तो एक उँगली पर धागा बाँध लो, बस यह देखने के लिए कि कब होता है।"],
+        ["बात छोटी है, फिर भी तुम्हें परेशान करती है।", "चाहो तो जेब में कोई छोटी चीज़ रख लो, हाथ के लिए।"],
       ],
       hinglish: [
-        ["Haath pehle shuru karta hai, dimaag ko baad mein pata chalta hai.", "Chaho to ek din bas note karo ki ye kis time hota hai."],
-        ["Khaali haath apna kaam dhoondh leta hai.", "Chaho to meeting mein ek pen ya rubber band pakad lo."],
+        ["Kitni baar socha ki ab nahi, aur phir haath wahin pahunch jaata hai.", "Chaho to ek din bas note karo ki ye kis time hota hai."],
+        ["Baat chhoti hai, phir bhi tumhe pareshaan karti hai.", "Chaho to us waqt haath mein ek pen rakh lo."],
       ],
     },
   },
@@ -1125,16 +1125,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.62a", "5.22a", "18.38a"],
     says: {
       en: [
-        ["The best part seems to be pressing the button, not opening the box.", "You could leave it in the cart till morning."],
-        ["This sale ends tonight, and another one starts on Friday.", "You could take the shop's app off your phone for a week."],
+        ["For a moment it lifts your heart, and then the feeling is gone and the thing is left.", "You could leave it in the cart till morning."],
+        ["You are looking for a little gladness, and it does not stay long this way.", "You could take the shop's app off your phone for a week."],
       ],
       hi: [
-        ["मज़ा बटन दबाने तक का है, डिब्बा खुलने तक कम हो जाता है।", "चाहो तो सामान रात भर कार्ट में रहने दो, सुबह फिर देखना।"],
-        ["आज वाली सेल जाती है तो शुक्रवार को दूसरी आती है।", "चाहो तो उस दुकान का ऐप एक हफ़्ते के लिए हटा दो।"],
+        ["लेते वक़्त मन हल्का होता है, और थोड़ी देर बाद फिर वही ख़ालीपन।", "चाहो तो सामान रात भर कार्ट में रहने दो, सुबह फिर देखना।"],
+        ["मन को थोड़ी ख़ुशी चाहिए, और इस रास्ते वह ज़्यादा देर टिकती नहीं।", "चाहो तो उस दुकान का ऐप एक हफ़्ते के लिए हटा दो।"],
       ],
       hinglish: [
-        ["Cart bharne ka mazaa alag hai, parcel kholne ka kam.", "Chaho to raat bhar cart mein rehne do, subah dekhna."],
-        ["Sale har hafte aakhri hoti hai.", "Chaho to app ek hafte ke liye hata do, website to hai hi."],
+        ["Lete waqt mann halka hota hai, aur thodi der baad phir wahi khaalipan.", "Chaho to cheez raat bhar cart mein rehne do, subah dekhna."],
+        ["Mann ko thodi khushi chahiye, aur is raaste wo zyada der tikti nahi.", "Chaho to us dukaan ka app ek hafte ke liye hata do."],
       ],
     },
   },
@@ -1145,16 +1145,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.30b", "17.20b", "6.5a"],
     says: {
       en: [
-        ["Work at home turns into furniture: used every day, looked at never.", "You could leave one small thing undone this week and see who notices."],
-        ["You can love them and still want it noticed.", "You could say it at dinner, in one line: this took all morning."],
+        ["You have been doing this for a long time, and nobody has said so.", "You could tell one person in the family, on a quiet evening, how much of your day this takes."],
+        ["You do it out of love, and still you would like to hear one kind word.", "You could ask one of them to do one part of it with you this week."],
       ],
       hi: [
-        ["घर का काम पंखे जैसा है, रुकता है तभी नज़र जाती है।", "चाहो तो इस हफ़्ते एक काम छोड़कर देखो।"],
-        ["प्यार अपनी जगह है, शुक्रिया अपनी जगह।", "चाहो तो रात को एक लाइन में कह दो कि आज इसमें पूरी सुबह लगी।"],
+        ["कितने दिनों से तुमने यह सब सँभाल रखा है, और किसी ने एक बार भी नहीं कहा।", "चाहो तो किसी शांत शाम घर में किसी एक को बताओ कि इसमें तुम्हारा कितना दिन जाता है।"],
+        ["इसमें तुम्हारा प्यार लगा है, फिर भी मन एक अच्छे शब्द का रास्ता देखता है।", "चाहो तो इस हफ़्ते घर में किसी एक से कहो कि इसका एक हिस्सा तुम्हारे साथ करे।"],
       ],
       hinglish: [
-        ["Ghar ka kaam WiFi jaisa hai, band ho tabhi sab poochte hain.", "Chaho to is hafte ek kaam ko chhutti de do."],
-        ["Pyaar apni jagah hai, thank you apni jagah.", "Chaho to seedha bol do ki is mein do ghante lage."],
+        ["Kitne dino se tumne ye sab sambhaal rakha hai, aur kisi ne ek baar bhi nahi kaha.", "Chaho to kisi shaant shaam ghar mein kisi ek ko batao ki isme tumhara kitna din jaata hai."],
+        ["Isme tumhara pyaar laga hai, phir bhi mann ek acche shabd ka raasta dekhta hai.", "Chaho to is hafte ghar mein kisi ek se kaho ki iska ek hissa tumhare saath kare."],
       ],
     },
   },
@@ -1165,16 +1165,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.30b", "17.20b"],
     says: {
       en: [
-        ["Nobody knocks on a door that is always open.", "You could let the next call ring, and answer it tomorrow."],
-        ["Perhaps they think you never need anything. You make it look easy.", "You could ask one of them for something small, and see who turns up."],
+        ["They come to you with their troubles, and no one asks about yours.", "You could tell one of them, the next time they call, how things are with you."],
+        ["You have been there for so many people, and when your turn comes, no one is there.", "You could ask one of them for something small this week."],
       ],
       hi: [
-        ["जो दरवाज़ा हमेशा खुला हो, उस पर कोई दस्तक नहीं देता।", "चाहो तो अगला फ़ोन कल उठाना।"],
-        ["शायद उन्हें लगता है कि तुम्हें कभी कुछ चाहिए ही नहीं।", "चाहो तो किसी एक दोस्त से कोई छोटी मदद माँगकर देखो।"],
+        ["सब अपना दुख लेकर तुम्हारे पास आते हैं, और तुम्हारा हाल कोई नहीं पूछता।", "चाहो तो अगली बार जब उनका फ़ोन आए, अपना हाल भी बता देना।"],
+        ["तुमने कितनों को सँभाला है, और तुम्हारी बारी आती है तो पास कोई नहीं होता।", "चाहो तो किसी एक दोस्त से कोई छोटी मदद माँगकर देखो।"],
       ],
       hinglish: [
-        ["Sabka charger tum ho, par battery tumhari bhi hai.", "Chaho to aaj kisi ek se chhoti si help maang kar dekho."],
-        ["Shayad unhe lagta hai tumhe kuch chahiye hi nahi.", "Chaho to ek baar bol do ki is hafte tumhari baari hai."],
+        ["Sab apna dukh lekar tumhare paas aate hain, aur tumhara haal koi nahi poochta.", "Chaho to agli baar jab unka phone aaye, apna haal bhi bata dena."],
+        ["Tumne kitnon ko sambhaala hai, aur tumhari baari aati hai to paas koi nahi hota.", "Chaho to is hafte unme se kisi ek se koi chhoti madad maang kar dekho."],
       ],
     },
   },
@@ -1185,16 +1185,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["16.1b", "18.30b"],
     says: {
       en: [
-        ["Say what you did, because the work won't introduce itself.", "You could send three lines on Friday: what's done, what it fixed, what's next."],
-        ["Tell the one person who decides, not the whole office.", "You could bring one number to the next meeting, such as the hours it saved."],
+        ["You have done this well for a long time, and no one has told you that they saw it.", "You could write three lines to them on Friday: what's done, what it fixed, what's next."],
+        ["You give it your care every day, and it passes in silence.", "You could tell them in the next meeting how many hours it saved."],
       ],
       hi: [
-        ["काम अपना नाम ख़ुद नहीं बताता, बताना पड़ता है।", "चाहो तो शुक्रवार को तीन लाइन भेज दो: क्या हुआ, किस काम आया, आगे क्या।"],
-        ["सबको नहीं, उस एक को बताओ जो तय करता है।", "चाहो तो अगली मीटिंग में एक आँकड़ा साथ ले जाओ।"],
+        ["तुमने कब से यह काम अच्छे से किया है, और किसी ने नहीं कहा कि उन्होंने देखा।", "चाहो तो शुक्रवार को तीन लाइन लिखकर भेज दो: क्या हुआ, किस काम आया, आगे क्या।"],
+        ["हर दिन तुम्हारा मन इसमें लगता है, और हर दिन चुपचाप निकल जाता है।", "चाहो तो अगली मीटिंग में बता दो कि इससे कितना वक़्त बचा।"],
       ],
       hinglish: [
-        ["Kaam khud apna naam nahi bolta, bolna padta hai.", "Chaho to har Friday teen line ka update bhejo."],
-        ["Poore office ko nahi, us ek insaan ko batao jo decide karta hai.", "Chaho to agli meeting mein ek number le jao, jaise kitna time bacha."],
+        ["Tumne kab se ye kaam acche se kiya hai, aur kisi ne nahi kaha ki unhone dekha.", "Chaho to har Friday teen line likh kar bhejo: kya hua, kis kaam aaya, aage kya."],
+        ["Har din tumhara mann isme lagta hai, aur har din chupchaap nikal jaata hai.", "Chaho to agli meeting mein bata do ki isse kitna time bacha."],
       ],
     },
   },
@@ -1205,16 +1205,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["16.1b", "17.15a"],
     says: {
       en: [
-        ["Ask to present the next one yourself.", "You could share the draft with the whole group, so that everyone sees where it started."],
-        ["It's worth telling your manager who made it, as a fact and not a complaint.", "You could keep the drafts with their dates, in case someone asks."],
+        ["Your own work was praised under another name. That hurts, and it was not fair.", "You could tell someone you trust there what your part was, and ask how they would raise it."],
+        ["You put so much into it, and someone else was thanked.", "You could write to the whole group yourself with the next draft, so that they see where it began."],
       ],
       hi: [
-        ["अगली बार ख़ुद पेश करने की बात रखना जायज़ है।", "चाहो तो ड्राफ़्ट पूरे ग्रुप को भेजो, ताकि दिखे कि शुरू कहाँ से हुआ।"],
-        ["किसने बनाया, यह मैनेजर को बता देना शिकायत नहीं, जानकारी है।", "चाहो तो ड्राफ़्ट तारीख़ के साथ सँभालकर रख लो।"],
+        ["काम तुम्हारा था, और तारीफ़ किसी और के नाम हुई। यह तुम्हारे साथ ठीक नहीं हुआ।", "चाहो तो वहाँ अपने भरोसे के किसी को बताओ कि तुम्हारा हिस्सा क्या था, और पूछो कि बात कैसे उठाई जाए।"],
+        ["मेहनत तुमने की, और शुक्रिया किसी और को मिला।", "चाहो तो अगला ड्राफ़्ट पूरे ग्रुप को ख़ुद भेजो, और साथ में लिखो कि यह तुमने बनाया।"],
       ],
       hinglish: [
-        ["Agli baar khud present karne ki baat rakhna banta hai.", "Chaho to draft sabko CC karke bhejo, taaki naam saath chale."],
-        ["Manager ko batana ki kisne banaya, complaint nahi hai, information hai.", "Chaho to meeting mein us part ke sawaal khud uthao."],
+        ["Kaam tumhara tha, aur taareef kisi aur ke naam hui. Ye tumhare saath theek nahi hua.", "Chaho to wahan apne bharose ke kisi ko batao ki tumhara hissa kya tha, aur poocho ki baat kaise uthayi jaaye."],
+        ["Mehnat tumne ki, aur shukriya kisi aur ko mila.", "Chaho to agla draft poore group ko khud bhejo, aur saath mein likho ki ye tumne banaya."],
       ],
     },
   },
@@ -1225,16 +1225,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["16.1b", "18.30b"],
     says: {
       en: [
-        ["Tell them what a day of it looks like, hour by hour.", "You could hand over one morning of it, start to finish, and go out."],
-        ["Ask for one particular thing, not for help in general.", "You could begin with the dishes after dinner."],
+        ["You keep this home going, and no one seems to see that someone is doing it.", "You could ask them to take one whole morning of it, start to finish, while you go out."],
+        ["You look after everyone here, and no one stops to see it.", "You could ask for one thing by name, such as the dishes after dinner."],
       ],
       hi: [
-        ["एक दिन का पूरा हिसाब बोलकर बताओ, घंटे के साथ।", "चाहो तो एक सुबह का सारा काम किसी और को सौंप दो।"],
-        ["यह कहो कि क्या चाहिए, सिर्फ़ यह नहीं कि क्या बुरा लगा।", "चाहो तो एक पक्का काम माँगो, जैसे रात के बर्तन।"],
+        ["यह घर तुमसे चलता है, और किसी को लगता ही नहीं कि इसमें किसी की मेहनत है।", "चाहो तो किसी एक से कहो कि एक सुबह का सारा काम वह सँभाले।"],
+        ["तुमने सबका ख़याल रखा है, और किसी की नज़र इस पर नहीं जाती।", "चाहो तो एक पक्के काम के लिए कह दो, जैसे रात के बर्तन।"],
       ],
       hinglish: [
-        ["Ek din ka hisaab ghante ke saath bol kar batao.", "Chaho to ek subah ka poora kaam kisi aur ko de do aur bahar nikal jao."],
-        ["Seedha bolo ki kya chahiye, hint se kaam nahi chalta.", "Chaho to ek kaam fix kar do, jaise raat ke bartan kisi aur ke."],
+        ["Ye ghar tumse chalta hai, aur kisi ko lagta hi nahi ki isme kisi ki mehnat hai.", "Chaho to kisi ek se kaho ki ek subah ka poora kaam wo sambhaale."],
+        ["Tumne sabka khayal rakha hai, aur kisi ki nazar is par nahi jaati.", "Chaho to ek pakke kaam ke liye keh do, jaise raat ke bartan."],
       ],
     },
   },
@@ -1245,16 +1245,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.30a", "18.30b", "6.5a"],
     says: {
       en: [
-        ["A slow yes is easier to live with than a fast one.", "You could answer the next request with: tomorrow, once the diary has been checked."],
-        ["Every yes is paid for by something else you'd planned.", "You could look at this week and name what the last yes cost."],
+        ["You don't want to let anyone down, and so you keep letting go of your own time.", "You could tell the next person that you'll answer tomorrow."],
+        ["You said yes with a heavy heart again, and now it is yours to do.", "You could choose one small thing this week, and say no to it kindly."],
       ],
       hi: [
-        ["फ़ौरन हाँ कहने का कोई नियम नहीं है।", "चाहो तो अगली बार बस इतना कहो: सोचने के लिए कल तक का वक़्त चाहिए।"],
-        ["हर हाँ की क़ीमत किसी और चीज़ से जाती है।", "चाहो तो लिखो कि पिछली हाँ में क्या छूटा।"],
+        ["तुम्हारा मन किसी को दुखी नहीं करना चाहता, और इसी में अपना वक़्त छूट जाता है।", "चाहो तो अगली बार बस इतना कहो: सोचने के लिए कल तक का वक़्त चाहिए।"],
+        ["फिर से भारी मन से हाँ निकल गई, और अब वह तुम्हारे ज़िम्मे है।", "चाहो तो इस हफ़्ते एक छोटी सी बात पर प्यार से ना कहकर देखो।"],
       ],
       hinglish: [
-        ["Haan bolne ki itni jaldi kisi ko nahi hai.", "Chaho to agli request par bolo: calendar dekh kar batana hoga."],
-        ["Har haan kisi aur cheez ki na hoti hai.", "Chaho to is hafte ek chhoti si na bol kar dekho."],
+        ["Tumhara mann kisi ko dukhi nahi karna chahta, aur isi mein apna waqt chhoot jaata hai.", "Chaho to agli baar bas itna bolo: sochne ke liye kal tak ka waqt chahiye."],
+        ["Phir se bhaari mann se haan nikal gayi, aur ab wo tumhare zimme hai.", "Chaho to is hafte ek chhoti si na bol kar dekho."],
       ],
     },
   },
@@ -1265,16 +1265,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.5a", "17.15b"],
     says: {
       en: [
-        ["Sorry is for harm. Most days there wasn't any.", "You could say thanks for waiting, where you'd usually say sorry."],
-        ["You were standing there. That isn't an offence.", "You could count the sorries tomorrow, and change nothing yet."],
+        ["You are so careful not to trouble anyone, and you ask pardon even for being there.", "You could say thanks for waiting, where you'd usually say sorry."],
+        ["You have a gentle heart, and you keep turning the blame toward yourself.", "You could count the sorries tomorrow, and change nothing yet."],
       ],
       hi: [
-        ["माफ़ी ग़लती की होती है, मौजूद होने की नहीं।", "चाहो तो सॉरी की जगह शुक्रिया कहकर देखो, जैसे रुकने के लिए शुक्रिया।"],
-        ["हर बात में ग़लती तुम्हारी नहीं होती।", "चाहो तो कल बस गिनो कि सॉरी कितनी बार निकला।"],
+        ["तुम्हें किसी को तकलीफ़ देना अच्छा नहीं लगता, इसलिए बिना ग़लती के भी माफ़ी निकल जाती है।", "चाहो तो सॉरी की जगह शुक्रिया कहकर देखो, जैसे रुकने के लिए शुक्रिया।"],
+        ["तुम्हारा मन नरम है, और दोष हर बार अपनी तरफ़ ले आता है।", "चाहो तो कल बस गिनो कि सॉरी कितनी बार निकला।"],
       ],
       hinglish: [
-        ["Sorry galti ke liye hota hai, hone ke liye nahi.", "Chaho to sorry ki jagah bolo: wait karne ke liye thanks."],
-        ["Har sorry ke peeche galti thi kya?", "Chaho to kal sirf count karo, badalna baad mein."],
+        ["Tumhe kisi ko takleef dena accha nahi lagta, isliye bina galti ke bhi maafi nikal jaati hai.", "Chaho to sorry ki jagah bolo: wait karne ke liye thanks."],
+        ["Tumhara mann naram hai, aur dosh har baar apni taraf le aata hai.", "Chaho to kal sirf count karo, badalna baad mein."],
       ],
     },
   },
@@ -1285,16 +1285,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["17.15b", "16.1b", "18.30a"],
     says: {
       en: [
-        ["Agreeing with everyone leaves one person out.", "You could start with something small, such as which film to watch."],
-        ["They can't respect an opinion they've never heard.", "You could say it once this week: I see this one differently."],
+        ["You keep the peace for everyone, and what you think stays inside you.", "You could start with something small, such as which film to watch."],
+        ["You have something to say, and you have been swallowing it for a while.", "You could say it once this week: I see this one differently."],
       ],
       hi: [
-        ["सबकी हाँ में हाँ मिलाने से एक इंसान छूट जाता है, तुम।", "चाहो तो छोटी बात से शुरू करो, जैसे कौन सी फ़िल्म देखनी है।"],
-        ["जो राय किसी ने सुनी ही नहीं, उसकी क़द्र कैसे हो?", "चाहो तो इस हफ़्ते एक बार कहो: इस पर राय थोड़ी अलग है।"],
+        ["सबके बीच शांति रहे, इसलिए तुम्हारी बात तुम्हारे भीतर ही रह जाती है।", "चाहो तो छोटी बात से शुरू करो, जैसे कौन सी फ़िल्म देखनी है।"],
+        ["कहने को तुम्हारे पास बहुत कुछ है, और वह हर बार होंठों पर रुक जाता है।", "चाहो तो इस हफ़्ते एक बार कहो: इस पर राय थोड़ी अलग है।"],
       ],
       hinglish: [
-        ["Sabko khush rakhne mein ek insaan chhoot jaata hai, tum.", "Chaho to choti cheez se shuru karo, jaise kaunsi movie."],
-        ["Jo bola hi nahi, wo kisi ko pata kaise chale?", "Chaho to is hafte ek baar bolo: is par thoda alag lagta hai."],
+        ["Sabke beech shaanti rahe, isliye tumhari baat tumhare andar hi reh jaati hai.", "Chaho to choti cheez se shuru karo, jaise kaunsi movie."],
+        ["Kehne ko tumhare paas kuch hai, aur wo har baar honthon par ruk jaata hai.", "Chaho to is hafte ek baar bolo: is par thoda alag lagta hai."],
       ],
     },
   },
@@ -1305,16 +1305,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["12.13b", "17.15a", "16.3a"],
     says: {
       en: [
-        ["The words can't be unsaid. They can be followed.", "You could say sorry for that one sentence, and stop before the word but."],
-        ["They're still holding the last thing you said.", "You could go to them today, while it's one conversation and not two."],
+        ["You see their face when you think of it, and you wish you had not said it.", "You could say sorry for that one thing, and leave out the reasons."],
+        ["They are dear to you, and you hurt them. You would not be troubled now if you did not care.", "You could go to them today, and say it before anything else."],
       ],
       hi: [
-        ["कहा हुआ लौटता नहीं, पर उसके आगे कुछ कहा जा सकता है।", "चाहो तो उसी एक बात की माफ़ी माँगो, बिना लेकिन लगाए।"],
-        ["उनके पास अभी तुम्हारी आख़िरी बात रखी है।", "चाहो तो आज ही उनसे मिल लो, बात पुरानी होने से पहले।"],
+        ["उनका चेहरा याद आता है, और मन करता है कि वह बात मुँह से न निकली होती।", "चाहो तो उसी एक बात की माफ़ी माँगो, और सफ़ाई रहने दो।"],
+        ["वे तुम्हें प्यारे हैं, और चोट तुमसे लगी। इसका दुख तुम्हें है, यह दिखता है।", "चाहो तो आज ही उनसे मिलो, और सबसे पहले यही कहो।"],
       ],
       hinglish: [
-        ["Bola hua wapas nahi aata, par uske baad ki line tumhari hai.", "Chaho to sorry bolo, aur uske baad lekin mat lagao."],
-        ["Unke paas abhi wahi aakhri baat hai.", "Chaho to aaj hi call kar lo, kal par mat chhodo."],
+        ["Unka chehra yaad aata hai, aur mann karta hai ki wo baat munh se na nikli hoti.", "Chaho to usi ek baat ke liye sorry bolo, aur safai rehne do."],
+        ["Wo tumhe pyaare hain, aur chot tumse lagi. Iska dukh tumhe hai, ye dikhta hai.", "Chaho to aaj hi unse milo ya call karo, aur sabse pehle yahi kaho."],
       ],
     },
   },
@@ -1325,16 +1325,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["12.13b", "17.15a"],
     says: {
       en: [
-        ["Say it before they have to bring it up.", "You could offer a new day in the same message as the apology."],
-        ["An excuse is about you. An apology is about them.", "You could leave the reasons out, unless they ask."],
+        ["They were counting on you, and you know it, and that is what weighs on you.", "You could offer a new day in the same message as the apology."],
+        ["You did not mean to let them down, and still they were left waiting.", "You could leave the reasons out, unless they ask."],
       ],
       hi: [
-        ["उनके याद दिलाने से पहले ख़ुद कह देना अच्छा है।", "चाहो तो माफ़ी के साथ एक नया दिन भी तय कर दो।"],
-        ["बहाना अपने बारे में होता है, माफ़ी उनके बारे में।", "चाहो तो वजह तभी बताओ जब वे पूछें।"],
+        ["उन्हें तुम्हारा भरोसा था, और यही बात अब मन पर बैठी है।", "चाहो तो माफ़ी के साथ एक नया दिन भी तय कर दो।"],
+        ["तुम्हारा इरादा ऐसा नहीं था, फिर भी वे राह देखते रह गए।", "चाहो तो वजह तभी बताओ जब वे पूछें।"],
       ],
       hinglish: [
-        ["Unke bolne se pehle tum bol do, isse fark padta hai.", "Chaho to sorry ke saath nayi date bhi likh do."],
-        ["Reason apne liye hota hai, sorry unke liye.", "Chaho to message mein se reason wali line hata do."],
+        ["Unhe tumhara bharosa tha, aur yahi baat ab mann par baithi hai.", "Chaho to sorry ke saath nayi date bhi likh do."],
+        ["Tumhara iraada aisa nahi tha, phir bhi wo raah dekhte reh gaye.", "Chaho to message mein se reason wali line hata do."],
       ],
     },
   },
@@ -1345,16 +1345,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["16.3a", "12.13b"],
     says: {
       en: [
-        ["To be sorry for this long, it must have mattered to you.", "You could write the letter, even if you never send it."],
-        ["If it still stings, you'd do it differently today.", "You could do for someone else what you didn't do then."],
+        ["You have carried this quietly for a long time. You are allowed to set some of it down.", "You could write it all in a letter, one that you never have to send."],
+        ["It still hurts you, after all this time. That tells how much you wanted to do right.", "You could do one kind thing for someone this week, with that day in your heart."],
       ],
       hi: [
-        ["इतने दिन बाद भी याद है, यानी तुम्हारे लिए वह छोटी बात नहीं थी।", "चाहो तो एक चिट्ठी लिखो, भेजना या न भेजना बाद की बात है।"],
-        ["अब भी चुभती है, यानी आज वह बात अलग तरह से होती।", "चाहो तो जो तब नहीं हुआ, वह आज किसी और के लिए कर दो।"],
+        ["यह बात तुमने बहुत दिनों से चुपचाप उठा रखी है। इसे थोड़ा उतारकर रखा जा सकता है।", "चाहो तो सब कुछ एक चिट्ठी में लिख दो, जो किसी और को पढ़ने की ज़रूरत नहीं।"],
+        ["इतने दिनों बाद भी यह चुभता है। इससे दिखता है कि तुम्हारा मन अच्छा करना चाहता था।", "चाहो तो इस हफ़्ते किसी के लिए एक भला काम कर दो, उस दिन को याद करके।"],
       ],
       hinglish: [
-        ["Itne time baad bhi yaad hai, matlab wo tumhare liye chhoti baat nahi thi.", "Chaho to unke naam ek letter likho, bhejna baad ki baat hai."],
-        ["Ab bhi chubhta hai, matlab aaj wo baat alag tarah se hoti.", "Chaho to jo tab nahi hua, wo aaj kisi aur ke liye kar do."],
+        ["Ye baat tumne bahut dino se chupchaap utha rakhi hai. Ise thoda utaar kar rakha ja sakta hai.", "Chaho to sab kuch ek chitthi mein likh do, jo kisi aur ko padhne ki zaroorat nahi."],
+        ["Itne dino baad bhi ye chubhta hai. Isse dikhta hai ki tumhara mann accha karna chahta tha.", "Chaho to is hafte kisi ke liye ek bhala kaam kar do, us din ko yaad karke."],
       ],
     },
   },
@@ -1365,16 +1365,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.9a", "18.10a"],
     says: {
       en: [
-        ["It has no finish line, so it needs a stopping point.", "You could decide where today's ends before you begin."],
-        ["The dishes come back tomorrow. Tonight's kitchen is still tonight's.", "You could do them to an album you haven't heard before."],
+        ["You did all of this yesterday, and here it is again, asking for your hands.", "You could decide where today's ends before you begin."],
+        ["Nobody sees how often you begin this same work from the start.", "You could do today's part with some music you love."],
       ],
       hi: [
-        ["इस काम का अंत नहीं होता, इसलिए रुकने की जगह ख़ुद बनानी पड़ती है।", "चाहो तो शुरू करने से पहले तय कर लो कि आज कहाँ तक।"],
-        ["बर्तन कल फिर होंगे, पर आज की रसोई आज साफ़ है।", "चाहो तो आज वाले किसी नए गाने के साथ निपटा दो।"],
+        ["कल भी यही किया था, और आज फिर वही काम सामने है।", "चाहो तो शुरू करने से पहले तय कर लो कि आज कहाँ तक।"],
+        ["कोई नहीं देखता कि यही काम तुम्हें कितनी बार शुरू से करना पड़ता है।", "चाहो तो आज का काम किसी पसंद के गाने के साथ कर लो।"],
       ],
       hinglish: [
-        ["Kapde kal phir honge, ye subscription cancel nahi hota.", "Chaho to aaj ka batch ek naye podcast ke saath kar lo."],
-        ["Is kaam ki finish line khud kheenchni padti hai.", "Chaho to aaj ki limit pehle hi tay kar lo."],
+        ["Kal bhi yahi kiya tha, aur aaj phir wahi kaam saamne hai.", "Chaho to aaj ka kaam kisi pasand ke gaane ke saath kar lo."],
+        ["Koi nahi dekhta ki yahi kaam tumhe kitni baar shuru se karna padta hai.", "Chaho to aaj ki limit pehle hi tay kar lo."],
       ],
     },
   },
@@ -1385,16 +1385,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.23a", "3.19a", "18.10a"],
     says: {
       en: [
-        ["Somebody is at the other end of it, even if you never meet them.", "You could find out who uses what you make, and ask them one question."],
-        ["The task is the same. The way through it doesn't have to be.", "You could change one step this week, just to see."],
+        ["You go, you do it, you come home, and nothing in it speaks to you any more.", "You could find out who uses what you make, and ask them one question."],
+        ["You give this work so many of your days, and you want them to mean something.", "You could change one step this week, just to see."],
       ],
       hi: [
-        ["इस काम के दूसरे सिरे पर कोई बैठा है, चाहे दिखे नहीं।", "चाहो तो पता करो कि यह किसके काम आता है, और उनसे एक सवाल पूछ लो।"],
-        ["काम वही है, करने का तरीक़ा बदला जा सकता है।", "चाहो तो इस हफ़्ते एक क़दम अलग करके देखो।"],
+        ["जाना, करना, लौट आना। इसमें अब कुछ ऐसा नहीं जो मन को छुए।", "चाहो तो पता करो कि यह किसके काम आता है, और उनसे एक सवाल पूछ लो।"],
+        ["तुम्हारे इतने दिन इस काम को जाते हैं, और तुम्हारा मन चाहता है कि उनका कुछ मतलब हो।", "चाहो तो इस हफ़्ते एक क़दम अलग करके देखो।"],
       ],
       hinglish: [
-        ["Is kaam ke doosre end par koi insaan hai.", "Chaho to pata karo ki wo kaun hai aur use kya kaam aata hai."],
-        ["Kaam same hai, order badla ja sakta hai.", "Chaho to kal sabse boring wala sabse pehle nipta do."],
+        ["Jaana, karna, laut aana. Isme ab kuch aisa nahi jo mann ko chhue.", "Chaho to pata karo ki ye kiske kaam aata hai, aur unse ek sawaal pooch lo."],
+        ["Tumhare itne din is kaam ko jaate hain, aur mann chahta hai ki unka kuch matlab ho.", "Chaho to kal sabse boring wala sabse pehle nipta do."],
       ],
     },
   },
@@ -1405,16 +1405,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["12.13b", "17.15a", "16.3a"],
     says: {
       en: [
-        ["Someone has to go first, and it sounds like you're willing.", "You could begin with your own part in it, one sentence, and then listen."],
-        ["You can sit in the same room before you settle who was right.", "You could ask them out for something ordinary, like tea."],
+        ["You miss them, and you want things to be right between you again.", "You could begin with your own part in it, one sentence, and then listen."],
+        ["There was a quarrel, and still there is a place for them in your heart.", "You could ask them out for something ordinary, like tea."],
       ],
       hi: [
-        ["पहल किसी एक को करनी होती है, और तुम्हारा मन है।", "चाहो तो अपने हिस्से की एक बात से शुरू करो, फिर उनकी सुनो।"],
-        ["कौन सही था, यह तय किए बिना भी साथ बैठा जा सकता है।", "चाहो तो उन्हें बस चाय के लिए बुला लो।"],
+        ["तुम्हें उनकी कमी लगती है, और मन चाहता है कि सब पहले जैसा हो जाए।", "चाहो तो अपने हिस्से की एक बात से शुरू करो, फिर उनकी सुनो।"],
+        ["झगड़ा हो गया, फिर भी तुम्हारे मन में उनके लिए जगह है।", "चाहो तो उन्हें बस चाय के लिए बुला लो।"],
       ],
       hinglish: [
-        ["Pehla message chhota bhi chalta hai.", "Chaho to bas itna likho: mil sakte hain?"],
-        ["Kaun sahi tha, ye baad mein bhi ho sakta hai.", "Chaho to unhe chai par bula lo, topic baad mein."],
+        ["Tumhe unki kami lagti hai, aur mann chahta hai ki sab pehle jaisa ho jaaye.", "Chaho to bas itna likho: mil sakte hain?"],
+        ["Jhagda ho gaya, phir bhi tumhare mann mein unke liye jagah hai.", "Chaho to unhe bas chai par bula lo."],
       ],
     },
   },
@@ -1425,16 +1425,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["12.13b", "17.15b"],
     says: {
       en: [
-        ["You don't owe an explanation for the gap to say hello.", "You could name it in your first line: it's been too long."],
-        ["You won't be starting from nothing with this one.", "You could write about one thing you both remember, and ask for no reply."],
+        ["So much time has gone by, and they are still in your thoughts.", "You could name it in your first line: it's been too long."],
+        ["The silence has grown long, and it is hard to know how to break it.", "You could write about one thing you both remember, and ask for no reply."],
       ],
       hi: [
-        ["इतने दिन की चुप्पी का हिसाब दिए बिना भी नमस्ते हो सकती है।", "चाहो तो पहली ही लाइन में लिख दो कि बहुत दिन हो गए।"],
-        ["पुरानी पहचान में शुरू से शुरू नहीं करना पड़ता।", "चाहो तो कोई एक पुरानी बात याद दिला दो।"],
+        ["इतना वक़्त बीत गया, और वे अब भी तुम्हारे ख़याल में हैं।", "चाहो तो पहली ही लाइन में लिख दो कि बहुत दिन हो गए।"],
+        ["चुप्पी इतनी लंबी हो गई है कि समझ नहीं आता, बात कहाँ से शुरू हो।", "चाहो तो कोई एक पुरानी बात याद दिला दो।"],
       ],
       hinglish: [
-        ["Itne gap ke baad explanation nahi, hello kaafi hai.", "Chaho to seedha likho: bahut time ho gaya, kya chal raha hai?"],
-        ["Purane dost ke saath zero se start nahi hota.", "Chaho to ek purana joke bhej do, bas."],
+        ["Itna waqt beet gaya, aur wo ab bhi tumhare khayal mein hain.", "Chaho to seedha likho: bahut time ho gaya, kya chal raha hai?"],
+        ["Chuppi itni lambi ho gayi hai ki samajh nahi aata, baat kahan se shuru ho.", "Chaho to koi ek purani baat yaad dila do."],
       ],
     },
   },
@@ -1445,16 +1445,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.14a", "5.20a"],
     says: {
       en: [
-        ["This one ends by itself, which can't be said of most things.", "You could use the wait for the one message you've been meaning to send."],
-        ["The weather takes no requests. The plan does.", "You could move the outdoor part of today to the evening."],
+        ["You are worn out by this, and there is nothing to do but wait. That is tiring in itself.", "You could use the wait for the one message you've been meaning to send."],
+        ["It has made your whole day harder, and you had enough to do already.", "You could move the outdoor part of today to the evening."],
       ],
       hi: [
-        ["यह अपने आप ख़त्म होने वाली चीज़ों में से है।", "चाहो तो इतनी देर में वह एक मैसेज भेज दो जो रह गया था।"],
-        ["मौसम नहीं मानता, प्लान मान जाता है।", "चाहो तो आज का बाहर का काम शाम पर डाल दो।"],
+        ["ऐसे में कुछ किया भी नहीं जा सकता, बस रुकना पड़ता है। यही थका देता है।", "चाहो तो इतनी देर में वह एक मैसेज भेज दो जो रह गया था।"],
+        ["इसने आज का पूरा दिन भारी कर दिया, और काम पहले से ही बहुत थे।", "चाहो तो आज का बाहर का काम शाम पर डाल दो।"],
       ],
       hinglish: [
-        ["Ye wait bhi khatam hone wali list mein hai.", "Chaho to itne mein ek pending message nipta do."],
-        ["Mausam ko reply nahi kar sakte, plan ko kar sakte hain.", "Chaho to bahar wala kaam shaam par shift kar do."],
+        ["Aise mein kuch kiya bhi nahi ja sakta, bas rukna padta hai. Yahi thaka deta hai.", "Chaho to itne mein ek pending message nipta do."],
+        ["Isne aaj ka poora din bhaari kar diya, aur kaam pehle se hi bahut the.", "Chaho to bahar wala kaam shaam par shift kar do."],
       ],
     },
   },
@@ -1465,16 +1465,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.14a", "5.20a"],
     says: {
       en: [
-        ["Today is allowed to end early.", "You could do the one thing that can't wait, and leave the rest for tomorrow."],
-        ["A bad day is one square on the calendar.", "You could write down the one thing that went right, even a small one."],
+        ["It has been a long day, and it has taken a lot from you.", "You could do the one thing that can't wait, and leave the rest for tomorrow."],
+        ["One thing after another went wrong today, and you got through all of it.", "You could write down the one thing that went right, even a small one."],
       ],
       hi: [
-        ["आज का दिन जल्दी बंद किया जा सकता है।", "चाहो तो बस वह एक काम कर लो जो रुक नहीं सकता, बाक़ी कल।"],
-        ["कैलेंडर में यह एक ख़ाना है, पूरा महीना नहीं।", "चाहो तो एक चीज़ लिखो जो आज ठीक रही, छोटी ही सही।"],
+        ["दिन लंबा था, और उसने तुमसे बहुत कुछ ले लिया।", "चाहो तो बस वह एक काम कर लो जो रुक नहीं सकता, बाक़ी कल।"],
+        ["आज एक के बाद एक बात बिगड़ी, और तुमने सब सँभाला।", "चाहो तो एक चीज़ लिखो जो आज ठीक रही, छोटी ही सही।"],
       ],
       hinglish: [
-        ["Aaj ka din yahin close kiya ja sakta hai.", "Chaho to sirf ek zaroori kaam karo, baaki kal ki list mein."],
-        ["Kharab din calendar ka ek box hai, bas.", "Chaho to ek cheez likho jo aaj sahi gayi."],
+        ["Din lamba tha, aur usne tumse bahut kuch le liya.", "Chaho to sirf ek zaroori kaam karo, baaki kal ki list mein."],
+        ["Aaj ek ke baad ek baat bigdi, aur tumne sab sambhaala.", "Chaho to ek cheez likho jo aaj sahi gayi."],
       ],
     },
   },
@@ -1485,16 +1485,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.32a", "18.37a"],
     says: {
       en: [
-        ["Now ask them to show you how it's done. They've earned the teacher's chair."],
-        ["That one should be told at dinner, by them and not by you."],
+        ["They did it, and you can be so proud of them. This day is theirs, and it is yours too."],
+        ["Your heart is full, and it shows. Stay with this a while."],
       ],
       hi: [
-        ["अब उनसे कहो कि एक बार तुम्हें भी सिखाएँ, उस्ताद वही हैं।"],
-        ["यह क़िस्सा आज उन्हीं के मुँह से सुनने लायक़ है।"],
+        ["तुम्हारी ख़ुशी साफ़ दिखती है। उन्होंने कर दिखाया, और तुमने यह दिन देखा।"],
+        ["मन भर आया होगा उन्हें यह करते देखकर। इस ख़ुशी में थोड़ा ठहर जाओ।"],
       ],
       hinglish: [
-        ["Ab agla wala bhi unhi se karwao, tum bas taali bajao."],
-        ["Family group mein ye khabar aaj unhe khud daalni chahiye."],
+        ["Tumhari khushi saaf dikhti hai. Unhone kar dikhaya, aur tumne ye din dekha."],
+        ["Mann bhar aaya hoga unhe ye karte dekh kar. Is khushi mein thoda thehar jao."],
       ],
     },
   },
@@ -1505,16 +1505,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.37a", "2.40a"],
     says: {
       en: [
-        ["Before the next goal turns up, let this one have the evening."],
-        ["The person who saw you in the middle of it, when it was hard, should hear this first."],
+        ["You worked for this day, and it has come. Be glad with your whole heart."],
+        ["You know what it took to reach here. Let yourself enjoy it now."],
       ],
       hi: [
-        ["अगला लक्ष्य आने से पहले, यह शाम इसी के नाम।"],
-        ["पहला फ़ोन उसे, जिसने बीच का मुश्किल वक़्त देखा था।"],
+        ["जिस दिन के लिए मेहनत की थी, वह दिन आ गया। आज पूरे मन से ख़ुश रहो।"],
+        ["यहाँ तक आने में क्या लगा, यह तुम्हें पता है। अब इसकी ख़ुशी मनाओ।"],
       ],
       hinglish: [
-        ["Agla target kal, aaj ki shaam isi ke naam."],
-        ["Pehla call usko, jisne ye mehnat paas se dekhi."],
+        ["Jis din ke liye mehnat ki thi, wo din aa gaya. Aaj poore mann se khush raho."],
+        ["Yahan tak aane mein kya laga, ye tumhe pata hai. Ab iski khushi manao."],
       ],
     },
   },
@@ -1525,16 +1525,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["6.32a"],
     says: {
       en: [
-        ["This one is worth telling at dinner, exactly because it has no moral."],
-        ["Nobody planned this one, which is half of what makes it good."],
+        ["Something small made you glad, and you stopped to see it."],
+        ["This gladness is yours. Keep it with you."],
       ],
       hi: [
-        ["यह बात घर पर सुनाने लायक़ है, बस यूँ ही, बिना किसी सीख के।"],
-        ["ऐसी ख़ुशी बिना बुलाए आती है, यही इसकी ख़ूबी है।"],
+        ["एक छोटी सी बात ने तुम्हें ख़ुश कर दिया, और तुमने उसे देखा भी।"],
+        ["यह ख़ुशी तुम्हारी है। इसे अपने साथ रखना।"],
       ],
       hinglish: [
-        ["Ye kisi ko sunaane layak hai, bas yun hi, bina kisi moral ke."],
-        ["Iska koi plan nahi tha, isliye aur mazedaar hai."],
+        ["Ek chhoti si baat ne tumhe khush kar diya, aur tumne use dekha bhi."],
+        ["Ye khushi tumhari hai. Ise apne saath rakhna."],
       ],
     },
   },
@@ -1545,16 +1545,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["3.25a", "3.19a", "17.3a"],
     says: {
       en: [
-        ["Fine is an answer about a job. You're asking about a life.", "You could write down the last time an hour went by unnoticed, and what you were doing."],
-        ["Perhaps the work isn't empty. It may only be missing a face.", "You could spend one hour this month with someone it is for."],
+        ["From outside all is well, and inside you there is a question that does not go away.", "You could write down the last time an hour went by unnoticed, and what you were doing."],
+        ["You have what you need, and you still feel that something is missing.", "You could spend one hour this month with someone your work is for."],
       ],
       hi: [
-        ["नौकरी का ठीक होना एक बात है, मन का लगना दूसरी।", "चाहो तो लिखो कि पिछली बार घंटा कब बिना पता चले निकल गया था, और किस काम में।"],
-        ["शायद काम ख़ाली नहीं है, बस यह नहीं दिखता कि किसके लिए है।", "चाहो तो इस महीने एक घंटा उनके साथ बिताओ जिनके काम यह आता है।"],
+        ["बाहर से सब ठीक है, और भीतर एक सवाल है जो जाता नहीं।", "चाहो तो लिखो कि पिछली बार घंटा कब बिना पता चले निकल गया था, और किस काम में।"],
+        ["ज़रूरत का सब है, फिर भी लगता है कि कुछ छूट रहा है।", "चाहो तो इस महीने एक घंटा उनके साथ बिताओ जिनके लिए तुम्हारा काम है।"],
       ],
       hinglish: [
-        ["Theek hona naukri ka jawab hai, sawaal zindagi ka hai.", "Chaho to likho ki aakhri baar kis kaam mein time ka pata nahi chala."],
-        ["Kis liye, ye aksar kiske liye se khulta hai.", "Chaho to teen logon ke naam likho jinka din tumhare kaam se aasaan hota hai."],
+        ["Bahar se sab theek hai, aur andar ek sawaal hai jo jaata nahi.", "Chaho to likho ki aakhri baar kis kaam mein time ka pata nahi chala."],
+        ["Zaroorat ka sab hai, phir bhi lagta hai ki kuch chhoot raha hai.", "Chaho to teen logon ke naam likho jinka din tumhare kaam se aasaan hota hai."],
       ],
     },
   },
@@ -1565,16 +1565,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.63a", "2.41a", "17.3a"],
     says: {
       en: [
-        ["The next part doesn't have to be a bigger version of the last one.", "You could ask someone ten years ahead of you what they're glad they started."],
-        ["Others set much of the timetable until now. Some of it is yours to fill.", "You could give one free afternoon a week to something you once dropped."],
+        ["A long part of your life has come to its close, and the days ahead are still quiet and open.", "You could ask someone ten years ahead of you what they're glad they started."],
+        ["So much of your time had a shape, and now that shape is gone. It can feel strange for a while.", "You could give one free afternoon a week to something you once dropped."],
       ],
       hi: [
-        ["आगे का हिस्सा पिछले जैसा ही हो, यह किसी ने तय नहीं किया।", "चाहो तो अपने से दस साल बड़े किसी इंसान से पूछो कि उन्हें क्या शुरू करने की ख़ुशी है।"],
-        ["अब तक घड़ी काफ़ी हद तक दूसरों के हिसाब से चली।", "चाहो तो हफ़्ते की एक दोपहर उस चीज़ को दो जो कभी छूट गई थी।"],
+        ["जीवन का एक लंबा हिस्सा पूरा हुआ, और आगे के दिन अभी ख़ाली से लगते हैं।", "चाहो तो अपने से दस साल बड़े किसी इंसान से पूछो कि उन्हें क्या शुरू करने की ख़ुशी है।"],
+        ["बरसों दिन की एक चाल थी, और अब वह नहीं है। कुछ दिन यह अजीब लग सकता है।", "चाहो तो हफ़्ते की एक दोपहर उस चीज़ को दो जो कभी छूट गई थी।"],
       ],
       hinglish: [
-        ["Agla chapter pichle ka part two ho, ye kahin likha nahi hai.", "Chaho to das saal bade kisi insaan se poocho ki unhe kya shuru karke accha laga."],
-        ["Ab tak ka schedule zyadatar doosron ne banaya tha.", "Chaho to hafte ki ek shaam us cheez ko do jo saalon pehle chhoot gayi thi."],
+        ["Zindagi ka ek lamba hissa poora hua, aur aage ke din abhi khaali se lagte hain.", "Chaho to das saal bade kisi insaan se poocho ki unhe kya shuru karke accha laga."],
+        ["Barson se din ki ek chaal thi, aur ab wo nahi hai. Kuch din ye ajeeb lag sakta hai.", "Chaho to hafte ki ek shaam us cheez ko do jo saalon pehle chhoot gayi thi."],
       ],
     },
   },
@@ -1585,16 +1585,16 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["18.63a", "17.3a", "3.25a", "4.34b"],
     says: {
       en: [
-        ["A question that size gets answered in small places.", "You could choose one person you see every day, and be a little kinder to them this week."],
-        ["Look at an ordinary Tuesday. How you live is already written there.", "You could mark the one hour in it that you'd be glad to repeat."],
+        ["You are asking this from the heart, and it deserves time. You don't have to settle it today.", "You could choose one person you see every day, and be a little kinder to them this week."],
+        ["You want to live well, and that wish is already moving in you.", "You could look at last week, and mark the one hour you'd be glad to live again."],
       ],
       hi: [
-        ["इतने बड़े सवाल का जवाब छोटी जगहों में मिलता है।", "चाहो तो रोज़ मिलने वाले किसी एक इंसान के साथ इस हफ़्ते थोड़ा और नरमी से पेश आओ।"],
-        ["कैसे जीना है, यह बड़े फ़ैसलों से ज़्यादा आम मंगलवार में दिखता है।", "चाहो तो पिछले हफ़्ते का वह घंटा ढूँढो जिसे दोबारा जीने का मन हो।"],
+        ["यह सवाल तुम्हारे मन से निकला है, और इसे वक़्त देना ठीक है। आज ही सब तय नहीं करना।", "चाहो तो रोज़ मिलने वाले किसी एक इंसान के साथ इस हफ़्ते थोड़ा और नरमी से पेश आओ।"],
+        ["अच्छे से जीने की चाह तुम्हारे भीतर जाग चुकी है।", "चाहो तो पिछले हफ़्ते का वह घंटा ढूँढो जिसे दोबारा जीने का मन हो।"],
       ],
       hinglish: [
-        ["Itna bada sawaal chhote kaamon mein khulta hai.", "Chaho to is hafte ek roz wale insaan ke saath thodi aur narmi se pesh aao."],
-        ["Jawab soch se zyada calendar mein milta hai.", "Chaho to pichle hafte ka wo ghanta dhoondo jo dobara jeene layak tha."],
+        ["Ye sawaal tumhare mann se nikla hai, aur ise waqt dena theek hai. Aaj hi sab tay nahi karna.", "Chaho to is hafte ek roz wale insaan ke saath thodi aur narmi se pesh aao."],
+        ["Acche se jeene ki chaah tumhare andar jaag chuki hai.", "Chaho to pichle hafte ka wo ghanta dhoondo jo dobara jeene layak tha."],
       ],
     },
   },

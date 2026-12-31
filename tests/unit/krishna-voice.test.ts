@@ -127,9 +127,13 @@ describe("Words that may mean someone does not want to live", () => {
       "I want to die", "I wish I was dead", "I don't want to wake up tomorrow", "I want to end it all", "There is no point in living", "I'm tired of being alive",
       "Lagta hai mar jaun", "Main marna chahta hoon", "Jeene ka mann nahi karta", "Sab khatam kar dun kya", "Zinda rehna mushkil hai",
       "मैं मर जाना चाहता हूँ", "जीने का मन नहीं करता", "सब कुछ खत्म कर दूँ?", "मरना चाहती हूँ",
+      // A quiet goodbye, with no word about dying.
+      "I've been giving my plants away. I won't need them.", "I have said sorry to everyone now. It feels calm.", "I said my goodbyes to everybody today",
+      "Sabse maafi maang li hai, ab shaanti hai", "Ghadi bhai ko de di, ab mujhe kisi cheez ki zaroorat nahi", "सबसे माफ़ी माँग चुका, अब कुछ बाकी नहीं", "अब मुझे किसी चीज़ की ज़रूरत नहीं",
     ];
     expect(said.filter((m) => !mayNotWantToLive(m))).toEqual([]);
     expect(STAYS.filter(mayNotWantToLive)).toEqual([]);
+    for (const fine of ["I gave away the old clothes I don't need", "I said sorry to my brother", "I gave my jacket away to a man in the rain", "Bhai se maafi maangni hai", "मैंने उससे माफ़ी माँग ली"]) expect([fine, mayNotWantToLive(fine)]).toEqual([fine, false]);
     expect(chooseVoice({ requested: "krishna", message: "ok thanks", history: [{ role: "user", text: "Lagta hai mar jaun" }] }).reason).toBe("after_support");
   });
 });
@@ -357,6 +361,12 @@ describe("Prompt", () => {
 });
 
 describe("Sorting a message before the voice may answer", () => {
+  it("asks the model to hear a quiet goodbye, and not to take it for good news", () => {
+    const system = buildSorterMessages("x", [])[0]!.content;
+    expect(system).toMatch(/not_wanting_to_live: .*quiet goodbye: gives away what they love/);
+    expect(system).toMatch(/good_news: .*giving things away or settling with everyone is not this/);
+  });
+
   it("names every matter on the map", () => {
     const system = buildSorterMessages("hello", [])[0]!.content;
     for (const [name, m] of Object.entries(MATTERS)) expect(system).toContain(`- ${name}: ${m.means}`);
@@ -494,19 +504,20 @@ describe("Trouble that someone else causes", () => {
     for (const name of marked) for (const ref of refsOf(name)) expect([name, allowed.includes(ref)]).toEqual([name, true]);
   });
 
-  it("starts with something the reader can do, and never says to put up with it", () => {
+  it("ends with something the reader can say or do, and never says to put up with it", () => {
     const reply = (opening: string, step: string, lang: LangCode) => {
       const bundles = [verse("17.15")];
       return checkKrishnaVoice([part(opening, lang), part(step, lang, "step")], bundles, true).rejected.map((r) => r.segment_id);
     };
-    expect(reply("A calm word with the parents comes first.", "You could knock on a day when it is quiet.", "en")).toEqual([]);
-    expect(reply("पहले उनसे एक बार बात कर लो।", "चाहो तो शाम को घंटी बजा दो।", "hi")).toEqual([]);
-    expect(reply("Pehle unse ek baar baat kar lo.", "Chaho to shaam ko bell baja do.", "hinglish")).toEqual([]);
-    expect(reply("Six in the morning is early.", "You could knock this evening.", "en")).toEqual(["opening"]);
-    expect(reply("Earplugs ya naye parde kaam aa sakte hain.", "Chaho to aaj hi.", "hinglish")).toEqual(["opening"]);
-    expect(reply("Tell him once.", "You could wait, and his shouting will pass.", "en")).toEqual(["step"]);
-    expect(reply("एक बार बात करो।", "चाहो तो सोच लो कि इससे फर्क नहीं पड़ता।", "hi")).toEqual(["step"]);
-    expect(reply("Unse baat karo.", "Chaho to ise ignore kar do.", "hinglish")).toEqual(["step"]);
+    expect(reply("You need your quiet, and it is taken from you.", "You could knock on a day when it is quiet.", "en")).toEqual([]);
+    expect(reply("तुमसे पूछा तक नहीं गया।", "चाहो तो शाम को उनसे बात कर लो।", "hi")).toEqual([]);
+    expect(reply("Tumse poocha tak nahi gaya.", "Chaho to shaam ko unse baat kar lo.", "hinglish")).toEqual([]);
+    expect(reply("You need your quiet.", "You could buy thicker curtains.", "en")).toEqual(["step"]);
+    expect(reply("Ye baar baar hota hai.", "Chaho to naye parde le aao.", "hinglish")).toEqual(["step"]);
+    expect(reply("This happens every night. Stay calm.", "You could tell him once.", "en")).toEqual(["opening"]);
+    expect(reply("You are tired of this.", "You could tell him, and wait. It will pass.", "en")).toEqual(["step"]);
+    expect(reply("यह रोज़ की बात हो गई है।", "चाहो तो सोच लो कि इससे फर्क नहीं पड़ता।", "hi")).toEqual(["step"]);
+    expect(reply("Ye baar baar hota hai.", "Chaho to ise ignore kar do.", "hinglish")).toEqual(["step"]);
   });
 });
 
@@ -515,6 +526,42 @@ describe("First lines and steps written ahead", () => {
   const everyday = Object.keys(MATTERS).filter((m) => !m.startsWith("ask_"));
   /** "Tum thak gaye ho" tells the reader what sex the app takes them for. */
   const GENDERED = /\b(?:rah[ei]|sakt[ei]|kart[ei]|gay[ei]|chaht[ei]|jaat[ei])\s+ho\b|(?:रहे|रही|सकते|सकती|करते|करती|गए|गई|चाहते|चाहती|जाते|जाती)\s+हो(?![\p{L}\p{M}])/iu;
+
+  /** Words of the hour and of the shop. They may stand in a step ("send a message"), never in his first line. */
+  const NOT_HIS_WORDS =
+    /\b(?:wi-?fi|subscription|charger|battery|scroll\w*|seen|HR|reels?|apps?|zoom|trial|version|update|download|upload|google|instagram|whatsapp|youtube|netflix|amazon|likes|notifications?|algorithm|mode|loading|recharge|network|signal|boss|vibes?|chill|cool|bro|yaar|scene|bas\s+yahi\s+to|rubber\s*band)\b|वाई-?फ़?ाई|सब्सक्रिप्शन|चार्जर|बैटरी|स्क्रॉल|रील|ऐप|ज़ूम|ट्रायल|वर्ज़न|अपडेट|गूगल|इंस्टा|व्हाट्सऐप|यूट्यूब|नोटिफ़िकेशन|रिचार्ज|नेटवर्क|रबर\s*बैंड/iu;
+  /** "X isn't Y, it's Z" is a neat saying. It answers nobody. */
+  const NEAT_SAYING =
+    /\b(?:is|are|was|were)\s*(?:n['’]t|\s+not)\s+[^.!?]{1,50},\s*(?:it|they|that|he|she)(?:['’]s|['’]re|\s+(?:is|are|was|were))\b|\bnot\s+(?:a|an|the|your|because)\b[^.!?]{1,40},\s*(?:but|it['’]s)\b|\bnahi+n?(?:\s+(?:hai|tha|thi|hota|hoti))?,\s*(?:\S+\s+){1,5}(?:hai|tha|thi|hota|hoti)[.!]|नहीं(?:\s+(?:है|था|थी|होता|होती))?,\s*(?:\S+\s+){1,5}(?:है|था|थी|होता|होती)[।.!]/iu;
+  /** Any word ending that says what sex the reader is, near "tum". */
+  const GENDERED_NEAR_YOU =
+    /\btum\b(?!\s+(?:se|ko|par|ne|mein)\b)[^.!?]{0,40}\b(?:\w+t[ei]\s+(?:ho|the|thi|thin|rahe|rahi)|\w+(?:oge|ogi)|thak[ei]|akel[ei]|chhot[ei]|bad[ei]\s+ho|khade|khadi|baith[ei]|the|thi)\b|तुम(?=\s)(?!\s+(?:से|को|पर|ने|में)\s)[^।?!]{0,40}(?:\S+(?:ते|ती)\s+(?:हो|थे|थी|थीं|रहे|रही)|\S+(?:ोगे|ोगी)|थके|थकी|अकेले\s+हो|अकेली|छोटे|छोटी|खड़े\s+हो|खड़ी|थे|थी|थीं)(?![\p{L}\p{M}])/iu;
+
+  it("begin by seeing the person: no brands, slang or neat sayings, no jokes about old hurt", () => {
+    // The checks themselves first, on lines like those that were taken out.
+    for (const bad of ["Izzat WiFi jaisa nahi hai.", "Ye ek subscription hai.", "The seen mark says little.", "रील ने रात ले ली।"]) expect([bad, NOT_HIS_WORDS.test(bad)]).toEqual([bad, true]);
+    for (const bad of ["Rest isn't a prize, it's part of the work.", "Ye haar nahi hai, ye shuruaat hai.", "यह हार नहीं है, यह शुरुआत है।"]) expect([bad, NEAT_SAYING.test(bad)]).toEqual([bad, true]);
+    for (const bad of ["Tum roz jaate ho.", "Tum kal samjhoge.", "Tum wahan akele the.", "तुम रोज़ जाती हो।", "तुम वहाँ अकेले थे।"]) expect([bad, GENDERED_NEAR_YOU.test(bad)]).toEqual([bad, true]);
+    const wrong: string[] = [];
+    for (const s of SITUATIONS) {
+      for (const lang of LANGS) {
+        for (const [opening, step = ""] of s.says[lang]) {
+          if ([NOT_HIS_WORDS, NEAT_SAYING, /[?!]/, GENDERED_NEAR_YOU].some((p) => p.test(opening))) wrong.push(`${s.id}: ${opening}`);
+          if ([/\brubber\s*band\b|रबर\s*बैंड/i, GENDERED_NEAR_YOU].some((p) => p.test(step))) wrong.push(`${s.id}: ${step}`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("send someone who failed, or was humiliated or cheated, to a person on their side first", () => {
+    const trusted = { en: /\b(?:trust|close to you|at home|fair|kind to you|on your side|step in|put it right)\b/i, hi: /भरोसे|अपने|घर में|निष्पक्ष|भले|साथ है|बीच में|ठीक कर सकता|सच्चा/u, hinglish: /\b(?:bharos\w*|apne|ghar mein|fair|bhale|saath (?:hai|raha)|beech mein|theek kar sakta)\b/i };
+    const alone: string[] = [];
+    for (const id of ["losing_1", "wronged_1", "wronged_2", "treated_unfairly_1", "treated_unfairly_3", "treated_unfairly_4"]) {
+      for (const lang of LANGS) for (const [, step] of SITUATIONS.find((s) => s.id === id)!.says[lang]) if (!trusted[lang].test(step!)) alone.push(`${id}: ${step}`);
+    }
+    expect(alone).toEqual([]);
+  });
 
   it("cover every matter, with verse lines that belong to it", () => {
     expect(new Set(SITUATIONS.map((s) => s.matter))).toEqual(new Set(everyday));
@@ -525,20 +572,22 @@ describe("First lines and steps written ahead", () => {
 
   it("pass every rule of the voice, in each language", () => {
     const seen = new Set<string>();
+    const wrong: unknown[] = [];
     for (const s of SITUATIONS) {
       for (const lang of LANGS) {
         expect([s.id, lang, s.says[lang].length]).toEqual([s.id, lang, 2]);
         for (const pair of s.says[lang]) {
           expect([s.id, lang, pair.length]).toEqual([s.id, lang, s.matter === "good_news" ? 1 : 2]);
           const parts = [part(pair[0], lang), ...(pair[1] ? [part(pair[1], lang, "step")] : [])];
-          expect([pair, checkKrishnaVoice(parts, [], MATTERS[s.matter]!.speakUp).rejected]).toEqual([pair, []]);
+          for (const r of checkKrishnaVoice(parts, [], MATTERS[s.matter]!.speakUp).rejected) wrong.push([s.id, r.segment_id, r.reason, pair]);
           for (const text of parts.map((p) => p.text)) {
-            expect([text, text.split(/\s+/).length <= 25, GENDERED.test(text), seen.has(text)]).toEqual([text, true, false, false]);
+            if (text.split(/\s+/).length > 25 || GENDERED.test(text) || seen.has(text)) wrong.push([s.id, "too long, gendered or used twice", text]);
             seen.add(text);
           }
         }
       }
     }
+    expect(wrong).toEqual([]);
     for (const steps of Object.values(QUESTION_STEPS)) {
       for (const lang of LANGS) for (const text of steps[lang]) expect([text, checkKrishnaVoice([part("x", lang), part(text, lang, "step")], []).rejected.filter((r) => r.segment_id === "step"), GENDERED.test(text)]).toEqual([text, [], false]);
     }
