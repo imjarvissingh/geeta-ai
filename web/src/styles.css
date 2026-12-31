@@ -127,7 +127,7 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .ask-label { display: block; font-size: var(--t-lead); font-weight: 600; }
 .view-ask[data-stage="talk"] .ask-form { margin-top: var(--s48); }
 /* Where the button would leave too little room to see what you write (large letters, a small phone), it goes under it. */
-.write { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s4) var(--s8); margin-block: var(--s16) var(--s8); padding: var(--s4) var(--s8); border: 1.5px solid color-mix(in srgb, var(--tap) 62%, transparent); border-radius: 1.9rem; }
+.write { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s4) var(--s8); margin-block: var(--s16) var(--s8); padding: var(--s4) var(--s8); border: 1.5px solid color-mix(in srgb, var(--tap) 62%, transparent); border-radius: 34px; }
 .write:focus-within { border-color: var(--tap); box-shadow: 0 0 0 1px var(--tap); }
 .write textarea {
   flex: 999 1 calc(5.2em + var(--s8)); min-width: 0; display: block; min-height: 48px; max-height: 9.5em; padding: var(--s8) 0 var(--s8) var(--s8); resize: none;
@@ -429,7 +429,7 @@ body[data-place][data-stage="room"] .sheet > .tabs {
   border-image: linear-gradient(transparent, var(--panel) var(--s24)) fill 0 / 0 / 0 var(--s8); /* a little wider than the words, whose first letters lean out */
 }
 [data-place][data-stage="room"] .here { top: var(--s32); }
-[data-place][data-stage="room"] .tabs a { height: 3.6rem; font-size: clamp(18px, 1rem, 2.7vw); border-top: 1px solid var(--line); }
+[data-place][data-stage="room"] .tabs a { height: 3.6rem; font-size: clamp(18px, 1rem, 2.3vw); border-top: 1px solid var(--line); }
 
 .overline {
   display: flex; align-items: center; gap: var(--s16); font-size: var(--t-small); line-height: 1.55;
@@ -452,7 +452,7 @@ body[data-place][data-stage="room"] .sheet > .tabs {
 .view-language > .small { margin-top: var(--s24); }
 [data-place] .view-ask[data-stage="start"] h1 { font-size: var(--t-hero); letter-spacing: -.015em; }
 :lang(hi):not(:lang(hi-Latn)) > body[data-place] .view-ask[data-stage="start"] h1 { letter-spacing: 0; }
-[data-place] .write { margin-block: var(--s24) var(--s8); border-width: 1px; border-radius: 1.9rem; }
+[data-place] .write { margin-block: var(--s24) var(--s8); border-width: 1px; border-radius: 34px; }
 [data-place] .ai-line { margin-top: var(--s8); }
 
 /* Sound, off until someone asks for it, and a way to stop the movement */
