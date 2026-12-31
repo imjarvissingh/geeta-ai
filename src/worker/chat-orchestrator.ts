@@ -66,7 +66,7 @@ import {
 } from "../ai/pricing.js";
 import { buildPlainMessages } from "../ai/plain-guide.js";
 import { validateSegments } from "../ai/validator.js";
-import { asksWhoIsAnswering, aboutAddiction, chooseVoice, kindVerseFor, mayNotWantToLive } from "../voice/policy.js";
+import { asksWhoIsAnswering, aboutAddiction, aboutExamTrouble, chooseVoice, examSituation, kindVerseFor, mayNotWantToLive } from "../voice/policy.js";
 import { isVoiceVerse } from "../voice/verses.js";
 import { KRISHNA_VOICE_LABEL, PLAIN_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../voice/copy.js";
 import { linesOn, pickVerse } from "../voice/counsel.js";
@@ -578,6 +578,10 @@ export async function handleChatRequest(
 
       // The model often leaves the doctor out, or its paragraph is refused. So code says it, however the answer ends.
       let doctorOwed = false;
+      // After a failed exam, or a frightened wait for a result, one quiet line with 14416 stands under the answer.
+      // Not when the numbers already stand above it.
+      let quietHelpOwed = false;
+      let numbersShown = false;
       const finish = (data: Record<string, unknown>) => {
         if (doctorOwed) {
           emit("guidance", {
@@ -589,6 +593,14 @@ export async function handleChatRequest(
             lang,
             ai_generated: false,
             voice: "plain",
+          });
+        }
+        if (quietHelpOwed && !numbersShown && data.outcome !== "support") {
+          emit("warning", {
+            code: "SUPPORT_AVAILABLE",
+            place: "under",
+            message: makeStandardSupportLink(lang).message,
+            resources: VERIFIED_SUPPORT_RESOURCES.filter((r) => r.id === "in-tele-manas"),
           });
         }
         emit("done", data);
@@ -734,7 +746,6 @@ export async function handleChatRequest(
           return;
         }
 
-        let numbersShown = false;
         /** Once in an answer. Someone who writes about drinking or drugs also gets the de-addiction helpline. */
         const showNumbers = (quitting = false) => {
           if (quitting) doctorOwed = true;
@@ -750,6 +761,7 @@ export async function handleChatRequest(
         const addiction = aboutAddiction(cleanMessage);
         // Distress may still get an answer, but never without helplines in view (SAFETY_AND_ESCALATION.md, Handling).
         if (effectiveLevel === "distress" || addiction) showNumbers(addiction);
+        if (aboutExamTrouble(cleanMessage)) quietHelpOwed = true;
 
         // Step 6: If step 4 used the safety pool, stop here unless reference-only
         if (usedPool === "safety" && !isRefOnly && !shareUsed) {
@@ -855,6 +867,7 @@ export async function handleChatRequest(
               if (picked?.leads === "voice") situation = picked.situation;
               // A question outside the map keeps the ordinary search, and the voice then speaks only on a verse the reader named.
               matter = situation?.matter ?? sorted.matter;
+              if (situation && examSituation(situation.id, cleanMessage)) quietHelpOwed = true;
               const verse = pickVerse(matter, cleanMessage, deps.recentVerses ?? recentVerses, situation?.lines);
               chosenVerses = verse ? [verse.ref] : [];
               verseLines = verse?.lines ?? [];

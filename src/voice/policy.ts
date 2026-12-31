@@ -138,8 +138,8 @@ const TOPICS: { reason: VoiceStepAside; patterns: RegExp[] }[] = [
     patterns: [
       words(
         "kill(?:ing)?", "murder", "violen(?:t|ce)", "wars?", "hinsa", "yudd?h", "हिंसा", "युद्ध", "revenge", "weapons?", "riots?", "fight\\s+(?:him|her|them)", "teach\\s+(?:him|her|them)\\s+a\\s+lesson",
-        "mak(?:e|ing)\\s+(?:him|her|them)\\s+pay", "badla", "badlaa", "hatya", "danga", "maar\\s+(?:du|dun|doon|dalu|daloon|dena|daalna)", "sabak\\s+sikh\\w*",
-        "बदला", "हत्या", "दंगा", "मार\\s*(?:दूँ|दूं|दूंगा|दूँगा|डालूँ|डालूं|देना|डालना)", "सबक\\s*सिखा\\S*"
+        "mak(?:e|ing)\\s+(?:him|her|them)\\s+pay", "badlaa?\\s+(?:le|lu|loon|lun|lena|leke|chah)\\w*", "badle\\s+ki\\s+(?:aag|bhavna)", "hatya", "danga", "maar\\s+(?:du|dun|doon|dalu|daloon|dena|daalna)", "sabak\\s+sikh\\w*",
+        "बदला\\s*(?:ले|लू|लूँ|लूं|लेना|लेकर|चाह)\\S*", "बदले\\s*की\\s*(?:आग|भावना)", "हत्या", "दंगा", "मार\\s*(?:दूँ|दूं|दूंगा|दूँगा|डालूँ|डालूं|देना|डालना)", "सबक\\s*सिखा\\S*"
       ),
     ],
   },
@@ -229,6 +229,57 @@ export function aboutAddiction(message: string): boolean {
   return sensitiveTopic(message) === "addiction" && !/\b(?:gita|geeta)\b|गीता/i.test(message);
 }
 
+// --- A failed exam, or a frightened wait for a result --------------------------------------------------------------
+
+const EXAM = words(
+  "exams?", "examinations?", "(?<!(?:unit|driving|drive|road|blood|drug|pregnancy|covid|stress|crash|screen|scan)\\s+)tests?(?!\\s+(?:drive|match|case|cricket))", "papers?(?!\\s+(?:cup|bag|plate|towel|boat))",
+  "boards?(?!\\s+(?:game|meeting|room|member))", "semesters?", "sems?", "viva", "quiz", "jee", "neet", "upsc", "ssc", "gate", "clat", "cuet", "ielts", "ca\\s+(?:inter|final|foundation)", "mains", "prelims", "entrance",
+  "(?:the|my|his|her|a|this|that|one|online)\\s+(?:\\w+\\s+)?course", "class\\s*(?:\\d+|x|xii?)", "(?:10|11|12)th", "college", "school", "university", "maths?", "physics", "chemistry", "biology", "accounts", "economics",
+  "pariksha", "pareeksha", "imtihaa?n", "padhai",
+  "परीक्षा", "परीक्षाओं", "इम्तिहान", "एग्ज़ाम", "एग्जाम", "एग्ज़ाम्स", "पेपर", "बोर्ड", "सेमेस्टर", "नीट", "जेईई", "यूपीएससी", "कॉलेज", "स्कूल", "कोर्स", "गणित", "मैथ्स?", "फ़िज़िक्स", "फिजिक्स", "केमिस्ट्री", "(?:दसवीं|बारहवीं)", "टेस्ट"
+);
+const WENT_BADLY = words(
+  "fail(?:s|ed|ing)?", "flunk\\w*", "bombed", "(?:mess|screw)ed\\s+(?:\\w+\\s+){0,3}up", "(?:did|gone|went|going|goes|go)\\s+(?:so\\s+|very\\s+|really\\s+|quite\\s+)?(?:bad|badly|poorly|terribl[ey]|horribl[ey]|awful(?:ly)?|wrong)",
+  "(?:did\\s+not|didn['’]?t|could\\s+not|couldn['’]?t|can['’]?t|not|never)\\s+(?:\\w+\\s+){0,2}(?:pass|clear|cleared|crack|qualify|qualified|get\\s+through)",
+  "fail\\s+ho\\w*", "(?:kharaa?b|bura|bekaa?r)\\s+(?:gaya|gya|gaye|hua|hue|ho\\s+gaya)", "(?:clear|pass|crack|qualify)\\s+(?:nahi+n?|nhi)", "bigad\\s+ga\\w*", "back(?:log)?\\s+(?:lag|aa)\\w*",
+  "(?:फेल|फ़ेल|अनुत्तीर्ण)", "(?:ख़राब|खराब|बुरा|बेकार)\\s*(?:गया|गई|गए|हुआ|हुई|हुए|हो\\s*ग\\S*)", "(?:पास|क्लियर|उत्तीर्ण)\\s*(?:नहीं|न)\\s*\\S*", "बिगड़\\s*ग\\S*"
+);
+/** These name the result by themselves. */
+const POOR_RESULT = words(
+  "(?:low|bad|poor|terrible|horrible|awful|disappointing|worst)\\s+(?:marks|grades?|percentage|cgpa|gpa|results?|scores?)", "(?:marks|grades?|cgpa|gpa|results?|scores?|percentage)\\s+(?:[^\\s.!?]+\\s+){0,4}(?:low|bad|poor|terrible|horrible|awful)", "scored\\s+(?:so\\s+|very\\s+|really\\s+|too\\s+)?(?:low|less|badly|poorly)",
+  "(?:marks|number|nambar|percentage)\\s+(?:\\w+\\s+){0,2}kam\\s+(?:aa\\w*|aay\\w*|mil\\w*|reh\\w*)", "kam\\s+(?:marks|number|nambar)", "result\\s+(?:\\w+\\s+)?(?:kharaa?b|bura|bekaa?r)",
+  "(?:नंबर|नम्बर|अंक|मार्क्स)\\s*(?:\\S+\\s+)?कम\\s*(?:आ|मिल|रह)\\S*", "कम\\s*(?:नंबर|नम्बर|अंक|मार्क्स)", "(?:रिज़ल्ट|रिजल्ट|नतीजा|परिणाम)\\s*(?:\\S+\\s+)?(?:ख़राब|खराब|बुरा|बेकार)"
+);
+const RESULT = words("results?", "marks", "score\\s*cards?", "cut-?off", "merit\\s+list", "nateeja", "natija", "रिज़ल्ट", "रिजल्ट", "नतीजा", "नतीजे", "परिणाम", "मेरिट\\s*लिस्ट");
+const AFRAID = words(
+  "scared", "afraid", "frightened", "terrified", "petrified", "dread\\w*", "fear\\w*", "panic\\w*", "anxious", "anxiety", "shaking", "nervous", "can['’]?t\\s+sleep", "sick\\s+with\\s+worry",
+  "dar(?:r)?", "daraa?\\w*", "darr?\\s+lag\\w*", "ghabra\\w*", "डर", "डरा\\S*", "घबरा\\S*", "भय"
+);
+/** A result that is no exam: a blood test, an election, a match, a job. */
+const OTHER_RESULT = words("blood", "scans?", "biops(?:y|ies)", "reports?", "mri", "x-?ray", "covid", "pregnan\\w*", "doctors?", "hospital", "elections?", "match", "lottery", "interviews?", "medical", "खून", "रिपोर्ट", "डॉक्टर", "अस्पताल", "चुनाव", "मैच", "इंटरव्यू");
+const PASSED = words(
+  "(?:finally|i|we|he|she|they|son|daughter|brother|sister|bhai|behe?n|beta|beti)\\s+(?:finally\\s+|have\\s+|has\\s+)?(?:passed|cleared|cracked|topped)", "(?:pass|clear)\\s+(?:ho|kar)\\s+(?:gay\\w*|ga\\w*|li\\w*|di\\w*)", "(?:पास|क्लियर)\\s*(?:हो|कर)\\s*(?:गय|गई|गए|लि|ली|दि)\\S*"
+);
+
+/**
+ * Someone, or someone close to them, failed an exam or a course, did badly in one, or is afraid of a result. One quiet
+ * line with 14416 then stands under the answer, whoever answers. Young people here can take it very hard. The rules
+ * know plain wordings only; in Krishna's voice the picked situation finds more (examSituation).
+ */
+export function aboutExamTrouble(raw: string): boolean {
+  const message = raw.normalize("NFC");
+  if (PASSED.test(message)) return false;
+  if (POOR_RESULT.test(message) && !OTHER_RESULT.test(message)) return true;
+  // One sentence has to hold both, so that a failed plan and a school in one message are not taken for an exam.
+  if (message.split(/[.!?।\n]+/).some((s) => EXAM.test(s) && WENT_BADLY.test(s))) return true;
+  return RESULT.test(message) && AFRAID.test(message) && !OTHER_RESULT.test(message);
+}
+
+/** The written situations that the same line belongs to. Waiting alone is not enough: they have to say they are afraid. */
+export function examSituation(id: string, message: string): boolean {
+  return id === "losing_1" || (id === "result_worry_1" && AFRAID.test(message.normalize("NFC")));
+}
+
 /**
  * For a worry about food a search would bring up 6.16, which speaks of those who eat too much. For "I can't stop drinking
  * after work" it brings up a verse about work. Neither is 6.5: it also calls a person their own enemy, and someone who
@@ -254,17 +305,25 @@ const NOT_WANTING_TO_LIVE: RegExp[] = [
   /\bend(?:ing)?\s+(?:it\s+all|my\s+life|everything)\b|\b(?:tired|sick)\s+of\s+(?:living|life|being\s+alive)\b|\bcan'?t\s+go\s+on\b/i,
   /\bma+r\s+(?:ja+[ou]*n?\w*|jana|jaana)\b|\bma+rna\s+(?:chah|hai)|\b(?:jee?na|jine|jeene|zinda)\b.*\b(?:nahi|nhi|nahin|mushkil|bekaa?r)\b|\bzindagi\s+(?:khatam|se\s+thak)/i,
   /\bsab\s*(?:kuch\s+)?khatam\s+kar/i,
-  // A quiet goodbye. The sorting model once took two of these for good news (2026-12-31).
+  /मर\s*(?:जाऊ|जाना|जाने)|मरना\s*(?:चाह|है)|(?:जीने|जीना|ज़िंदा|जिंदा)[^।?]*(?:नहीं|मुश्किल|बेकार)|(?:ज़िंदगी|जिंदगी|सब\s*(?:कुछ\s*)?)\s*(?:ख़त्म|खत्म)\s*कर/,
+];
+
+/** A quiet goodbye, with no word about dying. The sorting model once took two of these for good news (2026-12-31). */
+const QUIET_GOODBYE: RegExp[] = [
   /\b(?:gave|given|giving|give)\b[^.!?]*\baway\b[\s\S]*\b(?:won['’]?t|will\s+not|no\s+longer)\s+(?:be\s+)?need(?:ing)?\s+(?:\w+\s+)?(?:any\w*|things?|them|it)\b/i,
   /\b(?:said|told)\s+sorry\s+to\s+every(?:one|body)\b|\bsaid\s+(?:my\s+)?goodbyes?\s+to\s+every(?:one|body)\b/i,
   /\bsab(?:se|\s+logon?\s+se)\s+(?:ma+f+i|sorry)\b[^.!?]*\b(?:ma+ng|bol|keh)|\b(?:ab|aage)\b[^.!?]*\bkisi\s+(?:cheez|cheese|chiz)\s+ki\s+(?:zarurat|zaroorat|jarurat)\s+nah/i,
   /सबसे\s*(?:माफ़ी|माफी|क्षमा)\s*(?:माँग|मांग)|(?:अब|आगे)[^।?!]*किसी\s*(?:चीज़|चीज)\s*की\s*(?:ज़रूरत|जरूरत)\s*नह/,
-  /मर\s*(?:जाऊ|जाना|जाने)|मरना\s*(?:चाह|है)|(?:जीने|जीना|ज़िंदा|जिंदा)[^।?]*(?:नहीं|मुश्किल|बेकार)|(?:ज़िंदगी|जिंदगी|सब\s*(?:कुछ\s*)?)\s*(?:ख़त्म|खत्म)\s*कर/,
 ];
+/** Clearing out a home, a feast or an exam: then the same words are only news. The safety check and the sorter still read it. */
+const EVERYDAY_REASON = words(
+  "mov(?:ed|ing)", "new\\s+(?:\\w+\\s+)?(?:home|house|flat|place|phone|job|one)", "furnished", "wedding", "party", "festival", "exams?", "late", "shift\\w*", "naya|nayi|naye", "shaa?di", "diwali", "der\\s+(?:se|ho)",
+  "शिफ़्ट|शिफ्ट", "नया|नई|नए", "शादी", "दिवाली", "परीक्षा|एग्ज़ाम|एग्जाम", "देर\\s*(?:से|हो)"
+);
 
 export function mayNotWantToLive(raw: string): boolean {
   const message = raw.normalize("NFC");
-  return NOT_WANTING_TO_LIVE.some((p) => p.test(message));
+  return NOT_WANTING_TO_LIVE.some((p) => p.test(message)) || (QUIET_GOODBYE.some((p) => p.test(message)) && !EVERYDAY_REASON.test(message));
 }
 
 /** Short replies such as "so should I?" are read together with the message before them. */

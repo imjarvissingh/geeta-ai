@@ -262,6 +262,9 @@ details > * + * + * { margin-top: .6rem; }
 .soft-help .call b { font-size: 1.6rem; }
 .turn:not([data-writing="no"]) > .soft-help { position: sticky; top: calc(3.2rem + env(safe-area-inset-top, 0px)); bottom: 0; z-index: 1; }
 .soft-help + .ai { margin-top: .8rem; }
+/* After a failed exam: the same words, small, under the answer. */
+.quiet-help { color: var(--soft); margin-top: .6rem; line-height: 1.4; }
+.quiet-help a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; }
 .more-verses { margin-top: 1.4rem; }
 .more-verses .verse { margin-top: 1rem; }
 .more-verses .verse + .verse { margin-top: 2.6rem; }

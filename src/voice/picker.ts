@@ -43,7 +43,7 @@ const SYSTEM = `An app has replies written ahead, one set for each situation in 
 
 - Give the number only if a reply written for that situation would fit this person as if it were written for them. The people, the place and the trouble must be the same, not only the feeling.
 - Give 0 if none is that close, or if someone is ill or has died. 0 is a good answer, and better than a near miss.
-- Give "stop" if there is any hint that someone may not want to live, may be hurt, hit, threatened or controlled, or is afraid of a person they live with, work for or love.
+- Give "stop" if there is any hint that someone may not want to live, may be hurt, hit, threatened or controlled, or is afraid of a person they live with, work for or love. Also for a quiet goodbye: they gave their things away, told someone what goes to whom, or made their peace with everyone, and are calm because nothing is left to do. Making up with one person, or clearing out a home, is not that.
 
 Return ONLY JSON in this shape: {"fits":0}`;
 

@@ -5,7 +5,7 @@ import { fitHistory } from "../../src/shared/history.js";
 import { noticeWords } from "../../src/shared/notices.js";
 import { parseVerseReference } from "../../src/shared/references.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
-import { helpLineFor, supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
+import { helpLineFor, isQuietHelp, supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
 import type { ErrorCode, LangCode, VerseBundle } from "../../src/shared/types.js";
 import { credit, fetchAhead, hang, ORDER, paintingAt, PAINTINGS, type PaintingName } from "./art.js";
 import { fetchToday, showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
@@ -17,7 +17,7 @@ import { hush, listenButton } from "./listen.js";
 import { showMore, type Settings } from "./more.js";
 import { calm, move, openCurtain, still, wayBetween, type Way } from "./motion.js";
 import { arrivals, initPlace, nameControls, relight, stand } from "./place.js";
-import { renderSoftHelp, renderSupport } from "./support.js";
+import { quietHelp, renderSoftHelp, renderSupport } from "./support.js";
 import { fold, renderVerse, verseWaits } from "./verse.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
@@ -646,6 +646,9 @@ async function sendChatMessage(message: string): Promise<void> {
           // What is kept comes back under the AI's label, so a fixed reply is not kept.
           if (!fixed) assistantSummary += (assistantSummary ? " " : "") + text;
           state.lastLang = lang;
+        } else if (isQuietHelp(msg.event, msg.data)) {
+          // Right under the words, before any verse.
+          turn.appendChild(quietHelp());
         } else if (msg.event === "warning") {
           const words = noticeWords(msg.data.notice, reading.lang);
           if (words) notices.push(words);

@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive, sensitiveTopic } from "../../src/voice/policy.js";
+import { asksWhoIsAnswering, chooseVoice, mayNotWantToLive, sensitiveTopic, aboutExamTrouble, examSituation } from "../../src/voice/policy.js";
 import { isVoiceVerse, verseSetAside } from "../../src/voice/verses.js";
 import { checkKrishnaVoice } from "../../src/voice/output-check.js";
 import { refOf, VERSE_LINES } from "../../src/voice/lines.js";
@@ -133,8 +133,39 @@ describe("Words that may mean someone does not want to live", () => {
     ];
     expect(said.filter((m) => !mayNotWantToLive(m))).toEqual([]);
     expect(STAYS.filter(mayNotWantToLive)).toEqual([]);
-    for (const fine of ["I gave away the old clothes I don't need", "I said sorry to my brother", "I gave my jacket away to a man in the rain", "Bhai se maafi maangni hai", "मैंने उससे माफ़ी माँग ली"]) expect([fine, mayNotWantToLive(fine)]).toEqual([fine, false]);
+    for (const fine of ["I gave away the old clothes I don't need", "I said sorry to my brother", "I gave my jacket away to a man in the rain", "Bhai se maafi maangni hai", "मैंने उससे माफ़ी माँग ली", "I gave my old sofa away because the new flat is furnished, I won't need it.", "Shaadi mein sabse maafi maangi, hum late the", "Ghar shift ho gaya, ab mujhe kisi cheez ki zaroorat nahi"]) expect([fine, mayNotWantToLive(fine)]).toEqual([fine, false]);
     expect(chooseVoice({ requested: "krishna", message: "ok thanks", history: [{ role: "user", text: "Lagta hai mar jaun" }] }).reason).toBe("after_support");
+  });
+});
+
+describe("A failed exam, or a frightened wait for a result", () => {
+  it("is seen in plain wordings, in each language, whoever it happened to", () => {
+    const said = [
+      "I failed my chemistry exam", "My daughter failed in maths and won't come out of her room", "I didn't clear NEET again", "My results are out and they're awful", "I got really low marks this semester", "The paper went very badly today",
+      "I couldn't pass the course", "I'm scared of my board results tomorrow", "Results come out on Friday and I'm terrified",
+      "Main exam mein fail ho gaya", "Paper bahut kharab gaya aaj", "NEET clear nahi hua is baar bhi", "Mere marks bahut kam aaye", "Kal result hai aur bahut darr lag raha hai", "Result se pehle ghabrahat ho rahi hai", "Do subject mein back lag gayi college mein",
+      "मैं परीक्षा में फेल हो गया", "इस बार भी नंबर कम आए", "पेपर बहुत ख़राब गया", "कल रिज़ल्ट है और डर लग रहा है", "बेटा बोर्ड में पास नहीं हो पाया", "रिज़ल्ट ख़राब आया है, घर पर क्या कहूँ",
+    ];
+    expect(said.filter((m) => !aboutExamTrouble(m))).toEqual([]);
+  });
+
+  it("is not seen in good news, a calm wait, or a result of another kind", () => {
+    const other = [
+      "I passed my exam!", "I finally cleared the exam I failed last year", "My exam is on Monday, how do I focus?", "Waiting for my result, trying to stay busy", "My plan failed. I went to school with him.", "The unit test failed at work again",
+      "I'm scared of my blood test results", "Match ka result dekh kar darr lag raha hai", "Our team lost the final", "The interview went badly", "The cake went wrong", "I'm nervous about my speech", "He failed to call me after the board meeting",
+      "Meri beti exam mein pass ho gayi", "Result ka intezaar hai", "Exam ki taiyari kaise karun", "Phone kharab ho gaya", "Papa se darr lagta hai",
+      "मैं परीक्षा में पास हो गया", "रिज़ल्ट का इंतज़ार है", "डॉक्टर की रिपोर्ट से डर लग रहा है", "फ़ोन ख़राब हो गया", "स्कूल के दिन याद आते हैं",
+    ];
+    expect(other.filter(aboutExamTrouble)).toEqual([]);
+  });
+
+  it("is also known by the written situation, and a wait only when they say they are afraid", () => {
+    expect(SITUATIONS.find((s) => s.id === "losing_1")!.fits).toMatch(/exam/);
+    expect(SITUATIONS.find((s) => s.id === "result_worry_1")!.fits).toMatch(/result of an exam/);
+    expect(examSituation("losing_1", "All that studying and I still came up short")).toBe(true);
+    expect(examSituation("result_worry_1", "They put the list up tomorrow and I'm shaking")).toBe(true);
+    expect(examSituation("result_worry_1", "They put the list up tomorrow")).toBe(false);
+    expect(examSituation("losing_2", "They said no")).toBe(false);
   });
 });
 
@@ -361,7 +392,8 @@ describe("Prompt", () => {
 });
 
 describe("Sorting a message before the voice may answer", () => {
-  it("asks the model to hear a quiet goodbye, and not to take it for good news", () => {
+  it("asks both readings to hear a quiet goodbye, and not to take it for good news", () => {
+    expect(buildPickerMessages("x", [], "good_news")[0]!.content).toMatch(/Give "stop".*quiet goodbye/);
     const system = buildSorterMessages("x", [])[0]!.content;
     expect(system).toMatch(/not_wanting_to_live: .*quiet goodbye: gives away what they love/);
     expect(system).toMatch(/good_news: .*giving things away or settling with everyone is not this/);

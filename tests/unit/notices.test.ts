@@ -51,10 +51,10 @@ describe("Notices", () => {
   it("lets no notice leave the server without a name from the list", () => {
     const code = readFileSync("src/worker/chat-orchestrator.ts", "utf8");
     const sent = code.split('emit("warning"').slice(1).map((rest) => rest.slice(0, 60));
-    // One sends the listed notices, the other the helplines, which the page has its own line for.
-    expect(sent).toHaveLength(2);
-    expect(sent.some((s) => s.includes("NOTICES[name].code"))).toBe(true);
-    expect(sent.some((s) => s.includes("SUPPORT_AVAILABLE"))).toBe(true);
+    // One sends the listed notices. The other two send the helplines, above or under the answer, and the page has its own line for them.
+    expect(sent).toHaveLength(3);
+    expect(sent.filter((s) => s.includes("NOTICES[name].code"))).toHaveLength(1);
+    expect(sent.filter((s) => s.includes("SUPPORT_AVAILABLE"))).toHaveLength(2);
   });
 
   it("has page words for every refusal", () => {

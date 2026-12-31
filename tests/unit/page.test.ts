@@ -561,6 +561,20 @@ describe("An ordinary reply", () => {
     expect(page.$("chat-feed").all("a").filter((a) => a.textContent === "14446")).toHaveLength(1);
   });
 
+  it("puts 14416 under the answer after a failed exam, small, with nothing else and no panel", async () => {
+    const resources = [{ id: "in-tele-manas", name: "x", contact: "14416 or 1-800-891-4416", tel_href: "tel:14416" }];
+    const line = event("warning", { seq: 4, code: "SUPPORT_AVAILABLE", place: "under", message: "server words", resources });
+    const page = await reply(found + says(3, "This hurts.", ["P-2.47-en"]) + line + done("complete"));
+    order(page, "This hurts.", "To talk to someone, call", "14416", "Words of 2.47.");
+    const feed = page.$("chat-feed");
+    expect(feed.textContent).not.toContain("More numbers");
+    expect(feed.textContent).not.toContain("server words");
+    expect(feed.all("p").filter((p) => p.className === "quiet-help")).toHaveLength(1);
+    expect(feed.all("section").some((s) => /soft-help|support/.test(s.className))).toBe(false);
+    // With no answer to stand under, it still shows.
+    order(await reply(found + event("warning", { seq: 3, code: "SUPPORT_AVAILABLE", place: "under", resources }) + done("cards_only", 4)), "14416", "Words of 18.77.");
+  });
+
   it("shows a calm waiting line, not a stack of verses, while the answer is being written", async () => {
     const open = openReply();
     const page = await openPage(async (url) => (url === "/api/chat" ? open.response : new Response(null, { status: 204 })));

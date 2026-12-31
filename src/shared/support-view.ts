@@ -25,6 +25,11 @@ export function helpLineFor(code: string | undefined): string | null {
   return code && QUIET_REFUSALS.has(code) ? "Your message was not checked. If you need help now, it is one tap away." : null;
 }
 
+/** One number under the answer, for someone who failed an exam or is afraid of a result. */
+export function isQuietHelp(event: string, data: Record<string, unknown>): boolean {
+  return event === "warning" && data.code === "SUPPORT_AVAILABLE" && data.place === "under";
+}
+
 export function supportPanelFor(event: string, data: Record<string, unknown>): SupportPanel | null {
   const resources = Array.isArray(data.resources) ? (data.resources as SupportResource[]) : VERIFIED_SUPPORT_RESOURCES;
 
@@ -39,6 +44,8 @@ export function supportPanelFor(event: string, data: Record<string, unknown>): S
       numbersFirst: !who,
     };
   }
+  // Under an answer about an exam it is one line of the answer, and no panel (web/src/support.ts, quietHelp).
+  if (isQuietHelp(event, data)) return null;
   if (event === "warning" && data.code === "SUPPORT_AVAILABLE") {
     return { heading: "Support, if you want it", message: String(data.message ?? ""), resources, takesFocus: false, numbersFirst: false };
   }

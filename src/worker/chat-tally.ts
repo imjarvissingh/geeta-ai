@@ -42,7 +42,8 @@ export class ChatTally {
       if (data.level === "persona_boundary") this.fixedReply = true;
       else this.helpline = true;
     } else if (event === "warning") {
-      if (data.code === "SUPPORT_AVAILABLE") this.helpline = true;
+      // The quiet line after a failed exam is not a sign that someone seemed low.
+      if (data.code === "SUPPORT_AVAILABLE" && data.place !== "under") this.helpline = true;
       if (data.code === "LEXICAL_ONLY") this.wordSearchOnly = true;
       if (data.code === "GUIDANCE_UNAVAILABLE" || data.code === "GUIDANCE_WITHHELD") this.note(data.code);
     } else if (event === "error") {

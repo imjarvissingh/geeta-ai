@@ -24,6 +24,23 @@ function call(href: string, number: string, about: HTMLElement): HTMLElement {
   return li;
 }
 
+/** "To talk to someone, call 14416", with the number to tap. */
+function talkTo(number: string): HTMLElement {
+  const [before, after] = t("softHelp").split("{n}") as [string, string];
+  const line = el("p");
+  const a = el("a", "", number);
+  a.href = `tel:${number}`;
+  add(line, before, a, after);
+  return line;
+}
+
+/** After a failed exam, or a frightened wait for a result: the same words, small, under the answer. */
+export function quietHelp(): HTMLElement {
+  const line = talkTo("14416");
+  line.className = "quiet-help";
+  return line;
+}
+
 /**
  * When someone sounds low but not in danger: one calm line above the answer, with one number to call. The others are a
  * tap away. The answer is what they came for, so this never fills the screen.
@@ -33,11 +50,7 @@ export function renderSoftHelp(view: SupportPanel): HTMLElement {
   box.setAttribute("aria-label", t("supportSoft"));
   const first = view.resources.find((r) => r.id === "in-tele-manas") ?? view.resources.find((r) => r.tel_href);
   const main = first?.tel_href?.replace("tel:", "") ?? "";
-  const [before, after] = t("softHelp").split("{n}") as [string, string];
-  const line = el("p");
-  const number = el("a", "", main);
-  number.href = `tel:${main}`;
-  add(line, before, number, after);
+  const line = talkTo(main);
 
   // Second, for someone who wrote about drinking or drugs.
   const quit = view.resources.find((r) => r.id === "in-de-addiction");

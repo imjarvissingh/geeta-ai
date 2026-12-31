@@ -63,6 +63,7 @@ If no answer comes, every verse found stands open (ADR-031). Commentary stays co
 | Krishna voice | One card under a fixed AI label, below his verse card. "Who answers" switches to the plain guide | From `guidance` with `voice: "krishna"` |
 | Voice steps aside | A line saying why the plain guide answers | From `voice` |
 | Distress | One line above the answer: 14416 to tap, and "More numbers", folded | `SUPPORT_AVAILABLE`. The answer follows as usual |
+| Failed exam, or a feared result | One small line under the answer, in the same words: 14416 to tap | `SUPPORT_AVAILABLE` with `place: "under"`. No colour, box or heading of its own |
 | Safety support | Support view | From `support`; focus moves to its heading |
 | Message not assessed | "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust", with contacts, then the cause | `SAFETY_UNAVAILABLE`. Shown before any cause message; input kept. Not for `VERIFICATION_REQUIRED` or `RATE_LIMITED`, below. Wording is a placeholder until SFT-01 |
 | Busy | "Many people are asking right now. You can try again in a few seconds" | `BUSY`. Send enabled after `retry_after_s`; never says the day is used up |

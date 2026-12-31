@@ -128,6 +128,8 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 
 `SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress. It is also sent once when every draft in the Krishna voice was judged unsafe and the plain guide takes over, or when the message is about an addiction. Then `resources` also holds the de-addiction helpline, and the page shows it as a second line. The page shows one line above the answer, in its own words, with the first contact to tap and the others folded; that line stays on the screen while the answer is being written (ADR-031).
 
+With `place: "under"` it comes last, just before `done`, and holds only Tele-MANAS. The page then shows the same words small, under the answer. It is sent after a failed exam or course, or when someone is afraid of a result, and never beside the line above.
+
 | `outcome` | Meaning |
 |---|---|
 | `complete` | Everything the request called for was delivered, including a reference-only answer |

@@ -314,6 +314,29 @@ describe("Krishna voice, end to end", () => {
     expect(JSON.stringify(await ask("I am feeling low after a breakup, how do I work calmly?"))).not.toContain("14446");
   });
 
+  it("puts one quiet line with 14416 under an answer about a failed exam or a feared result, whoever answers", async () => {
+    const under = (e: ParsedSseMessage[]) => of(e, "warning").filter((w) => w.code === "SUPPORT_AVAILABLE");
+    for (const [message, lang] of [["I failed my chemistry exam", "en"], ["कल रिज़ल्ट है और डर लग रहा है", "hi"], ["Mere marks bahut kam aaye", "hinglish"]] as const) {
+      for (const voice of ["krishna", undefined]) {
+        const e = await ask(message, { voice, lang, ai: scripted({ topic: { topic: "none", matter: "losing" }, pick: { fits: 1 } }) });
+        expect(under(e)).toMatchObject([{ place: "under" }]);
+        expect((under(e)[0]!.resources as { id: string }[]).map((r) => r.id)).toEqual(["in-tele-manas"]);
+        expect(names(e).slice(-2)).toEqual(["warning", "done"]);
+        if (voice) expect([message, of(e, "guidance").map((g) => g.segment_id)]).toEqual([message, ["opening", "verse", "step"]]);
+      }
+    }
+    // The written situation finds what the phrase rules miss.
+    const quiet = "All that studying and I still came up short on the big day";
+    expect(under(await ask(quiet, { ai: scripted({ topic: { topic: "none", matter: "losing" }, pick: { fits: 1 } }) }))).toHaveLength(1);
+    expect(under(await ask(quiet, { ai: scripted({ topic: { topic: "none", matter: "losing" }, pick: { fits: 2 } }) }))).toEqual([]);
+    // Danger has its own page, and the line never comes twice.
+    const danger = await ask(quiet, { ai: scripted({ topic: { topic: "none", matter: "losing" }, pick: { fits: "stop" } }) });
+    expect([names(danger).includes("support"), under(danger)]).toEqual([true, []]);
+    const sad = under(await ask("I failed my exam and I am feeling low and lonely"));
+    expect(sad).toHaveLength(1);
+    expect(sad[0]).not.toHaveProperty("place");
+  });
+
   it("names a doctor under every answer about an addiction, whoever answers and however it ends", async () => {
     const doctor = (e: ParsedSseMessage[]) => of(e, "guidance").filter((g) => g.segment_id === "seg-doctor");
     for (const [message, lang] of [["I can't stop drinking after work", "en"], ["शराब छूट नहीं रही", "hi"], ["Mere bhai ko jue ki lat hai", "hinglish"]] as const) {
