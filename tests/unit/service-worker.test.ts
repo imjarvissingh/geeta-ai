@@ -10,6 +10,7 @@ function loadWorker(kept: Record<string, string> = {}, online: Record<string, st
   const self = {
     location: { origin: "https://geeta.local" },
     addEventListener: (name: string, fn: FetchHandler) => { handlers[name] = fn; },
+    skipWaiting: async () => {},
   };
   const later: Promise<unknown>[] = [];
   const cache = {
@@ -32,6 +33,10 @@ function loadWorker(kept: Record<string, string> = {}, online: Record<string, st
   return Object.assign((url: string, method?: string): boolean => answer(url, method) !== undefined, {
     text: async (url: string) => ((await answer(url)) as Response).text(),
     settled: () => Promise.all(later),
+    install: async () => {
+      handlers.install!({ waitUntil: (p: Promise<unknown>) => void later.push(p) } as never);
+      await Promise.all(later);
+    },
   });
 }
 
@@ -76,5 +81,22 @@ describe("Service worker request scope", () => {
     expect(await worker.text("https://geeta.local/assets/main-1.js")).toBe("kept");
     expect(await worker.text("https://geeta.local/")).toBe("ok");
     expect(await worker.text("https://geeta.local/fonts/new.woff2")).toBe("ok");
+  });
+});
+
+describe("First visit", () => {
+  const core = { "/": "<p></p>", "/support": "<p></p>", "/data/chapters.json": "book" };
+
+  it("keeps the Hindi meanings for reading offline", async () => {
+    const kept: Record<string, string> = {};
+    await loadWorker(kept, { ...core, "/data/hindi-meanings.json": "arth" }).install();
+    expect(kept["/data/hindi-meanings.json"]).toBe("arth");
+  });
+
+  it("still installs when the Hindi meanings cannot be fetched", async () => {
+    const kept: Record<string, string> = {};
+    await loadWorker(kept, core).install();
+    expect(kept).toHaveProperty("/support");
+    expect(kept).not.toHaveProperty("/data/hindi-meanings.json");
   });
 });

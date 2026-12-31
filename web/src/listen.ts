@@ -1,6 +1,7 @@
 // Geeta AI — reading aloud with the phone's own voice (ADR-034).
-// Only a voice that is on the phone itself is used, so that no words leave it. A phone without one shows no button.
-import { button, t } from "./dom.js";
+// Only a voice that is on the phone itself is used, so that no words leave it.
+// Without an English voice there is no button. Without a Hindi one the button stays, and a press says why nothing is read.
+import { button, el, t } from "./dom.js";
 
 export interface Spoken {
   text: string;
@@ -26,23 +27,43 @@ export function pieces(text: string): string[] {
   return (text.match(/[^।॥.!?;]+[।॥.!?;]*["”’)]*/g) ?? [text]).map((p) => p.trim()).filter((p) => /[\p{L}\p{N}]/u.test(p));
 }
 
-/** A button that reads these words aloud and stops when it is pressed again. It stays hidden until the phone has a voice for them. */
+/** A button that reads these words aloud and stops when it is pressed again. */
 export function listenButton(lang: Spoken["lang"], words: () => Spoken[]): HTMLButtonElement {
   const b = button("btn listen", t("listen"), () => {
     if (b.getAttribute("aria-pressed") === "true") hush();
     else start();
   });
   b.setAttribute("aria-pressed", "false");
-  b.hidden = !voiceFor(lang);
+  // A Hindi reader who finds no button learns nothing, so theirs shows on any phone that can speak at all.
+  const offered = () => (lang === "hi" ? !!speech() : !!voiceFor(lang));
+  b.hidden = !offered();
   // The list of voices often comes a moment after the page.
-  if (b.hidden) speech()?.addEventListener?.("voiceschanged", () => (b.hidden = !voiceFor(lang)), { once: true });
+  if (b.hidden) speech()?.addEventListener?.("voiceschanged", () => (b.hidden = !offered()), { once: true });
   const label = b.firstChild as HTMLElement;
+  let missing: HTMLElement | null = null;
+
+  /** Said under the button, once. */
+  function sayNoVoice(): void {
+    if (missing) return;
+    missing = el("p", "small");
+    missing.setAttribute("role", "status");
+    missing.dataset.t = "noHindiVoice";
+    // A line of its own in a row of buttons.
+    missing.style.flexBasis = "100%";
+    b.parentElement?.appendChild(missing);
+    // The words go in after the line is on the page, so that a screen reader says them.
+    missing.textContent = t("noHindiVoice");
+  }
 
   function start(): void {
     const talk = speech();
     hush();
     if (!talk) return;
     talk.cancel();
+    if (lang === "hi" && !voiceFor(lang)) return sayNoVoice();
+    // They may have added a voice since.
+    missing?.remove();
+    missing = null;
     const said = words().flatMap((w) => pieces(w.text).map((text) => ({ text, voice: voiceFor(w.lang) }))).filter((s) => s.voice);
     if (!said.length) return;
     const stop = () => {
