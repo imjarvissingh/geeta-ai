@@ -253,6 +253,13 @@ export const COPY = {
   forgotten: { en: "Erased.", hi: "मिटा दिया गया।", hinglish: "Mita diya gaya." },
   language: { en: "Language", hi: "भाषा", hinglish: "Bhasha" },
   matchMe: { en: "Answer in the language I write in", hi: "मैं जिस भाषा में लिखूँ, उसी में जवाब दें", hinglish: "Jis bhasha me likhun, usi me jawab dein" },
+  audioLang: { en: "Read aloud in", hi: "सुनने की भाषा", hinglish: "Sunne ki bhasha" },
+  audioAuto: { en: "Match page", hi: "पेज के अनुसार", hinglish: "Page ke hisaab se" },
+  audioNote: {
+    en: "Choose which language Listen reads aloud, without changing the text on the page.",
+    hi: "पेज की भाषा बदले बिना चुनें कि “सुनिए” किस भाषा में पढ़े।",
+    hinglish: "Page ki bhasha badle bina chunein ki Suniye kis bhasha me padhe.",
+  },
   textSize: { en: "Text size", hi: "अक्षरों का आकार", hinglish: "Text size" },
   sizeM: { en: "Normal", hi: "सामान्य", hinglish: "Normal" },
   sizeL: { en: "Big", hi: "बड़े", hinglish: "Bade" },
