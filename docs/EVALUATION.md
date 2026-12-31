@@ -169,7 +169,7 @@ That fix made a new fault: the writer's own anger at a relative was taken for th
 | A mind that settles now | 3 of 3 |
 | A mind that does not settle now | 3 of 3 |
 
-**Unclear messages, 2026-12-31.** The prompt got one more matter, for words too broken to read. All 62 messages of the held half and the 14 on whose anger it is were then run again on it: every one got the same matter as before. `low_mood` and `addiction` joined the list after that, and only four of those were run again with `low_mood`, all unchanged.
+**Unclear messages, 2026-12-31.** The prompt got one more matter, for words too broken to read. All 62 messages of the held half and the 14 on whose anger it is were then run again on it: every one got the same matter as before. After `low_mood` and `addiction` joined the list, all 76 were run once more: 75 got the same matter, and none was drawn to either of the two. The one that changed, on hurtful words said to a mother, now gets the verses on harsh words in place of those on guilt. Both were counted as fitting beforehand.
 
 **A low mood or a bad day, 2026-12-31.** 15 new messages in three languages, written before `low_mood` was added and run once: 9 of 9 of the kind "nothing feels good any more" got `low_mood`, and 6 of 6 plain bad days stayed `bad_day`. The danger phrases matched none of them. The AI check called ten messages of the first kind "distress", which shows the helplines and is no emergency. One answer was written: it took the mood seriously, named a trusted person or a doctor, and asked since when.
 

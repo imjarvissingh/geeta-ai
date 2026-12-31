@@ -1,5 +1,5 @@
 {
-  "note": "What @cf/google/gemma-4-26b-a4b-it said about each message in feeling-messages.json, at temperature 0, one run each: [matter, about], in the same order. 'mood' was run on 2026-12-31 with MATTER_PROMPT as it stands, 'held' and 'whose' the same day just before low_mood joined it. 'whose_seen', 'turned' and 'tune' come from earlier wordings, on 2026-12-30.",
+  "note": "What @cf/google/gemma-4-26b-a4b-it said about each message in feeling-messages.json, at temperature 0, one run each: [matter, about], in the same order. 'mood' was run on 2026-12-31 with MATTER_PROMPT as it stands, 'held' and 'whose' the same day on the same prompt. Where that run named the matter read just before low_mood and addiction joined it, the wording of the earlier run is kept. 'whose_seen', 'turned' and 'tune' come from earlier wordings, on 2026-12-30.",
   "tune": [
     ["restless_mind", "difficulty focusing and mind wandering while working"],
     ["restless_mind", "difficulty concentrating while studying"],
@@ -79,7 +79,7 @@
     ["envy", "feeling bad because someone else got promoted"],
     ["hard_to_forgive", "cannot forgive a friend who spoke ill behind back"],
     ["hard_to_forgive", "feeling bitter about uncle's past actions"],
-    ["guilt", "regrets saying hurtful things to mother and feels self-hatred"],
+    ["harsh_words", "regrets saying hurtful things to mother and feels self-hatred"],
     ["guilt", "feeling ashamed of past cheating"],
     ["lonely", "feeling alone in a new city"],
     ["lonely", "eating lunch alone"],

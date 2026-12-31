@@ -54,7 +54,7 @@ describe("What the model said about 179 messages, played back", () => {
 
   it("tells a lasting low mood from a plain bad day", async () => {
     expect(await firstVerseFits("mood", true)).toEqual({ own: 15, past: 0, ask: 0, others: 0 });
-    for (const [i, [, , , fits]] of messages.mood.entries()) expect(readMatterReply({ matter: readings.mood[i]![0], about: "x" })!.helplines).toBe(fits === "low" ? true : undefined);
+    for (const [i, [, , , fits]] of messages.mood.entries()) expect(readMatterReply({ matter: readings.mood[i]![0], about: "x" })!.helplines).toBe(fits === "low" ? "mood" : undefined);
     // None that asks someone to bear it or to pull themselves up.
     for (const ref of ["2.14", "2.3", "6.5", "5.20"]) expect(MATTERS.low_mood!.verses).not.toContain(ref);
   });

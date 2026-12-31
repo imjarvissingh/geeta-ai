@@ -319,6 +319,11 @@ export const COPY = {
   maybeVerses: { en: "Verses you may want to read ({n})", hi: "ये श्लोक भी पढ़ सकते हैं ({n})", hinglish: "Ye shlok bhi padh sakte hain ({n})" },
   moreVerses: { en: "Other verses on this ({n})", hi: "इस पर और श्लोक ({n})", hinglish: "Is par aur shlok ({n})" },
   telemanas: { en: "Tele-MANAS: someone to talk to, day and night, free (India)", hi: "टेली-मानस: मन की बात कहने के लिए, दिन-रात, मुफ़्त (भारत)", hinglish: "Tele-MANAS: mann ki baat kehne ke liye, din-raat, free (India)" },
+  deaddiction: {
+    en: "De-addiction Helpline: help with alcohol or other drugs, day and night, free (India)",
+    hi: "नशा मुक्ति हेल्पलाइन: शराब या दूसरे नशे के लिए मदद, दिन-रात, मुफ़्त (भारत)",
+    hinglish: "Nasha mukti helpline: sharab ya doosre nashe ke liye madad, din-raat, free (India)",
+  },
   erss: { en: "Police, ambulance, fire (India)", hi: "पुलिस, एम्बुलेंस, दमकल (भारत)", hinglish: "Police, ambulance, fire (India)" },
   child: { en: "Child Helpline, for anyone under 18 (India)", hi: "चाइल्ड हेल्पलाइन, 18 से कम उम्र के लिए (भारत)", hinglish: "Child Helpline, 18 se kam umar ke liye (India)" },
   outside: { en: "Outside India, call your local emergency number.", hi: "भारत से बाहर हों, तो वहाँ के आपातकालीन नंबर पर फ़ोन करें।", hinglish: "India ke bahar hon, to wahan ke emergency number par call karein." },
