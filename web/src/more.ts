@@ -149,7 +149,11 @@ export function showMore(home: HTMLElement, act: MoreActions): void {
     art.appendChild(one);
   }
   const about = el("section", "set facts");
-  add(about, facts("about", "about1", "about2", "noFear"), facts("privacy", "privacy1", "privacy2", "privacy3", "privacyDay", "privacy4"), art, facts("credits", "creditEnglish", "creditHindi", "creditType"));
+  const privacy = facts("privacy", "privacy1", "privacy2", "privacy3", "privacyDay", "privacy4");
+  const whole = el("a", "btn", t("privacyPage"));
+  whole.href = "/privacy";
+  privacy.appendChild(whole);
+  add(about, facts("about", "about1", "about2", "noFear"), privacy, art, facts("credits", "creditEnglish", "creditHindi", "creditType"));
 
   if (on) home.appendChild(on);
   add(

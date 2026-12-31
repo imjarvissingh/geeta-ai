@@ -444,6 +444,16 @@ Proposed responsive web first; native app later. Pending audience research.
 - Condition: the blur seen on a real phone, and its speed on a cheap Android phone.
 - Review trigger: a reader who finds the card harder to read than the plain page, or a phone that stutters.
 
+## ADR-042: The Android app opens the site in the phone's browser
+
+- Date / status / owner: 2026-12-31 / `PROPOSED`; accepted when the owner merges it / project owner
+- Decision: a Trusted Web Activity in `android/`, with the helplines inside the app. Its name is Man Ki Geeta, chosen by the owner.
+- Why: the human check, the same-origin rule and the `SameSite=Strict` cookie only work on the site's own address, and a change on the site, above all to safety, reaches every phone at once.
+- Alternatives: Capacitor with the pages packed in (rejected: another origin, so the server would have to trust it, and old safety rules would stay on phones), a plain web view (rejected: the human check is less sure there).
+- Consequences: it needs a browser on the phone, and the site has to name the app's key ([ANDROID](ANDROID.md)). Google Play asks for a privacy page and a way to report an answer, so both are added.
+- Evidence: `tests/unit/android-app.test.ts`, `.github/workflows/android.yml`.
+- Review trigger: Google Play refuses the app, or a phone shows the address on top after the link is made.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

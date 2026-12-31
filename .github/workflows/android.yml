@@ -1,0 +1,135 @@
+name: android
+
+# Builds the Android app and tries it on an emulator. No secrets are needed for that.
+# "sign" runs only when someone starts it by hand on main, and is the only job that can read the owner's upload key.
+on:
+  pull_request:
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the Gradle wrapper against the sum that Gradle publishes
+        run: echo "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8  android/gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+      - name: Lint and build
+        working-directory: android
+        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --stacktrace lintRelease assembleDebug assembleRelease bundleRelease
+      - name: Check what was built
+        run: bash android/check-build.sh out
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: android-builds
+          path: out
+          if-no-files-found: error
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: failure()
+        with:
+          name: lint
+          path: android/app/build/reports
+
+  emulator:
+    name: try it on an emulator
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # The two tools look in different folders by themselves.
+      ANDROID_AVD_HOME: /home/runner/avd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-builds
+          path: out
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # Nothing here answers a licence question: with no input, sdkmanager refuses anything the runner has not accepted.
+      - name: Get an Android 16 phone with Chrome
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          mkdir -p "$ANDROID_AVD_HOME"
+          sdkmanager --install "emulator" "platform-tools" "system-images;android-36;google_apis;x86_64" < /dev/null > sdk.log 2>&1 || { tail -40 sdk.log; exit 1; }
+          (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends imagemagick) > apt.log 2>&1 || echo "No small pictures in the log this time."
+          echo no | avdmanager create avd -n phone -k "system-images;android-36;google_apis;x86_64" -d pixel_6
+      - name: Try the app
+        run: |
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          nohup emulator -avd phone -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4 > emulator.log 2>&1 &
+          python3 android/emulator_test.py out/man-ki-geeta-test.apk shots || { echo "--- the emulator's log"; tail -30 emulator.log; exit 1; }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: android-screens
+          path: |
+            shots
+            emulator.log
+
+  # Runs no code of this repository and no library: only Java's and Android's own signing tools see the key.
+  sign:
+    name: sign with the owner's key
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: [build, emulator]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: play-release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-builds
+          path: out
+      - name: Sign the bundle and the APK
+        id: sign
+        env:
+          KEY_FILE: ${{ secrets.ANDROID_UPLOAD_KEY_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ vars.ANDROID_UPLOAD_KEY_ALIAS || 'upload' }}
+        run: |
+          if [ -z "$KEY_FILE" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "No upload key has been added yet, so nothing was signed. docs/ANDROID.md says how." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          umask 077
+          key="$RUNNER_TEMP/upload.p12"
+          trap 'rm -f "$key"' EXIT
+          printf %s "$KEY_FILE" | base64 --decode > "$key"
+          mkdir signed
+          jarsigner -keystore "$key" -storepass:env KEY_PASSWORD -digestalg SHA-256 -sigalg SHA256withRSA \
+            -signedjar signed/man-ki-geeta-signed.aab out/man-ki-geeta-unsigned.aab "$KEY_ALIAS"
+          jarsigner -verify signed/man-ki-geeta-signed.aab | grep -q "jar verified"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/36.* | sort -V | tail -1)
+          "$tools/zipalign" -P 16 4 out/man-ki-geeta-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEY_PASSWORD \
+            --out signed/man-ki-geeta-signed.apk "$RUNNER_TEMP/aligned.apk"
+          rm -f signed/*.idsig
+          {
+            echo "Signed. The fingerprint of this key, for scripts/android-link.ts (it is not a secret):"
+            "$tools/apksigner" verify --print-certs signed/man-ki-geeta-signed.apk | grep "SHA-256 digest" | head -1
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "done=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: steps.sign.outputs.done == 'true'
+        with:
+          name: android-signed
+          path: signed
+          if-no-files-found: error

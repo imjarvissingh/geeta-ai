@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colours of the site's night look (web/src/styles.css). -->
+<resources>
+    <color name="night">#060B14</color>
+    <color name="row">#172742</color>
+    <color name="ink">#FFF5E3</color>
+    <color name="soft">#CCC5BB</color>
+    <color name="gold">#FFCF8B</color>
+
+    <style name="Night" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:colorPrimary">@color/night</item>
+        <item name="android:colorAccent">@color/gold</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+    </style>
+
+    <style name="Opening" parent="Night">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <style name="Number">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/row</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:minHeight">72dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+    </style>
+    <style name="Digits">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/gold</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Words">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+    <style name="Quiet" parent="Words">
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:textColor">@color/soft</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+</resources>

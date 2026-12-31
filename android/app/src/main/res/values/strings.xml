@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Both languages stand together on the helpline screen, as on the site's own helpline page: nobody should have to
+     choose a language there. The words are the site's own. -->
+<resources>
+    <string name="helplines_title" translatable="false">अभी किसी से बात कीजिए\nTalk to someone now</string>
+    <string name="about_mind" translatable="false">टेली-मानस: मन की बात कहने के लिए, दिन-रात, मुफ़्त\nTele-MANAS: someone to talk to, day and night, free</string>
+    <string name="about_emergency" translatable="false">पुलिस, एम्बुलेंस, दमकल\nPolice, ambulance, fire</string>
+    <string name="about_child" translatable="false">चाइल्ड हेल्पलाइन: बच्चों और किशोरों के लिए, दिन-रात\nChild Helpline: for children and young people, day and night</string>
+    <string name="about_mind_second" translatable="false">टेली-मानस का दूसरा नंबर\nTele-MANAS, second number</string>
+    <string name="tap_to_call" translatable="false">नंबर दबाइए, फ़ोन खुल जाएगा।\nTap a number to open your phone with it.</string>
+    <string name="elsewhere" translatable="false">ये नंबर भारत के हैं। भारत से बाहर हों, तो वहाँ के आपातकालीन नंबर पर फ़ोन करें।\nThese numbers work in India. Elsewhere, contact your local emergency service.</string>
+    <string name="not_a_service" translatable="false">यह ऐप एक कंप्यूटर प्रोग्राम है। यह डॉक्टर या आपातकालीन सेवा नहीं है। अपने किसी भरोसेमंद व्यक्ति को भी बताइए।\nThis app is a computer program, not a doctor or an emergency service. Please tell someone you trust, too.</string>
+    <string name="offline" translatable="false">अभी इंटरनेट नहीं है। ये नंबर बिना इंटरनेट के भी चलते हैं।\nThere is no internet right now. These numbers work without it.</string>
+    <string name="still_offline" translatable="false">इंटरनेट अभी भी नहीं है · Still no internet</string>
+    <string name="no_dialler" translatable="false">यहाँ फ़ोन नहीं है। नंबर किसी फ़ोन से मिलाइए · No phone here. Please dial from a phone</string>
+    <string name="open_app" translatable="false">गीता खोलिए · Open the Gita</string>
+    <string name="privacy" translatable="false">आपकी निजता · Privacy policy</string>
+    <string name="helplines_short" translatable="false">मदद · Helplines</string>
+    <string name="today_short" translatable="false">आज · Today</string>
+    <string name="read_short" translatable="false">पढ़ें · Read</string>
+</resources>

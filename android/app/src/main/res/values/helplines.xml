@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same numbers as src/safety/resources.ts and web/support.html. tests/unit/android-app.test.ts compares them. -->
+<resources>
+    <string name="number_mind" translatable="false">14416</string>
+    <string name="number_mind_second" translatable="false">1-800-891-4416</string>
+    <string name="number_emergency" translatable="false">112</string>
+    <string name="number_child" translatable="false">1098</string>
+</resources>

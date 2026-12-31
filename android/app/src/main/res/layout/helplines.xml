@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sizes are in sp, so the phone's own text size makes them larger. The page scrolls. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/page"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/night"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            style="@style/Words"
+            android:accessibilityHeading="true"
+            android:text="@string/helplines_title"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/offline"
+            style="@style/Quiet"
+            android:text="@string/offline"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/call_mind"
+            style="@style/Number">
+
+            <TextView
+                style="@style/Digits"
+                android:text="@string/number_mind" />
+
+            <TextView
+                style="@style/Words"
+                android:text="@string/about_mind" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/call_emergency"
+            style="@style/Number">
+
+            <TextView
+                style="@style/Digits"
+                android:text="@string/number_emergency" />
+
+            <TextView
+                style="@style/Words"
+                android:text="@string/about_emergency" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/call_child"
+            style="@style/Number">
+
+            <TextView
+                style="@style/Digits"
+                android:text="@string/number_child" />
+
+            <TextView
+                style="@style/Words"
+                android:text="@string/about_child" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/call_mind_second"
+            style="@style/Number">
+
+            <TextView
+                style="@style/Digits"
+                android:text="@string/number_mind_second" />
+
+            <TextView
+                style="@style/Words"
+                android:text="@string/about_mind_second" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Quiet"
+            android:text="@string/tap_to_call" />
+
+        <TextView
+            style="@style/Quiet"
+            android:text="@string/elsewhere" />
+
+        <TextView
+            style="@style/Quiet"
+            android:text="@string/not_a_service" />
+
+        <Button
+            android:id="@+id/open"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/row"
+            android:minHeight="56dp"
+            android:text="@string/open_app"
+            android:textAllCaps="false"
+            android:textColor="@color/ink"
+            android:textSize="18sp" />
+
+        <Button
+            android:id="@+id/privacy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/row"
+            android:minHeight="56dp"
+            android:text="@string/privacy"
+            android:textAllCaps="false"
+            android:textColor="@color/ink"
+            android:textSize="18sp" />
+    </LinearLayout>
+</ScrollView>
