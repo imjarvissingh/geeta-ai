@@ -39,6 +39,13 @@
   --verse: Tiro, "Noto Serif Devanagari", serif;
   --gutter: max(1.3rem, 5vw);
   --veil: 90%;
+  /* Room between things: six steps, the same at every size of letters. 4 is for tight spots inside a control. */
+  --s4: 4px; --s8: 8px; --s16: 16px; --s24: 24px; --s32: 32px; --s48: 48px;
+  /* Five sizes of letters. They grow with the reader's own size. Nothing is under 15px, and only credits are that small. */
+  --t-small: .84rem; --t-body: 1rem; --t-lead: 1.2rem; --t-title: 1.6rem;
+  --t-hero: min(12vw, clamp(1.75rem, 1.25rem + .9vw, 2.4rem));
+  /* Glass, for the box to write in and the verse a screen is about. The numbers keep 6:1 (tests/unit/styles.test.ts). */
+  --glass: 72%; --sheen: 6%;
   --out: cubic-bezier(.2, .8, .2, 1);
 }
 [data-theme="dark"] { color-scheme: dark; --panel: #0b1220; --ink: #fff6e8; --tap: #ffcf8b; --soft: #b9c1d2; }
@@ -65,14 +72,16 @@ body {
 /* Bolder letters, if the reader asks for them. The verse keeps its own: it has one weight, and a made-up one blurs its signs. */
 [data-bold] body, [data-bold] :is(.lang-title span, .report .btn, .soft-help summary) { font-weight: 600; }
 [data-bold] :is(.sa, h1, .wordmark) { font-weight: 400; }
-/* Devanagari needs more air between lines, for the signs above and below (UXR-03). */
+/* Devanagari needs more air between lines, for the signs above and below (UXR-03). --tight is for titles and controls. */
+:root, :lang(en), :lang(hi-Latn) { --tight: 1.35; }
+:lang(hi):not(:lang(hi-Latn)) { --tight: 1.5; }
 :lang(hi):where(body, p), .sa { line-height: 1.7; }
 h1, h2, p, ul, fieldset { margin: 0; padding: 0; border: 0; }
-h1 { font: 400 1.95rem/1.3 var(--head); text-wrap: balance; }
+h1 { font: 400 var(--t-title)/var(--tight) var(--head); text-wrap: balance; }
 :lang(hi):not(:lang(hi-Latn)) > body h1 { font-family: var(--read); }
 /* Latin letters sit closer when they are large. Never Devanagari: its top line would break. */
 :lang(en) > body h1, :lang(hi-Latn) > body h1 { letter-spacing: -.015em; }
-h2 { font-size: 1.15rem; font-weight: 600; line-height: 1.4; }
+h2 { font-size: var(--t-lead); font-weight: 600; line-height: var(--tight); }
 ::selection { background: var(--tap); color: var(--panel); }
 a { color: var(--tap); text-underline-offset: .25em; }
 button, input, select, textarea { font: inherit; color: inherit; border-radius: 0; }
@@ -80,26 +89,26 @@ button { cursor: pointer; background: none; border: 0; padding: 0; text-align: l
 :focus-visible { outline: 3px solid var(--tap); outline-offset: 3px; }
 main:focus, h1:focus, h2:focus { outline: none; }
 .small { color: var(--soft); }
-.skip-link { position: absolute; left: -999px; z-index: 9; background: var(--panel); padding: .7rem 1rem; }
+.skip-link { position: absolute; left: -999px; z-index: 9; background: var(--panel); padding: var(--s16) var(--s16); }
 .skip-link:focus { left: 0; }
 
 /* The lotus fills the screen behind the words, and .art is the room it keeps for itself on this screen (lotus.ts). */
 .lotus { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100lvh; pointer-events: none; transition: opacity .55s ease; }
 [data-place="none"] .lotus { opacity: 0; visibility: hidden; }
 .sheet { position: relative; z-index: 1; }
-.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: var(--s16); }
 .top .btn { text-decoration: none; }
-.mark { display: flex; align-items: center; gap: .6rem; font-size: 1.2rem; font-weight: 600; line-height: 1.4; }
+.mark { display: flex; align-items: center; gap: var(--s8); font-size: var(--t-lead); font-weight: 600; line-height: var(--tight); }
 .mark svg { width: 2.2rem; color: var(--tap); }
 .help-link::after, .lang-tile::after { content: ""; flex: none; width: .7rem; height: .7rem; background: var(--tap); clip-path: polygon(0 90%, 78% 12%, 15% 12%, 15% 0, 100% 0, 100% 85%, 88% 85%, 88% 22%, 10% 100%); }
-#back-btn { gap: .6rem; }
+#back-btn { gap: var(--s8); }
 #back-btn::before, .row::after { content: ""; flex: none; width: .5rem; height: .5rem; border: solid; border-width: 1.5px 1.5px 0 0; transform: rotate(-135deg); }
 
 /* Words to tap: coloured, and at least 48px tall */
 .btn {
   display: inline-flex; align-items: center;
   min-height: 48px; min-height: max(48px, 2.7rem);
-  color: var(--tap); font-weight: 600; line-height: 1.35;
+  color: var(--tap); font-weight: 600; line-height: var(--tight);
   text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .3em;
   transform-origin: 0 50%;
 }
@@ -107,37 +116,37 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .btn, .example, .row, .lang-tile, .tabs a, .theme, .choice, summary, .art-choice { transition: transform .25s var(--out), opacity .25s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 :is(.btn, .example, .row, .lang-tile, .tabs a, .theme, .choice, .art-choice):active, summary:active { transform: scale(.965); opacity: .7; transition-duration: .06s; }
 .btn:disabled { opacity: .6; cursor: default; }
-.btn-main { font-size: 1.2rem; }
-.links { display: flex; flex-wrap: wrap; column-gap: 1.8rem; }
+.btn-main { font-size: var(--t-lead); }
+.links { display: flex; flex-wrap: wrap; column-gap: var(--s32); }
 
 /* Ask */
 .view-ask[data-stage="start"] .feed, .view-ask[data-stage="talk"] > h1,
 .view-ask[data-stage="talk"] .example, .view-ask[data-stage="talk"] #last-answer, .view-ask[data-stage="talk"] .ai-line { display: none; }
 .view-ask[data-stage="start"] .ask-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.ask-label { display: block; font-size: 1.2rem; font-weight: 600; }
-.view-ask[data-stage="talk"] .ask-form { margin-top: 2.6rem; }
-.write { display: flex; align-items: flex-end; gap: .5rem; margin-block: .7rem .35rem; padding: .3rem .35rem .3rem 1.1rem; border: 1.5px solid color-mix(in srgb, var(--tap) 62%, transparent); border-radius: 1.9rem; background: color-mix(in srgb, var(--panel) 72%, transparent); }
+.ask-label { display: block; font-size: var(--t-lead); font-weight: 600; }
+.view-ask[data-stage="talk"] .ask-form { margin-top: var(--s48); }
+.write { display: flex; align-items: flex-end; gap: var(--s8); margin-block: var(--s16) var(--s8); padding: var(--s4) var(--s8) var(--s4) var(--s16); border: 1.5px solid color-mix(in srgb, var(--tap) 62%, transparent); border-radius: 1.9rem; }
 .write:focus-within { border-color: var(--tap); box-shadow: 0 0 0 1px var(--tap); }
 .write textarea {
-  flex: 1; display: block; min-height: 48px; max-height: 9.5em; padding: .5rem 0; resize: none;
-  background: none; border: 0; outline: 0; font-size: 1.22rem; line-height: 1.4; caret-color: var(--tap);
+  flex: 1; display: block; min-height: 48px; max-height: 9.5em; padding: var(--s8) 0; resize: none;
+  background: none; border: 0; outline: 0; font-size: var(--t-lead); line-height: var(--tight); caret-color: var(--tap);
 }
-.write .btn { flex: none; font-size: 1.1rem; min-height: 50px; padding: 0 1.15rem; border-radius: 2rem; background: var(--tap); color: var(--panel); text-decoration: none; }
+.write .btn { flex: none; font-size: var(--t-body); min-height: 50px; padding: 0 var(--s24); border-radius: 2rem; background: var(--tap); color: var(--panel); text-decoration: none; }
 .write .btn[aria-busy="true"] { cursor: progress; }
 /* One thing at a time: no second box while an answer is on its way. The human check lives in the same form and still shows. */
 [data-busy]:not([data-place="none"]) .view-ask[data-stage="talk"] :is(.ask-label, .write) { display: none; }
 ::placeholder { color: var(--soft); opacity: 1; }
-.example { display: block; min-height: 48px; padding: .55rem 0 .3rem; font-size: 1.05rem; line-height: 1.4; text-decoration: underline; text-decoration-color: var(--tap); text-underline-offset: .32em; }
+.example { display: block; min-height: 48px; padding: var(--s8) 0 var(--s4); font-size: var(--t-body); line-height: var(--tight); text-decoration: underline; text-decoration-color: var(--tap); text-underline-offset: .32em; }
 .example [data-t] { color: var(--soft); }
-.field-error { margin-top: .7rem; font-weight: 600; color: var(--danger); }
+.field-error { margin-top: var(--s16); font-weight: 600; color: var(--danger); }
 /* Cloudflare's box may be ready before anyone asks. It stays out of sight until a question waits for it (main.ts). */
 .bot-check:not(.wanted) { height: 0; overflow: hidden; visibility: hidden; }
 /* Cloudflare's box is 65 px high. It has that room before it is drawn, so that it comes onto the screen whole. */
-.bot-check.wanted { min-height: 65px; margin: 1rem 0; scroll-margin-bottom: 1.5rem; }
-.ai-line { margin-top: .3rem; line-height: 1.4; }
+.bot-check.wanted { min-height: 65px; margin: var(--s16) 0; scroll-margin-bottom: 1.5rem; }
+.ai-line { margin-top: var(--s4); line-height: var(--tight); }
 
 /* The places, in words, with a mark that slides to the one you are on. Where they stand is below, with the place itself. */
-.tabs a { display: flex; align-items: center; justify-content: center; min-height: 48px; font-size: clamp(18px, 1rem, 5.2vw); font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; white-space: nowrap; }
+.tabs a { display: flex; align-items: center; justify-content: center; min-height: 48px; font-size: clamp(18px, 1rem, 5.2vw); font-weight: 600; line-height: var(--tight); text-align: center; text-decoration: none; white-space: nowrap; }
 .tabs a[aria-current="page"] { color: var(--ink); }
 [data-typing] .tabs { visibility: hidden; }
 .here { position: absolute; top: 0; left: 0; width: 25%; height: 3px; transition: transform .38s var(--out); }
@@ -145,40 +154,67 @@ main:focus, h1:focus, h2:focus { outline: none; }
 [data-at="1"] .here { transform: translateX(100%); }
 [data-at="2"] .here { transform: translateX(200%); }
 [data-at="3"] .here { transform: translateX(300%); }
-.tale { color: var(--soft); margin-top: 1rem; }
-.cred { color: var(--soft); font-size: .84rem; line-height: 1.4; margin-top: .3rem; }
+.tale { color: var(--soft); margin-top: var(--s16); }
+.cred { color: var(--soft); font-size: var(--t-small); line-height: var(--tight); margin-top: var(--s4); }
 .cred a { color: inherit; }
 
 /* The talk */
 .turn, #search-results { scroll-margin-top: 4.5rem; }
-.turn + .turn { margin-top: 3.2rem; }
-.you { margin-bottom: 1rem; }
-.you .small { font-size: 1rem; }
-.you p { font-size: 1.22rem; font-weight: 600; line-height: 1.4; white-space: pre-wrap; }
-.wait { padding: .6rem 0; font-size: 1.1rem; }
-.wait p { margin-top: .35rem; animation: arrive .4s var(--out); }
+.turn + .turn { margin-top: var(--s48); }
+.you { margin-bottom: var(--s16); }
+.you .small { font-size: var(--t-body); }
+.you p { font-size: var(--t-lead); font-weight: 600; line-height: var(--tight); white-space: pre-wrap; }
+.wait { padding: var(--s8) 0; font-size: var(--t-body); }
+.wait p { margin-top: var(--s8); animation: arrive .4s var(--out); }
 .wait .done { color: var(--soft); }
 .wait .done::before { content: "✓"; display: inline-block; width: 1.5rem; }
-.wait .now::before { content: ""; display: inline-block; width: .62rem; height: .62rem; margin-right: .88rem; border-radius: 50%; background: var(--tap); animation: breathe 2.6s ease-in-out infinite; }
+.wait .now::before { content: ""; display: inline-block; width: .62rem; height: .62rem; margin-right: var(--s16); border-radius: 50%; background: var(--tap); animation: breathe 2.6s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scale(.45); opacity: .5; } }
-.note { margin: 1rem 0 0; }
-.ai { margin-top: 2.4rem; }
+.note { margin: var(--s16) 0 0; }
+.ai { margin-top: var(--s48); }
 .ai-label, .foot { color: var(--soft); }
-.foot { margin-top: 1rem; }
-.ai p:not(.ai-label, .foot) { margin-top: .7rem; font-size: 1.16rem; text-wrap: pretty; }
-.asked { margin-top: 1.6rem; display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.6rem; }
+.foot { margin-top: var(--s16); }
+.ai p:not(.ai-label, .foot) { margin-top: var(--s16); font-size: var(--t-lead); text-wrap: pretty; }
+.asked { margin-top: var(--s32); display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s32); }
 .asked > p { flex: 1 0 100%; }
 .asked .small:empty { display: none; }
 
 /* A verse */
 .verse { max-width: 38rem; }
-.verse > * + * { margin-top: .75rem; }
+.verse > * + * { margin-top: var(--s16); }
 .who { color: var(--soft); }
 .quote { font-weight: 600; }
-.sa { font-family: var(--verse); font-size: 1.55rem; color: var(--tap); }
+.sa { font-family: var(--verse); font-size: var(--t-title); color: var(--tap); }
 .sa span { display: block; text-wrap: balance; }
-.sa .uvacha { font-size: 1.15rem; color: var(--soft); }
-.mean { font-size: 1.16rem; text-wrap: pretty; }
+.sa .uvacha { font-size: var(--t-lead); color: var(--soft); }
+.mean { font-size: var(--t-lead); text-wrap: pretty; }
+
+/* The verse that a screen is about: one card of glass, with the verse as its largest words. In a list a verse has no card. */
+.view-today .verse, .turn > .verse, #read-body > .where ~ .verse { padding: var(--s24) var(--s16) var(--s16); border-radius: var(--s24); }
+:is(.view-today .verse, .turn > .verse, #read-body > .where ~ .verse) .sa { font-size: var(--t-hero); line-height: 1.6; }
+.verse .links .btn { font-weight: 400; }
+/* Glass: a little of the place shows through, with a thin light edge and a soft shadow. Where it is not blurred it is solid. */
+:is(.write, .view-today .verse, .turn > .verse, #read-body > .where ~ .verse) {
+  position: relative;
+  background: linear-gradient(color-mix(in srgb, var(--ink) var(--sheen), transparent), transparent), var(--panel);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 16%, transparent), 0 var(--s16) var(--s48) rgb(0 0 0 / .22);
+}
+:is(.view-today .verse, .turn > .verse, #read-body > .where ~ .verse) { border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+/* Only where the lotus itself is drawn: a phone that gets its picture, a reader who asked for less, and danger are spared the work. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) and (prefers-reduced-motion: no-preference) {
+    [data-flower="drawn"]:not([data-still]) :is(.write, .view-today .verse, .turn > .verse, #read-body > .where ~ .verse) {
+      background: linear-gradient(color-mix(in srgb, var(--ink) var(--sheen), transparent), transparent), color-mix(in srgb, var(--panel) var(--glass), transparent);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    }
+  }
+}
+/* One soft light behind it, drawn as a gradient. */
+:is(.view-ask[data-stage="start"] .write, .view-today .verse, .turn:last-child > .ai + .verse, #read-body > .where ~ .verse)::before {
+  content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--s48)) calc(-1 * var(--edge, 0px)); pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tap) 14%, transparent), transparent);
+}
+
 /* A verse comes line by line, as it is spoken. */
 .unroll .sa span { animation: arrive .7s var(--out) backwards; }
 .unroll .sa span:nth-child(2) { animation-delay: .12s; }
@@ -187,27 +223,27 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .save[aria-pressed="true"], .listen[aria-pressed="true"] { color: var(--ink); }
 .save[data-fresh][aria-pressed="true"] span { animation: took .45s var(--out); }
 @keyframes took { 35% { transform: scale(1.14); } }
-.verse > .links { margin-top: 1.1rem; }
-.verse > .btn-main { margin-top: .4rem; }
+.verse > .links { margin-top: var(--s16); }
+.verse > .btn-main { margin-top: var(--s8); }
 
 /* A verse on its way keeps its place */
 .coming { min-height: 19rem; }
-.coming i { display: block; height: 1.5rem; margin-top: 1.1rem; background: color-mix(in srgb, var(--soft) 22%, transparent); animation: waits 2.4s ease-in-out infinite; }
+.coming i { display: block; height: 1.5rem; margin-top: var(--s16); background: color-mix(in srgb, var(--soft) 22%, transparent); animation: waits 2.4s ease-in-out infinite; }
 .coming i + i { width: 88%; animation-delay: .15s; }
-.coming .low { height: .9rem; margin-top: 1rem; width: 96%; animation-delay: .3s; }
+.coming .low { height: .9rem; margin-top: var(--s16); width: 96%; animation-delay: .3s; }
 .coming .short { width: 55%; }
 @keyframes waits { 50% { opacity: .45; } }
 
-.src { color: var(--soft); margin-top: .5rem; }
+.src { color: var(--soft); margin-top: var(--s8); }
 .src a { color: inherit; }
 .report .btn { font-weight: 400; }
 summary { display: flex; align-items: center; min-height: 48px; color: var(--tap); font-weight: 600; cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
-summary::before { content: "+"; width: 1.3rem; font-size: 1.25rem; }
+summary::before { content: "+"; width: 1.3rem; font-size: var(--t-lead); }
 details[open] > summary::before { content: "−"; }
 details[open] > :not(summary) { animation: arrive .4s var(--out); }
 .verse details + details, .verse .report + details { margin-top: 0; }
-details > * + * + * { margin-top: .6rem; }
+details > * + * + * { margin-top: var(--s8); }
 
 /* Help: numbers first, at the top of the screen, both 14416 and 112 on the smallest phone. No painting, no verse. */
 .support { margin-top: .4rem; scroll-margin-top: 4.5rem; }
@@ -232,83 +268,82 @@ details > * + * + * { margin-top: .6rem; }
 .help-room { visibility: hidden; }
 .help-room i { display: block; height: 48px; }
 .soft-help + .ai { margin-top: .8rem; }
-.by-search { margin-top: 2.2rem; }
-.by-search + .verse { margin-top: .5rem !important; }
-.more-verses { margin-top: 1.4rem; }
-.more-verses .verse { margin-top: 1rem; }
-.more-verses .verse + .verse { margin-top: 2.6rem; }
-.ai + .verse, .note + .verse, .turn > .verse + .verse { margin-top: 2.2rem; }
+.by-search { margin-top: var(--s32); }
+.by-search + .verse { margin-top: var(--s8) !important; }
+.more-verses { margin-top: var(--s24); }
+.more-verses .verse { margin-top: var(--s16); }
+.more-verses .verse + .verse { margin-top: var(--s48); }
+.ai + .verse, .note + .verse, .turn > .verse + .verse { margin-top: var(--s32); }
 
 /* Today */
-.quiet-title { font-size: 1.15rem; color: var(--soft); }
-.view-today .verse { margin-top: .3rem; }
-.view-today .sa { font-size: 1.75rem; }
+.quiet-title { font-size: var(--t-lead); color: var(--soft); }
+.view-today .verse { margin-top: var(--s4); }
 /* The painting for this hour hangs under the verse, whole, with its story. */
-.today-art { margin-top: 2.6rem; }
+.today-art { margin-top: var(--s48); }
 figure { margin: 0; }
 .today-art img { display: block; width: 100%; height: auto; border-radius: .5rem; background: color-mix(in srgb, var(--soft) 14%, transparent); }
 
 /* Read */
-.find { margin: .9rem 0 1.2rem; }
+.find { margin: var(--s16) 0 var(--s24); }
 .find label { font-weight: 600; }
-.find-line { display: flex; align-items: flex-end; gap: 1rem; border-bottom: 1.5px solid var(--soft); }
+.find-line { display: flex; align-items: flex-end; gap: var(--s16); border-bottom: 1.5px solid var(--soft); }
 .find-line:focus-within { border-color: var(--tap); }
-.find input { flex: 1; min-height: 48px; padding: .3rem 0; background: none; border: 0; outline: 0; font-size: 1.15rem; caret-color: var(--tap); }
-.find .btn { text-decoration: none; font-size: 1.1rem; }
-.find .small { margin-top: .4rem; }
-#search-results .verse { margin: 1.6rem 0 2.4rem; }
-#read-body > .verse + .verse { margin-top: 3rem; }
-.row { display: flex; align-items: center; gap: .9rem; width: 100%; min-height: 48px; padding: .8rem 0; border-top: 1px solid var(--line); line-height: 1.35; }
-.row::after { margin-inline: auto .4rem; transform: rotate(45deg); color: var(--tap); }
-.chap-num { display: grid; place-items: center; flex: none; width: 2.4rem; height: 2.4rem; border: 1px solid var(--line); border-radius: 50%; color: var(--soft); font-size: 1.05rem; }
+.find input { flex: 1; min-height: 48px; padding: var(--s4) 0; background: none; border: 0; outline: 0; font-size: var(--t-lead); caret-color: var(--tap); }
+.find .btn { text-decoration: none; font-size: var(--t-body); }
+.find .small { margin-top: var(--s8); }
+#search-results .verse { margin: var(--s32) 0 var(--s48); }
+#read-body > .verse + .verse { margin-top: var(--s48); }
+.row { display: flex; align-items: center; gap: var(--s16); width: 100%; min-height: 48px; padding: var(--s16) 0; border-top: 1px solid var(--line); line-height: var(--tight); }
+.row::after { margin-inline: auto var(--s8); transform: rotate(45deg); color: var(--tap); }
+.chap-num { display: grid; place-items: center; flex: none; width: 2.4rem; height: 2.4rem; border: 1px solid var(--line); border-radius: 50%; color: var(--soft); font-size: var(--t-body); }
 .chap-name span { display: block; }
-.chap-name span:first-child, .row > span:only-child { font-size: 1.15rem; font-weight: 600; color: var(--tap); }
+.chap-name span:first-child, .row > span:only-child { font-size: var(--t-lead); font-weight: 600; color: var(--tap); }
 .chap-name span + span { color: var(--soft); }
-.section-title { margin: 2rem 0 .3rem; font-size: 1.35rem; }
-.where { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 1.2rem; margin-bottom: .9rem; }
-.where { position: relative; padding-bottom: .5rem; }
+.section-title { margin: var(--s32) 0 var(--s4); font-size: var(--t-lead); }
+.where { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: var(--s24); margin-bottom: var(--s16); }
+.where { position: relative; padding-bottom: var(--s8); }
 .where p span { display: block; color: var(--soft); }
-.where strong { display: block; font-size: 1.15rem; line-height: 1.35; font-weight: 600; }
+.where strong { display: block; font-size: var(--t-lead); line-height: var(--tight); font-weight: 600; }
 .far { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--tap); transform-origin: 0 0; }
-.carry-on { margin-top: .8rem; }
-.row .chap-name .sa { font-size: 1.25rem; line-height: 1.6; color: var(--ink); font-weight: 400; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.carry-on { margin-top: var(--s16); }
+.row .chap-name .sa { font-size: var(--t-lead); line-height: 1.6; color: var(--ink); font-weight: 400; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .saved-list .sa:empty { display: none; }
 .where select { min-height: 48px; padding: 0; background: var(--panel); border: 0; border-bottom: 2px solid var(--ink); }
-.pager { touch-action: manipulation; display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.8rem; }
+.pager { touch-action: manipulation; display: flex; justify-content: space-between; gap: var(--s16); margin-top: var(--s32); }
 
 /* Card */
 .card-shot, .theme-look, .art-small { border-radius: .5rem; }
-.card-shot { display: block; width: min(100%, 22rem); aspect-ratio: 4 / 5; margin: .9rem 0; background: var(--panel); outline: 1px solid color-mix(in srgb, var(--ink) 32%, transparent); }
-.art-choices { display: flex; gap: .7rem; margin: .5rem 0 .6rem; }
+.card-shot { display: block; width: min(100%, 22rem); aspect-ratio: 4 / 5; margin: var(--s16) 0; background: var(--panel); outline: 1px solid color-mix(in srgb, var(--ink) 32%, transparent); }
+.art-choices { display: flex; gap: var(--s16); margin: var(--s8) 0 var(--s8); }
 .art-choice { flex: 0 1 5rem; }
 .art-choice .art-small { width: 100%; aspect-ratio: 1 / 1.28; }
 .art-choice[aria-pressed="true"] { outline: 3px solid var(--tap); outline-offset: 3px; }
 
 /* Settings */
-.set { margin-top: 2.2rem; }
-.set legend, .set h2 { font-size: 1.3rem; font-weight: 600; color: var(--tap); margin-bottom: .2rem; }
+.set { margin-top: var(--s32); }
+.set legend, .set h2 { font-size: var(--t-lead); font-weight: 600; color: var(--tap); margin-bottom: var(--s4); }
 .set legend { padding: 0; }
-.set > p { margin-top: .6rem; }
-.set + .choice { margin-top: .4rem; }
-.facts { margin-top: 1.6rem; }
-.facts p { margin-top: .6rem; }
+.set > p { margin-top: var(--s8); }
+.set + .choice { margin-top: var(--s8); }
+.facts { margin-top: var(--s32); }
+.facts p { margin-top: var(--s8); }
 /* Three short choices stand side by side, and under each other where the letters are too large for that. */
-.in-line { display: flex; flex-wrap: wrap; column-gap: 1.7rem; }
+.in-line { display: flex; flex-wrap: wrap; column-gap: var(--s32); }
 .in-line legend { width: 100%; }
 /* Four paintings to pick from */
-.theme-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 25rem; margin-top: .9rem; }
+.theme-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s16); max-width: 25rem; margin-top: var(--s16); }
 .theme { position: relative; display: block; cursor: pointer; }
 .theme input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .theme-look { display: block; overflow: hidden; background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
 .theme .art-small { width: 100%; }
-.theme-name { display: block; padding: .55rem .8rem .7rem; line-height: 1.35; }
+.theme-name { display: block; padding: var(--s8) var(--s16) var(--s16); line-height: var(--tight); }
 .theme-name b { display: block; font-weight: 600; }
 .theme-name span { color: var(--soft); }
 .theme:has(:checked) { outline: 3px solid var(--tap); outline-offset: 3px; }
 .theme:has(:focus-visible) { outline: 3px solid var(--tap); outline-offset: 6px; }
 .art-small { position: relative; display: block; flex: none; width: 3.4rem; aspect-ratio: 1; overflow: hidden; }
 .art-small img { position: absolute; max-width: none; height: auto; }
-.choice { display: flex; align-items: center; gap: .8rem; min-height: 48px; padding: .3rem 0; line-height: 1.4; cursor: pointer; }
+.choice { display: flex; align-items: center; gap: var(--s16); min-height: 48px; padding: var(--s4) 0; line-height: var(--tight); cursor: pointer; }
 .choice input { flex: none; width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--tap); }
 .one-art .tale { color: var(--ink); }
 
@@ -369,56 +404,56 @@ body[data-place] > .sheet {
 body[data-place] .sheet > :is(main, .tabs, .note, footer) { width: 40vw; max-width: 35rem; }
 body[data-place] .top {
   position: fixed; z-index: 3; inset: 0 0 auto; width: auto; max-width: none; margin: 0; background: none; border: 0;
-  padding: max(1.5rem, env(safe-area-inset-top)) var(--edge) 0; pointer-events: none;
+  padding: max(var(--s24), env(safe-area-inset-top)) var(--edge) 0; pointer-events: none;
 }
 .top > * { pointer-events: auto; }
-[data-place] :is(.mark, .help-link) { font-size: 1.38rem; font-weight: 600; }
-[data-place] .mark { gap: .65rem; }
+[data-place] :is(.mark, .help-link) { font-size: var(--t-lead); font-weight: 600; }
+[data-place] .mark { gap: var(--s8); }
 [data-place] .mark svg { width: 2.75rem; }
-[data-place] .help-link { font-size: 1rem; font-weight: 400; color: var(--ink); gap: .65rem; }
+[data-place] .help-link { font-size: var(--t-body); font-weight: 400; color: var(--ink); gap: var(--s8); }
 [data-place]:not([data-stage="start"]) .help-link { font-weight: 600; }
 /* The places, under the words. An answer has the first question's place among them too. */
-body[data-place]:not([data-stage="room"]) .sheet > .tabs { display: flex; flex-wrap: wrap; column-gap: clamp(.8rem, 4vw, 1.5rem);
-  margin: 1.6rem 0 0; padding: .55rem 0 0; border-top: 1px solid color-mix(in srgb, var(--soft) 26%, transparent);
+body[data-place]:not([data-stage="room"]) .sheet > .tabs { display: flex; flex-wrap: wrap; column-gap: clamp(var(--s8), 4vw, var(--s24));
+  margin: var(--s32) 0 0; padding: var(--s8) 0 0; border-top: 1px solid color-mix(in srgb, var(--soft) 26%, transparent);
 }
 [data-place]:not([data-stage="room"]) .here, [data-place][data-stage="start"] .tabs [data-tab="ask"] { display: none; }
-[data-place]:not([data-stage="room"]) .tabs a { font-size: 1rem; }
+[data-place]:not([data-stage="room"]) .tabs a { font-size: var(--t-body); }
 /* In a room for reading they stay at the foot of the words, however long the page is. */
 body[data-place][data-stage="room"] .sheet > .tabs {
-  position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding-top: 1.6rem;
+  position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding-top: var(--s32);
   display: grid; grid-template-columns: repeat(4, 1fr);
-  border-image: linear-gradient(transparent, var(--panel) 1.4rem) fill 0 / 0 / 0 .5rem; /* a little wider than the words, whose first letters lean out */
+  border-image: linear-gradient(transparent, var(--panel) var(--s24)) fill 0 / 0 / 0 var(--s8); /* a little wider than the words, whose first letters lean out */
 }
-[data-place][data-stage="room"] .here { top: 1.6rem; }
+[data-place][data-stage="room"] .here { top: var(--s32); }
 [data-place][data-stage="room"] .tabs a { height: 3.6rem; border-top: 1px solid var(--line); }
 
 .overline {
-  display: flex; align-items: center; gap: .9rem; font-size: .84rem; line-height: 1.55;
+  display: flex; align-items: center; gap: var(--s16); font-size: var(--t-small); line-height: 1.55;
   letter-spacing: .2em; text-transform: uppercase; font-weight: 600; color: var(--tap);
 }
 .overline::before, .overline::after { content: ""; width: 2.7rem; height: 1px; background: currentColor; }
 .overline::after { display: none; }
 .wordmark { font: 400 clamp(3.6rem, 9.85vw, 10rem)/1.18 var(--head); letter-spacing: -.054em; word-spacing: .05em; margin: .08em 0 .25em -.045em; }
 .wordmark i { color: var(--tap); }
-.lang-title { margin: 0 0 1.2rem; font: 400 1.15rem/1.4 var(--read); }
-.lang-title span + span { color: var(--soft); font-size: 1.1rem; }
-.lang-title span + span::before { content: "/ "; color: #948470; padding: 0 .3rem; }
-.languages { display: flex; flex-wrap: wrap; gap: .7rem; }
+.lang-title { margin: 0 0 var(--s24); font: 400 var(--t-lead)/var(--tight) var(--read); }
+.lang-title span + span { color: var(--soft); font-size: var(--t-body); }
+.lang-title span + span::before { content: "/ "; color: #948470; padding: 0 var(--s4); }
+.languages { display: flex; flex-wrap: wrap; gap: var(--s16); }
 .lang-tile {
-  display: flex; align-items: center; justify-content: center; gap: 1rem; min-height: 56px; padding: .66rem 1.15rem;
-  font-size: 1.12rem; line-height: 1.4; border: 1px solid color-mix(in srgb, var(--tap) 60%, transparent); border-radius: 4rem;
+  display: flex; align-items: center; justify-content: center; gap: var(--s16); min-height: 56px; padding: var(--s8) var(--s24);
+  font-size: var(--t-body); line-height: var(--tight); border: 1px solid color-mix(in srgb, var(--tap) 60%, transparent); border-radius: 4rem;
 }
 .lang-tile:is(:hover, :focus-visible) { color: var(--panel); background: var(--tap); }
 .lang-tile:is(:hover, :focus-visible)::after { background: var(--panel); }
-.view-language > .small { margin-top: 1.2rem; }
-[data-place] .view-ask[data-stage="start"] h1 { font-size: clamp(2rem, 4.8vw, 4.6rem); line-height: 1.3; letter-spacing: -.015em; }
+.view-language > .small { margin-top: var(--s24); }
+[data-place] .view-ask[data-stage="start"] h1 { font-size: var(--t-hero); letter-spacing: -.015em; }
 :lang(hi):not(:lang(hi-Latn)) > body[data-place] .view-ask[data-stage="start"] h1 { letter-spacing: 0; }
-[data-place] .write { margin-block: 1.2rem .6rem; border-width: 1px; border-radius: 1.9rem; background: none; }
-[data-place] .ai-line { margin-top: .5rem; }
+[data-place] .write { margin-block: var(--s24) var(--s8); border-width: 1px; border-radius: 1.9rem; }
+[data-place] .ai-line { margin-top: var(--s8); }
 
 /* Sound, off until someone asks for it, and a way to stop the movement */
-.scene-controls { position: absolute; z-index: 2; left: 4.4vw; right: 4.4vw; bottom: max(1.5rem, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
-.scene-controls button { display: inline-flex; align-items: center; gap: .65rem; min-height: 48px; pointer-events: auto; font-size: clamp(18px, 1rem, 5.2vw); white-space: nowrap; }
+.scene-controls { position: absolute; z-index: 2; left: 4.4vw; right: 4.4vw; bottom: max(var(--s24), env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.scene-controls button { display: inline-flex; align-items: center; gap: var(--s8); min-height: 48px; pointer-events: auto; font-size: clamp(18px, 1rem, 5.2vw); white-space: nowrap; }
 /* The keyboard still reaches them, and brings them back. */
 [data-past] .scene-controls:not(:focus-within) { opacity: 0; }
 .scene-controls button { scroll-margin-top: 5rem; }
@@ -436,20 +471,20 @@ body[data-place][data-stage="room"] .sheet > .tabs {
 /* A wait, an answer and the rooms for reading: the same place. The flower stays beside the words, or above and then behind them, and goes on moving. */
 body[data-place]:not([data-stage="start"]) > .sheet { justify-content: start; padding: 6.2rem 0 7rem; }
 body[data-place][data-stage="room"] > .sheet { padding-bottom: 0; }
-[data-stage="room"] .sheet > main { padding-bottom: 1rem; }
+[data-stage="room"] .sheet > main { padding-bottom: var(--s16); }
 body[data-place="none"][data-stage][data-view] { background: var(--panel); }
 body[data-place]:not([data-stage="start"]) .sheet > main { max-width: 38rem; }
 [data-place] .soft-help { background: none; }
 /* On a small phone it can stand over the end of a long question until the answer comes, so it keeps its own ground that long. */
 [data-place] .turn:not([data-writing="no"]) > .soft-help { background: var(--panel); }
 /* Words that pass under Back give way to it. */
-[data-place]:not([data-stage="start"]) .top::before {
+[data-place] .top::before {
   content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 55vw; height: calc(100% + 1.4rem);
   background: linear-gradient(var(--panel) 62%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent);
   opacity: 0; transition: opacity .3s;
 }
 [data-down] .top::before { opacity: 1 !important; }
-[data-place]:not([data-stage="start"]) .scene-controls { position: fixed; left: auto; right: 4.4vw; gap: 1.2rem; }
+[data-place]:not([data-stage="start"]) .scene-controls { position: fixed; left: auto; right: 4.4vw; gap: var(--s24); }
 
 /* Where it cannot be drawn, or need not be: its picture, made by the same drawing. It keeps to the flower's room. */
 [data-flower="picture"] .lotus { background: url("/art/lotus-night.webp") 50% 50% / contain no-repeat; left: 47.8vw; width: 50vw; height: 100svh; }
@@ -459,23 +494,23 @@ body[data-place]:not([data-stage="start"]) .sheet > main { max-width: 38rem; }
   body[data-place] { --edge: 6vw; --lotus: min(40svh, 90vw); background: radial-gradient(ellipse at 50% 27%, #35232d, transparent 47%) fixed, #080e19; }
   [data-theme="light"] body[data-place] { background: radial-gradient(80vw circle at 50% calc(3.4rem + 21svh), #ffcf91, transparent) fixed, #fff8e9; }
   body[data-place] > .art { position: relative; left: 0; top: 0; width: 100%; height: var(--lotus); margin-top: 3.4rem; }
-  body[data-place] > .sheet { display: block; min-height: calc(100svh - 3.4rem - var(--lotus)); margin: 0; padding: .6rem var(--edge) 5rem; }
+  body[data-place] > .sheet { display: block; min-height: calc(100svh - 3.4rem - var(--lotus)); margin: 0; padding: var(--s8) var(--edge) 5rem; }
   body[data-place] .sheet > :is(main, .tabs, .note, footer) { width: 100%; max-width: 35rem; margin-inline: auto; }
   /* The question stays on one line, unless the reader asked for larger letters. */
-  :root:not([data-size="l"], [data-size="xl"]):is(:lang(en), :lang(hi-Latn)) > body[data-place] .view-ask[data-stage="start"] h1 { font-size: min(1.95rem, 8.5vw); }
-  body[data-place] .top { padding-top: max(.35rem, env(safe-area-inset-top)); }
-  [data-place] .mark { font-size: 1.2rem; }
+  :root:not([data-size="l"], [data-size="xl"]):is(:lang(en), :lang(hi-Latn)) > body[data-place] .view-ask[data-stage="start"] h1 { font-size: min(var(--t-hero), 8.5vw); }
+  body[data-place] .top { padding-top: max(var(--s8), env(safe-area-inset-top)); }
+  [data-place] .mark { font-size: var(--t-lead); }
   [data-place] .mark svg { width: 2.2rem; }
   .view-language { text-align: center; }
   .overline, .languages { justify-content: center; }
   .overline::after { display: block; }
   .wordmark { font-size: min(19vw, 5rem); margin-block: .06em .16em; }
-  .lang-title { margin-bottom: .8rem; }
-  .lang-title span, .lang-title span + span { font-size: 1rem; }
-  .languages { gap: .45rem; }
-  .lang-tile { font-size: 1rem; padding: .55rem .8rem; min-height: 50px; gap: .35rem; }
-  .view-language > .small { margin-top: .8rem; }
-  .scene-controls { left: var(--edge); right: var(--edge); bottom: max(.7rem, env(safe-area-inset-bottom)); }
+  .lang-title { margin-bottom: var(--s16); }
+  .lang-title span, .lang-title span + span { font-size: var(--t-body); }
+  .languages { gap: var(--s8); }
+  .lang-tile { font-size: var(--t-body); padding: var(--s8) var(--s16); min-height: 50px; gap: var(--s8); }
+  .view-language > .small { margin-top: var(--s16); }
+  .scene-controls { left: var(--edge); right: var(--edge); bottom: max(var(--s16), env(safe-area-inset-bottom)); }
   /* During an answer the flower gives a little of its height to the words, and glows on behind them. The veil keeps every
      letter at 4.5:1 or better, whatever passes behind it (tests/unit/styles.test.ts). */
   body[data-place]:not([data-stage="start"]) { --lotus: min(36svh, 84vw); }
@@ -485,11 +520,13 @@ body[data-place]:not([data-stage="start"]) .sheet > main { max-width: 38rem; }
   body[data-place][data-band="low"] { --lotus: 4.4rem; }
   body[data-place="none"][data-stage] { --lotus: 0rem; }
   body[data-place]:not([data-stage="start"]) > .sheet {
-    min-height: 100svh; padding: 1.6rem var(--edge) calc(2rem + env(safe-area-inset-bottom, 0px));
+    min-height: 100svh; padding: var(--s24) var(--edge) calc(var(--s32) + env(safe-area-inset-bottom, 0px));
     background: linear-gradient(transparent, color-mix(in srgb, var(--panel) var(--veil), transparent) 3rem);
   }
-  body[data-place][data-band="low"] > .sheet { padding-top: .9rem; }
-  [data-place]:not([data-stage="start"]) .top::before { width: 100%; mask-image: none; }
+  /* With large letters the opening scrolls too, and its words pass over the flower. */
+  :root:is([data-size="l"], [data-size="xl"]) > body[data-place][data-stage="start"][data-down] > .sheet { background: linear-gradient(transparent, color-mix(in srgb, var(--panel) var(--veil), transparent) 3rem); }
+  body[data-place][data-band="low"] > .sheet { padding-top: var(--s16); }
+  [data-place] .top::before { width: 100%; mask-image: none; }
   [data-place]:not([data-stage="start"]) .scene-controls { position: absolute; top: calc(3.4rem + var(--lotus) - 3rem); bottom: auto; left: var(--edge); right: var(--edge); }
   /* The places stand at the foot of the screen, under the thumb, all the time. */
   body[data-place][data-stage="room"] > .sheet { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
@@ -511,30 +548,30 @@ body[data-place]:not([data-stage="start"]) .sheet > main { max-width: 38rem; }
 /* On a low phone the two controls stand at the foot of the flower, so that the words and the places below them all fit. */
 @media (max-width: 850px) and (min-height: 34.01rem) and (max-height: 52rem) {
   body[data-place][data-stage="start"] { --lotus: min(40svh, 90vw, max(9rem, 100svh - 21.2rem)); }
-  body[data-place][data-stage="start"] > .sheet { padding-block: 0 .6rem; }
-  [data-place][data-stage="start"] .write { margin-block: .6rem .3rem; }
-  [data-place][data-stage="start"] .ai-line { margin-top: .2rem; }
-  body[data-place][data-stage="start"] .sheet > .tabs { margin-top: .8rem; }
+  body[data-place][data-stage="start"] > .sheet { padding-block: 0 var(--s8); }
+  [data-place][data-stage="start"] .write { margin-block: var(--s8) var(--s4); }
+  [data-place][data-stage="start"] .ai-line { margin-top: var(--s4); }
+  body[data-place][data-stage="start"] .sheet > .tabs { margin-top: var(--s16); }
   [data-stage="start"] .scene-controls { top: calc(3.4rem + var(--lotus) - 3rem); bottom: auto; }
 }
 @media (max-width: 425px) { .lang-tile { flex: 1 0 auto; } .lang-tile::after { display: none; } }
 @media (max-width: 360px) {
-  .overline { gap: .4rem; letter-spacing: .12em; }
+  .overline { gap: var(--s8); letter-spacing: .12em; }
   .overline::before, .overline::after { width: 1.3rem; }
 }
-@media (min-width: 851px) and (max-width: 1230px) { .lang-tile { gap: .45rem; padding-inline: .8rem; font-size: 1rem; } .languages { gap: .42rem; } }
+@media (min-width: 851px) and (max-width: 1230px) { .lang-tile { gap: var(--s8); padding-inline: var(--s16); font-size: var(--t-body); } .languages { gap: var(--s8); } }
 /* A phone on its side */
 @media (max-height: 34rem) and (orientation: landscape) {
-  body[data-place][data-stage="start"] > .sheet { padding: 3.6rem 0 1rem; }
-  body[data-place] .top { padding-top: .35rem; }
+  body[data-place][data-stage="start"] > .sheet { padding: 3.6rem 0 var(--s16); }
+  body[data-place] .top { padding-top: var(--s8); }
   body[data-place]:not([data-stage="start"]) > .sheet { padding-top: 4rem; }
-  body[data-place][data-stage="start"] .sheet > .tabs { margin-top: .5rem; }
+  body[data-place][data-stage="start"] .sheet > .tabs { margin-top: var(--s8); }
   /* The two controls stand under the flower here, or Sound would lie on the first of the places. */
-  [data-place][data-stage="start"] .scene-controls { position: fixed; left: auto; right: 4.4vw; gap: 1.2rem; bottom: max(.7rem, env(safe-area-inset-bottom)); }
+  [data-place][data-stage="start"] .scene-controls { position: fixed; left: auto; right: 4.4vw; gap: var(--s24); bottom: max(var(--s16), env(safe-area-inset-bottom)); }
   .overline { display: none; }
   .wordmark { font-size: min(9.85vw, 19svh); }
-  .languages { gap: .45rem; }
-  .lang-tile { padding-inline: .8rem; font-size: 1rem; }
+  .languages { gap: var(--s8); }
+  .lang-tile { padding-inline: var(--s16); font-size: var(--t-body); }
   .lang-tile::after { display: none; }
 }
 @media (forced-colors: active) { .lotus { visibility: hidden; } .lang-tile, .write { border: 1px solid ButtonText; } }
@@ -547,13 +584,6 @@ body[data-place]:not([data-stage="start"]) .sheet > main { max-width: 38rem; }
 @media (forced-colors: active) {
   .tabs a[aria-current="page"], .art-choice[aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
 }
-
-@media (min-width: 60rem) {
-  .write textarea { font-size: 1.3rem; }
-  .sa, .view-today .sa { font-size: 2rem; }
-  h1 { font-size: 2.6rem; }
-}
-
 
 /* Helplines page (support.html): works with no script and no connection */
 .support-page { font-family: Kept, "Noto Sans Devanagari", system-ui, sans-serif; max-width: 38rem; margin: 0 auto; padding: .8rem var(--gutter) 2.5rem; }
@@ -568,7 +598,7 @@ body[data-place]:not([data-stage="start"]) .sheet > main { max-width: 38rem; }
 
 
 /* After an answer: one small step, and a question to go on with (reflection.ts). */
-.next-step { margin-block: 1.8rem 1.2rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
-.next-step h3 { font-size: 1rem; font-weight: 600; color: var(--soft); }
-.next-step p { margin-block: .25rem .5rem; }
-.next-step .btn { text-align: start; line-height: 1.5; padding-block: .45rem; }
+.next-step { margin-block: var(--s32) var(--s24); padding-top: var(--s16); border-top: 1px solid var(--line); }
+.next-step h3 { font-size: var(--t-body); font-weight: 600; color: var(--soft); }
+.next-step p { margin-block: var(--s4) var(--s8); }
+.next-step .btn { text-align: start; line-height: 1.5; padding-block: var(--s8); }
