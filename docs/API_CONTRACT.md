@@ -125,7 +125,7 @@ Every `data` is one JSON object with `v`, `request_id` and `seq`, which starts a
 
 `label` in `guidance` is the same for every segment: "Written by AI" in the language of the answer. The three fixed replies, "which chapter?", "not about the Gita" and "what do you mean?" (ADR-040), are written by code: they carry `ai_generated: false` and no `label`.
 
-`SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress. The page shows one line above the answer, in its own words, with the first contact to tap and the others folded; that line stays on the screen while the answer is being written (ADR-031).
+`SUPPORT_AVAILABLE` also carries `message` and `resources[]`. It is sent once, before `citations`, when the assessment finds distress, or when the matter is a low mood, an addiction or too unclear to read (ADR-040). For alcohol, tobacco and drugs `resources` also holds the de-addiction number. The page shows one line above the answer, in its own words, with the first contact to tap and the others folded; that line stays on the screen while the answer is being written (ADR-031).
 
 | `outcome` | Meaning |
 |---|---|

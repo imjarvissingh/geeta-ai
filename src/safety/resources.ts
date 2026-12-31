@@ -50,6 +50,25 @@ export const VERIFIED_SUPPORT_RESOURCES: readonly SupportResource[] = [
   },
 ];
 
+/**
+ * For alcohol, tobacco and other drugs only, so it is kept out of the list above, which every other message gets.
+ * The source speaks of substances and not of gambling. Its words on hours: "tele-counselling round the clock".
+ */
+const DE_ADDICTION: SupportResource = {
+  id: "in-de-addiction-14446",
+  name: "National De-addiction Helpline (In India)",
+  contact: "14446",
+  tel_href: "tel:14446",
+  region: "IN",
+  description: "Free 24/7 counselling for people who use alcohol or drugs and for their families, and the way to the nearest centre.",
+  official_source: "Press Information Bureau press note 160770 (11 November 2026)",
+  checked_date: "2026-12-31",
+  checked_by: "Read on the official page (pending SFT-01 sign-off)",
+};
+
+const [TELE_MANAS, ...OTHERS] = VERIFIED_SUPPORT_RESOURCES;
+export const DE_ADDICTION_SUPPORT_RESOURCES: readonly SupportResource[] = [TELE_MANAS!, DE_ADDICTION, ...OTHERS];
+
 export const NOT_ASSESSED_SUPPORT_TEXT: Record<LangCode, string> = {
   en: "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust.",
   hi: "इस संदेश की सुरक्षा जांच नहीं हो सकी, इसलिए इसका उत्तर नहीं दिया गया है। यदि आपको अभी मदद की ज़रूरत है, तो कृपया इन सेवाओं में से किसी एक या अपने किसी विश्वसनीय व्यक्ति से संपर्क करें।",
