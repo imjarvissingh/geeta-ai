@@ -8,7 +8,8 @@ import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import { helpLineFor, isQuietHelp, supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
 import type { ErrorCode, LangCode, VerseBundle } from "../../src/shared/types.js";
 import { ORDER, paintingAt, showPainting, type PaintingName } from "./art.js";
-import { fetchToday, showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
+import { chapterVerses, fetchToday, showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
+import { renderUnderstand } from "./understand/view.js";
 import { reportAnswer } from "./report.js";
 import { renderCardMaker } from "./card.js";
 import { COPY, ERRORS, type CopyKey } from "./copy.js";
@@ -202,9 +203,9 @@ let redrawing = false;
 
 /* ---------- Moving between screens. Each has an address, so the phone's own Back button works. ---------- */
 
-const VIEWS = ["language", "ask", "today", "read", "card", "more"] as const;
+const VIEWS = ["language", "ask", "today", "read", "card", "understand", "more"] as const;
 type View = (typeof VIEWS)[number];
-const TITLES: Record<View, CopyKey> = { language: "language", ask: "navAsk", today: "todayTitle", read: "readTitle", card: "cardTitle", more: "moreTitle" };
+const TITLES: Record<View, CopyKey> = { language: "language", ask: "navAsk", today: "todayTitle", read: "readTitle", card: "cardTitle", understand: "understandTitle", more: "moreTitle" };
 let depth = 0;
 /** Where the reader is, and how far down each place was when they left it. */
 let current = "";
@@ -250,6 +251,7 @@ const book: BookActions = {
   go,
   turn: (place) => location.replace(`#${place}`),
   card: (ref) => go(`card-${ref.replace(".", "-")}`),
+  understand: (ref) => go(`understand-${ref.replace(".", "-")}`),
   ask: (ref) => {
     // An unfinished question belongs to the reader. Never replace their own words.
     const input = byId<HTMLTextAreaElement>("chat-input");
@@ -282,7 +284,7 @@ function show(view: View, stage: Stage, pose: Pose | null, { low = false, ...spo
   document.querySelectorAll<HTMLAnchorElement>("#tabs a").forEach((a, i) => {
     // On the opening there is room for its whole name.
     if (a.dataset.tab === "today") a.textContent = t((a.dataset.t = opening ? "todayTitle" : "navToday") as CopyKey);
-    const here = a.dataset.tab === (view === "card" ? "today" : view);
+    const here = a.dataset.tab === (view === "card" ? "today" : view === "understand" ? "read" : view);
     if (here) {
       a.setAttribute("aria-current", "page");
       byId("tabs").dataset.at = String(i);
@@ -330,7 +332,33 @@ function route(): Promise<void> | void {
     if (a !== undefined) return showChapter(home, chapter, verse, book);
     return showContents(home, book, redrawing);
   }
-  if (name === "card" && a && b) {
+  if (name === "understand" && a && b) {
+    const [chapter, verse] = [Number(a), Number(b)];
+    show("understand", "room", "chapter", { low: true, turn: chapter * 20 + verse * 7 });
+    const home = byId("understand-body");
+    home.textContent = "";
+    home.appendChild(verseWaits());
+    return chapterVerses(chapter)
+      .then((list) => {
+        const at = list.findIndex((v) => v.verse_no === verse);
+        const bundle = list[at];
+        if (!bundle) throw new Error("No verse");
+        renderUnderstand(
+          home,
+          bundle,
+          {
+            ask: (ref) => book.ask(ref),
+            card: (ref) => book.card(ref),
+            readInChapter: (ch, v) => go(`read-${ch}-${v}`),
+            openVerse: (ref) => go(`understand-${ref.replace(".", "-")}`),
+          },
+          list[at - 1] ?? null,
+          list[at + 1] ?? null
+        );
+      })
+      .catch(() => void (home.textContent = t("loadFailed")));
+  }
+    if (name === "card" && a && b) {
     show("card", "room", "card", { low: true });
     const home = byId("card-body");
     const picked = redrawing ? ORDER[[...home.querySelectorAll(".art-choice")].findIndex((c) => c.getAttribute("aria-pressed") === "true")] : undefined;

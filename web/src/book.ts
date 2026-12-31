@@ -14,6 +14,7 @@ export interface BookActions {
   turn: (place: string) => void;
   card: (ref: string) => void;
   ask: (ref: string) => void;
+  understand?: (ref: string) => void;
 }
 
 const chapters = new Map<number, Promise<VerseBundle[]>>();
@@ -34,7 +35,7 @@ function savedBook(): Promise<VerseBundle[]> {
   return wholeBook;
 }
 
-function chapterVerses(chapter: number): Promise<VerseBundle[]> {
+export function chapterVerses(chapter: number): Promise<VerseBundle[]> {
   let verses = chapters.get(chapter);
   if (!verses) {
     verses = getJson<{ verses: VerseBundle[] }>(`/api/browse/chapters/${chapter}`)
@@ -105,7 +106,7 @@ export async function showToday(home: HTMLElement, act: BookActions, step = 0): 
   try {
     const bundle = await verseByRef(ref);
     clearTimeout(late);
-    const page = renderVerse(bundle, { ask: () => act.ask(ref), card: () => act.card(ref) });
+    const page = renderVerse(bundle, { ask: () => act.ask(ref), card: () => act.card(ref), ...(act.understand && { understand: () => act.understand!(ref) }) });
     page.classList.add("arrive", "unroll");
     const another = button("btn btn-main", t("another"), () => {
       stir();
@@ -250,7 +251,7 @@ function showFound(found: VerseBundle[], results: HTMLElement, act: BookActions)
   lastFound = found;
   results.textContent = "";
   results.appendChild(el("p", "note", found.length ? `${found.length} ${t("found")}` : t("notFound")));
-  for (const b of found) results.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
+  for (const b of found) results.appendChild(renderVerse(b, { card: () => act.card(b.ref), ...(act.understand && { understand: () => act.understand!(b.ref) }) }));
 }
 
 async function search(q: string, results: HTMLElement, act: BookActions): Promise<void> {
@@ -287,7 +288,7 @@ export async function showTopic(home: HTMLElement, index: number, act: BookActio
     const title = el("h2", "section-title", topicName(topic));
     title.dataset.land = "";
     home.appendChild(title);
-    for (const b of verses) home.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
+    for (const b of verses) home.appendChild(renderVerse(b, { card: () => act.card(b.ref), ...(act.understand && { understand: () => act.understand!(b.ref) }) }));
   } catch {
     topics = null;
     if (mine === opened) failed(home, () => void showTopic(home, index, act));
@@ -332,7 +333,7 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
     far.style.transform = `scaleX(${(at + 1) / verses.length})`;
     add(where, names, pick, far);
 
-    const page = renderVerse(bundle, { card: () => act.card(bundle.ref), ask: () => act.ask(bundle.ref) });
+    const page = renderVerse(bundle, { card: () => act.card(bundle.ref), ask: () => act.ask(bundle.ref), ...(act.understand && { understand: () => act.understand!(bundle.ref) }) });
     page.classList.add("unroll");
     const pager = el("div", "pager");
     const before = verses[at - 1];
