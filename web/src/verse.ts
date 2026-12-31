@@ -6,6 +6,8 @@ import { say, SPEAKERS } from "./copy.js";
 import { add, button, el, reading, t, tag } from "./dom.js";
 import { fillHindi, hindiMeaning } from "./hindi.js";
 import { isSaved, toggleSaved } from "./keep.js";
+import { calm } from "./motion.js";
+import { stir } from "./place.js";
 import { listenButton, type Spoken } from "./listen.js";
 
 /** Stored passages carry zero-width marks and stray spaces before commas. Every letter stays as it is. */
@@ -25,10 +27,17 @@ export function sanskritLines(text: string): { text: string; speaker: boolean }[
 /** Krishna says what others hold in these, and quoted-speech.ts has no note for them: 2.42, 3.10, 16.8 and 18.3. */
 const RETOLD = new Set(["BG-02-42", "BG-03-10", "BG-16-08", "BG-18-03"]);
 
+/** The Gita is two talks, one inside the other: Krishna with Arjuna, and Sanjaya telling the blind king of it. */
+const LISTENERS: Record<string, string> = { Krishna: "Arjuna", Arjuna: "Krishna", Sanjaya: "Dhritarashtra", Dhritarashtra: "Sanjaya" };
+
 export function speakerLine(verseId: string, speaker: string | null): string | null {
   if (!speaker) return null;
   const quoted = quoteNoteFor(verseId);
-  if (speaker !== "Krishna" || quoted) return `${t("spokenBy")} ${SPEAKERS[speaker]?.[reading.lang] ?? speaker}`;
+  if (speaker !== "Krishna" || quoted) {
+    const [name, to] = [speaker, LISTENERS[speaker]].map((who) => who && (SPEAKERS[who]?.[reading.lang] ?? who));
+    const said = `${t("spokenBy")} ${name}`;
+    return to ? t("toWhom").replace("{said}", said).replace("{to}", to) : said;
+  }
   return RETOLD.has(verseId) ? t("krishnaQuotes") : t("krishnaSays");
 }
 
@@ -72,7 +81,7 @@ export interface VerseActions {
 
 /** A small answer in the hand, where the phone can give one. */
 export function tapFelt(): void {
-  navigator.vibrate?.(10);
+  if (!calm()) navigator.vibrate?.(10);
 }
 
 /** Says for a moment that it is done, on the button itself. */
@@ -84,7 +93,9 @@ function saysDone(b: HTMLButtonElement, done: string, rest: string): void {
 
 function saveButton(ref: string): HTMLButtonElement {
   const b = button("btn save", "", () => {
-    show(toggleSaved(ref));
+    const kept = toggleSaved(ref);
+    show(kept);
+    if (kept) stir();
     b.dataset.fresh = "yes";
     tapFelt();
   });

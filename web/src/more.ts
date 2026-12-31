@@ -1,6 +1,6 @@
 // Geeta AI — "My Gita": what the reader keeps, how the page looks, and the facts about it.
 import type { LangCode, VoiceId } from "../../src/shared/types.js";
-import { credit, fetchAhead, ORDER, smallPicture, type PaintingName } from "./art.js";
+import { credit, ORDER, smallPicture, type PaintingName } from "./art.js";
 import { carryOn, savedList, type BookActions } from "./book.js";
 import { THEMES, type CopyKey } from "./copy.js";
 import { add, button, el, reading, t } from "./dom.js";
@@ -14,9 +14,9 @@ export interface Settings {
   size: "m" | "l" | "xl";
   /** Every letter a little thicker, for eyes that find thin ones hard. */
   bold: boolean;
-  /** A light or a dark panel: as the painting has it, or always the same. */
+  /** Night or its light twin. Night is how it opens. */
   mood: "own" | "light" | "dark";
-  /** One painting with its colours, or the one for the hour. */
+  /** One painting, or the one for the hour. */
   art: PaintingName | "auto";
 }
 
@@ -68,7 +68,7 @@ function part(title: CopyKey, ...inside: HTMLElement[]): HTMLElement {
 
 const facts = (title: CopyKey, ...keys: CopyKey[]): HTMLDetailsElement => fold(t(title), ...keys.map((k) => el("p", "", t(k))));
 
-/** Each theme shows its own painting and the panel that comes with it, in the colours the reader will really get. */
+/** The painting under today's verse, which a new card starts with too. */
 function themes(now: Settings["art"], mood: Settings["mood"], pick: (name: Settings["art"]) => void): HTMLFieldSetElement {
   const set = el("fieldset", "set themes");
   const one = (value: Settings["art"], ...words: HTMLElement[]) => {
@@ -91,9 +91,7 @@ function themes(now: Settings["art"], mood: Settings["mood"], pick: (name: Setti
     look.dataset.hung = name;
     look.dataset.theme = mood === "light" ? "light" : "dark";
     add(look, smallPicture(name, 1), words);
-    const label = one(name, look);
-    label.addEventListener("pointerdown", () => void fetchAhead(name));
-    four.appendChild(label);
+    four.appendChild(one(name, look));
   }
   add(set, el("legend", "", t("theme")), one("auto", el("span", "", t("themeAuto"))), el("p", "small", t("themeAutoNote")), four);
   return set;

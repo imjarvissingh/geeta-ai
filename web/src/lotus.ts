@@ -1,23 +1,31 @@
-// Geeta AI — the place the app opens in, and where an answer comes: Astra's golden lotus, halo and dust, in three dimensions (ADR-035).
+// Geeta AI — the place the whole app stands in: Astra's golden lotus, halo and dust, in three dimensions (ADR-035).
 // Every curve is Astra's. Drawn with the browser's own WebGL 2, without a library, so that the flower can grow out of its own
 // threads, open, turn, breathe and give way to a finger. It is loaded after the words: nothing on the page waits for it (place.ts).
 import { DUST_FRAGMENT, DUST_VERTEX, HALO_FRAGMENT, HALO_VERTEX, PETAL_FRAGMENT, PETAL_VERTEX, STAR_FRAGMENT, STAR_VERTEX } from "./lotus-shaders.js";
-import type { Pose, World } from "./place.js";
+import type { Pose, Spot, World } from "./place.js";
 
 const TURN = Math.PI * 2;
 const RAD = Math.PI / 180;
 
-/** Three views of one flower. Home is Astra's picture: seen a little from above, open, straight on. */
+/** The views of one flower. Home is Astra's picture: seen a little from above, open, straight on. */
 const POSES: Record<Pose, { size: number; yaw: number; tilt: number; deep: number; open: number; think: number; fly: number }> = {
   home: { size: 1, yaw: 0, tilt: 0.28, deep: 0, open: 1, think: 0, fly: 0.004 },
   // While it thinks the camera goes in: the lights stream past, the petals draw together and the dust winds into them.
   wait: { size: 1.3, yaw: 40, tilt: 0.38, deep: 0.7, open: 0.2, think: 1, fly: 0.3 },
   // The answer is there: the flower opens again, turned to another side, and goes on turning slowly.
   answer: { size: 1.04, yaw: 72, tilt: 0.31, deep: 0.35, open: 1, think: 0, fly: 0.01 },
+  // The reading rooms. Today is seen from low down, near the water. The book is seen from above, with its 18 lights.
+  today: { size: 1.06, yaw: -34, tilt: 0.2, deep: 0.35, open: 0.9, think: 0, fly: 0.008 },
+  read: { size: 0.98, yaw: 128, tilt: 0.52, deep: 0.3, open: 1, think: 0, fly: 0.012 },
+  chapter: { size: 1.1, yaw: 150, tilt: 0.42, deep: 0.45, open: 0.94, think: 0, fly: 0.008 },
+  card: { size: 0.92, yaw: -64, tilt: 0.27, deep: 0.25, open: 1, think: 0, fly: 0.006 },
+  mine: { size: 0.88, yaw: 216, tilt: 0.33, deep: 0.25, open: 1, think: 0, fly: 0.012 },
 };
-type Eased = "x" | "y" | "size" | "yaw" | "tilt" | "deep" | "open" | "think" | "fly" | "day" | "leanX" | "leanY" | "finger";
-/** How quickly each thing follows, per second. Slow, so that it has weight. */
-const PACE: Record<Eased, number> = { x: 3, y: 7, size: 2, yaw: 1.5, tilt: 1.7, deep: 1.6, open: 1.9, think: 2, fly: 1.8, day: 3, leanX: 2.1, leanY: 2.1, finger: 3.5 };
+type Eased = "x" | "y" | "size" | "yaw" | "tilt" | "deep" | "open" | "think" | "fly" | "day" | "leanX" | "leanY" | "finger" | "lamps" | "dial";
+/** How quickly each thing follows, per second. Slow, so that it has weight. The petals and the size also start softly (glide). */
+const PACE: Record<Eased, number> = { x: 3, y: 7, size: 3.4, yaw: 1.5, tilt: 1.7, deep: 1.6, open: 3.4, think: 2, fly: 1.8, day: 3, leanX: 2.1, leanY: 2.1, finger: 3.5, lamps: 1.6, dial: 1.8 };
+/** The same direction on a round thing, by the shorter way from where it stands. */
+const nearest = (to: number, from: number, round: number): number => to + Math.round((from - to) / round) * round;
 
 /** Left alone, it draws every second picture after this long, and stands still after this long. */
 const EASY_AFTER_S = 20;
@@ -28,6 +36,16 @@ const GROWS_IN_S = 2.6;
 const SHARPNESS = [2, 1.5, 1.1, 0.8];
 const MOST_PIXELS = 2_600_000;
 
+/**
+ * One step of a movement that starts softly, ends softly and never goes past its goal. The petals close and open with it,
+ * together with the flower's size: easing that starts at full speed looked like a flower that snaps shut.
+ */
+export function glide(now: number, speed: number, goal: number, pace: number, dt: number): [number, number] {
+  const off = now - goal;
+  const push = (speed + pace * off) * dt;
+  const fade = Math.exp(-pace * dt);
+  return [goal + (off + push) * fade, (speed - pace * push) * fade];
+}
 /** The same small numbers every time, so that the flower always grows the same way. */
 function numbers(seed: number): () => number {
   return () => (seed = (seed * 16_807) % 2_147_483_647) / 2_147_483_647;
@@ -131,8 +149,11 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
 
   /* Where everything is now, and where it is going */
   let pose: Pose | null = null;
+  let spot: Spot = {};
+  let count = 1;
   let here: Record<Eased, number> | null = null;
   let there: Record<Eased, number> | null = null;
+  const speeds = { open: 0, size: 0 };
   let ready = 0;
   let grown = 0;
   let turned = 0;
@@ -156,14 +177,19 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
     const p = POSES[pose];
     const box = room.getBoundingClientRect();
     const narrow = box.width > innerWidth * 0.9;
-    let size = narrow ? Math.min(box.width * 1.07, box.height * 1.18) : Math.min(box.width, box.height * 1.09);
-    let y = box.top + box.height * (narrow ? 0.51 : 0.5);
-    // On a phone the answer moves up over the flower. The flower does not leave: it sinks to the middle and glows behind the words.
-    const down = narrow && pose !== "home" ? Math.min(1, Math.max(0, (window.scrollY ?? 0) / Math.max(box.height, 1))) : 0;
-    y += ((window.scrollY ?? 0) + (innerHeight * 0.5 - box.height * 0.51 - 56) * down) * (narrow && pose !== "home" ? 1 : 0);
+    // Where a phone gives its height to the words, as in a chapter, the flower stands behind them from the start.
+    const low = narrow && box.height < innerHeight * 0.22;
+    const high = low ? Math.min(innerHeight * 0.36, innerWidth * 0.84) : box.height;
+    let size = narrow ? Math.min(box.width * 1.07, high * 1.18) : Math.min(box.width, high * 1.09);
+    let y = box.top + high * (narrow ? 0.51 : 0.5);
+    // On a phone the words move up over the flower. The flower does not leave: it sinks to the middle and glows behind them.
+    const moves = narrow && pose !== "home";
+    const down = low ? 1 : moves ? Math.min(1, Math.max(0, (window.scrollY ?? 0) / Math.max(high, 1))) : 0;
+    if (moves) y += (window.scrollY ?? 0) + (innerHeight * 0.5 - high * 0.51 - 56) * down;
     size *= 1 + 0.3 * down;
     there = {
-      x: box.left + box.width / 2, y, size: (size * p.size) / 1000, yaw: p.yaw + turned, tilt: p.tilt, deep: p.deep, open: p.open, think: p.think, fly: p.fly,
+      x: box.left + box.width / 2, y, size: (size * p.size) / 1000, yaw: nearest(p.yaw + (spot.turn ?? 0) + turned, here?.yaw ?? 0, 360), tilt: p.tilt, deep: p.deep, open: p.open, think: p.think, fly: p.fly,
+      lamps: spot.lamps ? 1 : 0, dial: nearest(spot.lit ?? 0, here?.dial ?? 0, count),
       day: document.documentElement.dataset.theme === "light" ? 1 : 0,
       leanX: there?.leanX ?? 0, leanY: there?.leanY ?? 0, finger: there?.finger ?? 0,
     };
@@ -206,6 +232,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
     gl.disable(gl.DEPTH_TEST);
     use(halo, ...back);
     gl.uniform4f(halo.at("uHalo"), 0, 445, round, Math.min(1, Math.max(0, grown * 1.7 - 0.25)));
+    gl.uniform4f(halo.at("uLamp"), count, spot.lit ?? (pose === "mine" ? -2 : -1), e.lamps, e.dial);
     gl.bindVertexArray(plane.made);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     use(dust, ...back);
@@ -246,7 +273,10 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
     if (!here || !there) return left;
     for (const key of Object.keys(PACE) as Eased[]) {
       const gap = there[key] - here[key];
-      here[key] += gap * (1 - Math.exp(-PACE[key] * dt));
+      if (key === "open" || key === "size") {
+        [here[key], speeds[key]] = glide(here[key], speeds[key], there[key], PACE[key], dt);
+        left = Math.max(left, Math.abs(speeds[key]));
+      } else here[key] += gap * (1 - Math.exp(-PACE[key] * dt));
       left = Math.max(left, Math.abs(gap) / (key === "yaw" ? 40 : key === "x" || key === "y" ? 200 : 1));
     }
     return left;
@@ -268,9 +298,11 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
     clock += dt * awake;
     flown += dt * awake * (here?.fly ?? 0);
     round += dt * awake * (0.035 + 0.22 * (here?.think ?? 0));
-    if (pose === "answer" && there) {
-      turned += dt * awake * 2.2;
-      there.yaw = POSES.answer.yaw + turned;
+    // Beside an answer it turns slowly, and slower still where someone reads.
+    if (pose !== "home" && pose !== "wait" && there) {
+      const by = dt * awake * (pose === "answer" ? 2.2 : 1.2);
+      turned += by;
+      there.yaw += by;
     }
     const left = follow(dt);
     draw();
@@ -300,6 +332,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
     // Standing still for someone who asked for it, or for a phone that cannot move it: the finished picture, once.
     if ((less() || tooSlow) && there) {
       here = { ...there, leanX: 0, leanY: 0, finger: 0, think: 0, open: 1, fly: 0 };
+      speeds.open = speeds.size = 0;
       grown = 1;
       return draw();
     }
@@ -353,11 +386,13 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
   });
 
   return {
-    go(next) {
-      // The answer is there: a ring of light goes out from the flower as it opens.
-      if (pose === "wait" && next === "answer" && here) ripple(here.x, here.y, 0.9);
-      if (next !== pose && next !== "answer") turned = 0;
+    go(next, at) {
+      // The answer is there, or a page of the book is turned: a ring of light goes out from the flower.
+      if (here && ((pose === "wait" && next === "answer") || (next && next === pose && at.turn !== spot.turn))) ripple(here.x, here.y, 0.9);
+      if (next !== pose) turned = 0;
       pose = next;
+      spot = at;
+      if (at.lamps) count = at.lamps;
       cancelAnimationFrame(frame);
       frame = last = 0;
       lately.length = 0;
@@ -368,6 +403,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
       ready = Math.max(ready, share);
       moved();
     },
+    stir: () => here && ripple(here.x, here.y, 0.9),
     pause(on) {
       paused = on;
       wake();

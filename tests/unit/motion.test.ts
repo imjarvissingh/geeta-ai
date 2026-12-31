@@ -161,7 +161,7 @@ describe("Themes", () => {
     // Kept before there were themes.
     ['{"lang":"en","art":"ocean","look":"light"}', "ocean", "light"],
     ['{"lang":"en","art":"mountain","look":"dark"}', "mountain", undefined],
-  ])("%s gives the painting, its colours and its panel together", async (kept, hung, theme) => {
+  ])("%s gives the painting and the light together", async (kept, hung, theme) => {
     await openPage(book, { saved: { geeta_ai_reading_v1: kept } });
     expect(root().hung).toBe(hung);
     expect(root().theme).toBe(theme);
@@ -175,7 +175,7 @@ describe("Themes", () => {
   });
 });
 
-describe("The choice of theme", () => {
+describe("The choice of painting", () => {
   it.each([
     ["own", ["dark", "dark", "dark", "dark"]],
     ["light", ["light", "light", "light", "light"]],
@@ -230,15 +230,16 @@ describe("The place with the lotus", () => {
   const page = () => (globalThis as unknown as { document: { body: { dataset: Record<string, string> }; documentElement: { dataset: Record<string, string> } } }).document;
   const helplines = 'event: support\ndata: {"v":1,"seq":1,"level":"acute_crisis","message":"m"}\n\nevent: done\ndata: {"v":1,"seq":2,"outcome":"support"}\n\n';
 
-  it("holds the opening and the answer, and the reading rooms have a painting", async () => {
+  it("is round every screen, and gives a phone's height to the words of a chapter and a card", async () => {
     const p = await openPage(book, { saved: { geeta_ai_reading_v1: '{"lang":"en"}' } });
     expect(page().body.dataset.place).toBe("lotus");
-    expect(p.$("hang").all("img")).toHaveLength(0);
-    await p.go("today");
-    expect(page().body.dataset.place).toBe("painting");
-    expect(p.$("scene-controls").hidden).toBe(true);
-    await p.go("ask");
-    expect(page().body.dataset.place).toBe("lotus");
+    for (const [place, stage, band] of [["today", "room", "high"], ["read", "room", "high"], ["read-2-2", "room", "low"], ["card-2-47", "room", "low"], ["more", "room", "high"], ["ask", "start", "high"]] as const) {
+      await p.go(place);
+      const { place: here, stage: at, band: room } = page().body.dataset;
+      expect([here, at, room], place).toEqual(["lotus", stage, band]);
+      // What moves can be stopped from every screen.
+      expect(p.$("scene-controls").hidden, place).toBe(false);
+    }
   });
 
   it("is only a picture where the device cannot draw it, and the page works the same", async () => {
@@ -254,7 +255,7 @@ describe("The place with the lotus", () => {
     p.ask("words");
     await settle();
     expect(page().body.dataset.place).toBe("none");
-    expect(readFileSync("web/src/styles.css", "utf8")).toContain('body:not([data-place="lotus"]) .lotus { opacity: 0; visibility: hidden;');
+    expect(readFileSync("web/src/styles.css", "utf8")).toContain('[data-place="none"] .lotus { opacity: 0; visibility: hidden; }');
   });
 
   it("is fetched after the words, never with them, and makes no sound by itself", () => {
@@ -279,7 +280,7 @@ describe("Danger", () => {
     const start = vi.fn();
     vi.stubGlobal("document", { hidden: false, startViewTransition: start, documentElement: { dataset: { still: "yes" } } });
     vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
-    // The painting asks the same question before it comes closer (art.ts, hang).
+    // The lotus asks the same question before it draws (lotus.ts, less).
     expect(calm()).toBe(true);
     const change = vi.fn();
     move("in", "ask", "talk", change);
@@ -297,67 +298,6 @@ describe("Danger", () => {
     expect(readFileSync("web/src/styles.css", "utf8")).toContain("[data-still] *, [data-still] *::before, [data-still] *::after { animation: none !important; transition: none !important; }");
     await page.clear();
     expect(root.still).toBeUndefined();
-  });
-});
-
-describe("The painting", () => {
-  it("never leaves the wall bare: a sharper file is made ready first, and one that does not come changes nothing", async () => {
-    const waiting: { yes: () => void; no: () => void }[] = [];
-    const proto = FakeElement.prototype as unknown as { decode?: () => Promise<void>; getAnimations?: () => never[]; animate?: () => unknown };
-    proto.getAnimations = () => [];
-    proto.animate = () => ({ finished: Promise.resolve(), cancel: () => {} });
-    proto.decode = () => new Promise((yes, no) => waiting.push({ yes, no: () => no(new Error("offline")) }));
-    try {
-      const page = await openPage(async () => Response.json({ concepts: [] }));
-      const frame = page.$("art");
-      const room = (wide: number, high: number) => ([frame.clientWidth, frame.clientHeight] = [wide, high]);
-      room(300, 350);
-      await page.go("today");
-      const img = page.$("hang").all("img").at(-1)! as unknown as { sizes: string };
-      const first = img.sizes;
-      expect(first).toMatch(/px$/);
-      // It needs more dots of picture now: a wider frame does here what coming closer does on a phone.
-      room(900, 800);
-      await page.go("read-2");
-      expect(waiting).toHaveLength(1);
-      expect(img.sizes).toBe(first);
-      waiting[0]!.no();
-      await settle();
-      expect(img.sizes).toBe(first);
-      // The next screen asks once more.
-      await page.go("today");
-      expect(waiting).toHaveLength(2);
-      waiting[1]!.yes();
-      await settle();
-      expect(parseInt(img.sizes)).toBeGreaterThan(parseInt(first));
-    } finally {
-      delete proto.decode;
-      delete proto.getAnimations;
-      delete proto.animate;
-    }
-  });
-
-  it("takes a new painting when it can be drawn, and only the last one picked", async () => {
-    const waiting: (() => void)[] = [];
-    const proto = FakeElement.prototype as unknown as { decode?: () => Promise<void> };
-    const page = await openPage(book, { saved: { geeta_ai_reading_v1: '{"lang":"en","art":"ocean"}' } });
-    const root = (globalThis as unknown as { document: { documentElement: { dataset: Record<string, string> } } }).document.documentElement.dataset;
-    const frame = page.$("art");
-    [frame.clientWidth, frame.clientHeight] = [390, 343];
-    await page.go("more");
-    proto.decode = () => new Promise((yes) => waiting.push(yes));
-    try {
-      page.$("art-flute").fire("change");
-      page.$("art-storm").fire("change");
-      await settle();
-      expect(root.hung).toBe("ocean");
-      waiting.forEach((yes) => yes());
-      await settle();
-      // Two picked quickly: the last one counts.
-      expect(root.hung).toBe("storm");
-    } finally {
-      delete proto.decode;
-    }
   });
 });
 

@@ -1,6 +1,6 @@
 # UX specification — Geeta AI
 
-Version: 0.6 | Status: 0.5 is live; the movement, My Gita and Listen of ADR-034 and the lotus of ADR-035 are in a draft | Date: 2026-12-30
+Version: 0.7 | Status: 0.6 is live, with the lotus of ADR-035; the reading rooms of ADR-037 are in a draft | Date: 2026-12-31
 
 The look and its reasons are in [DESIGN](DESIGN.md).
 
@@ -16,7 +16,7 @@ The look and its reasons are in [DESIGN](DESIGN.md).
 
 ## Direction
 
-A museum painting, and words on a panel in its colour. Phone first, with the painting beside the words on a computer. See [DESIGN](DESIGN.md).
+One place at night with a golden lotus, and every screen a view of it. Phone first, with the lotus beside the words on a computer. See [DESIGN](DESIGN.md).
 
 ## Flow
 
@@ -27,9 +27,9 @@ The places are words that stay at the foot of the screen: Ask, Today, Read, My G
 ## Response order
 
 1. The question. If the assessment found distress, one line under it with 14416 to tap and "More numbers", folded. For drinking, drugs or another addiction the same line shows, with the de-addiction helpline 14446 under it. It cannot leave the screen while the answer is being written.
-2. What is happening, until the answer is there: the numbers of the verses found, then "Writing the answer" and "Checking it against the verse", each only when the server says so. No verses yet.
+2. What is happening, until the answer is there: the numbers of the verses found, then "Writing the answer" and "Checking it against the verse", and nothing says "looking" once they are found. No verses yet, and no box for another question. The distress line has its room from the start, so nothing moves when it comes.
 3. AI-assisted explanation, in one card under one label, "Written by AI" in the reader's language, or the label of the Krishna voice, with one or two reflections or small next steps the user may take or leave.
-4. The verse the answer rests on, in full: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme. It is the first passage in `passage_ids`. If the answer names none, a verse that the question named is shown, and search results stay folded under "Verses you may want to read", because a verse in full would look like the source of the answer.
+4. The verse the answer rests on, in full: Sanskrit, transliteration, attributed translation, printed reference with numbering scheme. It is the first passage in `passage_ids`. If the answer names none, a verse that the question named is shown. Otherwise the first verse found stands open under the line "A search of the Gita found this", so that it does not look like the source of the answer. Beside a helpline it stays folded.
    For people who read Hindi, a modern Hindi meaning comes before the English translation, with its own label, credit and review note (ADR-020). Where the speaker is quoting someone else, as in 16.13 to 16.15, the card says whose words they are.
 5. Any other verses, folded under one line.
 6. Limits or uncertainty, when present: one or two soft lines at the end of the answer's card, never above it.
@@ -44,10 +44,10 @@ If no answer comes, every verse found stands open (ADR-031). Commentary stays co
 |---|---|---|
 | First visit | Language choice with "no sign-in, no payment", then the question with its AI line and one ready question. What this is and what is kept are under My Gita | Age wording waits for OD-01 |
 | Guest chat | Composer with a character count near the limit | 1,500 characters |
-| Language selection | The language chosen on the first visit. My Gita can change it, or have answers follow the language typed | UXR-07 |
-| Today | One verse, the same for everyone that day, with Save, Listen, Copy, "Make a card" and "Another verse" | From a list of 24 in `web/src/copy.ts` |
+| Language selection | The language chosen on the first visit. One tap at the top of any screen changes it, in My Gita too, where answers can also follow the language typed | UXR-07 |
+| Today | One verse, the same for everyone that day, with Save, Listen, Copy, "Make a card" and "Another verse". The painting of the hour hangs under it, whole, with its credit (ADR-037) | From a list of 24 in `web/src/copy.ts` |
 | Card | The verse under one of the four paintings, to save or send | Holds the verse and the credits only. Drawn on the phone |
-| Reading | 18 chapters, one verse at a time, topics and search | Works from the saved copy when offline |
+| Reading | 18 chapters, one verse at a time, topics and search. The lotus has a light for each chapter (ADR-037) | Works from the saved copy when offline |
 | My Gita | Where they stopped reading, saved verses, painting, night or day, text size, bolder letters, language, what is kept on the phone, and the facts | Saved verses and place stay on the phone, as numbers (ADR-034) |
 | Nothing saved | How to save, and a way to today's verse | |
 | Listening | "Stop" in place of "Listen" | Only with a voice on the phone itself. The AI label is read first. Ends on another screen or when the app is put away |
@@ -69,7 +69,7 @@ If no answer comes, every verse found stands open (ADR-031). Commentary stays co
 | Busy | "Many people are asking right now. You can try again in a few seconds" | `BUSY`. Send enabled after `retry_after_s`; never says the day is used up |
 | Quota exhausted | "AI guidance is paused until 05:30 IST" with browsing and support | `BUDGET_EXHAUSTED`; 00:00 UTC reset |
 | Too many requests | When the visitor can write again, in minutes or hours, with the question kept and one line linking to the helplines | `RATE_LIMITED`. No helpline panel (ADR-028) |
-| Verification needed | "Making sure a person is asking. Your question then goes by itself", or a request to tick the small box, with a link to the helplines while waiting. If the check fails or takes too long: a plain reason, "Try again", and the question kept | `VERIFICATION_REQUIRED`. No helpline panel (ADR-028). The question goes once more for each finished check, never in a loop |
+| Verification needed | "Making sure a person is asking. Your question then goes by itself", or a request to tick the small box, with a link to the helplines while waiting. The box stays on the screen until it is ticked. If the check fails or takes too long: a plain reason, "Try again", and the question kept | `VERIFICATION_REQUIRED`. No helpline panel (ADR-028). The question goes once more for each finished check, never in a loop |
 | Provider outage | Verse cards if available, a retry button, support link | No automatic retry |
 | Offline | Browse cached approved verses; chat disabled with a reason; support page if cached; "Messages cannot be checked while you are offline" | Never caches chat. A first visit offline has nothing cached |
 | Local history | Off; turning it on explains what is stored and where | PRV-04 |

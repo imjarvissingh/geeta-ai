@@ -54,6 +54,13 @@ export class FakeElement {
     if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this);
     this.parent = null;
   }
+  replaceWith(next: FakeElement): void {
+    if (!this.parent) return;
+    const home = this.parent;
+    home.children[home.children.indexOf(this)] = next;
+    next.parent = home;
+    this.parent = null;
+  }
   setAttribute(k: string, v: string): void {
     this.attributes.set(k, v);
   }
@@ -71,6 +78,17 @@ export class FakeElement {
   }
   getBoundingClientRect() {
     return { width: 0, height: 0, top: 0, bottom: 0, left: 0, right: 0 };
+  }
+  toggleAttribute(k: string, on: boolean): void {
+    if (on) this.attributes.set(k, "");
+    else this.attributes.delete(k);
+  }
+  replaceChildren(...next: FakeElement[]): void {
+    this.children = [];
+    next.forEach((c) => this.appendChild(c));
+  }
+  get childNodes(): FakeElement[] {
+    return [...this.children];
   }
   focus(): void {}
   blur(): void {}
@@ -120,6 +138,9 @@ export async function openPage(
       node.dataset[attr] = m[1]!;
       return node;
     });
+  function translated(node: FakeElement): FakeElement[] {
+    return [...(node.dataset.t ? [node] : []), ...node.children.flatMap(translated)];
+  }
   const tabs = marked("tab");
   const groups: Record<string, FakeElement[]> = { "#tabs a": tabs, ".lang-tile": marked("lang"), "[data-pick]": marked("pick") };
 
@@ -149,7 +170,7 @@ export async function openPage(
     createElement: (tag: string) => new FakeElement(tag),
     createTextNode: (text: string) => Object.assign(new FakeElement("#text"), { textContent: text }),
     querySelector: () => null,
-    querySelectorAll: (sel: string) => groups[sel] ?? [],
+    querySelectorAll: (sel: string) => sel === "[data-t]" ? [...fixed.values()].flatMap(translated) : groups[sel] ?? [],
   });
   vi.stubGlobal("location", location);
   vi.stubGlobal("history", { replaceState: (_s: unknown, _t: string, url: string) => (location.place = url), back: () => {} });
@@ -157,6 +178,7 @@ export async function openPage(
     location,
     addEventListener: (type: string, fn: () => void) => onWindow.set(type, fn),
     matchMedia: () => ({ matches: false }),
+    scrollY: 0,
     scrollTo: () => {},
     turnstile: widget ? { reset: () => resets.count++ } : undefined,
   });
@@ -194,7 +216,8 @@ export async function openPage(
   const tell = (name: string, ...args: unknown[]) =>
     (globalThis as unknown as { window: Record<string, (...a: unknown[]) => void> }).window[`onGeetaTurnstile${name}`]!(...args);
   const busy = () => $("send-btn").getAttribute("aria-busy") === "true";
-  return { $, body, tell, tabs, tiles: groups[".lang-tile"]!, storage, resets, location, ask, go, clear, busy };
+  const scroll = () => onWindow.get("scroll")!();
+  return { $, body, tell, scroll, tabs, tiles: groups[".lang-tile"]!, storage, resets, location, ask, go, clear, busy };
 }
 
 /** Let everything that is ready to run, run. */

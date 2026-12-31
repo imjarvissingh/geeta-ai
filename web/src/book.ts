@@ -4,6 +4,7 @@ import { CHAPTERS, DAILY_REFS, TOPICS } from "./copy.js";
 import { add, button, el, reading, t, tag } from "./dom.js";
 import { keepPlace, keptPlace } from "./keep.js";
 import { calm } from "./motion.js";
+import { stir } from "./place.js";
 import { renderVerse, sanskritLines, verseWaits } from "./verse.js";
 
 export interface BookActions {
@@ -105,7 +106,11 @@ export async function showToday(home: HTMLElement, act: BookActions, step = 0): 
     clearTimeout(late);
     const page = renderVerse(bundle, { ask: () => act.ask(ref), card: () => act.card(ref) });
     page.classList.add("arrive", "unroll");
-    page.appendChild(button("btn btn-main", t("another"), () => void showToday(home, act, 1).then(() => window.scrollTo(0, 0))));
+    const another = button("btn btn-main", t("another"), () => {
+      stir();
+      void showToday(home, act, 1).then(() => window.scrollTo(0, 0));
+    });
+    page.appendChild(another);
     home.textContent = "";
     home.appendChild(page);
   } catch {
@@ -163,8 +168,11 @@ export function savedList(refs: string[], act: BookActions): HTMLElement {
 }
 
 /** The front of the book: search, the 18 chapters, then topics. */
-export function showContents(home: HTMLElement, act: BookActions): void {
+export function showContents(home: HTMLElement, act: BookActions, again = false): void {
   opened++;
+  // The same page in another language keeps what was written and found there.
+  const typed = again ? (document.getElementById("search-input") as HTMLInputElement | null)?.value : undefined;
+  if (!again) lastFound = null;
   home.textContent = "";
   home.appendChild(el("p", "", t("readSub")));
   const on = carryOn(act);
@@ -179,6 +187,7 @@ export function showContents(home: HTMLElement, act: BookActions): void {
   input.type = "text";
   input.maxLength = 200;
   input.placeholder = t("findHint");
+  input.value = typed ?? "";
   input.setAttribute("aria-describedby", "search-note");
   const line = el("div", "find-line");
   const go = el("button", "btn", t("findGo"));
@@ -231,12 +240,23 @@ export function showContents(home: HTMLElement, act: BookActions): void {
     )
     // Topics are an extra way in. Without them the chapters still work, so the heading just goes.
     .catch(() => title.remove());
+  if (lastFound) showFound(lastFound, results, act);
+}
+
+/** What the search on this page found. */
+let lastFound: VerseBundle[] | null = null;
+function showFound(found: VerseBundle[], results: HTMLElement, act: BookActions): void {
+  lastFound = found;
+  results.textContent = "";
+  results.appendChild(el("p", "note", found.length ? `${found.length} ${t("found")}` : t("notFound")));
+  for (const b of found) results.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
 }
 
 async function search(q: string, results: HTMLElement, act: BookActions): Promise<void> {
   // A verse number goes straight to the verse.
   const ref = q.match(/^\D{0,12}(\d{1,2})\s*[.:\- ]\s*(\d{1,2})$/);
   if (ref) return act.go(`read-${Number(ref[1])}-${Number(ref[2])}`);
+  lastFound = null;
   results.textContent = t("finding");
   try {
     const res = await fetch("/api/verses/search", {
@@ -246,10 +266,7 @@ async function search(q: string, results: HTMLElement, act: BookActions): Promis
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const hits = ((await res.json()) as { results?: { ref: string }[] }).results ?? [];
-    const found = await Promise.all(hits.map((h) => verseByRef(h.ref)));
-    results.textContent = "";
-    results.appendChild(el("p", "note", found.length ? `${found.length} ${t("found")}` : t("notFound")));
-    for (const b of found) results.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
+    showFound(await Promise.all(hits.map((h) => verseByRef(h.ref))), results, act);
   } catch {
     failed(results, () => void search(q, results, act));
   }
@@ -343,7 +360,7 @@ export async function showChapter(home: HTMLElement, chapter: number, verse: num
 const SWIPE_PX = 80;
 
 /** A verse can be turned like a page. It follows the finger, and the words Previous and Next do the same. */
-function turnBySwipe(page: HTMLElement, back?: () => void, on?: () => void): void {
+export function turnBySwipe(page: HTMLElement, back?: () => void, on?: () => void): void {
   let from: { x: number; y: number } | null = null;
   let across = 0;
   const rest = () => {
@@ -353,6 +370,7 @@ function turnBySwipe(page: HTMLElement, back?: () => void, on?: () => void): voi
   };
   page.addEventListener("touchstart", (e) => {
     const [one, two] = [e.touches[0], e.touches[1]];
+    rest();
     // The phone's own Back gesture starts at the edge, and two fingers are a zoom.
     from = one && !two && one.clientX > 28 && one.clientX < innerWidth - 28 ? { x: one.clientX, y: one.clientY } : null;
   }, { passive: true });
@@ -361,9 +379,13 @@ function turnBySwipe(page: HTMLElement, back?: () => void, on?: () => void): voi
     if (!from || !one) return;
     const x = one.clientX - from.x;
     if (!across && Math.abs(one.clientY - from.y) > 12) return rest();
-    if (Math.abs(x) < 24 || !(x > 0 ? back : on)) return;
+    if (Math.abs(x) < 24 || !(x > 0 ? back : on)) {
+      across = 0;
+      page.style.transform = "";
+      return;
+    }
     across = x;
-    page.style.transform = `translateX(${(x - Math.sign(x) * 24) * 0.6}px)`;
+    page.style.transform = calm() ? "" : `translateX(${(x - Math.sign(x) * 24) * 0.6}px)`;
   }, { passive: true });
   page.addEventListener("touchend", () => {
     const turn = Math.abs(across) > SWIPE_PX && !String(getSelection() ?? "") ? (across > 0 ? back : on) : undefined;

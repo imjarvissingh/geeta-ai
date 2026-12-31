@@ -146,6 +146,7 @@ void main() {
 export const HALO_FRAGMENT = `${FRAGMENT}
 in vec2 vAt;
 uniform vec4 uHalo;
+uniform vec4 uLamp;  // how many lights stand on the ring, which one shines (-1 none, -2 all), how bright they are, how far the ring is turned
 const float TURN = 6.2831853;
 vec4 sum;
 void glow(vec2 from, float size, vec3 c, float a) {
@@ -182,6 +183,16 @@ void main() {
     glow(vec2(0., way * at), 26. * (1. + .12 * sin(uNow.x * 1.1 + float(i))), vec3(1., .6, .2), .6 * lit);
     float d = clamp((4.5 - length(vAt - vec2(0., way * at))) * uAt.z, 0., 1.) * lit;
     sum += vec4(vec3(1., .91, .686) * d, d);
+  }
+  // One light for each chapter, or for each verse someone saved. The chapter they are in turns to the top and shines.
+  if (uLamp.z > .01) {
+    float q = a * uLamp.x + uLamp.w + (uLamp.y < 0. ? uNow.x * .04 : 0.), i = floor(q + .5), lit = max(step(abs(mod(i, uLamp.x) - uLamp.y), .5), uLamp.y < -1.5 ? .6 : 0.);
+    float far = length(vec2((q - i) / uLamp.x * TURN * r, r - 352.)), near = max(0., 1. - far / mix(17., 46., lit));
+    float shine = uLamp.z * smoothstep(.5, 1., grown) * (.8 + .2 * sin(uNow.x * .8 + i * 2.1));
+    float d = clamp((mix(3.4, 6.5, lit) - far) * uAt.z + .5, 0., 1.);
+    float g = near * near * mix(.5, .85, lit) * shine;
+    sum += vec4(mix(vec3(1., .72, .36), vec3(.66, .34, .06), uFinger.w) * g, g * uFinger.w);
+    sum = mix(sum, vec4(mix(vec3(1., .93, .74), vec3(.6, .3, .05), uFinger.w), 1.), d * shine);
   }
   color = sum * uCam.w;
 }`;

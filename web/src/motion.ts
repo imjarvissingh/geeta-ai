@@ -1,6 +1,5 @@
 // Geeta AI — moving between screens (ADR-034). The browser's own view transitions do the work: no library, and only
 // opacity and transform move. Without them, or for someone who asked for less motion, the next screen is simply there.
-import { byId } from "./dom.js";
 
 /** Nothing may move: the person asked for less motion, or the helplines for danger stand on the page (`still`). */
 export const calm = (): boolean => document.documentElement.dataset.still === "yes" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -104,8 +103,17 @@ export function still(on: boolean): void {
   });
 }
 
-/** A painting comes up softly when it can be drawn. Until then the wall behind it is the panel, going on. */
-export function openCurtain(seen: Promise<boolean>): void {
-  const wall = byId("curtain");
-  void seen.then(() => (calm() || !wall.animate ? wall.remove() : wall.animate([{ opacity: 1 }, { opacity: 0 }], 400).finished.then(() => wall.remove())));
+/** While the page is out of sight nothing on it moves. What had an end is already there when the reader comes back. */
+export function watchMotion(): void {
+  const root = document.documentElement;
+  const sync = () => {
+    if (!document.hidden) return void delete root.dataset.away;
+    root.dataset.away = "yes";
+    running?.skipTransition();
+    for (const animation of document.getAnimations?.() ?? []) {
+      if (animation.effect?.getComputedTiming().endTime !== Infinity && animation.playState === "running") animation.finish();
+    }
+  };
+  document.addEventListener?.("visibilitychange", sync);
+  sync();
 }

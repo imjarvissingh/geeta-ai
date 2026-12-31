@@ -206,6 +206,46 @@ describe("Human check", () => {
     expect(feed()).toContain("Act, and let go.");
   });
 
+  it("keeps the box to tick on the screen: no line about a long wait pushes it down, and another language brings it back", async () => {
+    slowClock();
+    const { page, feed } = await openWithServer(["t1"]);
+    page.ask("How do I stay calm?");
+    await settle();
+    const shown = vi.spyOn(page.$("turnstile-container"), "scrollIntoView");
+    page.tell("Tick");
+    expect(shown).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(60_000);
+    await settle();
+    // Nothing is being answered yet.
+    expect(feed()).not.toContain("still being worked on");
+    page.$("quick-hinglish").fire("click");
+    await settle();
+    expect(shown).toHaveBeenCalledTimes(2);
+    expect(feed()).toContain("chhote box par tick");
+    page.tell("Success", "t1");
+    await settle();
+    page.$("quick-en").fire("click");
+    await settle();
+    expect(shown).toHaveBeenCalledTimes(2);
+  });
+
+  it("counts a long wait from the moment the question is really being answered", async () => {
+    slowClock();
+    const reply = openReply();
+    let asked = 0;
+    const page = await openPage(async (url) => (url !== "/api/chat" ? new Response(null, { status: 204 }) : asked++ ? reply.response : refused()));
+    page.ask("How do I stay calm?");
+    await settle();
+    page.tell("Tick");
+    vi.advanceTimersByTime(30_000);
+    page.tell("Success", "t1");
+    await settle();
+    expect(page.$("chat-feed").textContent).not.toContain("still being worked on");
+    vi.advanceTimersByTime(9_500);
+    expect(page.$("chat-feed").textContent).toContain("still being worked on");
+    reply.end();
+  });
+
   it("sends a question only once, however often Ask is pressed while waiting", async () => {
     const { page, sent, feed } = await openWithServer(["t1"]);
     page.ask("How do I stay calm?");
@@ -408,7 +448,7 @@ describe("Helplines on the page", () => {
     expect(feed).not.toContain("Did this help");
   });
 
-  it("puts the numbers above everything in danger: no painting, then the words, then the question", async () => {
+  it("puts the numbers above everything in danger: no lotus, then the words, then the question", async () => {
     const danger = () =>
       new Response(
         'event: support\ndata: {"v":1,"seq":1,"level":"acute_crisis","message":"Please call now."}\n\n' +
@@ -417,18 +457,18 @@ describe("Helplines on the page", () => {
     const page = await openPage(async () => danger());
     page.ask("my own words");
     await settle();
-    expect(page.body.dataset.frame).toBe("none");
+    expect(page.body.dataset.place).toBe("none");
     const feed = page.$("chat-feed").textContent;
     expect(feed.indexOf("14416")).toBeLessThan(feed.indexOf("112"));
     expect(feed.indexOf("112")).toBeLessThan(feed.indexOf("Please call now."));
     expect(feed.indexOf("Please call now.")).toBeLessThan(feed.indexOf("my own words"));
-    // The painting stays away for the rest of this talk, and comes back once the chat is erased.
+    // The lotus stays away for the rest of this talk, and comes back once the chat is erased.
     await page.go("read");
     await page.go("talk");
-    expect(page.body.dataset.frame).toBe("none");
+    expect(page.body.dataset.place).toBe("none");
     await page.clear();
     await page.go("ask");
-    expect(page.body.dataset.frame).toBe("full");
+    expect(page.body.dataset.place).toBe("lotus");
   });
 
   it("does not pull someone back who is reading something else when the helplines come", async () => {
@@ -441,7 +481,7 @@ describe("Helplines on the page", () => {
     await settle();
     expect(page.body.dataset.view).toBe("read");
     await page.go("talk");
-    expect(page.body.dataset.frame).toBe("none");
+    expect(page.body.dataset.place).toBe("none");
     expect(page.$("chat-feed").textContent).toContain("14416");
   });
 
@@ -528,6 +568,73 @@ describe("An ordinary reply", () => {
     expect(at).toEqual([...at].sort((a, b) => a - b));
   };
 
+  it("offers no next step after a support warning or an interrupted reply", async () => {
+    for (const stream of [low + found + says(3, "Example", ["P-2.47-en"]) + done("complete", 4), found + says(3, "Example", ["P-2.47-en"]) + done("complete", 7)]) {
+      expect((await reply(stream)).$("chat-feed").all("h3")).toHaveLength(0);
+    }
+  });
+
+  it("offers an editable follow-up without sending, and removes it before support", async () => {
+    let chats = 0;
+    const page = await openPage(async (url) => {
+      if (url !== "/api/chat") return new Response(null, { status: 204 });
+      return new Response(++chats === 1 ? found + says(3, "Example", ["P-2.47-en"]) + done("complete", 4)
+        : event("support", { seq: 1, level: "acute_crisis", message: "m" }) + done("support", 2));
+    });
+    page.ask("Example question");
+    await settle();
+    const feed = page.$("chat-feed");
+    const follow = feed.all("section").find((x) => x.className === "next-step")!.all("button")[0]!;
+    follow.fire("click");
+    expect(page.$("chat-input").value).toBe("Explain Gita 2.47 with an example from everyday life");
+    page.$("chat-input").value = "draft";
+    follow.fire("click");
+    expect(page.$("chat-input").value).toBe("draft");
+    expect(chats).toBe(1);
+    page.ask("another");
+    await settle();
+    expect(feed.textContent).toContain("14416");
+    expect(feed.all("h3")).toHaveLength(0);
+  });
+
+  it("invites nobody on for the rest of a talk that brought a helpline", async () => {
+    let chats = 0;
+    const plain = found + says(3, "Example", ["P-2.47-en"]) + done("complete", 4);
+    const page = await openPage(async (url) => (url === "/api/chat" ? new Response(++chats === 1 ? low + plain : plain) : new Response(null, { status: 204 })));
+    for (const words of ["a hard day", "and tomorrow?"]) {
+      page.ask(words);
+      await settle();
+    }
+    expect(chats).toBe(2);
+    expect(page.$("chat-feed").all("h3")).toHaveLength(0);
+    // Erased, it is a new talk.
+    await page.clear();
+    page.ask("something else");
+    await settle();
+    expect(page.$("chat-feed").all("h3")).toHaveLength(1);
+  });
+
+  it("keeps feedback attached to the original answer after another reply", async () => {
+    let chats = 0;
+    let rating;
+    const page = await openPage(async (url, init) => {
+      if (url === "/api/chat") {
+        const body = found + says(3, "Example", ["P-2.47-en"]) + done("complete", 4);
+        return new Response(++chats === 1 ? body : body.replace('"corpus_version":"c"', '"corpus_version":"new"').replaceAll('"lang":"en"', '"lang":"hi"'));
+      }
+      if (url === "/api/feedback") rating = JSON.parse(String(init?.body));
+      return new Response(null, { status: 204 });
+    });
+    page.ask("first");
+    await settle();
+    const yes = page.$("chat-feed").all("button").find((b) => b.textContent === "Yes")!;
+    page.ask("second");
+    await settle();
+    yes.fire("click");
+    await settle();
+    expect(rating).toMatchObject({ lang: "en", corpus_version: "c" });
+  });
+
   it("puts the answer first, then the verse it rests on in full, and folds the others", async () => {
     const page = await reply(found + says(3, "I hear you.", []) + says(4, "This verse speaks of work.", ["P-2.47-en"]) + done("complete"));
     order(page, "my own words", "Written by AI", "I hear you.", "This verse speaks of work.", "Words of 2.47.", "Other verses on this (2)", "Words of 18.77.", "Words of 6.14.", "Did this help");
@@ -537,11 +644,19 @@ describe("An ordinary reply", () => {
     expect((fold as unknown as { open?: boolean }).open).toBeFalsy();
   });
 
-  it("does not put a search result under an answer that names no verse, as if it were its source", async () => {
+  it("shows one verse in full under an answer that names none, and says that a search found it", async () => {
     const page = await reply(found + says(3, "I hear you.", []) + done("complete"));
-    order(page, "I hear you.", "Verses you may want to read (3)", "Words of 18.77.", "Words of 6.14.");
+    order(page, "I hear you.", "A search of the Gita found this.", "Words of 18.77.", "Verses you may want to read (2)", "Words of 6.14.");
+    // It is not the answer's source, so no step for today is hung on it.
+    expect(page.$("chat-feed").textContent).not.toContain("One small step");
+    // Beside a helpline a verse that nobody chose stays folded.
+    const sad = await reply(low + found + says(3, "I hear you.", []) + done("complete"));
+    order(sad, "I hear you.", "Verses you may want to read (3)", "Words of 18.77.");
+    expect(sad.$("chat-feed").textContent).not.toContain("A search of the Gita");
     const alone = event("citations", { seq: 1, corpus_version: "c", bundles: [verse("6.5")] }) + says(2, "I hear you.", []) + done("complete", 3);
-    order(await reply(alone), "I hear you.", "Verses you may want to read (1)", "Words of 6.5.");
+    const one = await reply(alone);
+    order(one, "I hear you.", "A search of the Gita found this.", "Words of 6.5.");
+    expect(one.$("chat-feed").textContent).not.toContain("Verses you may");
   });
 
   it("shows a verse that the question named, even when the answer names none", async () => {
@@ -573,6 +688,41 @@ describe("An ordinary reply", () => {
     expect(feed.all("section").some((s) => /soft-help|support/.test(s.className))).toBe(false);
     // With no answer to stand under, it still shows.
     order(await reply(found + event("warning", { seq: 3, code: "SUPPORT_AVAILABLE", place: "under", resources }) + done("cards_only", 4)), "14416", "Words of 18.77.");
+  });
+
+  it("goes on to the next step the moment the verses are found, and brings the next box only with the answer", async () => {
+    const open = openReply();
+    const page = await openPage(async (url) => (url === "/api/chat" ? open.response : new Response(null, { status: 204 })));
+    page.ask("my own words");
+    open.push(event("status", { seq: 1, stage: "searching" }) + found);
+    await settle();
+    order(page, "Found in the Gita: 18.77 · 6.14 · 2.47", "Writing the answer");
+    expect(page.$("chat-feed").textContent).not.toContain("Looking in the Gita");
+    expect(page.body.dataset.busy).toBe("yes");
+    open.push(says(4, "Here it is.", ["P-6.14-en"]) + done("complete"));
+    open.end();
+    await settle();
+    expect(page.body.dataset.busy).toBeUndefined();
+    const css = readFileSync("web/src/styles.css", "utf8");
+    // The box alone goes. The human check stands in the same form, and beside the helplines for danger nothing changes.
+    expect(css).toContain('[data-busy]:not([data-place="none"]) .view-ask[data-stage="talk"] :is(.ask-label, .write) { display: none; }');
+  });
+
+  it("keeps room for the calm helpline while someone waits, and gives it back with the answer", async () => {
+    const rooms = (page: Page) => page.$("chat-feed").all("div").filter((d) => d.className.includes("help-room"));
+    const open = openReply();
+    const page = await openPage(async (url) => (url === "/api/chat" ? open.response : new Response(null, { status: 204 })));
+    page.ask("my own words");
+    await settle();
+    expect(rooms(page)).toHaveLength(1);
+    expect(rooms(page)[0]!.getAttribute("aria-hidden")).toBe("true");
+    open.push(low);
+    await settle();
+    expect(rooms(page)).toHaveLength(0);
+    order(page, "my own words", "14416", "Looking in the Gita");
+    open.end();
+    expect(rooms(await reply(found + says(3, "I hear you.", []) + done("complete")))).toHaveLength(0);
+    expect(rooms(await reply(event("support", { seq: 1, level: "acute_crisis", message: "m" }) + done("support", 2)))).toHaveLength(0);
   });
 
   it("shows a calm waiting line, not a stack of verses, while the answer is being written", async () => {
@@ -676,13 +826,157 @@ describe("An ordinary reply", () => {
     order(page, "my own words", "14416", "More numbers", "112", "1098", "I hear you.", "Words of 18.77.");
     const feed = page.$("chat-feed");
     expect(feed.textContent).not.toContain("server words");
+    expect(feed.all("h3")).toHaveLength(0);
     const help = feed.all("section").find((s) => s.className === "soft-help")!;
     const [line, more] = help.children;
     expect(line!.all("a").map((a) => (a as unknown as { href: string }).href)).toEqual(["tel:14416"]);
     expect(more!.tagName).toBe("details");
     expect(more!.all("a").map((a) => (a as unknown as { href: string }).href)).toEqual(["tel:18008914416", "tel:112", "tel:1098"]);
     expect((more as unknown as { open?: boolean }).open).toBeFalsy();
-    // Not danger: the painting stays and the question stays on top.
-    expect(page.body.dataset.frame).toBe("band");
+    // Not danger: the lotus stays and the question stays on top.
+    expect(page.body.dataset.place).toBe("lotus");
+  });
+});
+
+describe("Two controls and the top line", () => {
+  it("takes Sound and Pause away before they reach Back, and brings them back with the flower", async () => {
+    const page = await openPage(async () => new Response(null, { status: 204 }));
+    const at = (top: number, bottom: number) => () => ({ top, bottom, width: 0, height: bottom - top, left: 0, right: 0 });
+    page.$("top").getBoundingClientRect = at(0, 60);
+    page.$("scene-controls").getBoundingClientRect = at(61, 109);
+    page.scroll();
+    expect(page.body.getAttribute("data-past")).toBeNull();
+    page.$("scene-controls").getBoundingClientRect = at(59, 107);
+    page.scroll();
+    expect(page.body.getAttribute("data-past")).toBe("");
+    page.$("scene-controls").getBoundingClientRect = at(150, 198);
+    page.scroll();
+    expect(page.body.getAttribute("data-past")).toBeNull();
+  });
+});
+
+describe("Another language in one tap", () => {
+  const event = (name: string, data: object) => `event: ${name}\ndata: ${JSON.stringify({ v: 1, ...data })}\n\n`;
+  const verse = {
+    verse_id: "V-2.47", chapter: 2, verse_no: 47, ref: "2.47", scheme: "701", speaker: "Krishna", variant_note: null,
+    translations: [{ id: "P-2.47-en", lang: "en", author: "Besant", translator: null, published_year: 1922, text: "Words of 2.47." }],
+    commentaries: [],
+  };
+  const answer = event("citations", { seq: 1, corpus_version: "c", bundles: [verse] })
+    + event("guidance", { seq: 2, text: "Do the work itself.", passage_ids: ["P-2.47-en"], label: "Written by AI", lang: "en" }) + event("done", { seq: 3, outcome: "complete" });
+  const openWith = async (chat: string) => {
+    const calls: string[] = [];
+    const page = await openPage(async (url) => {
+      calls.push(url);
+      if (url === "/api/chat") return new Response(chat);
+      if (url === "/api/verses/search") return Response.json({ results: [{ ref: "2.47" }] });
+      if (url === "/api/verses/2/47") return Response.json({ primary: verse });
+      return new Response(null, { status: 503 });
+    });
+    return { page, calls };
+  };
+
+  it("turns the page's own words and leaves the answer, the question and the draft as they were written", async () => {
+    const { page, calls } = await openWith(answer);
+    page.ask("My own words");
+    await settle();
+    page.$("chat-input").value = "half a thought";
+    page.$("quick-hinglish").fire("click");
+    await settle();
+    expect(document.documentElement.lang).toBe("hi-Latn");
+    expect(page.$("quick-hinglish").getAttribute("aria-pressed")).toBe("true");
+    expect(page.$("language-status").textContent).toContain("Hinglish");
+    const said = page.$("chat-feed").textContent;
+    for (const kept of ["My own words", "Written by AI", "Do the work itself.", "Words of 2.47."]) expect(said.split(kept)).toHaveLength(2);
+    for (const turned of ["Aapne poochha", "Card banaiye", "Hindi matlab", "Aaj ka ek chhota kadam", "Gita 2.47 ko roz ki zindagi", "Kya isse madad mili?"]) expect(said).toContain(turned);
+    for (const old of ["You asked", "Make a card", "Did this help?", "One small step"]) expect(said).not.toContain(old);
+    expect(page.$("chat-input").value).toBe("half a thought");
+    expect(calls.filter((url) => url === "/api/chat")).toHaveLength(1);
+  });
+
+  it("turns the waiting lines too, and the next step comes in the new language", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const reply = openReply();
+    const page = await openPage(async (url) => (url === "/api/chat" ? reply.response : new Response(null, { status: 503 })));
+    const feed = () => page.$("chat-feed").textContent;
+    page.ask("words");
+    await settle();
+    reply.push(event("citations", { seq: 1, corpus_version: "c", bundles: [verse] }));
+    await settle();
+    vi.advanceTimersByTime(9_500);
+    for (const line of ["Found in the Gita: 2.47", "Writing the answer", "still being worked on"]) expect(feed()).toContain(line);
+    page.$("quick-hinglish").fire("click");
+    await settle();
+    for (const line of ["Gita me mile: 2.47", "Jawab likha ja raha hai", "Jawab par kaam ho raha hai"]) expect(feed()).toContain(line);
+    for (const old of ["Found in the Gita", "Writing the answer", "still being worked on"]) expect(feed()).not.toContain(old);
+    page.$("quick-hi").fire("click");
+    reply.push(event("status", { seq: 2, stage: "checking" }));
+    await settle();
+    expect(feed()).toContain("गीता में मिले: 2.47");
+    expect(feed()).not.toMatch(/Jawab/);
+    reply.end();
+  });
+
+  it.each([
+    ["under an answer", event("guidance", { seq: 1, text: "The AI's own words.", passage_ids: [], label: "Written by AI", lang: "en" })],
+    ["where no answer came", ""],
+  ])("turns the app's own line %s, and what stands in for one that failed", async (_where, said) => {
+    const { page } = await openWith(said + event("warning", { seq: 2, code: "NO_RELEVANT_VERSE", notice: "no_verse" }) + event("done", { seq: 3, outcome: "complete" }));
+    page.ask("words");
+    await settle();
+    expect(page.$("chat-feed").textContent).toContain("I did not find a verse that fits this well.");
+    page.$("quick-hinglish").fire("click");
+    await settle();
+    const now = page.$("chat-feed").textContent;
+    expect(now).toContain("Isse theek-theek milta shlok nahi mila.");
+    expect(now).not.toContain("I did not find");
+    if (said) expect(now).toContain("The AI's own words.");
+  });
+
+  it("turns the reason when an answer fails, with the way to try again", async () => {
+    const page = await openPage(async (url) => {
+      if (url !== "/api/chat") return new Response(null, { status: 204 });
+      return Response.json({ error: { code: "VERIFICATION_REQUIRED" } }, { status: 403 });
+    });
+    page.ask("words");
+    await settle();
+    page.tell("Failed");
+    await settle();
+    expect(page.$("chat-feed").textContent).toContain("Try again");
+    page.$("quick-hinglish").fire("click");
+    await settle();
+    const now = page.$("chat-feed").textContent;
+    expect(now).toContain("Dobara koshish karein");
+    expect(now).not.toMatch(/Try again|Open the helplines|person is asking/);
+  });
+
+  it("turns the helplines too, once and in their place, without moving anything", async () => {
+    const { page, calls } = await openWith(event("support", { seq: 1, level: "acute_crisis", message: "server words" }) + event("done", { seq: 2, outcome: "support" }));
+    page.ask("words");
+    await settle();
+    page.$("quick-hi").fire("click");
+    await settle();
+    const panels = page.$("chat-feed").all("section").filter((s) => s.className === "support");
+    expect(panels).toHaveLength(1);
+    expect(panels[0]!.textContent).toMatch(/14416[\s\S]*112[\s\S]*1098/);
+    expect(panels[0]!.all("h2")[0]!.textContent).toMatch(/[\u0900-\u097f]/);
+    expect(document.documentElement.dataset.still).toBe("yes");
+    expect(page.body.dataset.place).toBe("none");
+    expect(calls.filter((url) => url === "/api/chat")).toHaveLength(1);
+  });
+
+  it("keeps what was searched for and found, and asks for nothing again", async () => {
+    const { page, calls } = await openWith(answer);
+    await page.go("read");
+    page.$("search-input").value = "work";
+    page.$("read-body").all("form")[0]!.fire("submit");
+    await settle();
+    const before = calls.length;
+    page.$("quick-hinglish").fire("click");
+    await settle();
+    expect(page.$("search-input").value).toBe("work");
+    expect(page.$("search-results").textContent).toContain("Words of 2.47.");
+    expect(page.$("search-results").textContent).toContain("Card banaiye");
+    expect(calls.slice(before).filter((url) => url.startsWith("/api/verses"))).toEqual([]);
   });
 });

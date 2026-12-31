@@ -355,6 +355,60 @@ Proposed responsive web first; native app later. Pending audience research.
 - Condition: seen on an ordinary Android phone and an iPhone before it goes live.
 - Review trigger: a phone that gets warm or slow, or a reader who cannot find where to write.
 
+## ADR-037: Every page in the one place
+
+- Date / status / owner: 2026-12-31 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: with ADR-035 the lotus went live on the opening and through an answer. The reading rooms still had a painting that filled a band or a side, so moving between the two was a change of scene. The owner had asked for one world that you glide through, on every page. The number before this one is kept for the choice of verses (draft #31).
+- Alternatives: keep the painting rooms (rejected, two worlds); the paintings as large moving backgrounds in the new place (rejected, a phone would cut them, and words would come near them); a scene of its own for each page (rejected, more to load, and nothing carries over from one page to the next).
+- Decision:
+  1. **Every screen is a view of the same lotus.** `POSES` in `web/src/lotus.ts` has one for each kind of page, and the camera glides between them the shorter way round. Today is seen from low down, the book from above. In a chapter and beside a card the words have a phone's height, and the flower stands behind them under the veil of ADR-035.
+  2. **The ring of lights means something.** In the book it has 18, one for each chapter. The chapter someone opens turns to the top and shines, and each verse they turn to turns the flower a little. In My Gita it has one for each saved verse, at most 40. They are never counted in words, and nothing is lost by stopping (UXR-06).
+  3. **The painting of the hour hangs whole under today's verse,** with its story and credit. It is not cropped there at all. Only a card crops one, and `place()` keeps Krishna whole.
+  4. **The places stay at hand:** at the foot of a phone, and at the foot of the words on a computer. Movement can be stopped on every screen.
+  5. **The style sheet travels inside the page.** Just after a release a page could come from one version and ask for a style sheet of the other, and it then stood there without its design. A script that is not there yet is still asked for again (`settle.js`), and the service worker keeps a newer page only once its script is there too.
+- Consequences: the code that hung, moved and zoomed paintings behind the words is gone. The page itself is about 7 KB larger, and one request less stands before the first screen. The choice "Painting" in My Gita now sets the picture under today's verse and on a new card, and no colours.
+- Evidence: `tests/unit/motion.test.ts`, `styles.test.ts`, `art.test.ts`, `service-worker.test.ts`.
+- Supersedes: point 1 of ADR-034, and in ADR-035 that the paintings fill the reading rooms.
+- Condition: seen on an ordinary Android phone and an iPhone.
+- Review trigger: a reader who loses their place, or finds the flower behind a verse in the way.
+
+## ADR-038: Another language in one tap, quick touch, and one small step after an answer
+
+- Date / status / owner: 2026-12-31 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner asked for a more natural language change, movement that feels real, and reasons to come back. A developer wrote all three as separate branches on the live look. They were reviewed and joined with ADR-037, with their commits kept.
+- Alternatives: a language menu behind one button (rejected, two taps, and someone who cannot read the page does not find it); drawing past answers again through the AI in the new language (rejected, it costs answers and changes what was said); a list of suggested questions (rejected, an endless feed in small).
+- Decision:
+  1. **हिन्दी, Hinglish and EN stand beside Help** on every screen but the first, which asks. A tap changes the page's own words where they stand. The scroll place, what stands open, a search with its verses, the painting on a card, the draft and the answers stay. Nothing is asked of the AI. The AI's words and the reader's own keep the language they were written in.
+  2. **The helplines change too,** in the talk and on the help page, which still shows Hindi and English together to someone who never chose, and with no script.
+  3. **A touch answers at once** with a tint of the controls' gold. Answers and verses come in a third of the time. A verse half turned goes back when the finger does. While the page is out of sight, nothing moves.
+  4. **Movement is off only for someone who asked for less,** and beside the helplines for danger. The number of processor cores is not used, because some good phones hide it.
+  5. **After a whole answer that rests on a verse: one small step for today, and a question about that verse.** The words are written ahead. The question goes into the box and is sent only by the reader. There is one at a time, and none for the rest of a talk in which any helpline has stood (UXR-05, UXR-06).
+- Consequences: on a phone the app's name leaves the top line, where only the lotus mark stays. On screens under 345 px, Back is its arrow alone.
+- Evidence: `tests/unit/page.test.ts`, `touch.test.ts`, `settle.test.ts`.
+- Condition: seen on an ordinary Android phone and an iPhone, and heard with a screen reader.
+- Review trigger: a reader who taps a language by mistake, or who feels pressed by the small step.
+
+## ADR-039: What a phone recording of the live look showed
+
+- Date / status / owner: 2026-12-31 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner recorded one question on an iPhone, and an outside review went through the recording second by second. Each point was checked in the code before anything changed. Points 8 to 10 came from trying real answers on a test copy the same day.
+- Alternatives: write the answer word by word on the screen (rejected, it is checked against the verse before it shows); show a verse while the answer is being written (not now, the answer would then push it down under the reader's eyes).
+- Decision:
+  1. **The petals close and open softly,** together with the flower's size. They began at full speed before.
+  2. **One thing at a time.** "Looking in the Gita" gives way the moment the verses are found. The box for the next question comes with the answer.
+  3. **The calm line with 14416 has its room from the start,** so nothing moves when it comes. It comes no later than before, and the screen for danger is as it was.
+  4. **An answer that names no verse shows the first one found, open,** under "A search of the Gita found this". This replaces the folding of ADR-031 for that case. Verses that condemn or threaten do not come up by themselves (ADR-032). No small step for today is hung on it, and beside a helpline it stays folded.
+  5. **The places at the foot of the page stand aside while the keyboard is up.** The last things on the page can be scrolled clear of the bar that Safari lays over it.
+  6. **The control that stops the lotus says so in words.** The veil over the flower is denser, and every letter keeps 6:1.
+  7. **Plainer Hindi and Hinglish.** The helpline and safety lines are word for word as they were. A verse says who speaks and to whom.
+  8. **The box to tick stays on the screen.** While a person has to tick it, nothing is being answered, so the line about a long wait is not shown. That line is counted from the moment the check is passed.
+  9. **Sound and Pause are gone before they reach Back and Help** when a small page is scrolled. This is measured on the screen, so it holds at every size of letters.
+  10. **The waiting lines and the app's own lines under an answer change with the language too.** This completes ADR-038.
+- Consequences: a gap the height of the calm line stands under the question while an answer is on its way.
+- Evidence: `tests/unit/page.test.ts`, `typing.test.ts`, `styles.test.ts`.
+- Condition: seen on the same iPhone, above all the keyboard and Safari's bar.
+- Review trigger: a reader who takes the open verse for the answer's source.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.

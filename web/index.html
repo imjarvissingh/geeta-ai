@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>गीता AI · Ask, and read the Gita</title>
     <meta name="description" content="Tell it what is on your mind and get an answer from the Bhagavad Gita in English, Hindi or Hinglish. Real verses from a published book, and AI answers that always say they are AI." />
-    <meta name="theme-color" content="#4d4144" />
+    <meta name="theme-color" content="#090e19" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -13,12 +13,11 @@
     <link rel="preload" href="/fonts/anek-devanagari-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
-  <body data-view="language" data-stage="start" data-frame="full" data-place="lotus">
+  <body data-view="language" data-stage="start" data-place="lotus">
     <a class="skip-link" href="#main-content" data-t="navAsk">पूछें</a>
 
-    <!-- #art is the room this screen gives its picture. .hang stays where it is while the words move over it:
-         the lotus and its water (place.ts), or one of four museum paintings (art.ts). -->
-    <div id="art" class="art"><canvas id="lotus" class="lotus" aria-hidden="true"></canvas><div id="hang" class="hang"><div id="curtain" class="curtain"></div></div></div>
+    <!-- #art is the room this screen gives the lotus. The canvas fills the whole screen and stays while the words change (place.ts). -->
+    <div id="art" class="art"><canvas id="lotus" class="lotus" aria-hidden="true"></canvas></div>
 
     <div class="sheet">
       <header class="top" id="top">
@@ -27,8 +26,14 @@
           <span lang="hi">गीता AI</span>
         </p>
         <button type="button" id="back-btn" class="btn" hidden><span data-t="back">वापस</span></button>
+        <div class="quick" role="group" aria-label="भाषा · Language">
+          <button type="button" id="quick-hi" lang="hi">हिन्दी</button>
+          <button type="button" id="quick-hinglish" lang="hi-Latn">Hinglish</button>
+          <button type="button" id="quick-en" lang="en" aria-label="English">EN</button>
+        </div>
         <a class="btn help-link" href="/support"><span data-t="help">मदद</span></a>
       </header>
+      <span id="language-status" role="status" aria-live="polite"></span>
 
       <div id="offline-banner" class="note banner-offline" role="status" data-t="offline" hidden></div>
       <noscript><p class="note">Geeta AI needs JavaScript. The helplines work without it: <a href="/support">मदद · Get help</a></p></noscript>
@@ -76,6 +81,7 @@
         <section id="view-today" class="view view-today" aria-labelledby="today-title" hidden>
           <h1 id="today-title" class="quiet-title" data-t="todayTitle">आज का श्लोक</h1>
           <div id="today-verse" aria-live="polite"></div>
+          <div id="today-art" class="today-art"></div>
         </section>
 
         <section id="view-read" class="view" aria-labelledby="read-title" hidden>
@@ -101,13 +107,12 @@
         <a href="#more" data-tab="more" data-t="navMore">मेरी गीता</a>
         <i class="here"></i>
       </nav>
-      <footer id="art-credit"></footer>
     </div>
 
-    <!-- Stop the movement, or hear a quiet sound. Only where the lotus is. -->
+    <!-- Stop the movement, or hear a quiet sound. On every screen, except beside the helplines for danger. -->
     <div class="scene-controls" id="scene-controls" hidden>
-      <button id="sound" type="button" aria-pressed="false" hidden><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-t="sound">ध्वनि</span></button>
-      <button id="motion" type="button" aria-label="एनीमेशन रोकें" hidden><span aria-hidden="true"></span></button>
+      <button id="sound" type="button" aria-pressed="false" hidden><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span data-t="sound">आवाज़</span></button>
+      <button id="motion" type="button" hidden><i aria-hidden="true"></i><span id="motion-word">कमल रोकें</span></button>
     </div>
 
     <script type="module" src="/src/main.ts"></script>

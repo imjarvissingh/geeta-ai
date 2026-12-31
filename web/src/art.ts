@@ -1,8 +1,7 @@
-// Geeta AI — the four paintings, one for each part of the day (ADR-030, ADR-034, web/public/art/README.md). They are cropped, never redrawn or recoloured.
-// place() holds each one in its frame so that Krishna is always whole, whatever the shape of the screen.
+// Geeta AI — the four paintings, one for each part of the day (ADR-030, ADR-034, web/public/art/README.md). They are never redrawn or recoloured.
+// Under today's verse a painting hangs whole. Where one is cropped, on a card, place() keeps Krishna whole.
 import type { LangCode } from "../../src/shared/types.js";
-import { add, byId, el, link, reading } from "./dom.js";
-import { calm } from "./motion.js";
+import { add, el, link, reading } from "./dom.js";
 
 type Words = Record<LangCode, string>;
 export type PaintingName = "mountain" | "ocean" | "flute" | "storm";
@@ -173,17 +172,6 @@ export function place(name: PaintingName, near: boolean, frameWidth: number, fra
   return { width, left, top: height < frameHeight ? 0 : between(frameHeight / 2 - hold.y * height, frameHeight - height, 0) };
 }
 
-/**
- * The same for any distance: 0 shows the scene, 1 is close to Krishna. Both ends keep him whole, and so does every step
- * between them, because each point moves in a straight line from the one to the other.
- */
-export function placeAt(name: PaintingName, close: number, frameWidth: number, frameHeight: number): { width: number; left: number; top: number } {
-  const far = place(name, false, frameWidth, frameHeight);
-  const near = place(name, true, frameWidth, frameHeight);
-  const between = (a: number, b: number) => a + (b - a) * close;
-  return { width: between(far.width, near.width), left: between(far.left, near.left), top: between(far.top, near.top) };
-}
-
 /** A small picture of a painting, close to Krishna, for a list of choices. `high` is its height for a width of 1. */
 export function smallPicture(name: PaintingName, high: number): HTMLElement {
   const at = place(name, true, 100, 100 * high);
@@ -201,147 +189,25 @@ export function smallPicture(name: PaintingName, high: number): HTMLElement {
 
 const files = (name: PaintingName, kind: "avif" | "webp") => PAINTINGS[name].widths.map((w) => `/art/${name}-${w}.${kind} ${w}w`).join(", ");
 
-interface Hung {
-  name: PaintingName;
-  close: number;
-  picture: HTMLPictureElement;
-  source: HTMLSourceElement;
-  img: HTMLImageElement;
-  /** Where it hangs, and the width its file was last chosen for. */
-  at: { width: number; left: number; top: number };
-  asked: number;
-  /** Turns true when the picture can be drawn. */
-  seen: Promise<boolean>;
-}
-let hung: Hung | null = null;
-let watched = false;
-
-/** Puts the painting where the frame has room for it now, with a file that is sharp enough and no larger. */
-function settle(h: Hung, frame: HTMLElement): void {
-  const [wide, high] = [frame.clientWidth, frame.clientHeight];
-  // A frame that is not shown, as on a phone's reading screens, loads nothing.
-  if (!wide || !high) return;
-  h.at = placeAt(h.name, h.close, wide, high);
-  h.picture.style.width = `${h.at.width}px`;
-  h.picture.style.height = `${h.at.width * PAINTINGS[h.name].tall}px`;
-  h.picture.style.left = `${h.at.left}px`;
-  h.picture.style.top = `${h.at.top}px`;
-  if (h.at.width <= h.asked * 1.15) return;
-  const sizes = dots(h.at.width, h.close);
-  const first = !h.asked;
-  const [before, width] = [h.asked, (h.asked = h.at.width)];
-  if (first) return offer(h.name, h.source, h.img, sizes);
-  // A sharper file. It is fetched and made ready out of sight, or the bare wall would show for a moment in its place.
-  void outOfSight(h.name, sizes).then((good) => {
-    if (h.asked !== width) return;
-    // Without a connection the painting that hangs there stays, and the next move asks again.
-    if (good) h.source.sizes = h.img.sizes = sizes;
-    else h.asked = before;
-  });
-}
-
-/** Two dots of picture to each dot of page is as sharp as old paint needs, even where the phone has three. */
-const dots = (width: number, close: number): string => `${Math.round(width * Math.min(1, (close > 0.5 ? 1.4 : 2) / (window.devicePixelRatio || 1)))}px`;
-
-/** Offers the browser every file of a painting, to pick by width. */
-function offer(name: PaintingName, source: HTMLSourceElement, img: HTMLImageElement, sizes: string): void {
+/** The whole painting, uncut, with its story and its credit. It keeps its room before it comes, so nothing jumps. */
+export function showPainting(home: HTMLElement, name: PaintingName): void {
+  const p = PAINTINGS[name];
+  const [figure, picture, source, img, words] = [el("figure"), el("picture"), el("source"), el("img"), el("figcaption")];
   source.type = "image/avif";
-  source.sizes = img.sizes = sizes;
+  source.sizes = img.sizes = "(min-width: 38rem) 35rem, 92vw";
   source.srcset = files(name, "avif");
   img.srcset = files(name, "webp");
-  img.src = `/art/${name}-${PAINTINGS[name].widths[1]}.webp`;
-}
-
-/** Fetches the file that the page would pick for this width. Gives whether it can be drawn. */
-function outOfSight(name: PaintingName, sizes: string): Promise<boolean> {
-  const [picture, source, img] = [el("picture"), el("source"), el("img")];
+  img.src = `/art/${name}-${p.widths[1]}.webp`;
+  img.width = p.widths[1]!;
+  img.height = Math.round(p.widths[1]! * p.tall);
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.alt = p.alt[reading.lang];
   add(picture, source, img);
-  offer(name, source, img, sizes);
-  return ready(img);
-}
-
-/** Waits until a picture can be drawn at once. False when it did not come. */
-const ready = (img: HTMLImageElement): Promise<boolean> =>
-  img.decode ? img.decode().then(() => true, () => false) : Promise.resolve(true);
-
-/** Where the painting is on the screen at this moment, also halfway through a move. */
-function seenAt(h: Hung): Hung["at"] {
-  const box = h.picture.getBoundingClientRect?.();
-  return box?.width ? { width: box.width, left: box.left, top: box.top } : h.at;
-}
-
-export interface Move {
-  /** How long the painting takes to come closer or go back. */
-  ms?: number;
-  easing?: string;
-}
-
-/**
- * Shows a painting. #art is the room it has on this screen, and .hang behind it stays where it is while the words move over it.
- * The one that hangs there already moves: closer to Krishna for a deeper screen, back again on the way out.
- * Resolves when it can be seen.
- */
-export function hang(name: PaintingName, close: number, { ms = 1_100, easing = "cubic-bezier(.3, 0, .1, 1)" }: Move = {}): Promise<boolean> {
-  const frame = byId("art");
-  const wall = byId("hang");
-  wall.style.background = PAINTINGS[name].wall;
-  const old = hung;
-  const from = old && seenAt(old);
-  if (old?.name !== name) {
-    const picture = el("picture");
-    const source = el("source");
-    const img = el("img");
-    // It is always made ready first (below, and in settle), so drawing it costs nothing and it never blinks.
-    img.decoding = "sync";
-    const seen = new Promise<boolean>((done) => {
-      img.addEventListener("load", () => void ready(img).then(() => done(true)), { once: true });
-      img.addEventListener("error", () => done(false), { once: true });
-    });
-    img.style.transformOrigin = `${PAINTINGS[name].whole.x * 100}% ${PAINTINGS[name].whole.y * 100}%`;
-    add(picture, source, img);
-    wall.appendChild(picture);
-    hung = { name, close, picture, source, img, at: { width: 0, left: 0, top: 0 }, asked: 0, seen };
-  }
-  const now = hung!;
-  now.close = close;
-  now.img.alt = PAINTINGS[name].alt[reading.lang];
-  now.img.lang = reading.lang === "hinglish" ? "hi-Latn" : reading.lang;
-  settle(now, frame);
-  if (!watched && "ResizeObserver" in window) {
-    watched = true;
-    new ResizeObserver(() => hung && settle(hung, frame)).observe(frame);
-  }
-
-  if (old && now !== old) {
-    // Another theme. The old painting stays until the new one can be drawn, then the two melt into each other.
-    const swap = () => {
-      if (calm() || !frame.clientWidth) return old.picture.remove();
-      const gone = () => old.picture.remove();
-      now.picture.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: "ease-out" }).finished.then(gone, gone);
-    };
-    now.picture.style.visibility = "hidden";
-    void now.seen.then(() => {
-      now.picture.style.visibility = "";
-      swap();
-    });
-  } else if (from?.width && frame.clientHeight && !calm()) {
-    const to = now.at;
-    if (Math.abs(from.width - to.width) > 1 || Math.abs(from.left - to.left) > 1 || Math.abs(from.top - to.top) > 1) {
-      now.picture.getAnimations().forEach((a) => a.cancel());
-      now.picture.animate(
-        [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transform: "none" }],
-        { duration: ms, easing }
-      );
-    }
-  }
-  return now.seen;
-}
-
-/** Has another painting's file ready before it hangs here. */
-export function fetchAhead(name: PaintingName): Promise<boolean> {
-  const { clientWidth: wide, clientHeight: high } = byId("art");
-  if (!hung || !wide || !high) return Promise.resolve(false);
-  return outOfSight(name, dots(placeAt(name, hung.close, wide, high).width, hung.close));
+  credit(words, name, true);
+  add(figure, picture, words);
+  home.textContent = "";
+  home.appendChild(figure);
 }
 
 /** Who made it, when, and where it is kept. */

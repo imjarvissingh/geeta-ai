@@ -3,14 +3,24 @@
 import { byId, t } from "./dom.js";
 import { calm } from "./motion.js";
 
-/** Home, waiting for an answer, and the answer: three views of the same flower. */
-export type Pose = "home" | "wait" | "answer";
+/** Every screen is a view of the same flower: home, waiting for an answer, the answer, and the reading rooms. */
+export type Pose = "home" | "wait" | "answer" | "today" | "read" | "chapter" | "card" | "mine";
+/** What is particular to one page of a room: how far the flower is turned for it, and the lights on its ring. */
+export interface Spot {
+  turn?: number;
+  /** One for each chapter, or for each saved verse. */
+  lamps?: number;
+  /** The one that stands at the top and shines: the chapter the reader is in, from 0. */
+  lit?: number;
+}
 export interface World {
   /** Goes to a view, or away. */
-  go: (pose: Pose | null) => void;
+  go: (pose: Pose | null, spot: Spot) => void;
   /** How much of the page has really arrived, 0 to 1. The flower opens and the ring closes with it. */
   grown: (share: number) => void;
   pause: (on: boolean) => void;
+  /** A ring of light goes out from the flower. */
+  stir: () => void;
   /** The room, the light or the words have changed. */
   again: () => void;
 }
@@ -19,6 +29,7 @@ const canvas = () => byId<HTMLCanvasElement>("lotus");
 const PAUSED_KEY = "geeta_ai_still";
 let world: Promise<World | null> | null = null;
 let pose: Pose | null = null;
+let spot: Spot = {};
 let paused = false;
 let grown = 0;
 
@@ -53,17 +64,21 @@ function open(): Promise<World | null> {
 }
 
 /** Shows this view of the place, or none. */
-export function stand(next: Pose | null): void {
+export function stand(next: Pose | null, at: Spot = {}): void {
   pose = next;
+  spot = at;
   if (!next) stopSound();
   if (!next && !world) return;
   world ??= open();
   void world.then((w) => {
-    if (pose !== next) return;
-    w?.go(next);
+    if (pose !== next || spot !== at) return;
+    w?.go(next, at);
     w?.grown(grown);
   });
 }
+
+/** Something good happened, such as a verse saved. The place answers with a ring of light. */
+export const stir = (): void => void world?.then((w) => pose && w?.stir());
 
 /** Something the page needs has arrived. Whatever happens on the line, the flower is open after four seconds. */
 export function arrivals(parts: Promise<unknown>[]): void {
@@ -114,7 +129,7 @@ function startSound(): void {
 }
 
 export function nameControls(): void {
-  byId("motion").setAttribute("aria-label", t(paused ? "playMotion" : "pauseMotion"));
+  byId("motion-word").textContent = t(paused ? "playMotion" : "pauseMotion");
   byId("motion").dataset.paused = String(paused);
 }
 
@@ -141,7 +156,14 @@ export function initPlace(): void {
   });
   // Once words have gone under Back and Help, those two get a ground of their own (styles.css).
   let down = false;
+  // On a phone these two scroll away with the flower. They are gone before they reach Back and Help, at any size of letters.
+  let past = false;
+  const controls = byId("scene-controls");
   window.addEventListener("scroll", () => {
+    if (past !== controls.getBoundingClientRect().top < byId("top").getBoundingClientRect().bottom) {
+      past = !past;
+      document.body.toggleAttribute("data-past", past);
+    }
     if (down === window.scrollY > 24) return;
     down = !down;
     document.body.toggleAttribute("data-down", down);
