@@ -78,6 +78,11 @@ self.addEventListener("fetch", (event) => {
       }
       try {
         const networkRes = await fetch(cacheKey);
+        // An outage can return an HTTP error even when the phone is connected.
+        if (networkRes.status >= 500 && (CORE_ASSETS.includes(cacheKey) || cacheKey === "/data/hindi-meanings.json")) {
+          const saved = await caches.open(CACHE_NAME).then((cache) => cache.match(cacheKey)).catch(() => undefined);
+          if (saved) return saved;
+        }
         if (networkRes.ok && !networkRes.redirected) {
           // A slow or full cache must never delay or replace a good response.
           const copy = networkRes.clone();
