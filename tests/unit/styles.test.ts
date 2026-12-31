@@ -115,10 +115,11 @@ describe("Five design rules (ADR-041)", () => {
     const part = (name: string, from = one(":root")) => parseInt(from[name]!) / 100;
     const veiled = SHEET.find((r) => r.media && r.selector === 'body[data-place]:not([data-stage="start"])' && "--glass" in r.set)!.set;
     for (const [selector, behind] of [["body[data-place]", "#ffffff"], ['[data-theme="light"] body[data-place]', "#000000"]] as const) {
-      const own = { ...one(":root"), ...one(selector) };
-      for (const [veil, glass] of [[part("--veil"), part("--glass", veiled)], [0, part("--glass")]] as const) {
+      const own = { ...one(":root"), ...(selector.includes("light") ? one('[data-theme="light"]') : {}), ...one(selector) };
+      // The shine is there at the top of the card and gone at its foot.
+      for (const [veil, glass, sheen] of [part("--sheen", own), 0].flatMap((s) => [[part("--veil"), part("--glass", veiled), s], [0, part("--glass"), s]] as const)) {
         const under = mix(own["--panel"]!, behind, veil);
-        const ground = mix(own["--tap"]!, mix(own["--ink"]!, mix(own["--panel"]!, under, glass), part("--sheen")), part("--glow"));
+        const ground = mix(own["--tap"]!, mix(own["--shine"]!.replace(/^#(.)(.)(.)$/, "#$1$1$2$2$3$3"), mix(own["--panel"]!, under, glass), sheen), part("--glow"));
         for (const ink of ["--ink", "--soft", "--tap"]) expect(contrast(ground, own[ink]!), `${selector} ${ink}, veil ${veil}`).toBeGreaterThanOrEqual(ink === "--ink" ? 7 : 4.5);
       }
     }

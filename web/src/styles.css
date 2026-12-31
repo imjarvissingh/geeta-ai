@@ -46,11 +46,13 @@
   --t-hero: min(11vw, clamp(1.75rem, 1.25rem + .9vw, 2.4rem));
   /* Glass, for the box to write in and the verse a screen is about. --glass is how much of it is the panel's
      own colour, --glow the light behind it. Every letter on it keeps 4.5:1 whatever passes behind (tests/unit/styles.test.ts). */
-  --glass: 88%; --sheen: 6%; --glow: 10%;
+  /* The shine on its upper edge is cream at night. By day it is white, and the shadow is warm. */
+  --glass: 88%; --glow: 10%; --shine: #fff5e6; --sheen: 6%; --shade: rgb(0 0 0 / .22);
   --out: cubic-bezier(.2, .8, .2, 1);
 }
 [data-theme="dark"] { color-scheme: dark; --panel: #0b1220; --ink: #fff6e8; --tap: #ffcf8b; --soft: #b9c1d2; }
-[data-theme="light"] { color-scheme: light; --panel: #fbf5ea; --ink: #211719; --tap: #7d370a; --soft: #574642; --danger: #9b1c10; }
+[data-theme="light"] { color-scheme: light; --panel: #fbf5ea; --ink: #211719; --tap: #7d370a; --soft: #574642; --danger: #9b1c10;
+  --shine: #fff; --sheen: 60%; --shade: rgb(125 55 10 / .14); }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
@@ -200,15 +202,15 @@ main:focus, h1:focus, h2:focus { outline: none; }
 /* Glass: a little of the place shows through, with a thin light edge and a soft shadow. Where it is not blurred it is solid. */
 :is(.write, .view-today .verse, .turn > .verse, #read-body > .where ~ .verse) {
   position: relative;
-  background: linear-gradient(color-mix(in srgb, var(--ink) var(--sheen), transparent), transparent), var(--panel);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 16%, transparent), 0 var(--s16) var(--s48) rgb(0 0 0 / .22);
+  background: linear-gradient(color-mix(in srgb, var(--shine) var(--sheen), transparent), transparent), var(--panel);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 16%, transparent), 0 var(--s16) var(--s48) var(--shade);
 }
 :is(.view-today .verse, .turn > .verse, #read-body > .where ~ .verse) { border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
 /* Only where the lotus itself is drawn: a phone that gets its picture, a reader who asked for less, and danger are spared the work. */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   @media (prefers-reduced-transparency: no-preference) and (prefers-reduced-motion: no-preference) {
     [data-flower="drawn"]:not([data-still]) :is(.write, .view-today .verse, .turn > .verse, #read-body > .where ~ .verse) {
-      background: linear-gradient(color-mix(in srgb, var(--ink) var(--sheen), transparent), transparent), color-mix(in srgb, var(--panel) var(--glass), transparent);
+      background: linear-gradient(color-mix(in srgb, var(--shine) var(--sheen), transparent), transparent), color-mix(in srgb, var(--panel) var(--glass), transparent);
       -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     }
   }
