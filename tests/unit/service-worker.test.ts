@@ -100,3 +100,12 @@ describe("First visit", () => {
     expect(kept).not.toHaveProperty("/data/hindi-meanings.json");
   });
 });
+
+it("returns fresh data even when the phone cannot save another copy", async () => {
+  const path = "/data/chapters.json";
+  const kept = Object.freeze({ [path]: "older" });
+  const worker = loadWorker(kept, { [path]: "fresh" });
+  expect(await worker.text("https://geeta.local" + path)).toBe("fresh");
+  await worker.settled();
+  expect(kept[path]).toBe("older");
+});
