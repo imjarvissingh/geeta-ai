@@ -1,6 +1,6 @@
 # UX specification — Geeta AI
 
-Version: 0.7 | Status: 0.6 is live, with the lotus of ADR-035; the reading rooms of ADR-037 are in a draft | Date: 2026-12-31
+Version: 0.7 | Status: 0.6 is live, with the lotus of ADR-035; the reading rooms of ADR-037 are merged and not yet live | Date: 2026-12-31
 
 The look and its reasons are in [DESIGN](DESIGN.md).
 

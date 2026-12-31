@@ -1,6 +1,6 @@
 # Design — Geeta AI
 
-Version: 0.5 | Status: the opening and the answer of ADR-035 are live; the reading rooms of ADR-037 are in a draft; not tried by outside readers | Date: 2026-12-31
+Version: 0.5 | Status: the opening and the answer of ADR-035 are live; the reading rooms of ADR-037 are merged and not yet live; not tried by outside readers | Date: 2026-12-31
 
 The owner asked for a page that does not look made by AI, that young people come back to, and that a 60-year-old can use without fear. The Painting look went live on 2026-12-30. The same day the owner compared two next steps and chose Astra's: a golden lotus on dark blue. This page says what the look is, why, and what must not change. Screens and states are in [UX_SPEC](UX_SPEC.md). The decisions are ADR-030, ADR-034, ADR-035 and ADR-037 in [ADR_LOG](ADR_LOG.md).
 
