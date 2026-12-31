@@ -25,7 +25,7 @@ import { calm, move, still, watchMotion, wayBetween, type Way } from "./motion.j
 import { arrivals, initPlace, nameControls, relight, stand, type Pose, type Spot } from "./place.js";
 import { nextStep } from "./reflection.js";
 import { helpRoom, quietHelp, renderSoftHelp, renderSupport } from "./support.js";
-import { fold, renderVerse, verseWaits } from "./verse.js";
+import { fold, renderVerse, verseWaits, placeNo } from "./verse.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
 /** The server sends a sign of life every 2 s while it works, so this much silence means the connection is lost. */
@@ -253,7 +253,7 @@ const book: BookActions = {
   go,
   turn: (place) => location.replace(`#${place}`),
   card: (ref) => go(`card-${ref.replace(".", "-")}`),
-  understand: (ref) => go(`understand-${ref.replace(".", "-")}`),
+  understand: (place) => go(`understand-${place}`),
   ask: (ref) => {
     // An unfinished question belongs to the reader. Never replace their own words.
     const input = byId<HTMLTextAreaElement>("chat-input");
@@ -331,7 +331,8 @@ function route(): Promise<void> | void {
     const home = byId("read-body");
     byId("read-title").hidden = a !== undefined;
     if (name === "topic") return showTopic(home, chapter, book);
-    if (a !== undefined) return showChapter(home, chapter, verse, book);
+    // With no number, a chapter opens at its first page, which in chapter 13 is not number 1.
+    if (a !== undefined) return showChapter(home, chapter, b === undefined ? -1 : verse, book);
     return showContents(home, book, redrawing);
   }
   if (name === "understand" && a && b) {
@@ -342,7 +343,9 @@ function route(): Promise<void> | void {
     home.appendChild(verseWaits());
     return chapterVerses(chapter)
       .then((list) => {
-        const at = list.findIndex((v) => v.verse_no === verse);
+        // The reader has moved on while the chapter was on its way.
+        if (location.hash !== `#understand-${a}-${b}`) return;
+        const at = list.findIndex((v) => placeNo(v) === verse);
         const bundle = list[at];
         if (!bundle) throw new Error("No verse");
         renderUnderstand(
@@ -352,7 +355,7 @@ function route(): Promise<void> | void {
             ask: (ref) => book.ask(ref),
             card: (ref) => book.card(ref),
             readInChapter: (ch, v) => go(`read-${ch}-${v}`),
-            openVerse: (ref) => go(`understand-${ref.replace(".", "-")}`),
+            openVerse: (place) => go(`understand-${place}`),
           },
           list[at - 1] ?? null,
           list[at + 1] ?? null

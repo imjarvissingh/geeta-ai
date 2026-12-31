@@ -1,7 +1,7 @@
 import { quoteNoteFor } from "../../../src/shared/quoted-speech.js";
 import type { LangCode, VerseBundle } from "../../../src/shared/types.js";
 import { CHAPTERS, say } from "../copy.js";
-import { sanskritLines, speakerLine, tidy } from "../verse.js";
+import { placeNo, sanskritLines, speakerLine, tidy } from "../verse.js";
 
 export interface WordToken {
   word: string;
@@ -11,7 +11,10 @@ export interface WordToken {
 
 export interface AdjacentVerse {
   ref: string;
+  /** Where it opens, as "chapter-number". */
+  place: string;
   preview: string;
+  previewLang: "en" | "sa";
 }
 
 export interface UnderstandModel {
@@ -48,12 +51,15 @@ function chapterNumberNote(bundle: VerseBundle, lang: LangCode): string | null {
   return bundle.verse_no === 1 ? say("numberLeftOut", lang) : say("numberAlso", lang).replace("{ref}", `13.${bundle.verse_no - 1}`);
 }
 
-function adjacentPreview(bundle: VerseBundle | null): AdjacentVerse | null {
+/** English readers get the English line. Others get the Sanskrit, because Hindi is shown only with its credit and warning. */
+function adjacentPreview(bundle: VerseBundle | null, lang: LangCode): AdjacentVerse | null {
   if (!bundle) return null;
-  const text = bundle.translations[0]?.text ?? bundle.sanskrit?.text ?? "";
-  const clean = tidy(text);
+  const english = bundle.translations[0]?.text;
+  const sanskrit = bundle.sanskrit ? sanskritLines(bundle.sanskrit.text).filter((l) => !l.speaker).map((l) => l.text).join(" ") : "";
+  const inSanskrit = !!sanskrit && (lang !== "en" || !english);
+  const clean = tidy(inSanskrit ? sanskrit : english ?? "");
   const preview = clean.length > 140 ? `${clean.slice(0, 137).trimEnd()}…` : clean;
-  return { ref: bundle.ref, preview };
+  return { ref: bundle.ref, place: `${bundle.chapter}-${placeNo(bundle)}`, preview, previewLang: inSanskrit ? "sa" : "en" };
 }
 
 export function buildUnderstandModel(
@@ -75,7 +81,7 @@ export function buildUnderstandModel(
     words: tokenizeSanskritWords(lines),
     transliteration: bundle.transliteration ? tidy(bundle.transliteration.text) : null,
     numberNote: chapterNumberNote(bundle, lang),
-    prev: adjacentPreview(prev),
-    next: adjacentPreview(next),
+    prev: adjacentPreview(prev, lang),
+    next: adjacentPreview(next, lang),
   };
 }

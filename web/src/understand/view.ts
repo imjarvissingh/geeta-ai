@@ -1,8 +1,8 @@
 import type { VerseBundle } from "../../../src/shared/types.js";
 import { add, button, el, reading, t, tag } from "../dom.js";
 import { fillHindi, hindiMeaning } from "../hindi.js";
-import { listenButton, type Spoken } from "../listen.js";
-import { fold, tapFelt, tidy } from "../verse.js";
+import { listenButton, preferredAudioLang, type Spoken } from "../listen.js";
+import { fold, placeNo, tapFelt, tidy } from "../verse.js";
 import { uSay, type UCopyKey } from "./copy.js";
 import { buildUnderstandModel, type UnderstandModel } from "./model.js";
 
@@ -10,7 +10,7 @@ export interface UnderstandActions {
   ask: (ref: string) => void;
   card: (ref: string) => void;
   readInChapter: (chapter: number, verse: number) => void;
-  openVerse: (ref: string) => void;
+  openVerse: (place: string) => void;
 }
 
 const STEP_KEYS: UCopyKey[] = ["stepContext", "stepSanskrit", "stepWords", "stepMeaning", "stepDepth"];
@@ -118,8 +118,8 @@ export function renderUnderstand(
     add(
       prevBox,
       el("p", "small", `${u("beforeThis")} (${t("gita")} ${prevRef})`),
-      el("p", "", model.prev.preview),
-      button("btn", u("understandNext").replace("{ref}", `${t("gita")} ${prevRef}`), () => actions.openVerse(prevRef))
+      Object.assign(el("p", "", model.prev.preview), { lang: model.prev.previewLang }),
+      button("btn", u("understandNext").replace("{ref}", `${t("gita")} ${prevRef}`), () => actions.openVerse(model.prev!.place))
     );
     p0.appendChild(prevBox);
   }
@@ -163,9 +163,19 @@ export function renderUnderstand(
   add(p1, saWrap, lineInfo, resetLinesBtn);
   if (model.transliteration) p1.appendChild(el("p", "src", model.transliteration));
 
-  let spoken: Spoken = { lang: "en", text: tidy(bundle.translations[0]?.text ?? "") };
-  const listenBtn = listenButton(lang === "en" ? "en" : "hi", () => [spoken]);
+  // Listen follows the reader's "Read aloud in" choice, and reads the English where there is no Hindi to read.
+  const englishSpoken: Spoken = { lang: "en", text: tidy(bundle.translations[0]?.text ?? "") };
+  const audioLang = preferredAudioLang(lang, reading.audio);
+  let spoken: Spoken = englishSpoken;
+  const listenBtn = listenButton(audioLang, () => [spoken]);
   p1.appendChild(listenBtn);
+  if (audioLang === "hi") {
+    const inEnglish = () => listenBtn.replaceWith(listenButton("en", () => [englishSpoken]));
+    void hindiMeaning(bundle.verse_id).then((h) => {
+      if (h?.credit) spoken = { lang: "hi", text: h.text };
+      else inEnglish();
+    }, inEnglish);
+  }
   panels.push(p1);
 
   // Panel 2: Words (honest stored Sanskrit tokens, >= 48px chips)
@@ -204,13 +214,16 @@ export function renderUnderstand(
   const hindiSlot = el("div", "u-lang-box");
   const englishSlot = renderEnglishBlock(bundle);
   let comparing = false;
+  let noHindi = false;
 
   const ensureHindi = () => {
     if (hindiSlot.hasChildNodes()) return;
     hindiSlot.appendChild(el("p", "src", t("loading")));
-    void fillHindi(hindiSlot, bundle.verse_id).then(async (found) => {
-      const h = found ? await hindiMeaning(bundle.verse_id) : null;
-      if (h?.credit && lang !== "en") spoken = { lang: "hi", text: h.text };
+    void fillHindi(hindiSlot, bundle.verse_id).then((found) => {
+      // Many verses have their Hindi held back. The English then shows without being asked for.
+      if (found) return;
+      noHindi = true;
+      englishSlot.hidden = false;
     });
   };
 
@@ -234,7 +247,7 @@ export function renderUnderstand(
       (compareBtn.firstChild as HTMLElement).textContent = u("hideCompare");
     } else {
       hindiSlot.hidden = lang === "en";
-      englishSlot.hidden = lang !== "en";
+      englishSlot.hidden = lang !== "en" && !noHindi;
       delete compareWrap.dataset.both;
       (compareBtn.firstChild as HTMLElement).textContent = u("compareBoth");
     }
@@ -264,8 +277,8 @@ export function renderUnderstand(
     add(
       nextBox,
       el("p", "small", `${u("afterThis")} (${t("gita")} ${nextRef})`),
-      el("p", "", model.next.preview),
-      button("btn", u("understandNext").replace("{ref}", `${t("gita")} ${nextRef}`), () => actions.openVerse(nextRef))
+      Object.assign(el("p", "", model.next.preview), { lang: model.next.previewLang }),
+      button("btn", u("understandNext").replace("{ref}", `${t("gita")} ${nextRef}`), () => actions.openVerse(model.next!.place))
     );
     p4.appendChild(nextBox);
   }
@@ -274,7 +287,7 @@ export function renderUnderstand(
     act,
     button("btn", t("askAbout"), () => actions.ask(bundle.ref)),
     button("btn", t("makeCard"), () => actions.card(bundle.ref)),
-    button("btn", u("openChapter"), () => actions.readInChapter(bundle.chapter, bundle.verse_no))
+    button("btn", u("openChapter"), () => actions.readInChapter(bundle.chapter, placeNo(bundle)))
   );
   p4.appendChild(act);
   panels.push(p4);

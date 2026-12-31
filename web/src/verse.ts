@@ -75,6 +75,12 @@ export function verseWaits(): HTMLElement {
   return box;
 }
 
+/**
+ * A verse's number in its chapter's addresses. Chapter 13 opens with Arjuna's question, which only ch13-35 counts,
+ * so Krishna's reply stays 13.1, as the server has it, and the question before it is 13.0.
+ */
+export const placeNo = (v: VerseBundle): number => (v.chapter === 13 && v.scheme === "ch13-35" ? 0 : v.verse_no);
+
 export interface VerseActions {
   card?: () => void;
   ask?: () => void;
@@ -177,16 +183,16 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
     });
     verse.appendChild(hindiFold);
     if (audioLang === "hi") {
-      void hindiMeaning(bundle.verse_id).then((hindi) => {
-        if (hindi?.credit) {
-          spoken = { lang: "hi", text: hindi.text };
-          return;
-        }
+      const inEnglish = () => {
         const englishBtn = listenButton("en", () => [englishSpoken]);
         act.insertBefore(englishBtn, listen);
         listen.remove();
         listen = englishBtn;
-      });
+      };
+      void hindiMeaning(bundle.verse_id).then((hindi) => {
+        if (hindi?.credit) spoken = { lang: "hi", text: hindi.text };
+        else inEnglish();
+      }, inEnglish);
     }
   }
 

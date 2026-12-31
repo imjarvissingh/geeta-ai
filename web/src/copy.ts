@@ -258,9 +258,9 @@ export const COPY = {
   audioLang: { en: "Read aloud in", hi: "सुनने की भाषा", hinglish: "Sunne ki bhasha" },
   audioAuto: { en: "Match page", hi: "पेज के अनुसार", hinglish: "Page ke hisaab se" },
   audioNote: {
-    en: "Choose which language Listen reads aloud, without changing the text on the page.",
-    hi: "पेज की भाषा बदले बिना चुनें कि “सुनिए” किस भाषा में पढ़े।",
-    hinglish: "Page ki bhasha badle bina chunein ki Suniye kis bhasha me padhe.",
+    en: "Choose which language Listen reads verses in, without changing the text on the page.",
+    hi: "पेज की भाषा बदले बिना चुनें कि “सुनिए” श्लोक का अर्थ किस भाषा में पढ़े।",
+    hinglish: "Page ki bhasha badle bina chunein ki Suniye shlok ka matlab kis bhasha me padhe.",
   },
   textSize: { en: "Text size", hi: "अक्षरों का आकार", hinglish: "Text size" },
   sizeM: { en: "Normal", hi: "सामान्य", hinglish: "Normal" },

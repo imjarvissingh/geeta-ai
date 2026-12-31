@@ -13,8 +13,8 @@ describe("Phone polish and natural Hinglish/Hindi copy", () => {
   });
 
   it("offers Ask about this verse on search results and topic verses too", () => {
-    expect(book).toContain("for (const b of found) results.appendChild(renderVerse(b, { ask: () => act.ask(b.ref), card: () => act.card(b.ref) }));");
-    expect(book).toContain("for (const b of verses) home.appendChild(renderVerse(b, { ask: () => act.ask(b.ref), card: () => act.card(b.ref) }));");
+    expect(book).toMatch(/for \(const b of found\) cards\.appendChild\(renderVerse\(b, \{ ask: \(\) => act\.ask\(b\.ref\)/);
+    expect(book).toMatch(/for \(const b of verses\) home\.appendChild\(renderVerse\(b, \{ ask: \(\) => act\.ask\(b\.ref\)/);
   });
 
   it("keeps Hinglish and Hindi wording consistent and natural", () => {
