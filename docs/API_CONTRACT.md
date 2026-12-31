@@ -95,7 +95,7 @@ A refusal for verification, capacity, budget or an unavailable assessment never 
 
 ### Shared deadline
 
-Each stage receives the smaller of its ceiling and the time left, minus 1 s kept for the final event and settlement. Ceilings: safety 4 s, embedding 2 s, vector 1 s, generation 20 s, validation 8 s. They are not additive: the 40 s limit always wins.
+Each stage receives the smaller of its ceiling and the time left, minus 1 s kept for the final event and settlement. Ceilings: safety 4 s, embedding 2 s, vector 1 s, generation 20 s, validation 20 s. They are not additive: the 40 s limit always wins.
 
 - A database statement is given up on after 5 s, on every route. A write that was given up on may still have happened, so it is never repeated.
 - The stream ends with its last event. The cost is written down afterwards.

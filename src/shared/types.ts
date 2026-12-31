@@ -318,11 +318,15 @@ export interface EmbeddingOutput {
 export interface GenerationOutput {
   segments: DraftSegment[];
   usage: ProviderUsage;
+  /** Other calls that were started and never reported a cost. */
+  unreportedCalls?: number;
 }
 
 export interface SemanticValidationOutput {
   results: SegmentValidationResult[];
   usage: ProviderUsage;
+  /** Other calls that were started and never reported a cost. */
+  unreportedCalls?: number;
 }
 
 // Budget Ledger types (DATA_MODEL.md & COST_MODEL.md)

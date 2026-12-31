@@ -39,8 +39,13 @@ export const STAGE_CEILINGS_MS = {
   generation: 20_000,
   voice_sorting: 4_000,
   voice_generation: 9_000,
-  validation: 8_000,
+  validation: 20_000, // was 8 s, until both tries at one check took 12 s and more (2026-12-30)
 } as const;
+
+// Now and then a model call gets stuck, and one stuck call used to cost the visitor the whole answer. A call that takes
+// longer than this is asked a second time, and whichever answers first is used. Usual times and stuck calls: ADR-033.
+export const SECOND_ANSWER_AFTER_MS = 5_000;
+export const SECOND_CHECK_AFTER_MS = 3_000;
 
 // Provisional Neuron rates per 1,000,000 tokens (COST_MODEL.md, example Gemma-4 / BGE-M3 rates)
 // Stored as milli-Neurons (1 Neuron = 1,000 milli-Neurons) in the budget ledger.

@@ -57,9 +57,11 @@ import {
   isModelCostBoundable,
   priceChatCallMilli,
   priceEmbeddingCallMilli,
+  priceGenerationCallMilli,
   priceSafetyCallMilli,
   priceStage1Milli,
   priceStage2GenerationAndValidationMilli,
+  priceValidationCallMilli,
   type ModelPricingConfig,
 } from "../ai/pricing.js";
 import { buildPlainMessages } from "../ai/plain-guide.js";
@@ -955,7 +957,7 @@ export async function handleChatRequest(
           )
           .join("\n\n");
         const promptParts = { message: cleanMessage, lang, history: chatReq.history ?? [], bundles: retrieval.bundles };
-        const genPrompt = (voice === "krishna" ? buildKrishnaMessages({ ...promptParts, voiceKind, lines: verseLines }) : buildPlainMessages(promptParts))
+        let genPrompt = (voice === "krishna" ? buildKrishnaMessages({ ...promptParts, voiceKind, lines: verseLines }) : buildPlainMessages(promptParts))
           .map((m) => m.content)
           .join("\n");
         const stage2AddMilli = priceStage2GenerationAndValidationMilli(
@@ -1025,6 +1027,7 @@ export async function handleChatRequest(
               signal: genAbort.signal,
             });
             recordUsage(genOut.usage);
+            totalReportedMilli += (genOut.unreportedCalls ?? 0) * priceGenerationCallMilli(genPrompt, deps.pricingConfig);
           } catch (err) {
             allReportsReliable = false;
             deps.tally?.noteProvider(err);
@@ -1056,6 +1059,7 @@ export async function handleChatRequest(
               signal: valAbort.signal,
             });
             if (valOut.usage) recordUsage(valOut.usage);
+            totalReportedMilli += (valOut.unreportedCalls ?? 0) * priceValidationCallMilli(evidenceText, deps.pricingConfig);
             // Krishna's voice never speaks without a verse under it: no accepted explanation means no answer.
             const isGrounded = (segments: DraftSegment[]) => voice !== "krishna" || segments.some((s) => s.kind === "explanation");
             const grounded = isGrounded(valOut.accepted);
@@ -1125,11 +1129,11 @@ export async function handleChatRequest(
             message: STEP_ASIDE_MESSAGE.voice_unsafe[lang],
             support: makeStandardSupportLink(lang),
           });
-          const plainPrompt = buildPlainMessages(promptParts).map((m) => m.content).join("\n");
+          genPrompt = buildPlainMessages(promptParts).map((m) => m.content).join("\n");
           const row = await deps.ops.getReservation(reservationId);
           const paid = await deps.ops.extend({
             id: reservationId,
-            newTotalMilli: (row?.reserved ?? newTotalMilli) + priceStage2GenerationAndValidationMilli(plainPrompt, evidenceText, deps.pricingConfig),
+            newTotalMilli: (row?.reserved ?? newTotalMilli) + priceStage2GenerationAndValidationMilli(genPrompt, evidenceText, deps.pricingConfig),
             capMilli: guidedCapHere,
           });
           if (!paid) deps.tally?.note(pastShare ? "TURN_LIMIT" : "BUDGET_EXHAUSTED");

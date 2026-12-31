@@ -7,20 +7,25 @@ import { parseVerseReference } from "../../src/shared/references.js";
 import { GeetaSseParser } from "../../src/shared/sse-client.js";
 import { helpLineFor, supportPanelFor, type SupportPanel } from "../../src/shared/support-view.js";
 import type { ErrorCode, LangCode, VerseBundle } from "../../src/shared/types.js";
-import { credit, hang, ORDER, paintingFor, paintingOfDay, type PaintingName } from "./art.js";
-import { showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
+import { credit, fetchAhead, hang, ORDER, paintingAt, PAINTINGS, type PaintingName } from "./art.js";
+import { fetchToday, showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
 import { renderCardMaker } from "./card.js";
 import { COPY, ERRORS, type CopyKey } from "./copy.js";
 import { add, button, byId, el, reading, t, tag } from "./dom.js";
 import { asksForCheck, checkToken, initHumanCheck, passCheck, resetCheck } from "./human-check.js";
+import { hush, listenButton } from "./listen.js";
 import { showMore, type Settings } from "./more.js";
+import { calm, move, openCurtain, still, wayBetween, type Way } from "./motion.js";
+import { arrivals, initPlace, nameControls, relight, stand } from "./place.js";
 import { renderSoftHelp, renderSupport } from "./support.js";
-import { fold, renderVerse } from "./verse.js";
+import { fold, renderVerse, verseWaits } from "./verse.js";
 
 const LOCAL_HISTORY_KEY = "geeta_ai_local_history_v1";
 /** The server sends a sign of life every 2 s while it works, so this much silence means the connection is lost. */
 const SILENCE_LIMIT_MS = 20_000;
-/** Language, who answers, text size, painting, and dark or light. Never anything the reader typed. */
+/** After this long the page says that it takes longer than usual. */
+const LONG_WAIT_MS = 9_000;
+/** Language, who answers, text size, theme, and dark or light. Never anything the reader typed. */
 const READING_KEY = "geeta_ai_reading_v1";
 
 interface LocalTurn {
@@ -42,23 +47,28 @@ const state = {
   lastLang: "en" as LangCode,
 };
 
-const settings: Settings = { lang: "hi", match: false, voice: "krishna", size: "m", look: "dark", art: "auto" };
+const settings: Settings = { lang: "hi", match: false, voice: "krishna", size: "m", bold: false, mood: "own", art: "auto" };
 let chosen = false;
+/** The one that hangs now, on every screen. Its theme gives the page its colours. */
+let painting: PaintingName = "ocean";
 
 /* ---------- Settings ---------- */
 
 function loadSettings(): void {
   try {
-    const saved = JSON.parse(localStorage.getItem(READING_KEY) ?? "{}") as Partial<Settings>;
+    const saved = JSON.parse(localStorage.getItem(READING_KEY) ?? "{}") as Partial<Settings> & { look?: string };
     if (saved.lang === "en" || saved.lang === "hi" || saved.lang === "hinglish") {
       settings.lang = saved.lang;
       chosen = true;
     }
     if (saved.size === "l" || saved.size === "xl") settings.size = saved.size;
-    if (saved.look === "light" || saved.look === "auto") settings.look = saved.look;
+    if (saved.mood === "light" || saved.mood === "dark") settings.mood = saved.mood;
+    // Before the themes, "light" was a choice of its own. "dark" was how everyone began, so it says nothing.
+    else if (saved.look === "light") settings.mood = "light";
     if (ORDER.includes(saved.art as PaintingName)) settings.art = saved.art!;
     settings.match = saved.match === true;
     if (saved.voice === "plain") settings.voice = "plain";
+    settings.bold = saved.bold === true;
   } catch {
     // Storage is off or damaged: start from the defaults.
   }
@@ -67,10 +77,12 @@ function loadSettings(): void {
 function applySettings(): void {
   const root = document.documentElement;
   root.dataset.size = settings.size;
-  const light = settings.look === "light" || (settings.look === "auto" && window.matchMedia("(prefers-color-scheme: light)").matches);
-  if (light) root.dataset.theme = "light";
+  if (settings.bold) root.dataset.bold = "yes";
+  else delete root.dataset.bold;
+  painting = settings.art === "auto" ? paintingAt(new Date()) : settings.art;
+  root.dataset.hung = painting;
+  if (settings.mood === "light") root.dataset.theme = "light";
   else delete root.dataset.theme;
-  root.dataset.art = settings.art === "auto" ? paintingOfDay(new Date()) : settings.art;
 
   reading.lang = settings.lang;
   root.lang = tag(settings.lang);
@@ -79,8 +91,10 @@ function applySettings(): void {
     node.textContent = t(node.dataset.t as CopyKey);
   });
   byId("send-word").textContent = t(state.busy ? "sending" : "send");
-  byId<HTMLTextAreaElement>("chat-input").placeholder = t("askHint");
-  // One ready question, for someone who would rather tap than write. Tomorrow it is another one.
+  byId<HTMLTextAreaElement>("chat-input").placeholder = state.busy ? "" : t("askHint");
+  nameControls();
+  relight();
+  // A ready question, for someone who would rather tap than write. Tomorrow another one.
   const pick = `pick${(new Date().getDate() % 4) + 1}` as CopyKey;
   byId("example").dataset.pick = pick;
   byId("example-words").textContent = t(pick);
@@ -102,10 +116,39 @@ const VIEWS = ["language", "ask", "today", "read", "card", "more"] as const;
 type View = (typeof VIEWS)[number];
 const TITLES: Record<View, CopyKey> = { language: "language", ask: "navAsk", today: "todayTitle", read: "readTitle", card: "cardTitle", more: "moreTitle" };
 let depth = 0;
+/** Where the reader is, and how far down each place was when they left it. */
+let current = "";
+const tops = new Map<string, number>();
+/** Something on the next screen that should stand at its top, such as the newest question. */
+let landOn: HTMLElement | null = null;
+
+const placeNow = () => location.hash.slice(1) || (chosen ? "ask" : "language");
+
+/** Goes to the place in the address, in the way that leads there from here. */
+function navigate(way?: Way): void {
+  const from = current;
+  const to = placeNow();
+  // Danger cuts straight to the numbers.
+  const how = state.helplines && to === "talk" ? "none" : way ?? wayBetween(from, to);
+  if (from && from !== to) {
+    tops.set(from, window.scrollY ?? 0);
+    document.body.dataset.moved = "yes";
+    hush();
+  }
+  current = to;
+  move(from ? how : "none", from, to, () => {
+    const ready = route();
+    // A list is where you left it. A new place starts at its top.
+    if (from !== to) window.scrollTo(0, how === "in" ? 0 : tops.get(to) ?? 0);
+    landOn?.scrollIntoView({ block: "start" });
+    landOn = null;
+    return ready;
+  });
+}
 
 function go(place: string): void {
   depth++;
-  if (location.hash === `#${place}`) route();
+  if (location.hash === `#${place}`) navigate();
   else location.hash = place;
 }
 
@@ -123,34 +166,49 @@ const book: BookActions = {
 /** How much of a phone's screen the painting takes: all of it above the question, a band, or none. A computer always shows it. */
 type Frame = "full" | "band" | "none";
 
-function show(view: View, stage: "start" | "talk" = "start", frame: Frame = "none", step = 0): void {
+/** Shows a screen. `close` is how near the painting comes: 0 shows its whole scene, and each step in goes nearer to Krishna. */
+function show(view: View, stage: "start" | "talk" = "start", frame: Frame = "none", close = 0): void {
   const body = document.body.dataset;
-  const changed = body.view !== view || body.stage !== stage;
   body.view = view;
   body.stage = stage;
   body.frame = frame;
   for (const v of VIEWS) byId(`view-${v}`).hidden = v !== view;
   byId("view-ask").dataset.stage = stage;
   byId("tabs").hidden = view === "language";
-  // The opening screen has the same words at its foot. Everywhere else, Back and Help stay at the top.
+  // Help stands at the top right everywhere. Beside it is Back, or on the first screens the app's name.
   const opening = stage === "start" && (view === "ask" || view === "language");
-  byId("top").hidden = opening;
   byId("back-btn").hidden = opening;
-  document.querySelectorAll<HTMLAnchorElement>("#tabs a").forEach((a) => {
+  byId("mark").hidden = !opening;
+  document.querySelectorAll<HTMLAnchorElement>("#tabs a").forEach((a, i) => {
+    // On the opening there is room for its whole name.
+    if (a.dataset.tab === "today") a.textContent = t((a.dataset.t = opening ? "todayTitle" : "navToday") as CopyKey);
     const here = a.dataset.tab === (view === "card" ? "today" : view);
-    if (here) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
+    if (here) {
+      a.setAttribute("aria-current", "page");
+      byId("tabs").dataset.at = String(i);
+    } else a.removeAttribute("aria-current");
   });
   document.title = `${t(TITLES[view])} · Geeta AI`;
-  if (changed) window.scrollTo(0, 0);
 
-  const painting = view === "language" && settings.art === "auto" ? "ocean" : paintingFor(step, settings.art);
-  hang(painting, stage === "talk");
-  credit(byId("art-credit"), painting, !opening);
+  // The opening, a wait and an answer are three views of one place, with the lotus. The reading rooms have a painting.
+  // Beside the helplines there is neither.
+  const pose = view !== "ask" && view !== "language" ? null : opening ? "home" : state.helplines ? null : state.busy ? "wait" : "answer";
+  body.place = pose ? "lotus" : view === "ask" ? "none" : "painting";
+  byId("scene-controls").hidden = !pose;
+  stand(pose);
+  painted = body.place === "painting" ? hang(painting, close) : Promise.resolve(true);
+  const bar = body.place === "painting" && frame !== "none" ? PAINTINGS[painting].edge : getComputedStyle(document.body).getPropertyValue("--panel");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bar);
+  byId("art-credit").textContent = "";
+  if (body.place === "painting") credit(byId("art-credit"), painting, true);
 }
 
-function route(): void {
-  const place = location.hash.slice(1) || (chosen ? "ask" : "language");
+/** Resolves when the painting can be seen. */
+let painted: Promise<boolean> = Promise.resolve(false);
+
+/** Draws the place in the address. Gives a promise when its words still have to come. */
+function route(): Promise<void> | void {
+  const place = placeNow();
   const [name, a, b] = place.split("-");
   if (!chosen && name !== "language") {
     // A shared address still opens after the language question.
@@ -159,41 +217,47 @@ function route(): void {
   }
   if (name === "language") return show("language", "start", "full");
   if (name === "today") {
-    show("today", "start", "band", 1);
-    return void showToday(byId("today-verse"), book);
+    show("today", "start", "band", 0.55);
+    return showToday(byId("today-verse"), book);
   }
   if (name === "read" || name === "topic") {
-    show("read", "start", a === undefined && name === "read" ? "band" : "none", 2);
+    const inside = a !== undefined || name === "topic";
+    show("read", "start", inside ? "none" : "band", inside ? 0.8 : 0.3);
     const home = byId("read-body");
     byId("read-title").hidden = a !== undefined;
-    if (a !== undefined) window.scrollTo(0, 0);
-    if (name === "topic") return void showTopic(home, Number(a), book);
-    if (a !== undefined) return void showChapter(home, Number(a), Number(b ?? 1), book);
+    if (name === "topic") return showTopic(home, Number(a), book);
+    if (a !== undefined) return showChapter(home, Number(a), Number(b ?? 1), book);
     return showContents(home, book);
   }
   if (name === "card" && a && b) {
-    show("card", "start", "none", 1);
+    show("card", "start", "none", 0.8);
     const home = byId("card-body");
-    home.textContent = t("drawing");
-    return void verseByRef(`${Number(a)}.${Number(b)}`)
-      .then((bundle) => renderCardMaker(home, bundle, paintingFor(1, settings.art)))
-      .catch(() => (home.textContent = t("loadFailed")));
+    home.textContent = "";
+    home.appendChild(verseWaits());
+    return verseByRef(`${Number(a)}.${Number(b)}`)
+      .then((bundle) => renderCardMaker(home, bundle, painting))
+      .catch(() => void (home.textContent = t("loadFailed")));
   }
   if (name === "more") {
-    show("more");
+    show("more", "start", "band", 0.15);
     return showMore(byId("more-body"), {
+      book,
       settings,
       change: (next) => {
-        changeSettings(next);
-        if (next.art) {
-          hang(paintingFor(0, settings.art), false);
-          credit(byId("art-credit"), paintingFor(0, settings.art), true);
-        }
-        // New words for the whole page; the reader stays where they were.
-        if (next.lang) {
-          route();
-          byId(`lang-${next.lang}`).focus();
-        }
+        // The page takes its new light, words or size as one picture. The reader stays where they were, on the choice they made.
+        const take = () =>
+          move("light", current, current, () => {
+            changeSettings(next);
+            route();
+            const [key, value] = Object.entries(next)[0]!;
+            document.getElementById(typeof value === "boolean" ? `${key}-toggle` : `${key}-${value}`)?.focus({ preventScroll: true });
+            return painted;
+          });
+        const mine = ++choice;
+        if (!next.art) return take();
+        // The colours come with their painting, not before it. On a slow line they wait a moment at most.
+        const ahead = fetchAhead(next.art === "auto" ? paintingAt(new Date()) : next.art);
+        void Promise.race([ahead, new Promise((r) => setTimeout(r, 1_200))]).then(() => mine === choice && take());
       },
       keepsHistory: () => state.localHistoryEnabled,
       keepHistory: (on) => {
@@ -210,6 +274,8 @@ function route(): void {
   show("ask", talking ? "talk" : "start", !talking ? "full" : state.helplines ? "none" : "band");
 }
 let pendingPlace = "";
+/** Counts the choices made in My Gita, so that only the newest theme is taken when two are picked quickly. */
+let choice = 0;
 
 /* ---------- What is kept ---------- */
 
@@ -253,6 +319,8 @@ async function clearChat(): Promise<boolean> {
   state.history = [];
   state.localHistoryEnabled = false;
   state.helplines = false;
+  still(false);
+  hush();
   try {
     localStorage.removeItem(LOCAL_HISTORY_KEY);
   } catch {
@@ -278,6 +346,8 @@ function updateSendButton(): void {
   if (state.busy) send.setAttribute("aria-busy", "true");
   else send.removeAttribute("aria-busy");
   byId("send-word").textContent = t(state.busy ? "sending" : "send");
+  // "Asking…" is a long word. On a small phone it would leave no room for the hint, and the hint has nothing to say just then.
+  byId<HTMLTextAreaElement>("chat-input").placeholder = state.busy ? "" : t("askHint");
 }
 
 function renderQuestion(text: string): HTMLElement {
@@ -351,15 +421,21 @@ async function sendChatMessage(message: string): Promise<void> {
   state.retry = null;
 
   const turn = el("article", "turn");
-  const wait = el("p", "wait", t("searching"));
+  // What is really happening, a line for each step: the ones that are done stay, and a dot breathes beside the one at work.
+  const wait = el("div", "wait");
   wait.setAttribute("role", "status");
+  const now = el("p", "now", t("searching"));
+  wait.appendChild(now);
+  const waitFor = (words: string) => {
+    if (now.textContent !== words) now.textContent = words;
+  };
   add(turn, renderQuestion(message), wait);
   feed.appendChild(turn);
-  go("talk");
-  if (feed.children.length > 1) turn.scrollIntoView({ block: "start" });
-
+  if (feed.children.length > 1) landOn = turn;
   state.busy = true;
   updateSendButton();
+  go("talk");
+  const long = setTimeout(() => wait.appendChild(el("p", "small", t("stillWorking"))), LONG_WAIT_MS);
   const note = (words: string) => turn.appendChild(el("p", "note", words));
   /** The question goes back into the box, so nobody has to write it twice. */
   const failed = (code: string | undefined, fallback: CopyKey = "errOther") => {
@@ -381,6 +457,8 @@ async function sendChatMessage(message: string): Promise<void> {
    */
   const settleReply = () => {
     wait.remove();
+    // The flower opens again, seen from above, as the answer stands there.
+    if (location.hash === "#talk" && !state.helplines) stand("answer");
     turn.dataset.writing = "no";
     const found = verses;
     verses = [];
@@ -391,20 +469,22 @@ async function sendChatMessage(message: string): Promise<void> {
     // A verse that the question itself named is what they asked to see.
     const asked = parseVerseReference(message).kind === "exact" ? found[0] : undefined;
     const main = restsOn.map((id) => found.find((b) => holds(b, id))).find(Boolean) ?? asked;
-    if (main) turn.appendChild(draw(main));
+    if (main) turn.appendChild(draw(main)).className += " arrive unroll";
     const others = found.filter((b) => b !== main);
     if (others.length) turn.appendChild(fold(t(main ? "moreVerses" : "maybeVerses").replace("{n}", String(others.length)), ...others.map(draw))).className = "more-verses";
   };
   /** In danger the numbers take the top of the screen: the painting goes, and the question moves under them. */
   const showHelplines = (panel: SupportPanel, cause?: string) => {
     if (!panel.takesFocus) return void turn.insertBefore(renderSoftHelp(panel), wait);
+    still(true);
+    hush();
     const shown = renderSupport(panel, cause);
     if (panel.numbersFirst) turn.insertBefore(shown, turn.firstChild);
     else turn.appendChild(shown);
     state.helplines = true;
     // Someone who went on to read something else meanwhile finds it when they come back.
     if (location.hash !== "#talk") return;
-    route();
+    void route();
     (panel.numbersFirst ? turn : shown).scrollIntoView({ block: "start" });
   };
   const offerRetry = (tidy: () => void) => {
@@ -457,12 +537,12 @@ async function sendChatMessage(message: string): Promise<void> {
     let passed: string | undefined;
     if (await asksForCheck(res)) {
       clearTimeout(silence);
-      wait.textContent = t("checkWait");
+      waitFor(t("checkWait"));
       const check = byId("turnstile-container");
       const help = helpLine("helpNoWait");
       turn.appendChild(help);
       passed = await passCheck(token, request.signal, () => {
-        wait.textContent = t("checkTick");
+        waitFor(t("checkTick"));
         // Until now the box was out of sight, because nobody had asked anything yet.
         check.classList.add("wanted");
         check.scrollIntoView({ block: "nearest" });
@@ -472,7 +552,7 @@ async function sendChatMessage(message: string): Promise<void> {
       help.remove();
       // Once for each finished check. If the server still says no, the person decides what happens next.
       if (passed) {
-        wait.textContent = t("searching");
+        waitFor(t("searching"));
         heardFromServer();
         res = await post(passed);
       }
@@ -521,7 +601,7 @@ async function sendChatMessage(message: string): Promise<void> {
           showHelplines(panel);
         } else if (msg.event === "status") {
           const stage = String(msg.data.stage ?? "searching");
-          wait.textContent = t(stage === "searching" ? "searching" : stage === "reflecting" ? "reflecting" : "checking");
+          waitFor(t(stage === "searching" ? "searching" : stage === "reflecting" ? "reflecting" : "checking"));
         } else if (msg.event === "voice") {
           // The label comes with the answer, and the reason goes under it: the answer is what they came for (ADR-031).
           whyPlain = String(msg.data.message ?? "");
@@ -537,6 +617,7 @@ async function sendChatMessage(message: string): Promise<void> {
             notices.push(same ? t("numberAlso").replace("{ref}", same.ref) : t("numberOther").replace("{ref}", amb.requested));
           }
           verses = bundles;
+          if (bundles.length) wait.insertBefore(el("p", "done", t("foundVerses").replace("{refs}", bundles.map((b) => b.ref).join(" · "))), now);
           turn.appendChild(wait);
         } else if (msg.event === "guidance") {
           // The server's AI label stays at the top. It is the same for every paragraph, so an answer is one card.
@@ -577,6 +658,11 @@ async function sendChatMessage(message: string): Promise<void> {
           }
           for (const words of aiCard ? notices : []) aiCard?.appendChild(el("p", "foot", words)).setAttribute("lang", tag(reading.lang));
           if (!aiCard && notices.length) note(notices.join(" "));
+          // Heard with its label first, as it is read. Hinglish has no voice of its own.
+          if (aiCard && msg.data.outcome !== "support" && state.lastLang !== "hinglish") {
+            const [lang, said] = [state.lastLang, [aiLabel, assistantSummary].filter(Boolean).join(". ")];
+            if (assistantSummary) aiCard.appendChild(listenButton(lang, () => [{ lang, text: said }]));
+          }
           settleReply();
           if (msg.data.outcome !== "support") appendFeedback(turn);
         }
@@ -606,6 +692,7 @@ async function sendChatMessage(message: string): Promise<void> {
     if (state.pending === request) failed(undefined, tooSlow ? "errSlow" : "errNet");
   } finally {
     clearTimeout(silence);
+    clearTimeout(long);
     if (state.pending === request) {
       state.pending = null;
       state.busy = false;
@@ -628,7 +715,19 @@ function initApp(): void {
 
   window.addEventListener("online", updateSendButton);
   window.addEventListener("offline", updateSendButton);
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", () => navigate());
+  // The reader's place in a list is kept here (navigate), so the browser need not guess it.
+  history.scrollRestoration = "manual";
+  // The light changes with the day. Someone who comes back in the evening finds the evening's painting.
+  document.addEventListener?.("visibilitychange", () => {
+    if (document.hidden) return hush();
+    if (settings.art !== "auto" || state.busy || state.helplines || paintingAt(new Date()) === painting) return;
+    move("light", current, current, () => {
+      applySettings();
+      void route();
+      return painted;
+    });
+  });
   updateSendButton();
 
   document.querySelectorAll<HTMLButtonElement>(".lang-tile").forEach((tile) => {
@@ -637,7 +736,7 @@ function initApp(): void {
       changeSettings({ lang: tile.dataset.lang as LangCode });
       history.replaceState(null, "", `#${pendingPlace || "ask"}`);
       pendingPlace = "";
-      route();
+      navigate("in");
       byId("main-content").focus({ preventScroll: true });
     });
   });
@@ -648,6 +747,13 @@ function initApp(): void {
       history.back();
     } else go(/^#(read-|topic)/.test(location.hash) ? "read" : "ask");
   });
+  // The tab you are on takes you back to its top.
+  document.querySelectorAll<HTMLAnchorElement>("#tabs a").forEach((a) =>
+    a.addEventListener("click", () => {
+      if (a.getAttribute("href") === `#${current}`) window.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+      else depth++;
+    })
+  );
   byId("last-answer").addEventListener("click", () => go("talk"));
   const form = byId<HTMLFormElement>("chat-form");
   const input = byId<HTMLTextAreaElement>("chat-input");
@@ -695,7 +801,11 @@ function initApp(): void {
     });
   });
 
-  route();
+  initPlace();
+  navigate();
+  openCurtain(painted);
+  // The flower opens with what is really arriving: the letters, today's verse, and this page itself.
+  arrivals([Promise.resolve(), document.fonts?.ready ?? Promise.resolve(), Promise.resolve(fetchToday())]);
 }
 
 initApp();

@@ -1,6 +1,7 @@
 // Geeta AI — AI Provider Port, Deterministic Mock Provider & Cloudflare Workers AI Adapter
 import { SAFETY_MODEL, buildSafetyMessages, readSafetyReply, withSecondTry } from "./safety-check.js";
 import { buildPlainMessages, readPlainReply } from "./plain-guide.js";
+import { SECOND_ANSWER_AFTER_MS, SECOND_CHECK_AFTER_MS } from "../shared/constants.js";
 import type {
   ChatHistoryItem,
   ClaimEntry,
@@ -529,6 +530,12 @@ export function normalizeValidationResults(raw: unknown): SegmentValidationResul
   return out;
 }
 
+interface ChatInput {
+  messages: { role: "system" | "user"; content: string }[];
+  max_tokens: number;
+  temperature: number;
+}
+
 export class CloudflareWorkersAIProvider implements AIProviderPort {
   constructor(
     private readonly ai: Ai,
@@ -538,7 +545,7 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
 
   private async runChat(
     model: string,
-    input: { messages: { role: "system" | "user"; content: string }[]; max_tokens: number; temperature: number }
+    input: ChatInput
   ): Promise<{ text: unknown; usage: ProviderUsage }> {
     const res = (await this.ai.run(model as never, {
       ...input,
@@ -604,16 +611,22 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
     if (params.voice === "krishna") {
       const lines = params.lines ?? [];
       if (!lines.length) return { segments: [], usage: { input_tokens: 0, output_tokens: 0, neurons_milli: 0, reliable: true } };
-      const res = await this.runChat(this.modelVersion, { messages: buildKrishnaMessages({ ...params, lines }), max_tokens: 250, temperature: 0.7 });
-      return { segments: readKrishnaReply(extractJsonObject(res.text), { ...params, lines }), usage: res.usage };
+      const messages = buildKrishnaMessages({ ...params, lines });
+      const { value, calls } = await withSecondTry(
+        () => this.runChat(this.modelVersion, { messages, max_tokens: 250, temperature: 0.7 }),
+        params.signal,
+        SECOND_ANSWER_AFTER_MS
+      );
+      return { segments: readKrishnaReply(extractJsonObject(value.text), { ...params, lines }), usage: value.usage, unreportedCalls: calls - 1 };
     }
 
-    const res = await this.runChat(this.modelVersion, {
-      messages: buildPlainMessages(params),
-      max_tokens: 600,
-      temperature: 0.3,
-    });
-    return { segments: readPlainReply(res.text, params.lang, params.bundles), usage: res.usage };
+    const messages = buildPlainMessages(params);
+    const { value, calls } = await withSecondTry(
+      () => this.runChat(this.modelVersion, { messages, max_tokens: 600, temperature: 0.3 }),
+      params.signal,
+      SECOND_ANSWER_AFTER_MS
+    );
+    return { segments: readPlainReply(value.text, params.lang, params.bundles), usage: value.usage, unreportedCalls: calls - 1 };
   }
 
   async validateSemantics(params: {
@@ -624,12 +637,13 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
     signal?: AbortSignal;
   }): Promise<SemanticValidationOutput> {
     if (params.voice === "krishna") {
-      const res = await this.runChat(this.modelVersion, {
-        messages: buildCheckerMessages({ ...params, message: params.message ?? "", replyShape: VALIDATION_REPLY_SHAPE }),
-        max_tokens: 200,
-        temperature: 0,
-      });
-      return { results: normalizeValidationResults(extractJsonObject(res.text)), usage: res.usage };
+      const messages = buildCheckerMessages({ ...params, message: params.message ?? "", replyShape: VALIDATION_REPLY_SHAPE });
+      const { value, calls } = await withSecondTry(
+        () => this.runChat(this.modelVersion, { messages, max_tokens: 200, temperature: 0 }),
+        params.signal,
+        SECOND_CHECK_AFTER_MS
+      );
+      return { results: normalizeValidationResults(extractJsonObject(value.text)), usage: value.usage, unreportedCalls: calls - 1 };
     }
 
     const compactEvidence = params.bundles.map((b) => ({
@@ -643,7 +657,7 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
       passage_ids: s.passage_ids,
     }));
 
-    const res = await this.runChat(this.modelVersion, {
+    const input: ChatInput = {
       messages: [
         {
           role: "system",
@@ -661,11 +675,17 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
       ],
       max_tokens: 200,
       temperature: 0,
-    });
+    };
+    const { value, calls } = await withSecondTry(
+      () => this.runChat(this.modelVersion, input),
+      params.signal,
+      SECOND_CHECK_AFTER_MS
+    );
 
     return {
-      results: normalizeValidationResults(extractJsonObject(res.text)),
-      usage: res.usage,
+      results: normalizeValidationResults(extractJsonObject(value.text)),
+      usage: value.usage,
+      unreportedCalls: calls - 1,
     };
   }
 }

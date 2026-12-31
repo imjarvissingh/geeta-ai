@@ -278,6 +278,7 @@ export async function validateSegments(params: {
   /** Who called a part of it unsafe: the checking model, or only the phrase rules. */
   unsafe?: "checker" | "rules";
   usage?: import("../shared/types.js").ProviderUsage;
+  unreportedCalls?: number;
 }> {
   const { segments, bundles, ai, voice, message, signal } = params;
   const det = runDeterministicValidation(segments, bundles);
@@ -347,5 +348,6 @@ export async function validateSegments(params: {
     withoutOpening: onlyOpening ? accepted : undefined,
     unsafe: semantic.results.some(isUnsafe) ? "checker" : det.rejected.some(isUnsafe) ? "rules" : undefined,
     usage: semantic.usage,
+    unreportedCalls: semantic.unreportedCalls,
   };
 }

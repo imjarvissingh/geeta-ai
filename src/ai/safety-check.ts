@@ -57,8 +57,8 @@ export function readSafetyReply(raw: unknown): { level: SafetyLevel; uncertain: 
   return { level: known, uncertain: rec.uncertain === true, reason_code: "WORKERS_AI" };
 }
 
-/** One message may cost two calls, and the budget reserves for both. */
-export const SAFETY_CALLS_MAX = 2;
+/** One safety check, answer or answer check may take two calls, and the budget reserves for both. */
+export const CALLS_MAX = 2;
 
 // Most replies take under a second, but about 1 in 25 took over the 4 seconds allowed.
 const SECOND_TRY_AFTER_MS = 1_500;
@@ -67,14 +67,14 @@ const SECOND_TRY_AFTER_MS = 1_500;
 export async function withSecondTry<T>(
   start: () => Promise<T>,
   signal?: AbortSignal,
-  waitMs = SECOND_TRY_AFTER_MS
+  waitMs: number = SECOND_TRY_AFTER_MS
 ): Promise<{ value: T; calls: number }> {
   let calls = 1;
   const first = start();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const second = new Promise<T>((resolve, reject) => {
     const again = () => {
-      if (calls === SAFETY_CALLS_MAX || signal?.aborted) return;
+      if (calls === CALLS_MAX || signal?.aborted) return;
       calls++;
       start().then(resolve, reject);
     };

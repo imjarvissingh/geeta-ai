@@ -270,8 +270,8 @@ describe("Long questions", () => {
     ["the longest Hindi question", "क".repeat(1_500)],
   ])("sends requests the server accepts after %s", async (_n, long) => {
     const bodies: string[] = [];
-    const page = await openPage(async (_url, init) => {
-      bodies.push(String(init?.body));
+    const page = await openPage(async (url, init) => {
+      if (url === "/api/chat") bodies.push(String(init?.body));
       return answered();
     });
     for (let i = 0; i < 8; i++) {
@@ -385,7 +385,7 @@ describe("Finding the way", () => {
     });
     page.ask("my private question");
     await settle();
-    expect(page.$("chat-feed").textContent).toContain("did not reach your phone");
+    expect(page.$("chat-feed").textContent).toContain("did not reach you");
     expect(page.$("chat-input").value).toBe("my private question");
     await page.clear();
     expect(page.$("chat-input").value).toBe("");
@@ -569,14 +569,16 @@ describe("An ordinary reply", () => {
     await settle();
     const feed = page.$("chat-feed");
     expect(feed.textContent).not.toContain("Words of");
-    expect(feed.all("p").some((p) => p.className === "wait")).toBe(true);
+    expect(feed.all("div").some((d) => d.className === "wait")).toBe(true);
+    // It says what really happened so far, and what is happening now.
+    order(page, "Found in the Gita: 18.77 · 6.14 · 2.47", "Writing the answer");
     // Someone who sounds low has a number to call from the first moment.
     order(page, "my own words", "To talk to someone, call", "14416");
     open.push(says(4, "Here it is.", ["P-6.14-en"]) + done("complete"));
     open.end();
     await settle();
     order(page, "14416", "Here it is.", "Words of 6.14.");
-    expect(feed.all("p").some((p) => p.className === "wait")).toBe(false);
+    expect(feed.all("div").some((d) => d.className === "wait")).toBe(false);
   });
 
   it.each([

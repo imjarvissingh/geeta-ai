@@ -24,7 +24,7 @@ function reportRow(verseId: string): HTMLElement {
   const row = el("div", "report");
   const status = el("p", "src");
   status.setAttribute("role", "status");
-  const report = button("text-btn", t("hindiWrong"), () => void send());
+  const report = button("btn", t("hindiWrong"), () => void send());
   const send = async () => {
     report.disabled = true;
     status.textContent = t("hindiSending");

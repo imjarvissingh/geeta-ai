@@ -43,6 +43,8 @@ Version: 0.3 | Status: Living record | Date: 2026-12-24
 
 - 2026-12-29, unreleased, from the same review: smaller faults. A verse number that does not exist no longer brings up other verses, and an unknown edition is refused. A database that does not answer is given up on after 5 seconds. A second safety call is charged at its highest price and no longer guessed. Ledger rows that need no person are closed by the hourly job. A Hindi report that is too long says so. Not deployed.
 
+- 2026-12-30, not merged or deployed, stuck answers: an answer, or the check of an answer, that gets stuck is asked a second time, and the check may take 20 seconds instead of 8. Before this, 1 of 24 test questions got verses and no answer. A question in Hinglish now searches "man" as the mind and not as "a man". See ADR-033.
+
 ## Maintenance
 
 Record user-visible changes, fixes, security updates and migrations by release. Link evidence and ADRs; never list planned work as shipped.
