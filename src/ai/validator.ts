@@ -288,7 +288,11 @@ export async function validateSegments(params: {
     det.rejected.push(...own.rejected);
   }
 
-  if (det.passed.length === 0) {
+  // The fixed line on the verse was checked word for word above. The model judges only what a model wrote.
+  const toJudge = voice === "krishna" ? det.passed.filter((s) => s.kind === "reflection") : det.passed;
+
+  // Nothing left to judge: the rules refused all that the model wrote, so the call would cost Neurons for nothing.
+  if (toJudge.length === 0) {
     return {
       accepted: [],
       results: det.rejected,
@@ -297,8 +301,6 @@ export async function validateSegments(params: {
     };
   }
 
-  // The fixed line on the verse was checked word for word above. The model judges only what a model wrote.
-  const toJudge = voice === "krishna" ? det.passed.filter((s) => s.kind === "reflection") : det.passed;
   const semantic = await ai.validateSemantics({
     segments: det.passed,
     bundles,

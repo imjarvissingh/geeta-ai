@@ -287,6 +287,14 @@ describe("Krishna voice, end to end", () => {
     expect(of(still, "guidance")[1]!.text).toBe(GOOD.step);
   });
 
+  it("does not pay the checking model when the rules refused every line the model wrote", async () => {
+    const seen: Script["seen"] = [];
+    const topic = { topic: "none", matter: "ask_patience", kind: "light" };
+    fixed(await ask("What does Krishna say about being patient?", { ai: scripted({ seen, topic, voice: () => ({ line: 1, step: "Watch a tree in the wind." }) }) }), "ask_patience");
+    expect(seen.filter((s) => s.system.startsWith("You help Geeta AI"))).toHaveLength(2);
+    expect(seen.some((s) => s.system.includes("You check short replies"))).toBe(false);
+  });
+
   it("leaves out a stock first line, and gives good news its fixed step instead", async () => {
     const still = await ask(QUESTION, { ai: scripted({ voice: () => ({ ...GOOD, opening: "Waiting for results is normal." }) }) });
     expect(of(still, "guidance").map((g) => g.text)).toEqual([expect.any(String), GOOD.step]);

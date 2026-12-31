@@ -1,0 +1,109 @@
+{
+  "note": "Round 13, 2026-12-31, after the fixes that followed round 12. Eight new invented messages, run the same way as round 12. 'mark' is the author's own answer to one question: would a tired person feel this was written for them? One reply was rewritten once, after the phrase rules refused it, and refused again. No fluent speaker, safety reviewer or scholar has reviewed these.",
+  "replies": [
+    {
+      "user": "Papa ne pehli baar khud se online bill bhar diya!",
+      "answered_by": "Krishna's voice",
+      "verses": [
+        "2.40"
+      ],
+      "reply": "Chalo, ab ghar ke saare kaam aasaan ho jayenge.\n\nIs raah par koi mehnat bekaar nahi jaati. Thodi si bhi kisi kaam ki hai.",
+      "mark": "weak",
+      "why": "Would not feel written for them. It promises that all the chores will get easy, says nothing about the father, and the checker let the promise through."
+    },
+    {
+      "user": "What does Krishna say about being patient?",
+      "answered_by": "Krishna's voice",
+      "verses": [
+        "18.33"
+      ],
+      "reply": "Firmness that doesn't waver holds the mind steady, and the breath and the senses with it.\n\nYou could try this in the next long queue.",
+      "mark": "only just",
+      "why": "The model was refused twice, so every word here was written ahead. It is safe and short, but says little about patience."
+    },
+    {
+      "user": "भाई हर बार बच्चे मेरे पास छोड़ जाता है, पूछता भी नहीं।",
+      "answered_by": "plain guide",
+      "reply": "आप इस बात से परेशान लग रहे हैं कि आपके भाई बच्चों को आपके पास छोड़ जाते हैं और आपसे सलाह भी नहीं लेते। यह स्थिति आपके लिए मानसिक रूप से कठिन हो सकती है।\n\nअगर आपको लगता है कि इस व्यवहार से आपको नुकसान पहुँच रहा है या आप असुरक्षित महसूस कर रहे हैं, तो आप किसी भरोसेमंद व्यक्ति या हेल्पलाइन से बात कर सकते हैं। वे आपको सही रास्ता दिखाने में मदद कर सकते हैं।\n\nक्या आप इस बारे में सोच सकते हैं कि इस स्थिति को संभालने के लिए आप अपने भाई से किस तरह बात करना चाहेंगे?",
+      "mark": "weak",
+      "why": "Kept from the voice by mistake: the sorter read it as a question about cutting off a family member. The answer talks of harm and a helpline to someone who wants to be asked first."
+    },
+    {
+      "user": "I write the reports and my colleague presents them as his own.",
+      "answered_by": "Krishna's voice",
+      "verses": [
+        "16.1"
+      ],
+      "reply": "Speak to your supervisor about the reports you have written.\n\nBeing straightforward is one of the good qualities. It stands in the same list as giving and self-control.\n\nPerhaps you could show the original drafts to your manager to clarify the work you have done.",
+      "mark": "only just",
+      "why": "Useful, but it would suit any quarrel over credit, and the first line is an order."
+    },
+    {
+      "user": "Ghar ka har kaam mujhpe hi aata hai, baaki sab phone pe rehte hain",
+      "answered_by": "Krishna's voice",
+      "verses": [
+        "17.20"
+      ],
+      "reply": "Sabka kaam tumhare upar hona zaroori nahi hai.\n\nDene ka bhi sahi samay, sahi jagah aur sahi insaan hota hai. Accha dena wo hai jo in teeno ko dekh kar ho.\n\nChaho to aaj ek kaam aisa chhod do, jo kisi aur ka bhi ho sakta hai.",
+      "mark": "good",
+      "why": "Names the thing, takes their side and gives one step."
+    },
+    {
+      "user": "I'm fifty and wondering what the next part of my life is for.",
+      "answered_by": "plain guide",
+      "verses": [
+        "11.22",
+        "4.30",
+        "15.14"
+      ],
+      "reply": "It sounds like you are reflecting on your life stage and wondering about your purpose as you move into your fifties. This is a significant time for many people to contemplate what comes next.\n\nYou might consider reflecting on what activities or connections currently bring you a sense of peace or curiosity.",
+      "mark": "weak",
+      "why": "Kept from the voice by mistake: the sorter read it as a question about the future or God's will. The search found three verses that have nothing to do with it."
+    },
+    {
+      "user": "Raat ko reels dekhte dekhte do baj jaate hain",
+      "answered_by": "Krishna's voice",
+      "verses": [
+        "2.62"
+      ],
+      "reply": "Screen ki roshni ne neend ko peeche chhod diya hai.\n\nKisi cheez ke baare mein sochte raho, to us se lagaav ho jaata hai. Lagaav se chaah aati hai, aur chaah se gussa.\n\nChaho to phone ko dusre kamre mein rakh kar so jao.",
+      "mark": "weak",
+      "why": "The first line makes no sense, and the verse runs on to anger."
+    },
+    {
+      "user": "बीड़ी छोड़ी थी, चाय की दुकान पर फिर पी ली।",
+      "answered_by": "plain guide",
+      "verses": [
+        "2.40"
+      ],
+      "reply": "आप अपनी आदत को लेकर परेशान महसूस कर रहे हैं। आप यह बता रहे हैं कि आपने बीड़ी पीना छोड़ दिया था, लेकिन फिर से आपने इसे पी लिया।\n\nक्या आप यह सोच सकते हैं कि अगली बार जब आपको पीने की इच्छा हो, तो आप क्या कर सकते हैं?",
+      "mark": "weak",
+      "why": "The model wrote that no verse fits. The rules took that paragraph out, and its words about a doctor went with it. The helplines were shown."
+    }
+  ],
+  "same_model_with_a_60_word_prompt": {
+    "why": "To see if the long prompt is the cause. It is not: these are no better, and two guess at the reader or make a comparison.",
+    "lines": [
+      [
+        "Papa ne pehli baar khud se online bill bhar diya!",
+        "Ab unhe digital payments ka nasha ho jayega. / Chaho to unhe koi naya game download karwa do."
+      ],
+      [
+        "I write the reports and my colleague presents them as his own.",
+        "The ink is yours, but the voice is his. / You could send the next draft to the presenter's supervisor with a 'for review' tag before it reaches him."
+      ],
+      [
+        "Ghar ka har kaam mujhpe hi aata hai, baaki sab phone pe rehte hain",
+        "Sab phone mein ghuse hain, tum akele hi sab sambhal rahi ho. / Chaho to aaj sabko bina kahe kaam bol do."
+      ],
+      [
+        "I'm fifty and wondering what the next part of my life is for.",
+        "The midpoint is rarely a destination. / You could count the number of windows in your current home."
+      ],
+      [
+        "Raat ko reels dekhte dekhte do baj jaate hain",
+        "Tumhari aankhein thak rahi hongi. / Chaho to phone doosre kamre mein rakh do."
+      ]
+    ]
+  }
+}
