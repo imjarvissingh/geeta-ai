@@ -1,4 +1,5 @@
 // Geeta AI — reading the Gita: chapters, one verse at a time, topics and search.
+import { limitedConnection } from "./connection.js";
 import type { ConceptNode, VerseBundle } from "../../src/shared/types.js";
 import { CHAPTERS, DAILY_REFS, TOPICS } from "./copy.js";
 import { add, button, el, reading, t, tag } from "./dom.js";
@@ -82,7 +83,7 @@ function failed(home: HTMLElement, again: () => void): void {
 
 /** Today's verse before anyone asks for it, so that its screen opens with the words already there. Not for someone who saves data. */
 export async function fetchToday(): Promise<void> {
-  if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  if (limitedConnection()) return;
   await verseByRef(dailyRef(new Date(), further)).catch(() => undefined);
 }
 

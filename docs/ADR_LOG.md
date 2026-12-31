@@ -416,3 +416,8 @@ Proposed responsive web first; native app later. Pending audience research.
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.
+
+## ADR-041: Shorter idle animation on the web
+- Status: PROPOSED
+- Decision: Amend ADR-035 item 5 (UXR-05). Reduce drawing frequency after five idle seconds and fade to rest by thirty. Skip speculative daily verse requests on slow connections.
+- Consequences: The next touch still wakes the flower. Opening Today can take longer on a slow link. Offline book installation stays intact.
