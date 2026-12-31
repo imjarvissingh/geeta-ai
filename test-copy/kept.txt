@@ -34,3 +34,4 @@
 /assets/lotus-CsFCygjR.js 64e23c9f411ef0f82997b5d07676b4dd 20253
 /assets/main-BtqgSTVW.js 9da83c2353fe37d2ab500dee228b7a46 119189
 /looks/five/assets/main-BdLbK3pJ.js 53a5a9eadb7483585b26d8c52d41cdbe 118796
+/looks/five/assets/main-D1i3kH5h.js 53a5a9eadb7483585b26d8c52d41cdbe 118796
