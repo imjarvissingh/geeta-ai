@@ -243,14 +243,16 @@ function go(place: string): void {
 
 let focusQuestion = false;
 let focusTurn: HTMLElement | null = null;
+/** The verse question last written into the box for the reader. Until they change it, another verse may replace it. */
+let lastVerseAsk = "";
 const book: BookActions = {
   go,
   turn: (place) => location.replace(`#${place}`),
   card: (ref) => go(`card-${ref.replace(".", "-")}`),
   ask: (ref) => {
-    // UXR-02: an unfinished question belongs to the reader. Never replace it.
+    // An unfinished question belongs to the reader. Never replace their own words.
     const input = byId<HTMLTextAreaElement>("chat-input");
-    if (!input.value.trim()) input.value = t("askAboutText").replace("{ref}", ref);
+    if (!input.value.trim() || input.value === lastVerseAsk) input.value = lastVerseAsk = t("askAboutText").replace("{ref}", ref);
     focusQuestion = true;
     go("ask");
   },
