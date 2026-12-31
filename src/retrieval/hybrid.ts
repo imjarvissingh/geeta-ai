@@ -198,8 +198,9 @@ export async function runHybridRetrieval(params: {
   if (reading?.unclear) {
     return { parsedRef, bundles: [], warnings: [], verseNotFound: false, unclear: true, matterCall, corpusVersion: meta.corpus_version };
   }
+  // Nothing was looked for, so nothing is missing and no notice says so.
   if (reading?.noVerse) {
-    return { parsedRef, bundles: [], warnings: ["NO_RELEVANT_VERSE"], verseNotFound: false, helplines: reading.helplines, matterCall, corpusVersion: meta.corpus_version };
+    return { parsedRef, bundles: [], warnings, verseNotFound: false, helplines: reading.helplines, matterCall, corpusVersion: meta.corpus_version };
   }
   const fitting: VerseBundle[] = [];
   for (const ref of reading?.verses ?? []) {
