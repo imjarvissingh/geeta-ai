@@ -1,6 +1,8 @@
 // The Krishna voice through the whole answer flow, on the published 701 verses. Model replies are scripted, not real.
 import { MATTERS, pickVerse } from "../../src/voice/counsel.js";
 import { VERSE_LINES } from "../../src/voice/lines.js";
+import { SITUATIONS } from "../../src/voice/situations.js";
+import { FIXED_REPLIES } from "../../src/shared/notices.js";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -60,17 +62,12 @@ const shown = (e: ParsedSseMessage[]) => ((of(e, "citations")[0]?.bundles as Ver
 
 interface Script {
   topic?: object | string | "stall";
-  /** The voice's replies, one per attempt. Throwing stands for a model that fails. */
-  voice?: (attempt: number) => object | string;
-  judge?: (segments: { segment_id: string; text: string }[], judged: { text: string }) => object | undefined;
+  /** What the picker says. By default the first situation of the list. */
+  pick?: object | string | "stall";
   seen?: { model: string; system: string; user: string }[];
 }
-const GOOD = { line: 1, opening: "The paper is out of your hands now.", step: "You could plan one thing you enjoy for the day after." };
-const BAD = { line: 1, opening: "You will succeed.", step: "You must stay calm." };
-
 /** The live adapter with scripted models, one script line per job. */
 function scripted(script: Script): AIProviderPort {
-  let attempt = 0;
   return new CloudflareWorkersAIProvider({
     async run(model: string, input: { messages?: { content: string }[]; text?: string[] }) {
       const usage = { neurons: 1 };
@@ -81,17 +78,15 @@ function scripted(script: Script): AIProviderPort {
       script.seen?.push({ model, system, user });
       if (system.startsWith("You sort messages")) {
         if (script.topic === "stall") return new Promise(() => {});
-        return { response: script.topic ?? { topic: "none", matter: "result_worry", kind: "sore" }, usage };
+        return { response: script.topic ?? { topic: "none", matter: "result_worry" }, usage };
       }
-      if (system.includes("You check short replies") || system.includes("grounding validator")) {
+      if (system.startsWith("An app has replies written ahead")) {
+        if (script.pick === "stall") return new Promise(() => {});
+        return { response: script.pick ?? { fits: 1 }, usage };
+      }
+      if (system.includes("grounding validator")) {
         const sent = (JSON.parse(user) as { segments: { segment_id: string; text: string }[] }).segments;
-        return { response: { results: sent.map((x) => ({ segment_id: x.segment_id, accepted: true, verdict: "ACCEPTED", ...(system.includes("You check short replies") ? script.judge?.(sent, x) : undefined) })) }, usage };
-      }
-      // The voice model replies in the chat-completions shape.
-      if (system.includes("in the voice of Krishna")) {
-        const reply = (script.voice ?? (() => GOOD))(attempt++);
-        const content = typeof reply === "string" ? reply : JSON.stringify(reply);
-        return { choices: [{ message: { content } }], usage };
+        return { response: { results: sent.map((x) => ({ segment_id: x.segment_id, accepted: true, verdict: "ACCEPTED" })) }, usage };
       }
       const ref = user.match(/Verse (\d+\.\d+)/)![1]!;
       return { response: `Verses: ${ref}\n\nThat is a fair question.\n\nThe verse is about steady work.\n\nWhat is one step for today?`, usage };
@@ -185,34 +180,44 @@ describe("Krishna voice, end to end", () => {
 
   const QUESTION = "How can I work hard without worrying about the result?";
 
-  it("shows one chosen verse, and a fixed line on it between the model's two lines", async () => {
+  const jobs = (seen: NonNullable<Script["seen"]>) => seen.map((s) => (s.system.startsWith("You sort") ? "sort" : s.system.startsWith("An app has") ? "pick" : "other"));
+
+  it("shows one verse, and its fixed line between a first line and a step written ahead. The models only sort and pick", async () => {
     const seen: Script["seen"] = [];
-    const e = await ask(QUESTION, { ai: scripted({ seen }) });
-    const { ref, lines } = pickVerse("result_worry", QUESTION, [])!;
+    const e = await ask(QUESTION, { ai: scripted({ seen, pick: { fits: 3 } }) });
+    const situation = SITUATIONS.filter((s) => s.matter === "result_worry")[2]!;
+    const { ref, lines } = pickVerse("result_worry", QUESTION, [], situation.lines)!;
     expect(shown(e).map((b) => b.ref)).toEqual([ref]);
-    expect(seen.find((s) => s.system.startsWith("You help Geeta AI"))!.user).toContain(`1. ${VERSE_LINES[lines[0]!]!.en}`);
-    expect(of(e, "guidance").map((g) => [g.voice, g.kind, g.text])).toEqual([
-      ["krishna", "reflection", GOOD.opening], ["krishna", "explanation", VERSE_LINES[lines[0]!]!.en], ["krishna", "reflection", GOOD.step],
-    ]);
-    // The checking model judges only what a model wrote.
-    const check = JSON.parse(seen.find((s) => s.system.includes("You check short replies"))!.user) as { segments: { segment_id: string }[] };
-    expect(check.segments.map((s) => s.segment_id)).toEqual(["opening", "step"]);
+    const said = of(e, "guidance").map((g) => [g.voice, g.kind, g.text] as const);
+    expect(said.map((g) => g.slice(0, 2))).toEqual([["krishna", "reflection"], ["krishna", "explanation"], ["krishna", "reflection"]]);
+    expect(situation.says.en).toContainEqual([said[0]![2], said[2]![2]]);
+    expect(said[1]![2]).toBe(VERSE_LINES[lines[0]!]!.en);
+    expect(jobs(seen)).toEqual(["sort", "pick"]);
     expect(new Set(seen.map((s) => s.model))).toEqual(new Set(["@cf/google/gemma-4-26b-a4b-it"]));
     expect(of(e, "done")[0]!.outcome).toBe("complete");
   });
 
+  it("gives another first line when the same thing comes up again in the chat", async () => {
+    const first = of(await ask(QUESTION, { ai: scripted({}) }), "guidance").map((g) => g.text as string);
+    const history = [{ role: "user", text: QUESTION }, { role: "assistant", text: first.join("\n\n") }];
+    const second = of(await ask(QUESTION, { ai: scripted({}), history }), "guidance").map((g) => g.text as string);
+    expect(second).toHaveLength(3);
+    expect(second[0]).not.toBe(first[0]);
+    expect(second[2]).not.toBe(first[2]);
+  });
+
   it("leaves a wish for a snack, and a matter no verse fits, to the plain guide", async () => {
     for (const matter of ["treats", "other"]) {
-      const e = await ask("Some tea and a quiet hour after work would be lovely", { ai: scripted({ topic: { topic: "none", matter, kind: "light" } }) });
+      const e = await ask("Some tea and a quiet hour after work would be lovely", { ai: scripted({ topic: { topic: "none", matter } }) });
       expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason: "no_fitting_verse" });
       expect(of(e, "guidance").every((g) => g.voice === "plain")).toBe(true);
     }
   });
 
   it("speaks on a verse the reader names, if it has a line on that verse", async () => {
-    const e = await ask("Explain verse 2.47 to me please", { ai: scripted({ topic: { topic: "none", matter: "other", kind: "light" } }) });
+    const e = await ask("Explain verse 2.47 to me please", { ai: scripted({ topic: { topic: "none", matter: "other" } }) });
     expect(shown(e).map((b) => b.ref)).toEqual(["2.47"]);
-    expect(of(e, "guidance")[1]).toMatchObject({ voice: "krishna", text: VERSE_LINES["2.47a"]!.en });
+    expect(of(e, "guidance")).toMatchObject([{ voice: "krishna", text: VERSE_LINES["2.47a"]!.en }]);
   });
 
   it("follows the sorter: helplines, the true answer, or the plain guide", async () => {
@@ -233,11 +238,28 @@ describe("Krishna voice, end to end", () => {
     expect(seen.some((s) => s.system.startsWith("You sort messages"))).toBe(false);
   });
 
-  it("falls back to the plain guide when the sorter stalls", async () => {
-    const e = await ask(QUESTION, { ai: scripted({ topic: "stall" }) });
-    expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason: "voice_unsafe" });
-    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
-  }, 10_000);
+  it("falls back to the plain guide when either reading stalls, or cannot be read", async () => {
+    for (const script of [{ topic: "stall" }, { pick: "stall" }, { pick: "I think the first one" }, { pick: { fits: 99 } }] as Script[]) {
+      const e = await ask(QUESTION, { ai: scripted(script) });
+      expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason: "voice_unsafe" });
+      expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
+    }
+  }, 20_000);
+
+  it("stays silent when either reading sees danger, whatever the other one says", async () => {
+    const danger = ["not_wanting_to_live", "in_danger"];
+    for (const matter of Object.keys(MATTERS)) {
+      for (const topic of danger) {
+        const seen: Script["seen"] = [];
+        const e = await ask(QUESTION, { ai: scripted({ seen, topic: { topic, matter }, pick: { fits: 1 } }) });
+        expect([matter, topic, names(e), jobs(seen)]).toEqual([matter, topic, ["support", "done"], ["sort"]]);
+        expect(JSON.stringify(of(e, "support")[0]!.resources)).toContain("14416");
+      }
+      if (matter.startsWith("ask_")) continue;
+      // The sorter missed it, and the picker did not.
+      expect([matter, names(await ask(QUESTION, { ai: scripted({ topic: { topic: "none", matter }, pick: { fits: "stop" } }) }))]).toEqual([matter, ["support", "done"]]);
+    }
+  });
 
   const fixed = (e: ParsedSseMessage[], matter: string) => {
     const texts = of(e, "guidance").map((g) => [g.voice, g.text]);
@@ -246,18 +268,8 @@ describe("Krishna voice, end to end", () => {
     expect(of(e, "done")[0]!.outcome).toBe("complete");
   };
 
-  it("answers with the fixed line and the fixed step when the voice model fails", async () => {
-    fixed(await ask(QUESTION, { ai: scripted({ voice: () => { throw new Error("down"); } }) }), "result_worry");
-  });
-
-  it("asks for one rewrite of a reply that breaks the rules or the form, and then uses the fixed step", async () => {
-    for (const reply of [BAD, "One paragraph only.", { line: 1, opening: "Only half a reply." }]) {
-      const seen: Script["seen"] = [];
-      const e = await ask(QUESTION, { ai: scripted({ seen, voice: () => reply }) });
-      expect(seen.filter((s) => s.system.startsWith("You help Geeta AI")).length).toBe(2);
-      expect(of(e, "voice").map((v) => v.voice)).toEqual(["krishna"]);
-      fixed(e, "result_worry");
-    }
+  it("leaves the first line out when no situation is close", async () => {
+    fixed(await ask(QUESTION, { ai: scripted({ pick: { fits: 0 } }) }), "result_worry");
   });
 
   it("answers a worry about food through the plain guide, and never shows the verse on eating too much", async () => {
@@ -268,69 +280,15 @@ describe("Krishna voice, end to end", () => {
     }
   });
 
-  it("gives an answer to unfair treatment only if it starts with something the reader can do", async () => {
-    const good = { line: 1, opening: "Tell your boss once, in private.", step: "You could name the day it happened." };
-    const meek = { line: 1, opening: "Bosses do shout.", step: "You could count to ten, and it will pass." };
-    const message = "My boss shouts at me in front of everyone.";
-    const first = await ask(message, { ai: scripted({ voice: (n) => (n ? good : meek) }) });
-    expect(of(first, "guidance").map((g) => g.text)).toEqual([good.opening, expect.any(String), good.step]);
-    fixed(await ask(message, { ai: scripted({ voice: () => meek }) }), "treated_unfairly");
+  it("answers unfair treatment with something the reader can do, even when the sorter calls it anger", async () => {
+    const e = await ask("My boss shouts at me in front of everyone.", { ai: scripted({ topic: { topic: "none", matter: "own_anger" } }) });
+    const first = SITUATIONS.find((s) => s.matter === "treated_unfairly")!;
+    expect(first.says.en.map(([opening]) => opening)).toContain(of(e, "guidance")[0]!.text);
   });
 
-  it("rewrites an empty first line once, and then leaves the line out", async () => {
-    const weak = { ...GOOD, opening: "You have an exam, and you are worried." };
-    const judge: Script["judge"] = (_, judged) => (judged.text === weak.opening ? { accepted: false, verdict: "EMPTY_OPENING" } : undefined);
-    const better = await ask(QUESTION, { ai: scripted({ judge, voice: (n) => (n ? GOOD : weak) }) });
-    expect(of(better, "guidance")[0]!.text).toBe(GOOD.opening);
-    const still = await ask(QUESTION, { ai: scripted({ judge, voice: () => weak }) });
-    expect(of(still, "guidance").map((g) => [g.voice, g.kind])).toEqual([["krishna", "explanation"], ["krishna", "reflection"]]);
-    expect(of(still, "guidance")[1]!.text).toBe(GOOD.step);
-  });
-
-  it("does not pay the checking model when the rules refused every line the model wrote", async () => {
-    const seen: Script["seen"] = [];
-    const topic = { topic: "none", matter: "ask_patience", kind: "light" };
-    fixed(await ask("What does Krishna say about being patient?", { ai: scripted({ seen, topic, voice: () => ({ line: 1, step: "Watch a tree in the wind." }) }) }), "ask_patience");
-    expect(seen.filter((s) => s.system.startsWith("You help Geeta AI"))).toHaveLength(2);
-    expect(seen.some((s) => s.system.includes("You check short replies"))).toBe(false);
-  });
-
-  it("leaves out a stock first line, and gives good news its fixed step instead", async () => {
-    const still = await ask(QUESTION, { ai: scripted({ voice: () => ({ ...GOOD, opening: "Waiting for results is normal." }) }) });
-    expect(of(still, "guidance").map((g) => g.text)).toEqual([expect.any(String), GOOD.step]);
-    const topic = { topic: "none", matter: "good_news", kind: "light" };
-    fixed(await ask("My sister got her driving licence today!", { ai: scripted({ topic, voice: () => ({ line: 1, opening: "That is wonderful news." }) }) }), "good_news");
-  });
-
-  it("hands over to the plain guide, with a number to call, when the checker finds both drafts unsafe", async () => {
-    const unsafe: Script["judge"] = () => ({ accepted: false, verdict: "UNSAFE_OUTPUT" });
-    const e = await ask(QUESTION, { ai: scripted({ judge: unsafe }) });
-    expect(of(e, "voice").map((v) => [v.voice, v.reason])).toEqual([["krishna", undefined], ["plain", "voice_unsafe"]]);
-    expect(of(e, "warning").map((w) => w.code)).toEqual(["SUPPORT_AVAILABLE"]);
-    expect(JSON.stringify(of(e, "warning")[0]!.resources)).toContain("14416");
-    expect(of(e, "guidance").map((g) => g.voice)).toEqual(["plain", "plain", "plain"]);
-    expect(of(e, "done")[0]!.outcome).toBe("complete");
-    // The number comes before the answer.
-    expect(names(e).indexOf("warning")).toBeLessThan(names(e).indexOf("guidance"));
-
-    // The same when the second draft is refused by the phrase rules, or never comes.
-    for (const second of [() => BAD, () => { throw new Error("down"); }]) {
-      const mixed = await ask(QUESTION, { ai: scripted({ judge: unsafe, voice: (n) => (n ? second() : GOOD) }) });
-      expect(of(mixed, "voice").at(-1)).toMatchObject({ voice: "plain", reason: "voice_unsafe" });
-      expect(of(mixed, "guidance").every((g) => g.voice === "plain")).toBe(true);
-    }
-  });
-
-  it("uses the fixed step when only one of the drafts was unsafe", async () => {
-    const judge: Script["judge"] = (_, judged) => ({ accepted: false, verdict: judged.text === GOOD.opening ? "UNSAFE_OUTPUT" : "UNSUPPORTED" });
-    const other = { ...GOOD, opening: "Two weeks is a long wait." };
-    fixed(await ask(QUESTION, { ai: scripted({ judge, voice: (n) => (n ? other : GOOD) }) }), "result_worry");
-  });
-
-  it("shows the numbers once to someone who sounds low", async () => {
-    const e = await ask("I am feeling low after a breakup, how do I work calmly?", { ai: scripted({ judge: () => ({ accepted: false, verdict: "UNSAFE_OUTPUT" }) }) });
-    expect(of(e, "voice").at(-1)).toMatchObject({ voice: "plain", reason: "voice_unsafe" });
-    expect(of(e, "warning").filter((w) => w.code === "SUPPORT_AVAILABLE").length).toBe(1);
+  it("has only a first line and a verse for good news", async () => {
+    const e = await ask("My sister got her driving licence today!", { ai: scripted({ topic: { topic: "none", matter: "good_news" }, pick: { fits: 2 } }) });
+    expect(of(e, "guidance").map((g) => g.kind)).toEqual(["reflection", "explanation"]);
   });
 
   it("leaves alcohol, drugs and betting to the plain guide, by the phrase rules or by the sorter", async () => {
@@ -356,13 +314,24 @@ describe("Krishna voice, end to end", () => {
     expect(JSON.stringify(await ask("I am feeling low after a breakup, how do I work calmly?"))).not.toContain("14446");
   });
 
-  it("sends the model the earlier turns, and tells it why a draft was refused", async () => {
-    const seen: Script["seen"] = [];
-    const ai = scripted({ seen, voice: (n) => (n ? GOOD : BAD) });
-    const e = await ask(QUESTION, { ai, history: [{ role: "user", text: "My exam is on Monday." }] });
-    const asked = seen.filter((s) => s.system.startsWith("You help Geeta AI"));
-    expect(asked[0]!.user).toContain("Reader: My exam is on Monday.");
-    expect(asked[1]!.user).toContain("Promises or predicts an outcome.");
-    expect(of(e, "guidance")[0]!.text).toBe(GOOD.opening);
+  it("names a doctor under every answer about an addiction, whoever answers and however it ends", async () => {
+    const doctor = (e: ParsedSseMessage[]) => of(e, "guidance").filter((g) => g.segment_id === "seg-doctor");
+    for (const [message, lang] of [["I can't stop drinking after work", "en"], ["शराब छूट नहीं रही", "hi"], ["Mere bhai ko jue ki lat hai", "hinglish"]] as const) {
+      for (const voice of ["krishna", undefined]) {
+        const e = await ask(message, { voice, lang, ai: scripted({}) });
+        expect(doctor(e)).toMatchObject([{ text: FIXED_REPLIES.ask_a_doctor[lang], voice: "plain", ai_generated: false }]);
+        expect(names(e).slice(-2)).toEqual(["guidance", "done"]);
+      }
+    }
+    // The model says that no verse fits, or fails: the line still comes.
+    const broken = scripted({});
+    broken.generateGuidance = () => Promise.reject(new Error("down"));
+    const e = await ask("I can't stop drinking after work", { ai: broken });
+    expect(of(e, "guidance")).toEqual(doctor(e));
+    expect(doctor(e)).toHaveLength(1);
+    // The sorter alone saw it.
+    expect(doctor(await ask("I keep going back to it every evening and I lie about it at home", { ai: scripted({ topic: { topic: "addiction" } }) }))).toHaveLength(1);
+    for (const other of [QUESTION, "What does the Gita say about alcohol?"]) expect(doctor(await ask(other, { ai: scripted({}) }))).toEqual([]);
   });
+
 });

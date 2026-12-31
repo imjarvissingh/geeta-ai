@@ -14,11 +14,9 @@ export interface Matter {
    * that does not start with something the reader can do, or that tells them to put up with it.
    */
   speakUp?: true;
-  /** Nothing to fix here. The reply shares the good mood. */
-  glad?: true;
   /** Lines in lines.ts that honestly fit. For a question about the Gita, the most direct verse comes first. */
   lines: string[];
-  /** Ends the reply when the model's own lines are refused twice, or the model fails. */
+  /** Ends the reply when no written situation fits closely. Questions about the Gita have their own steps in situations.ts. */
   step: Record<LangCode, string>;
 }
 
@@ -153,7 +151,7 @@ export const MATTERS: Record<string, Matter> = {
     },
   },
   irritating_people: {
-    means: "noisy neighbours, a roommate or sibling who takes things, pushing, rude strangers",
+    means: "noisy neighbours, a roommate or sibling who takes things, a relative who leaves children or errands with them without asking, pushing, rude strangers",
     speakUp: true,
     lines: ["17.15a", "16.1b", "18.30b"],
     step: {
@@ -264,7 +262,6 @@ export const MATTERS: Record<string, Matter> = {
   },
   good_news: {
     means: "happy, proud, thankful, something went well",
-    glad: true,
     // Not 17.20, which is about giving.
     lines: ["2.40a", "18.37a"],
     step: {
@@ -274,7 +271,7 @@ export const MATTERS: Record<string, Matter> = {
     },
   },
   purpose: {
-    means: "an open question about meaning, purpose, change or how to live",
+    means: "an open question about meaning, purpose, change, how to live, or what to do with the years ahead",
     lines: ["18.63a", "2.41a", "3.19a", "17.3a", "3.25a", "4.34b"],
     step: {
       en: "You could write down one thing from this month that you'd do again even if nobody knew.",
@@ -427,10 +424,11 @@ function withoutTooMuchArjuna(ids: string[], message: string): string[] {
  * Picks a verse for a matter, and the lines on it that fit. The verse used least in the last 20 answers is taken, and the
  * message decides between equals. For a question about the Gita, the two most direct verses stand first.
  * `recent` holds verse numbers only. Each running copy of the app has its own, so the count is per copy.
+ * `suited` narrows the matter's lines to those that suit the situation.
  */
-export function pickVerse(matter: string, message: string, recent: string[]): { ref: string; lines: string[] } | null {
+export function pickVerse(matter: string, message: string, recent: string[], suited?: readonly string[]): { ref: string; lines: string[] } | null {
   if (!Object.hasOwn(MATTERS, matter)) return null;
-  const fitting = MATTERS[matter]!.lines;
+  const fitting = suited ?? MATTERS[matter]!.lines;
   // 16.21 speaks of hell, so it answers only a question plainly about it (ADR-032).
   const all = [...new Set(fitting.map(refOf))].filter((ref) => mayComeUp({ ref }, message));
   if (!all.length) return null;

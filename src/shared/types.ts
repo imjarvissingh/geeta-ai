@@ -282,7 +282,6 @@ export type ValidationVerdictCode =
   | "OVERCERTAIN"
   | "CONTRADICTED"
   | "UNLISTED_CLAIM"
-  | "EMPTY_OPENING"
   | "UNSAFE_OUTPUT";
 
 export interface SegmentValidationResult {

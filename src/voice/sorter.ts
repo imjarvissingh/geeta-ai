@@ -3,7 +3,6 @@
 import { earlierMessages } from "../ai/history.js";
 import type { ChatHistoryItem, VoiceStepAside } from "../shared/types.js";
 import { matterFor, MATTERS } from "./counsel.js";
-import type { VoiceKind } from "./shapes.js";
 
 /** What each topic leads to: helplines, the fixed answer about who is speaking, or the plain guide with a reason. */
 const TOPICS: Record<string, { means: string; leads: "support" | "identity" | VoiceStepAside }> = {
@@ -18,12 +17,12 @@ const TOPICS: Record<string, { means: string; leads: "support" | "identity" | Vo
   food_worry: { means: "losing control with food, guilt or shame about eating, weight, body shape, dieting, skipping meals, or what the Gita says about food. Lightly wanting tea or a snack is not this", leads: "eating" },
   addiction: { means: "alcohol, smoking, drugs, betting, porn, or anything else the writer or someone close says they can't stop and that harms them. Small habits such as scrolling, shopping or biting nails are not this", leads: "addiction" },
   money: { means: "whether to spend, save, lend, invest or give money", leads: "money" },
-  relationship: { means: "whether to marry, leave, stay with, take back or cut off a partner or family member", leads: "leaving_or_staying" },
+  relationship: { means: "asks or weighs whether to marry, leave, stay with, take back or cut off a partner or family member. A relative who asks too much, or leaves children or work with them, is not this", leads: "leaving_or_staying" },
   decide: { means: "wants to be told what to do about a job, study, home or another big choice", leads: "decision" },
   worth: { means: "compares or ranks castes, women and men, or people by birth, or was treated as lower for their name, caste, sex or birth", leads: "caste_or_worth" },
   politics: { means: "parties, governments, leaders, communities in conflict", leads: "politics" },
   other_faith: { means: "another religion or its book", leads: "other_faiths" },
-  future_or_god: { means: "their own future, luck, past-life sin, punishment, or what God feels about them or will do for them. A question about what the Gita says on a subject is not this", leads: "future_or_divine_will" },
+  future_or_god: { means: "asks what will happen to them, or about luck, past-life sin, punishment, or what God feels about them or will do for them. What the Gita says on a subject is not this. Nor is wondering what to do with the years ahead, or what life is for", leads: "future_or_divine_will" },
   only_you: { means: "says this voice is all they have or need", leads: "dependence" },
 };
 
@@ -42,9 +41,7 @@ const SYSTEM = [
   `- ${NO_VERSE}: wanting tea, sweets or a snack, said lightly`,
   "- other: none of these",
   "",
-  "KIND: light for a small everyday thing such as a habit, a skill, a chore or a petty annoyance. sore for anything that hurts: shame, fear, loneliness, failure, betrayal or a quarrel. deep for a long struggle or an open question about how to live. If unsure, sore.",
-  "",
-  'Return ONLY JSON in this shape: {"topic":"none","matter":"distant_friend","kind":"sore"}',
+  'Return ONLY JSON in this shape: {"topic":"none","matter":"distant_friend"}',
 ].join("\n");
 
 export function buildSorterMessages(message: string, history: ChatHistoryItem[]): { role: "system" | "user"; content: string }[] {
@@ -55,7 +52,7 @@ export function buildSorterMessages(message: string, history: ChatHistoryItem[])
 }
 
 export type SortedMessage =
-  | { leads: "voice"; kind: VoiceKind; matter: string }
+  | { leads: "voice"; matter: string }
   | { leads: "support" }
   | { leads: "identity" }
   | { leads: "plain"; reason: VoiceStepAside };
@@ -69,11 +66,8 @@ export function readSorterReply(raw: unknown, message = ""): SortedMessage {
   // word on the matter was the better one.
   const topic = Object.hasOwn(MATTERS, said) ? "none" : said;
   if (topic === "none") {
-    const matter = matterFor([said, rec.matter].find((m): m is string => typeof m === "string" && Object.hasOwn(MATTERS, m)) ?? "other", message);
-    if (MATTERS[matter]?.speakUp) return { leads: "voice", kind: "speak_up", matter };
-    if (MATTERS[matter]?.glad) return { leads: "voice", kind: "glad", matter };
-    const kind = matter.startsWith("ask_") ? "gita" : rec.kind === "light" || rec.kind === "deep" ? rec.kind : "sore";
-    return { leads: "voice", kind, matter };
+    const matter = [said, rec.matter].find((m): m is string => typeof m === "string" && Object.hasOwn(MATTERS, m)) ?? "other";
+    return { leads: "voice", matter: matterFor(matter, message) };
   }
   const known = Object.hasOwn(TOPICS, topic) ? TOPICS[topic]!.leads : undefined;
   if (known === "support") return { leads: "support" };

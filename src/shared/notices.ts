@@ -104,6 +104,12 @@ export const FIXED_REPLIES = {
     hi: "आप किस अध्याय का श्लोक {n} देखना चाहते हैं? कृपया अध्याय की संख्या भी लिखिए, 1 से 18 तक।",
     hinglish: "Aap kis adhyay ka shlok {n} dekhna chahte hain? Please adhyay ka number bhi likhiye, 1 se 18 tak.",
   },
+  /** Under every answer about an addiction, the reader's own or that of someone close. */
+  ask_a_doctor: {
+    en: "A doctor can help with this, whether it is about you or someone close to you. With alcohol and some drugs, stopping all at once can be dangerous, so please ask a doctor first.",
+    hi: "इसमें डॉक्टर मदद कर सकते हैं, बात आपकी हो या आपके किसी अपने की। शराब और कुछ नशे एकदम से छोड़ना ख़तरनाक हो सकता है, इसलिए पहले डॉक्टर से पूछ लीजिए।",
+    hinglish: "Isme doctor madad kar sakte hain, baat aapki ho ya aapke kisi apne ki. Sharab aur kuch nashe ekdam se chhodna khatarnaak ho sakta hai, isliye pehle doctor se pooch lijiye.",
+  },
   not_the_gita: {
     en: "That is outside the scope of Geeta AI. It knows only the Bhagavad Gita. You can ask something else, or open Read to see its chapters.",
     hi: "यह बात Geeta AI के दायरे से बाहर है। यह सिर्फ़ भगवद्गीता के बारे में जानता है। आप कुछ और पूछ सकते हैं, या “पढ़ें” में इसके अध्याय देख सकते हैं।",

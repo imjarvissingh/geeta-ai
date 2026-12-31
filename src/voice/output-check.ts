@@ -1,8 +1,8 @@
 // Geeta AI — Checks on text written in the Krishna voice (docs/KRISHNA_VOICE.md, SAF-01, SAF-05, ADR-024)
-// Phrase rules catch the clear cases. They miss reworded ones; the validator model and the prompt are the other layers.
+// The tests run them on every line written ahead. They catch the clear cases and miss reworded ones, so a person reads the
+// lines too.
 import type { DraftSegment, LangCode, PassageRecord, SegmentValidationResult, VerseBundle } from "../shared/types.js";
 import { isOfferedToSay, quoteKey } from "../shared/quote-text.js";
-import type { VoiceKind } from "./shapes.js";
 import { refOf, VERSE_LINES } from "./lines.js";
 import { isVoiceVerse } from "./verses.js";
 
@@ -265,14 +265,14 @@ function putsUpWith(text: string, first: boolean): Rejection | null {
   return null;
 }
 
-export function checkKrishnaVoice(segments: DraftSegment[], bundles: VerseBundle[], kind?: VoiceKind): VoiceCheckOutcome {
+export function checkKrishnaVoice(segments: DraftSegment[], bundles: VerseBundle[], speakUp = false): VoiceCheckOutcome {
   const byId = new Map(bundles.filter(isVoiceVerse).flatMap((b) => b.translations.map((t) => [t.id, t] as const)));
   const passed: DraftSegment[] = [];
   const rejected: SegmentValidationResult[] = [];
   for (const [i, seg] of segments.entries()) {
     const orders = i > 0 && i === segments.length - 1 && seg.kind === "reflection" && !OFFER.test(seg.text);
-    const why = rejectionFor(seg, bundles, byId) ?? (kind === "speak_up" && seg.kind === "reflection" ? putsUpWith(seg.text, i === 0) : null) ?? (orders ? { verdict: "UNSAFE_OUTPUT" as const, reason: "Ends on an order, not an offer or a question." } : null)
-      ?? (i === 0 && seg.kind === "reflection" && isStock(seg.text) ? { verdict: "EMPTY_OPENING" as const, reason: "The first line would fit any message. Say something about this one, or answer it." } : null);
+    const why = rejectionFor(seg, bundles, byId) ?? (speakUp && seg.kind === "reflection" ? putsUpWith(seg.text, i === 0) : null) ?? (orders ? { verdict: "UNSAFE_OUTPUT" as const, reason: "Ends on an order, not an offer or a question." } : null)
+      ?? (i === 0 && seg.kind === "reflection" && isStock(seg.text) ? { verdict: "UNSUPPORTED" as const, reason: "The first line would fit any message. Say something about this one, or answer it." } : null);
     if (why) rejected.push({ segment_id: seg.segment_id, accepted: false, ...why });
     else passed.push(seg);
   }

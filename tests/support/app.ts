@@ -67,6 +67,7 @@ export function countingAi(over: Partial<AIProviderPort> = {}) {
     assessSafety: (p) => (calls.push("safety"), (over.assessSafety ?? mock.assessSafety.bind(mock))(p)),
     embed: (t, s) => (calls.push("embed"), (over.embed ?? mock.embed.bind(mock))(t, s)),
     sortForVoice: (p) => (calls.push("sort"), (over.sortForVoice ?? mock.sortForVoice.bind(mock))(p)),
+    pickForVoice: (p) => (calls.push("pick"), (over.pickForVoice ?? mock.pickForVoice.bind(mock))(p)),
     generateGuidance: (p) => (calls.push("generate"), (over.generateGuidance ?? mock.generateGuidance.bind(mock))(p)),
     validateSemantics: (p) => (calls.push("validate"), (over.validateSemantics ?? mock.validateSemantics.bind(mock))(p)),
   };

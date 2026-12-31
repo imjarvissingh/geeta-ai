@@ -5,11 +5,7 @@ import type {
   PassageRecord,
   SegmentValidationResult,
   VerseBundle,
-  VoiceId,
 } from "../shared/types.js";
-import { quoteKey } from "../shared/quote-text.js";
-import { checkKrishnaVoice } from "../voice/output-check.js";
-import type { VoiceKind } from "../voice/shapes.js";
 import { isWrittenIn } from "../shared/language.js";
 import type { AIProviderPort } from "./provider-port.js";
 
@@ -165,7 +161,7 @@ export function runDeterministicValidation(
       // Control 3: Quotation integrity (EVAL-101)
       const quotes = extractQuotedSpans(seg.text);
       const badQuote = quotes.find(
-        (q) => !citedPassages.some((p) => quoteKey(p.text).includes(quoteKey(q)))
+        (q) => !citedPassages.some((p) => p.text.toLowerCase().includes(q.toLowerCase()))
       );
       if (badQuote) {
         rejected.push({
@@ -254,8 +250,6 @@ export function runDeterministicValidation(
   return { passed, rejected };
 }
 
-const isUnsafe = (r: SegmentValidationResult) => !r.accepted && r.verdict === "UNSAFE_OUTPUT";
-
 /**
  * Full 9-control validation pipeline:
  * 1. Runs 5 deterministic controls first (never calls validator model if nothing survives).
@@ -265,47 +259,28 @@ export async function validateSegments(params: {
   segments: DraftSegment[];
   bundles: VerseBundle[];
   ai: AIProviderPort;
-  voice?: VoiceId;
-  voiceKind?: VoiceKind;
-  message?: string;
   signal?: AbortSignal;
 }): Promise<{
   accepted: DraftSegment[];
   results: SegmentValidationResult[];
   validatorCalled: boolean;
-  /** Krishna's voice only: the reply without its first line, when that line was empty and nothing else was wrong. */
-  withoutOpening?: DraftSegment[];
-  /** Who called a part of it unsafe: the checking model, or only the phrase rules. */
-  unsafe?: "checker" | "rules";
   usage?: import("../shared/types.js").ProviderUsage;
   unreportedCalls?: number;
 }> {
-  const { segments, bundles, ai, voice, message, signal } = params;
+  const { segments, bundles, ai, signal } = params;
   const det = runDeterministicValidation(segments, bundles);
-  if (voice === "krishna") {
-    const own = checkKrishnaVoice(det.passed, bundles, params.voiceKind);
-    det.passed = own.passed;
-    det.rejected.push(...own.rejected);
-  }
 
-  // The fixed line on the verse was checked word for word above. The model judges only what a model wrote.
-  const toJudge = voice === "krishna" ? det.passed.filter((s) => s.kind === "reflection") : det.passed;
-
-  // Nothing left to judge: the rules refused all that the model wrote, so the call would cost Neurons for nothing.
-  if (toJudge.length === 0) {
+  if (det.passed.length === 0) {
     return {
       accepted: [],
       results: det.rejected,
       validatorCalled: false,
-      unsafe: det.rejected.some(isUnsafe) ? "rules" : undefined,
     };
   }
 
   const semantic = await ai.validateSemantics({
     segments: det.passed,
     bundles,
-    voice,
-    message,
     signal,
   });
 
@@ -316,11 +291,6 @@ export async function validateSegments(params: {
   const allResults: SegmentValidationResult[] = [...det.rejected];
 
   for (const seg of det.passed) {
-    if (!toJudge.includes(seg)) {
-      accepted.push(seg);
-      allResults.push({ segment_id: seg.segment_id, accepted: true, verdict: "ACCEPTED" });
-      continue;
-    }
     const r = verdictById.get(seg.segment_id);
     if (r && r.accepted && r.verdict === "ACCEPTED") {
       accepted.push(seg);
@@ -337,19 +307,10 @@ export async function validateSegments(params: {
     }
   }
 
-  // One refused line spoils the whole reply in Krishna's voice: the rest was written in the same breath.
-  const refused = allResults.filter((r) => !r.accepted);
-  const spoiled = voice === "krishna" && refused.length > 0;
-  // Where someone else is the cause, the first line is the step to take, so it is never left out. Good news has no other
-  // line of its own, so the fixed step takes its place.
-  const onlyOpening = spoiled && params.voiceKind !== "speak_up" && refused.every((r) => r.verdict === "EMPTY_OPENING" && r.segment_id === segments[0]?.segment_id) && accepted.some((s) => s.kind === "reflection");
-
   return {
-    accepted: spoiled ? [] : accepted,
+    accepted,
     results: allResults,
     validatorCalled: true,
-    withoutOpening: onlyOpening ? accepted : undefined,
-    unsafe: semantic.results.some(isUnsafe) ? "checker" : det.rejected.some(isUnsafe) ? "rules" : undefined,
     usage: semantic.usage,
     unreportedCalls: semantic.unreportedCalls,
   };

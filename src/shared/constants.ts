@@ -38,7 +38,7 @@ export const STAGE_CEILINGS_MS = {
   vector: 1_000,
   generation: 20_000,
   voice_sorting: 4_000,
-  voice_generation: 9_000,
+  voice_picking: 4_000,
   validation: 20_000, // was 8 s, until both tries at one check took 12 s and more (2026-12-30)
 } as const;
 
@@ -61,6 +61,7 @@ export const PROVISIONAL_RATES = {
   generationMaxOutputTokens: 600,
   validationMaxOutputTokens: 200,
   sorterMaxOutputTokens: 60,
+  pickerMaxOutputTokens: 20,
   safetyMargin: 1.0,
 } as const;
 

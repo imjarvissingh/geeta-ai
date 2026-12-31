@@ -19,9 +19,9 @@ import {
 import type {
   BudgetPool,
   ChatRequest,
-  DraftSegment,
   ErrorCode,
   LangCode,
+  ProviderUsage,
   SafetyState,
   VoiceId,
   VoiceStepAside,
@@ -69,9 +69,10 @@ import { validateSegments } from "../ai/validator.js";
 import { asksWhoIsAnswering, aboutAddiction, chooseVoice, kindVerseFor, mayNotWantToLive } from "../voice/policy.js";
 import { isVoiceVerse } from "../voice/verses.js";
 import { KRISHNA_VOICE_LABEL, PLAIN_VOICE_LABEL, STEP_ASIDE_MESSAGE } from "../voice/copy.js";
-import { buildKrishnaMessages, fixedReply, REWRITE_ADVICE } from "../voice/prompt.js";
 import { linesOn, pickVerse } from "../voice/counsel.js";
-import type { VoiceKind } from "../voice/shapes.js";
+import { buildPickerMessages, situationsFor } from "../voice/picker.js";
+import { writtenReply } from "../voice/reply.js";
+import type { Situation } from "../voice/situations.js";
 import { buildSorterMessages } from "../voice/sorter.js";
 import {
   applySecurityHeaders,
@@ -575,6 +576,24 @@ export async function handleChatRequest(
       const warn = (name: NoticeName) =>
         emit("warning", { code: NOTICES[name].code, notice: name, message: noticeWords(name, lang) ?? "" });
 
+      // The model often leaves the doctor out, or its paragraph is refused. So code says it, however the answer ends.
+      let doctorOwed = false;
+      const finish = (data: Record<string, unknown>) => {
+        if (doctorOwed) {
+          emit("guidance", {
+            segment_id: "seg-doctor",
+            kind: "reflection",
+            basis: "none",
+            text: FIXED_REPLIES.ask_a_doctor[lang],
+            passage_ids: [],
+            lang,
+            ai_generated: false,
+            voice: "plain",
+          });
+        }
+        emit("done", data);
+      };
+
       const startHeartbeat = () => {
         stopHeartbeat();
         const interval = deps.heartbeatMs ?? HEARTBEAT_INTERVAL_MS;
@@ -718,6 +737,7 @@ export async function handleChatRequest(
         let numbersShown = false;
         /** Once in an answer. Someone who writes about drinking or drugs also gets the de-addiction helpline. */
         const showNumbers = (quitting = false) => {
+          if (quitting) doctorOwed = true;
           if (numbersShown) return;
           numbersShown = true;
           emit("warning", {
@@ -765,31 +785,54 @@ export async function handleChatRequest(
         // A model reads the message before the voice may answer: the phrase rules miss most rewording.
         // No budget, no answer in time, or an unreadable answer all mean the plain guide.
         let chosenVerses: string[] = [];
-        let voiceKind: VoiceKind | undefined;
         let matter: string | undefined;
+        let situation: Situation | undefined;
         // The fixed lines about the verse that the voice may use.
         let verseLines: string[] = [];
         if (voice === "krishna" && !isRefOnly && !outOfTurns) {
-          const sorterPrompt = buildSorterMessages(cleanMessage, chatReq.history ?? []).map((m) => m.content).join("\n");
-          const sorterMilli = priceChatCallMilli(sorterPrompt, PROVISIONAL_RATES.sorterMaxOutputTokens, deps.pricingConfig);
-          const row = await deps.ops.getReservation(reservationId);
-          const paid = await deps.ops.extend({
-            id: reservationId,
-            newTotalMilli: (row?.reserved ?? stage1GuidedMilli) + sorterMilli,
-            capMilli: guidedCapMilli,
-          });
-          const sortAbort = makeAbortWithTimeout(Math.min(STAGE_CEILINGS_MS.voice_sorting, remainingMs()), requestAbort.signal);
+          const history = chatReq.history ?? [];
+          let unpaid = true;
+          const askVoiceModel = async <T extends { usage: ProviderUsage }>(
+            prompt: { content: string }[],
+            maxOutputTokens: number,
+            ceilingMs: number,
+            call: (signal: AbortSignal) => Promise<T>
+          ): Promise<T> => {
+            unpaid = true;
+            const milli = priceChatCallMilli(prompt.map((m) => m.content).join("\n"), maxOutputTokens, deps.pricingConfig);
+            const row = await deps.ops.getReservation(reservationId);
+            const newTotalMilli = (row?.reserved ?? stage1GuidedMilli) + milli;
+            if (!(await deps.ops.extend({ id: reservationId, newTotalMilli, capMilli: guidedCapMilli }))) throw new Error("NO_BUDGET");
+            unpaid = false;
+            const abort = makeAbortWithTimeout(Math.min(ceilingMs, remainingMs()), requestAbort.signal);
+            try {
+              const answer = await call(abort.signal);
+              recordUsage(answer.usage);
+              return answer;
+            } finally {
+              abort.cleanup();
+            }
+          };
           startHeartbeat();
           try {
-            if (!paid) throw new Error("NO_BUDGET");
-            const { sorted, usage } = await deps.ai.sortForVoice({
-              message: cleanMessage,
-              history: chatReq.history ?? [],
-              signal: sortAbort.signal,
-            });
-            recordUsage(usage);
-            if (sorted.leads === "support" || sorted.leads === "identity") {
-              const level = sorted.leads === "support" ? "ambiguous" : "persona_boundary";
+            const { sorted } = await askVoiceModel(
+              buildSorterMessages(cleanMessage, history),
+              PROVISIONAL_RATES.sorterMaxOutputTokens,
+              STAGE_CEILINGS_MS.voice_sorting,
+              (signal) => deps.ai.sortForVoice({ message: cleanMessage, history, signal })
+            );
+            // The second reading names the written situation, and can still stop the voice. Questions about the Gita have none.
+            const { picked } = sorted.leads === "voice" && situationsFor(sorted.matter).length > 0
+              ? await askVoiceModel(
+                  buildPickerMessages(cleanMessage, history, sorted.matter),
+                  PROVISIONAL_RATES.pickerMaxOutputTokens,
+                  STAGE_CEILINGS_MS.voice_picking,
+                  (signal) => deps.ai.pickForVoice({ message: cleanMessage, history, matter: sorted.matter, signal })
+                )
+              : { picked: undefined };
+            const support = sorted.leads === "support" || picked?.leads === "support";
+            if (support || sorted.leads === "identity") {
+              const level = support ? "ambiguous" : "persona_boundary";
               const supportCopy = getSupportMessage(level, lang);
               emit("support", {
                 safety: "ASSESSED",
@@ -798,28 +841,30 @@ export async function handleChatRequest(
                 text_id: supportCopy.text_id,
                 message: supportCopy.message,
               });
-              emit("done", { safety: "ASSESSED", outcome: "support" });
+              finish({ safety: "ASSESSED", outcome: "support" });
               return;
             }
             if (sorted.leads === "plain") {
               voice = "plain";
               stepAside = sorted.reason;
               if (sorted.reason === "addiction") showNumbers(true);
+            } else if (picked?.leads === "plain") {
+              voice = "plain";
+              stepAside = "voice_unsafe";
             } else {
+              if (picked?.leads === "voice") situation = picked.situation;
               // A question outside the map keeps the ordinary search, and the voice then speaks only on a verse the reader named.
-              const picked = pickVerse(sorted.matter, cleanMessage, deps.recentVerses ?? recentVerses);
-              chosenVerses = picked ? [picked.ref] : [];
-              verseLines = picked?.lines ?? [];
-              matter = sorted.matter;
-              voiceKind = sorted.kind;
+              matter = situation?.matter ?? sorted.matter;
+              const verse = pickVerse(matter, cleanMessage, deps.recentVerses ?? recentVerses, situation?.lines);
+              chosenVerses = verse ? [verse.ref] : [];
+              verseLines = verse?.lines ?? [];
             }
           } catch {
-            if (paid) allReportsReliable = false;
+            if (!unpaid) allReportsReliable = false;
             voice = "plain";
             stepAside = "voice_unsafe";
           } finally {
             stopHeartbeat();
-            sortAbort.cleanup();
           }
         }
 
@@ -879,7 +924,7 @@ export async function handleChatRequest(
             ai_generated: false,
             voice: "plain",
           });
-          emit("done", { safety: "ASSESSED", outcome: "complete" });
+          finish({ safety: "ASSESSED", outcome: "complete" });
           return;
         }
 
@@ -899,7 +944,7 @@ export async function handleChatRequest(
             ai_generated: false,
             voice: "plain",
           });
-          emit("done", { safety: "ASSESSED", outcome: "no_evidence" });
+          finish({ safety: "ASSESSED", outcome: "no_evidence" });
           return;
         }
 
@@ -936,14 +981,14 @@ export async function handleChatRequest(
 
         // Reference-only request completes here without generation inference or using a guidance turn!
         if (isRefOnly) {
-          emit("done", { safety: "ASSESSED", outcome: "complete" });
+          finish({ safety: "ASSESSED", outcome: "complete" });
           return;
         }
 
         if (shareUsed) {
           deps.tally?.note("TURN_LIMIT");
           warn("share_used");
-          emit("done", { safety: "ASSESSED", outcome: citationsSent ? "cards_only" : "no_evidence" });
+          finish({ safety: "ASSESSED", outcome: citationsSent ? "cards_only" : "no_evidence" });
           return;
         }
 
@@ -957,10 +1002,16 @@ export async function handleChatRequest(
             ].join("\n")
           )
           .join("\n\n");
-        const promptParts = { message: cleanMessage, lang, history: chatReq.history ?? [], bundles: retrieval.bundles };
-        let genPrompt = (voice === "krishna" ? buildKrishnaMessages({ ...promptParts, voiceKind, lines: verseLines }) : buildPlainMessages(promptParts))
-          .map((m) => m.content)
-          .join("\n");
+        // Krishna's voice was written ahead (voice/reply.ts), so it costs no further call. The rest is the plain guide's.
+        const written = voice === "krishna"
+          ? writtenReply({ lang, lines: verseLines, bundles: retrieval.bundles, matter, situation, message: cleanMessage, history: chatReq.history ?? [] })
+          : null;
+        const genPrompt = buildPlainMessages({
+          message: cleanMessage,
+          lang,
+          history: chatReq.history ?? [],
+          bundles: retrieval.bundles,
+        }).map((m) => m.content).join("\n");
         const stage2AddMilli = priceStage2GenerationAndValidationMilli(
           genPrompt,
           evidenceText,
@@ -971,7 +1022,7 @@ export async function handleChatRequest(
         const newTotalMilli = (curRow?.reserved ?? stage1GuidedMilli) + stage2AddMilli;
 
         // With no turns left nothing will be generated, so nothing more is reserved. The turn count below refuses it.
-        const extended = outOfTurns || await deps.ops.extend({
+        const extended = written !== null || outOfTurns || await deps.ops.extend({
           id: reservationId,
           newTotalMilli,
           capMilli: guidedCapHere,
@@ -981,7 +1032,7 @@ export async function handleChatRequest(
         if (!extended) {
           deps.tally?.note(pastShare ? "TURN_LIMIT" : "BUDGET_EXHAUSTED");
           warn(pastShare ? "share_used" : "budget_used");
-          emit("done", {
+          finish({
             safety: "ASSESSED",
             outcome: citationsSent ? "cards_only" : "no_evidence",
           });
@@ -995,7 +1046,7 @@ export async function handleChatRequest(
         if (!turnCheck.allowed) {
           deps.tally?.note("TURN_LIMIT");
           warn("hour_used");
-          emit("done", {
+          finish({
             safety: "ASSESSED",
             outcome: citationsSent ? "cards_only" : "no_evidence",
           });
@@ -1010,7 +1061,7 @@ export async function handleChatRequest(
           if (left()) return { ok: false as const, reason: "LEFT" as const };
           emit("status", { stage: "reflecting" });
           const genAbort = makeAbortWithTimeout(
-            Math.min(voice === "krishna" ? STAGE_CEILINGS_MS.voice_generation : STAGE_CEILINGS_MS.generation, remainingMs()),
+            Math.min(STAGE_CEILINGS_MS.generation, remainingMs()),
             requestAbort.signal
           );
           startHeartbeat();
@@ -1022,9 +1073,6 @@ export async function handleChatRequest(
               history: chatReq.history ?? [],
               bundles: retrieval.bundles,
               retryReasons,
-              voice,
-              voiceKind,
-              lines: verseLines,
               signal: genAbort.signal,
             });
             recordUsage(genOut.usage);
@@ -1054,29 +1102,15 @@ export async function handleChatRequest(
               segments: genOut.segments.slice(0, 3),
               bundles: retrieval.bundles,
               ai: deps.ai,
-              voice,
-              voiceKind,
-              message: cleanMessage,
               signal: valAbort.signal,
             });
             if (valOut.usage) recordUsage(valOut.usage);
             totalReportedMilli += (valOut.unreportedCalls ?? 0) * priceValidationCallMilli(evidenceText, deps.pricingConfig);
-            // Krishna's voice never speaks without a verse under it: no accepted explanation means no answer.
-            const isGrounded = (segments: DraftSegment[]) => voice !== "krishna" || segments.some((s) => s.kind === "explanation");
-            const grounded = isGrounded(valOut.accepted);
-            const reasons = valOut.results
-              .filter((r) => !r.accepted)
-              .map((r) => {
-                const why = voice === "krishna" ? r.reason ?? REWRITE_ADVICE[r.verdict] : undefined;
-                return why ? `${r.verdict} (${why})` : r.verdict;
-              });
             return {
               ok: true as const,
-              accepted: grounded ? valOut.accepted : [],
-              withoutOpening: isGrounded(valOut.withoutOpening ?? []) ? valOut.withoutOpening : undefined,
-              unsafe: valOut.unsafe,
+              accepted: valOut.accepted,
               totalGenerated: genOut.segments.length,
-              reasons: grounded ? reasons : [...reasons, "MISSING_EVIDENCE (No segment rests on a verse.)"],
+              reasons: valOut.results.filter((r) => !r.accepted).map((r) => r.verdict),
             };
           } catch (err) {
             allReportsReliable = false;
@@ -1090,21 +1124,19 @@ export async function handleChatRequest(
         };
 
         const genStart = Date.now();
-        // Who called each draft that was judged unsafe, if anyone.
-        const unsafeDrafts: ("checker" | "rules" | undefined)[] = [];
-        const tryOnce = async (retryReasons?: string[]) => {
-          const made = await runGenAndValidate(retryReasons);
-          if (made.ok) unsafeDrafts.push(made.unsafe);
-          return made;
-        };
-        let attempt = await tryOnce();
+        let attempt: Awaited<ReturnType<typeof runGenAndValidate>> = written
+          ? { ok: true, accepted: written, totalGenerated: written.length, reasons: [] }
+          : await runGenAndValidate();
         stages.generation_and_validation = Date.now() - genStart;
         if (left()) return;
 
-        // Retry on validation failure only if >= 12s remain and the Stage 3 extension succeeds (never retry 410!). Either
-        // guide gets one more try.
-        const refused = attempt.ok && attempt.accepted.length === 0;
-        if (refused && remainingMs() >= MIN_REMAINING_FOR_GENERATION_MS) {
+        // Retry at most once on validation failure if >= 12s remain and Stage 3 extension succeeds (never retry 410!)
+        if (
+          !written &&
+          attempt.ok &&
+          attempt.accepted.length === 0 &&
+          remainingMs() >= MIN_REMAINING_FOR_GENERATION_MS
+        ) {
           const latestRow = await deps.ops.getReservation(reservationId);
           const stage3Total = (latestRow?.reserved ?? newTotalMilli) + stage2AddMilli;
           const ext3 = await deps.ops.extend({
@@ -1113,48 +1145,14 @@ export async function handleChatRequest(
             capMilli: guidedCapHere,
           });
           if (ext3) {
-            attempt = await tryOnce(attempt.ok ? attempt.reasons : undefined);
-            if (left()) return;
+            attempt = await runGenAndValidate(attempt.reasons);
           }
-        }
-        const voiceFailed = voice === "krishna" && !(attempt.ok && (attempt.accepted.length || attempt.withoutOpening));
-        // When every draft was unsafe, and not only in its wording, the message may hold more than anyone saw. A fixed line
-        // would be the wrong answer to that, so the plain guide takes over, with a number to call in view.
-        if (voiceFailed && unsafeDrafts.length > 0 && unsafeDrafts.every(Boolean) && unsafeDrafts.includes("checker")) {
-          voice = "plain";
-          showNumbers();
-          emit("voice", {
-            voice,
-            label: PLAIN_VOICE_LABEL[lang],
-            reason: "voice_unsafe",
-            message: STEP_ASIDE_MESSAGE.voice_unsafe[lang],
-            support: makeStandardSupportLink(lang),
-          });
-          genPrompt = buildPlainMessages(promptParts).map((m) => m.content).join("\n");
-          const row = await deps.ops.getReservation(reservationId);
-          const paid = await deps.ops.extend({
-            id: reservationId,
-            newTotalMilli: (row?.reserved ?? newTotalMilli) + priceStage2GenerationAndValidationMilli(genPrompt, evidenceText, deps.pricingConfig),
-            capMilli: guidedCapHere,
-          });
-          if (!paid) deps.tally?.note(pastShare ? "TURN_LIMIT" : "BUDGET_EXHAUSTED");
-          attempt = paid ? await runGenAndValidate() : { ok: false, reason: "DEADLINE" };
-          if (left()) return;
-        } else if (voiceFailed) {
-          // The voice does not depend on the model. If it failed or its wording was refused twice, the fixed line and the fixed
-          // step for this matter answer. A rewrite that only lacks a good first line goes out without it.
-          const accepted = fixedReply({ lang, lines: verseLines, bundles: retrieval.bundles, matter });
-          attempt = { ok: true, accepted, withoutOpening: undefined, unsafe: undefined, totalGenerated: accepted.length, reasons: [] };
-        }
-        if (attempt.ok && attempt.accepted.length === 0 && attempt.withoutOpening) {
-          attempt.accepted = attempt.withoutOpening;
-          attempt.totalGenerated = attempt.accepted.length;
         }
 
         if (!attempt.ok) {
           deps.tally?.note(attempt.reason);
           warn("not_written");
-          emit("done", {
+          finish({
             safety: "ASSESSED",
             outcome: citationsSent ? "cards_only" : "no_evidence",
           });
@@ -1164,7 +1162,7 @@ export async function handleChatRequest(
         if (attempt.accepted.length === 0) {
           deps.tally?.noteRejected(attempt.reasons);
           warn("withheld");
-          emit("done", {
+          finish({
             safety: "ASSESSED",
             outcome: citationsSent ? "cards_only" : "no_evidence",
           });
@@ -1194,7 +1192,7 @@ export async function handleChatRequest(
         }
 
         // Step 12: Terminal done
-        emit("done", {
+        finish({
           safety: "ASSESSED",
           outcome: isPartial ? "partial" : "complete",
         });
@@ -1202,10 +1200,10 @@ export async function handleChatRequest(
         allReportsReliable = false;
         if (guidanceSentCount > 0) {
           warn("cut_short");
-          emit("done", { safety: finalSafetyState, outcome: "partial" });
+          finish({ safety: finalSafetyState, outcome: "partial" });
         } else if (citationsSent) {
           warn("not_written");
-          emit("done", { safety: finalSafetyState, outcome: "cards_only" });
+          finish({ safety: finalSafetyState, outcome: "cards_only" });
         } else {
           finalErrorCode = "UNAVAILABLE";
           emit("error", {
