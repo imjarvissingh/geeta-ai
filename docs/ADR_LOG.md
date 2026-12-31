@@ -378,7 +378,7 @@ Proposed responsive web first; native app later. Pending audience research.
 ## ADR-039: What a phone recording of the live look showed
 
 - Date / status / owner: 2026-12-31 / `PROPOSED`; accepted when the owner merges it / project owner
-- Context: the owner recorded one question on an iPhone, and an outside review went through the recording second by second. Each point was checked in the code before anything changed.
+- Context: the owner recorded one question on an iPhone, and an outside review went through the recording second by second. Each point was checked in the code before anything changed. Points 8 to 10 came from trying real answers on a test copy the same day.
 - Alternatives: write the answer word by word on the screen (rejected, it is checked against the verse before it shows); show a verse while the answer is being written (not now, the answer would then push it down under the reader's eyes).
 - Decision:
   1. **The petals close and open softly,** together with the flower's size. They began at full speed before.
@@ -388,6 +388,9 @@ Proposed responsive web first; native app later. Pending audience research.
   5. **The places at the foot of the page stand aside while the keyboard is up.** The last things on the page can be scrolled clear of the bar that Safari lays over it.
   6. **The control that stops the lotus says so in words.** The veil over the flower is denser, and every letter keeps 6:1.
   7. **Plainer Hindi and Hinglish.** The helpline and safety lines are word for word as they were. A verse says who speaks and to whom.
+  8. **The box to tick stays on the screen.** While a person has to tick it, nothing is being answered, so the line about a long wait is not shown. That line is counted from the moment the check is passed.
+  9. **Sound and Pause are gone before they reach Back and Help** when a small page is scrolled. This is measured on the screen, so it holds at every size of letters.
+  10. **The waiting lines and the app's own lines under an answer change with the language too.** This completes ADR-038.
 - Consequences: a gap the height of the calm line stands under the question while an answer is on its way.
 - Evidence: `tests/unit/page.test.ts`, `typing.test.ts`, `styles.test.ts`.
 - Condition: seen on the same iPhone, above all the keyboard and Safari's bar.

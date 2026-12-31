@@ -66,7 +66,7 @@ If no answer comes, every verse found stands open (ADR-031). Commentary stays co
 | Busy | "Many people are asking right now. You can try again in a few seconds" | `BUSY`. Send enabled after `retry_after_s`; never says the day is used up |
 | Quota exhausted | "AI guidance is paused until 05:30 IST" with browsing and support | `BUDGET_EXHAUSTED`; 00:00 UTC reset |
 | Too many requests | When the visitor can write again, in minutes or hours, with the question kept and one line linking to the helplines | `RATE_LIMITED`. No helpline panel (ADR-028) |
-| Verification needed | "Making sure a person is asking. Your question then goes by itself", or a request to tick the small box, with a link to the helplines while waiting. If the check fails or takes too long: a plain reason, "Try again", and the question kept | `VERIFICATION_REQUIRED`. No helpline panel (ADR-028). The question goes once more for each finished check, never in a loop |
+| Verification needed | "Making sure a person is asking. Your question then goes by itself", or a request to tick the small box, with a link to the helplines while waiting. The box stays on the screen until it is ticked. If the check fails or takes too long: a plain reason, "Try again", and the question kept | `VERIFICATION_REQUIRED`. No helpline panel (ADR-028). The question goes once more for each finished check, never in a loop |
 | Provider outage | Verse cards if available, a retry button, support link | No automatic retry |
 | Offline | Browse cached approved verses; chat disabled with a reason; support page if cached; "Messages cannot be checked while you are offline" | Never caches chat. A first visit offline has nothing cached |
 | Local history | Off; turning it on explains what is stored and where | PRV-04 |
