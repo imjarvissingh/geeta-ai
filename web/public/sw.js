@@ -33,6 +33,9 @@ self.addEventListener("install", (event) => {
           await Promise.all(partsOf(await res.text()).map((part) => cache.add(part).catch(() => {})));
         }
       }
+      // The Hindi meanings (about 40 KB on the wire), so that they can be read offline from the first visit.
+      // The app works without them, so a miss does not stop the installation.
+      await cache.add("/data/hindi-meanings.json").catch(() => {});
       await self.skipWaiting();
     })()
   );

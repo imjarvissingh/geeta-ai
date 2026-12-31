@@ -80,6 +80,11 @@ export const COPY = {
   notCopied: { en: "Could not copy", hi: "कॉपी नहीं हुआ", hinglish: "Copy nahi hua" },
   listen: { en: "Listen", hi: "सुनिए", hinglish: "Suniye" },
   stopListening: { en: "Stop", hi: "रोकिए", hinglish: "Rokiye" },
+  noHindiVoice: {
+    en: "This phone has no Hindi voice of its own, so this cannot be read aloud. To add one, look for text-to-speech in the phone's settings.",
+    hi: "इस फ़ोन में अपनी हिंदी आवाज़ नहीं है, इसलिए इसे सुनाया नहीं जा सकता। आवाज़ जोड़ने के लिए फ़ोन की सेटिंग में text-to-speech देखें।",
+    hinglish: "Is phone me apni Hindi awaaz nahi hai, isliye ise sunaya nahi ja sakta. Awaaz jodne ke liye phone ki settings me text-to-speech dekhein.",
+  },
   languageNow: { en: "The page is in English now", hi: "अब पेज हिन्दी में है", hinglish: "Ab page Hinglish me hai" },
   stepTitle: { en: "One small step for today", hi: "आज का एक छोटा कदम", hinglish: "Aaj ka ek chhota kadam" },
   step1: { en: "Think of one choice you have to make today. Which part of it is in your hands?", hi: "आज का कोई एक फ़ैसला सोचिए। उसमें कितना हिस्सा आपके हाथ में है?", hinglish: "Aaj ka koi ek faisla sochiye. Usme kitna hissa aapke haath me hai?" },

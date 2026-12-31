@@ -33,6 +33,9 @@ export class FakeElement {
     this.children = [];
     this.ownText = v;
   }
+  get parentElement(): FakeElement | null {
+    return this.parent;
+  }
   hasChildNodes(): boolean {
     return this.children.length > 0 || this.ownText !== "";
   }
