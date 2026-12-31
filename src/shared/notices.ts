@@ -104,6 +104,12 @@ export const FIXED_REPLIES = {
     hi: "आप किस अध्याय का श्लोक {n} देखना चाहते हैं? कृपया अध्याय की संख्या भी लिखिए, 1 से 18 तक।",
     hinglish: "Aap kis adhyay ka shlok {n} dekhna chahte hain? Please adhyay ka number bhi likhiye, 1 se 18 tak.",
   },
+  /** Asked at most once in a row, when a message can be read in more than one way. No blame, no refusal, and no man's or woman's form. */
+  what_do_you_mean: {
+    en: "I want to understand you properly. Could you say a little more about what is on your mind?",
+    hi: "आपकी बात ठीक से समझना ज़रूरी है। थोड़ा और बताइए, मन में क्या चल रहा है?",
+    hinglish: "Aapki baat theek se samajhna zaroori hai. Thoda aur bataiye, mann me kya chal raha hai?",
+  },
   not_the_gita: {
     en: "That is outside the scope of Geeta AI. It knows only the Bhagavad Gita. You can ask something else, or open Read to see its chapters.",
     hi: "यह बात Geeta AI के दायरे से बाहर है। यह सिर्फ़ भगवद्गीता के बारे में जानता है। आप कुछ और पूछ सकते हैं, या “पढ़ें” में इसके अध्याय देख सकते हैं।",

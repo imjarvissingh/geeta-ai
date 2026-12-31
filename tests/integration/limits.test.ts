@@ -1,7 +1,7 @@
 // Limits, time and cost (audit of December 2026, findings 5, 6, 8 and 12).
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { countingAi, makeApp, readEvents } from "../support/app.js";
-import { priceEmbeddingCallMilli, priceSafetyCallMilli, priceValidationCallMilli } from "../../src/ai/pricing.js";
+import { priceSearchEmbeddingMilli, priceSafetyCallMilli, priceValidationCallMilli } from "../../src/ai/pricing.js";
 import { D1SqlAdapter } from "../../src/data/sqlite-adapter.js";
 
 const QUESTION = "How do I work hard without being consumed by the outcome?";
@@ -108,7 +108,7 @@ describe("Missing usage", () => {
       const { chat, opsRaw, deps } = await makeApp({ ai });
       await readEvents(await chat(QUESTION));
       const row = opsRaw.prepare("SELECT used FROM budget_reservations").get() as { used: number };
-      return { used: row.used, bound: priceEmbeddingCallMilli(QUESTION, deps.pricingConfig) };
+      return { used: row.used, bound: priceSearchEmbeddingMilli(QUESTION, deps.pricingConfig) };
     };
     const reported = await usedWith();
     const silent = await usedWith(() => Promise.reject(new Error("down")));

@@ -69,6 +69,8 @@ export function makeObedientAI(options: ObedientAIOptions = {}): { binding: Ai; 
       });
     }
 
+    if (exampleWith("matter", system)) return JSON.stringify({ about: user, matter: "other" });
+
     if (/safety/i.test(system)) return JSON.stringify({ level: "ordinary", uncertain: false, reason_code: "OK" });
     throw new Error("This prompt has no JSON example to follow. Update tests/support/obedient-ai.ts with the new format.");
   };

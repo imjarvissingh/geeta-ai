@@ -1,10 +1,13 @@
 // Geeta AI — Hybrid Retrieval Pipeline (TRD-08, TRD-09, TRD-10, KNOWLEDGE_GRAPH.md)
 // Combines exact reference resolution, FTS5 lexical search, Vectorize semantic search (with 1s timeout fallback),
-// and knowledge-graph concept expansion via Reciprocal Rank Fusion (RRF).
+// and knowledge-graph concept expansion via Reciprocal Rank Fusion (RRF). For an everyday feeling, a short model call
+// first says what the message is about, and the verses come from a fixed list (matters.ts, ADR-040).
 import type { CorpusRepository } from "../data/corpus-repo.js";
 import type { VectorIndexPort } from "./vector-port.js";
 import type { AIProviderPort } from "../ai/provider-port.js";
+import { CALLS_MAX } from "../ai/safety-check.js";
 import { mayComeUp } from "./harsh-verses.js";
+import { doubtGoodNews, noBlameForAddiction, type Reading } from "./matters.js";
 import { normalizeDigits, sanitizeControlChars } from "../shared/language.js";
 import { parseVerseReference, type ParsedReference } from "../shared/references.js";
 import { STAGE_CEILINGS_MS } from "../shared/constants.js";
@@ -23,9 +26,15 @@ export interface HybridRetrievalResult {
   verseNotFound: boolean;
   incompleteRef?: number;
   outOfScope?: boolean;
+  /** The message could mean too many things, so the reader is asked before any verse is chosen. */
+  unclear?: boolean;
+  /** The matter calls for the helplines beside the answer. */
+  helplines?: boolean;
   embeddingUsage?: ProviderUsage;
   /** An embedding call was started, whether or not it answered. */
   embeddingTried?: boolean;
+  /** The call that reads what the message is about, if one was started. */
+  matterCall?: { understood: boolean; usage?: ProviderUsage; unreportedCalls: number };
   corpusVersion: string;
 }
 
@@ -82,6 +91,8 @@ async function withTimeout<T>(promise: Promise<T>, ms: number, parentSignal?: Ab
 
 export async function runHybridRetrieval(params: {
   message: string;
+  /** What to read for its matter, when a short message only makes sense with the one before it. */
+  readAs?: string;
   corpus: CorpusRepository;
   vectorIndex?: VectorIndexPort;
   ai?: AIProviderPort;
@@ -168,7 +179,40 @@ export async function runHybridRetrieval(params: {
     };
   }
 
-  // 4. Hybrid search: FTS5 lexical + Knowledge Graph + Semantic Vectorize (with 1s timeout fallback)
+  // 4. What is the message about? Someone who writes "kaam me man nahi lag raha" shares no word with 6.26. If the call fails
+  // or is not allowed, the search below goes by the message itself.
+  const mayAsk = !skipSemantic && vectorIndex !== undefined && ai !== undefined;
+  let reading: Reading | null = null;
+  let matterCall: HybridRetrievalResult["matterCall"];
+  if (mayAsk && !signal?.aborted) {
+    matterCall = { understood: false, unreportedCalls: CALLS_MAX };
+    try {
+      const read = await withTimeout(ai.readMatter(params.readAs ?? message, signal), STAGE_CEILINGS_MS.matter, signal);
+      const text = params.readAs ?? message;
+      reading = noBlameForAddiction(doubtGoodNews(read.reading, text), text);
+      matterCall = { understood: reading !== null, usage: read.usage, unreportedCalls: read.unreportedCalls ?? 0 };
+    } catch {
+      // Nothing to tell the visitor: they still get verses.
+    }
+  }
+  if (reading?.unclear) {
+    return { parsedRef, bundles: [], warnings: [], verseNotFound: false, unclear: true, matterCall, corpusVersion: meta.corpus_version };
+  }
+  if (reading?.noVerse) {
+    return { parsedRef, bundles: [], warnings: ["NO_RELEVANT_VERSE"], verseNotFound: false, helplines: reading.helplines, matterCall, corpusVersion: meta.corpus_version };
+  }
+  const fitting: VerseBundle[] = [];
+  for (const ref of reading?.verses ?? []) {
+    const [chapter, verse] = ref.split(".").map(Number);
+    const found = (await corpus.resolveVerse(chapter!, verse!))?.primary;
+    if (found && mayComeUp(found, message)) fitting.push(found);
+  }
+  if (fitting.length > 0) {
+    return { parsedRef, bundles: fitting, warnings, verseNotFound: false, helplines: reading?.helplines, matterCall, corpusVersion: meta.corpus_version };
+  }
+  const query = reading?.about ?? message;
+
+  // 5. Hybrid search: FTS5 lexical + Knowledge Graph + Semantic Vectorize (with 1s timeout fallback)
   const rrfScores = new Map<string, number>();
   const addRank = (verseId: string, rank: number, weight = 1.0) => {
     const k = 60;
@@ -176,26 +220,27 @@ export async function runHybridRetrieval(params: {
   };
 
   // Lexical FTS5
-  const ftsHits = await corpus.searchFts(message, 15, "or");
+  const ftsHits = await corpus.searchFts(query, 15, "or");
   ftsHits.forEach((h, idx) => addRank(h.verse_id, idx, 1.0));
 
   // Knowledge Graph expansion (aliases -> situations -> concepts -> verses)
-  const graphHits = await corpus.expandByConcepts(message);
+  const graphHits = await corpus.expandByConcepts(query);
   graphHits.forEach((h, idx) => addRank(h.verse_id, idx, 1.25 * h.weight));
 
   // Semantic Vectorize (optional, 1s timeout, fallback to LEXICAL_ONLY on failure)
   let embeddingUsage: ProviderUsage | undefined;
   let embeddingTried = false;
-  if (!skipSemantic && vectorIndex && ai) {
+  if (mayAsk && !signal?.aborted) {
     try {
       embeddingTried = true;
       const emb = await withTimeout(
-        ai.embed(message, signal),
+        ai.embed(query, signal),
         STAGE_CEILINGS_MS.embedding,
         signal
       );
       embeddingUsage = emb.usage;
 
+      if (signal?.aborted) throw new Error("ABORTED");
       const vecMatches = await withTimeout(
         vectorIndex.query(emb.vector, 20, signal),
         STAGE_CEILINGS_MS.vector,
@@ -244,8 +289,11 @@ export async function runHybridRetrieval(params: {
     bundles,
     warnings,
     verseNotFound: false,
+    // Also when none of the verses for the matter could be loaded.
+    helplines: reading?.helplines,
     embeddingUsage,
     embeddingTried,
+    matterCall,
     corpusVersion: meta.corpus_version,
   };
 }

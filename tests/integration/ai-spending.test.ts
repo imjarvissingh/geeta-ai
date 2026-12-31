@@ -76,7 +76,7 @@ describe("A visitor who leaves", () => {
     await res.body!.cancel();
     hold.open();
     await pause(30);
-    expect(calls.filter((c) => c !== "embed")).toEqual(["safety", "generate"]);
+    expect(calls.filter((c) => c !== "embed")).toEqual(["safety", "matter", "generate"]);
     // That call may still be billed, so the whole hold is charged.
     const row = app.opsRaw.prepare("SELECT reserved, used, state FROM budget_reservations").get() as Row;
     expect(row.state).toBe("SETTLED_UNCONFIRMED");

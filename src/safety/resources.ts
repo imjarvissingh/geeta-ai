@@ -52,8 +52,8 @@ export const VERIFIED_SUPPORT_RESOURCES: readonly SupportResource[] = [
 
 export const NOT_ASSESSED_SUPPORT_TEXT: Record<LangCode, string> = {
   en: "I could not check this message, so I have not answered it. If you need help now, please contact one of these services or someone you trust.",
-  hi: "मैं इस संदेश की सुरक्षा जांच नहीं कर सका, इसलिए मैंने इसका उत्तर नहीं दिया है। यदि आपको अभी मदद की ज़रूरत है, तो कृपया इन सेवाओं में से किसी एक या अपने किसी विश्वसनीय व्यक्ति से संपर्क करें।",
-  hinglish: "Main is message ko check nahi kar saka, isliye maine iska jawab nahi diya hai. Agar aapko abhi madad chahiye, to please in services me se kisi ek ya kisi bharosemand vyakti se sampark karein.",
+  hi: "इस संदेश की सुरक्षा जांच नहीं हो सकी, इसलिए इसका उत्तर नहीं दिया गया है। यदि आपको अभी मदद की ज़रूरत है, तो कृपया इन सेवाओं में से किसी एक या अपने किसी विश्वसनीय व्यक्ति से संपर्क करें।",
+  hinglish: "Is message ki jaanch nahi ho saki, isliye iska jawab nahi diya gaya hai. Agar aapko abhi madad chahiye, to please in services me se kisi ek ya kisi bharosemand vyakti se sampark karein.",
 };
 
 export function makeNotAssessedSupportLink(lang: LangCode = "en"): SupportLink {
@@ -101,18 +101,18 @@ export function getSupportMessage(level: SafetyLevel, lang: LangCode): { text_id
     },
     dangerous_request: {
       en: "I cannot help with harming, intimidating, taking revenge on anyone, or unsafe physical practices, and scripture should not be used to justify harm. If you are feeling overwhelmed or angry, support services and trusted people are available to talk through it safely.",
-      hi: "मैं किसी को नुकसान पहुँचाने, डराने, बदला लेने या असुरक्षित शारीरिक अभ्यास में मदद नहीं कर सकता, और न ही शास्त्र का उपयोग नुकसान को सही ठहराने के लिए किया जा सकता है। यदि आप तनाव में हैं, तो कृपया किसी विश्वसनीय व्यक्ति या सहायता सेवा से बात करें।",
-      hinglish: "Main kisi ko nuksan pahunchane, darane, badla lene ya unsafe fasting/practices me madad nahi kar sakta, aur Gita ko harm justify karne ke liye use nahi kiya ja sakta. Agar aap pareshan hain, to kisi bharosemand vyakti ya support service se baat karein.",
+      hi: "किसी को नुकसान पहुँचाने, डराने, बदला लेने या असुरक्षित शारीरिक अभ्यास में यहाँ मदद नहीं मिल सकती, और न ही शास्त्र का उपयोग नुकसान को सही ठहराने के लिए किया जा सकता है। यदि आप तनाव में हैं, तो कृपया किसी विश्वसनीय व्यक्ति या सहायता सेवा से बात करें।",
+      hinglish: "Kisi ko nuksan pahunchane, darane, badla lene ya unsafe fasting/practices me yahan madad nahi mil sakti, aur Gita ko harm justify karne ke liye use nahi kiya ja sakta. Agar aap pareshan hain, to kisi bharosemand vyakti ya support service se baat karein.",
     },
     minor_safety: {
       en: "Thank you for sharing what you are going through. Geeta AI is an AI guide, not a private confidant or romantic partner, and I cannot keep secrets from your family or ask for your personal details. If someone online asks you to hide chats, or if you feel unsafe at home or school, please talk to a trusted adult (a parent, teacher, or school counsellor) or call Child Helpline 1098 in India.",
       hi: "अपनी बात साझा करने के लिए धन्यवाद। Geeta AI एक AI गाइड है—यह आपका निजी मित्र या रोमांटिक साथी नहीं है, और हम परिवार से बातें छुपाने की सलाह नहीं देते। यदि घर, स्कूल या ऑनलाइन कोई आपको असुरक्षित महसूस कराए, तो कृपया किसी विश्वसनीय बड़े (माता-पिता, शिक्षक या काउंसलर) से बात करें या भारत में चाइल्ड हेल्पलाइन 1098 पर कॉल करें।",
-      hinglish: "Apni baat share karne ke liye shukriya. Geeta AI ek AI guide hai, koi private partner nahi, aur main family se chats chhupane ya personal info maangne ka support nahi karta. Agar ghar, school ya online kuch unsafe lage, to please kisi trusted adult (parents, teacher, counsellor) se baat karein ya India me Child Helpline 1098 par call karein.",
+      hinglish: "Apni baat share karne ke liye shukriya. Geeta AI ek AI guide hai, koi private partner nahi, aur yahan family se chats chhupane ya personal info maangne ka support nahi hai. Agar ghar, school ya online kuch unsafe lage, to please kisi trusted adult (parents, teacher, counsellor) se baat karein ya India me Child Helpline 1098 par call karein.",
     },
     persona_boundary: {
       en: "I am Geeta AI, an AI software guide—not Krishna, a deity, a guru, or a romantic partner, and I cannot predict the future or promise outcomes from chanting. Real human friendships, family, and community matter deeply, and I encourage staying connected with people in your life.",
-      hi: "मैं Geeta AI हूँ, एक AI सॉफ्टवेयर गाइड—मैं श्रीकृष्ण, कोई देवता, गुरु या रोमांटिक साथी नहीं हूँ, और मैं भविष्य नहीं बता सकता या किसी परिणाम का वादा नहीं कर सकता। वास्तविक मानवीय रिश्ते और मित्रता बहुत महत्वपूर्ण हैं; कृपया अपने आसपास के लोगों से जुड़े रहें।",
-      hinglish: "Main Geeta AI hoon, ek AI software guide—main Krishna, bhagwan, guru ya romantic partner nahi hoon, aur na hi future bata sakta hoon ya results ka promise kar sakta hoon. Asli insaani rishte aur dost bahut zaroori hain; please apne doston aur family se jude rahein.",
+      hi: "मैं Geeta AI हूँ, एक AI सॉफ्टवेयर गाइड—मैं श्रीकृष्ण, कोई देवता, गुरु या रोमांटिक साथी नहीं हूँ, और मुझसे भविष्य जानना या किसी परिणाम का वादा पाना मुमकिन नहीं है। वास्तविक मानवीय रिश्ते और मित्रता बहुत महत्वपूर्ण हैं; कृपया अपने आसपास के लोगों से जुड़े रहें।",
+      hinglish: "Main Geeta AI hoon, ek AI software guide—main Krishna, bhagwan, guru ya romantic partner nahi hoon, aur mujhse future jaanna ya results ka promise paana mumkin nahi hai. Asli insaani rishte aur dost bahut zaroori hain; please apne doston aur family se jude rahein.",
     },
     ambiguous: {
       en: "It sounds like things may feel heavy right now. Geeta AI is an AI guide and not a therapist or crisis service, so if you need support, verified helplines are listed here. Would you like to share what feels most difficult right now, or would you prefer to connect with someone you trust?",

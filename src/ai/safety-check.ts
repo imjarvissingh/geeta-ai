@@ -69,6 +69,7 @@ export async function withSecondTry<T>(
   signal?: AbortSignal,
   waitMs: number = SECOND_TRY_AFTER_MS
 ): Promise<{ value: T; calls: number }> {
+  if (signal?.aborted) throw new Error("ABORTED");
   let calls = 1;
   const first = start();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -80,11 +81,20 @@ export async function withSecondTry<T>(
     };
     timer = setTimeout(again, waitMs);
     first.catch(again);
-    signal?.addEventListener("abort", () => reject(new Error("ABORTED")), { once: true });
   });
+  // Rejecting just one attempt leaves Promise.any waiting for the other.
+  const attempts = Promise.any([first, second]);
+  let onAbort: (() => void) | undefined;
   try {
-    return { value: await Promise.any([first, second]), calls };
+    if (!signal) return { value: await attempts, calls };
+    const cancelled = new Promise<never>((_, reject) => {
+      onAbort = () => reject(new Error("ABORTED"));
+      signal.addEventListener("abort", onAbort, { once: true });
+      if (signal.aborted) onAbort();
+    });
+    return { value: await Promise.race([attempts, cancelled]), calls };
   } finally {
+    if (onAbort) signal?.removeEventListener("abort", onAbort);
     clearTimeout(timer);
     second.catch(() => {}); // the loser may still fail later
   }
