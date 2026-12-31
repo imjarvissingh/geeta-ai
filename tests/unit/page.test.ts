@@ -1000,6 +1000,34 @@ describe("Another language in one tap", () => {
     expect(calls.filter((url) => url === "/api/chat")).toHaveLength(1);
   });
 
+  it("shows the Hindi meaning first in Hinglish with the English a tap away, and the English where the Hindi is held back", async () => {
+    const hindi = readFileSync("web/public/data/hindi-meanings.json", "utf8");
+    const known = { ...verse, verse_id: "BG-02-47" };
+    const held = { ...verse, verse_id: "BG-02-16", ref: "2.16", verse_no: 16 };
+    for (const [lang, bundle, first, open] of [
+      ["hinglish", known, "hi", false],
+      ["hi", known, "hi", false],
+      ["hinglish", held, "none", true],
+      ["en", known, "en", null],
+    ] as const) {
+      const page = await openPage(async (url) => {
+        if (url === "/data/hindi-meanings.json") return new Response(hindi);
+        return url === "/api/chat" ? new Response(event("citations", { seq: 1, corpus_version: "c", bundles: [bundle] }) + event("done", { seq: 2, outcome: "cards_only" })) : new Response(null, { status: 503 });
+      });
+      page.$(`quick-${lang}`).fire("click");
+      page.ask("words");
+      await settle();
+      const card = page.$("chat-feed").all("article")[0]!;
+      const inFold = new Set(card.all("details").flatMap((d) => d.all("p")));
+      const meanings = card.all("p").filter((p) => p.className === "mean" && !inFold.has(p));
+      expect([lang, bundle.ref, meanings.map((p) => p.lang)]).toEqual([lang, bundle.ref, first === "none" ? [] : [first]]);
+      const english = card.all("details").find((d) => /English translation|अंग्रेज़ी अनुवाद/.test(d.all("summary")[0]!.textContent));
+      expect([lang, bundle.ref, english ? Boolean((english as unknown as { open?: boolean }).open) : null]).toEqual([lang, bundle.ref, open]);
+      if (first === "hi") expect(card.textContent).toMatch(/Abhi kisi scholar ne ise check nahi kiya hai|इसकी जाँच अभी किसी विद्वान ने नहीं की है/);
+      if (lang === "hinglish" && first === "hi") expect(card.textContent).toContain("Ye Hindi galat lagti hai");
+    }
+  });
+
   it("keeps what was searched for and found, and asks for nothing again", async () => {
     const { page, calls } = await openWith(answer);
     await page.go("read");

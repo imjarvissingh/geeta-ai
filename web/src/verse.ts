@@ -137,10 +137,11 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
   // What Copy and Listen use: the meaning that stands on the page.
   let said: Spoken = { lang: "en", text: tidy(bundle.translations[0]?.text ?? "") };
   let credit = englishCredit(bundle);
-  let listen = listenButton(reading.lang === "hi" ? "hi" : "en", () => [said]);
+  let listen = listenButton(reading.lang === "en" ? "en" : "hi", () => [said]);
 
-  // The reader's own language first; the other one is a tap away.
-  if (reading.lang === "hi") {
+  // The reader's own language first; the other one is a tap away. Someone who reads Hinglish speaks Hindi, and today's Hindi
+  // is nearer to them than the English of 1922.
+  if (reading.lang !== "en") {
     const slot = el("div");
     slot.appendChild(el("p", "src", t("loading")));
     const englishFold = fold(t("seeEnglish"), ...english(bundle));

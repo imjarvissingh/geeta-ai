@@ -45,7 +45,7 @@ function picture(name: PaintingName): Promise<HTMLImageElement> {
 
 export async function drawCard(bundle: VerseBundle, painting: PaintingName): Promise<{ url: string; alt: string }> {
   const sanskrit = bundle.sanskrit ? sanskritLines(bundle.sanskrit.text).filter((l) => !l.speaker).map((l) => l.text) : [];
-  const hindi = reading.lang === "hi" ? await hindiMeaning(bundle.verse_id).catch(() => null) : null;
+  const hindi = reading.lang !== "en" ? await hindiMeaning(bundle.verse_id).catch(() => null) : null;
   const meaning = hindi?.credit ? hindi.text : tidy(bundle.translations[0]?.text ?? "");
   const credit = hindi?.credit ? `हिन्दी अर्थ: readgita.com, ${hindi.credit.licence}` : englishCredit(bundle);
   const art = `${PAINTINGS[painting].title.en}, ${PAINTINGS[painting].from.en}. ${MUSEUM}`;

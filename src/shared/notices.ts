@@ -104,12 +104,18 @@ export const FIXED_REPLIES = {
     hi: "आप किस अध्याय का श्लोक {n} देखना चाहते हैं? कृपया अध्याय की संख्या भी लिखिए, 1 से 18 तक।",
     hinglish: "Aap kis adhyay ka shlok {n} dekhna chahte hain? Please adhyay ka number bhi likhiye, 1 se 18 tak.",
   },
-  /** Under every answer about an addiction, the reader's own or that of someone close. */
+  /** Under an answer about an addiction, the reader's own or that of someone close, unless the answer said it (ai/doctor-line.ts). */
   ask_a_doctor: {
-    en: "A doctor can help with this, whether it is about you or someone close to you. With alcohol and some drugs, stopping all at once can be dangerous, so please ask a doctor first.",
-    hi: "इसमें डॉक्टर मदद कर सकते हैं, बात आपकी हो या आपके किसी अपने की। शराब और कुछ नशे एकदम से छोड़ना ख़तरनाक हो सकता है, इसलिए पहले डॉक्टर से पूछ लीजिए।",
-    hinglish: "Isme doctor madad kar sakte hain, baat aapki ho ya aapke kisi apne ki. Sharab aur kuch nashe ekdam se chhodna khatarnaak ho sakta hai, isliye pehle doctor se pooch lijiye.",
-    },
+    en: "A doctor can help with this, whether it is about you or someone close to you.",
+    hi: "इसमें डॉक्टर मदद कर सकते हैं, बात आपकी हो या आपके किसी अपने की।",
+    hinglish: "Isme doctor madad kar sakte hain, baat aapki ho ya aapke kisi apne ki.",
+  },
+  /** Under every such answer, except where only tobacco or gambling is meant. */
+  not_all_at_once: {
+    en: "With alcohol and some drugs, stopping all at once can be dangerous, so please ask a doctor first.",
+    hi: "शराब और कुछ नशे एकदम से छोड़ना ख़तरनाक हो सकता है, इसलिए पहले डॉक्टर से पूछ लीजिए।",
+    hinglish: "Sharab aur kuch nashe ekdam se chhodna khatarnaak ho sakta hai, isliye pehle doctor se pooch lijiye.",
+  },
   /** Asked at most once in a row, when a message can be read in more than one way. No blame, no refusal, and no man's or woman's form. */
   what_do_you_mean: {
     en: "I want to understand you properly. Could you say a little more about what is on your mind?",

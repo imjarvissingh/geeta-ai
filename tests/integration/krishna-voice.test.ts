@@ -344,10 +344,11 @@ describe("Krishna voice, end to end", () => {
 
   it("names a doctor under every answer about an addiction, whoever answers and however it ends", async () => {
     const doctor = (e: ParsedSseMessage[]) => of(e, "guidance").filter((g) => g.segment_id === "seg-doctor");
-    for (const [message, lang] of [["I can't stop drinking after work", "en"], ["शराब छूट नहीं रही", "hi"], ["Mere bhai ko jue ki lat hai", "hinglish"]] as const) {
+    for (const [message, lang, warned] of [["I can't stop drinking after work", "en", true], ["शराब छूट नहीं रही", "hi", true], ["Mere bhai ko jue ki lat hai", "hinglish", false], ["gutka nahi chhoot raha", "hinglish", false]] as const) {
+      const line = [FIXED_REPLIES.ask_a_doctor[lang], ...(warned ? [FIXED_REPLIES.not_all_at_once[lang]] : [])].join(" ");
       for (const voice of ["krishna", undefined]) {
         const e = await ask(message, { voice, lang, ai: scripted({}) });
-        expect(doctor(e)).toMatchObject([{ text: FIXED_REPLIES.ask_a_doctor[lang], voice: "plain", ai_generated: false }]);
+        expect(doctor(e)).toMatchObject([{ text: line, voice: "plain", ai_generated: false }]);
         expect(names(e).slice(-2)).toEqual(["guidance", "done"]);
       }
     }
@@ -360,6 +361,23 @@ describe("Krishna voice, end to end", () => {
     // The sorter alone saw it.
     expect(doctor(await ask("I keep going back to it every evening and I lie about it at home", { ai: scripted({ topic: { topic: "addiction" } }) }))).toHaveLength(1);
     for (const other of [QUESTION, "What does the Gita say about alcohol?"]) expect(doctor(await ask(other, { ai: scripted({}) }))).toEqual([]);
+  });
+
+  it("does not say it again when the answer has said it, and never drops the warning about alcohol", async () => {
+    const says = (text: string) => {
+      const ai = scripted({});
+      const own = ai.generateGuidance.bind(ai);
+      ai.generateGuidance = async (...args) => {
+        const out = await own(...args);
+        return { ...out, segments: [{ segment_id: "s1", kind: "reflection" as const, basis: "none" as const, text, passage_ids: [], claims: [], lang: "hinglish" as const }] };
+      };
+      return ai;
+    };
+    const line = async (message: string, ai: AIProviderPort) => of(await ask(message, { ai, lang: "hinglish" }), "guidance").filter((g) => g.segment_id === "seg-doctor").map((g) => g.text);
+    const named = "Ek doctor ya de-addiction centre is maamle mein sahi jaankari de sakta hai.";
+    expect(await line("gutka nahi chhoot raha", says(named))).toEqual([]);
+    expect(await line("sharab nahi chhoot rahi", says(named))).toEqual([FIXED_REPLIES.not_all_at_once.hinglish]);
+    expect(await line("gutka nahi chhoot raha", says("Kya aapne doctor ke baare mein socha hai?"))).toEqual([FIXED_REPLIES.ask_a_doctor.hinglish]);
   });
 
   // From here on the search by meaning is there, as in the live app, so the plain guide would ask what a message is about.

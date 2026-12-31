@@ -66,6 +66,7 @@ import {
   priceValidationCallMilli,
   type ModelPricingConfig,
 } from "../ai/pricing.js";
+import { doctorLine } from "../ai/doctor-line.js";
 import { buildPlainMessages } from "../ai/plain-guide.js";
 import { validateSegments } from "../ai/validator.js";
 import { asksWhoIsAnswering, aboutAddiction, aboutExamTrouble, chooseVoice, examSituation, kindVerseFor, mayNotWantToLive, sensitiveTopic } from "../voice/policy.js";
@@ -605,19 +606,22 @@ export async function handleChatRequest(
       const warn = (name: NoticeName) =>
         emit("warning", { code: NOTICES[name].code, notice: name, message: noticeWords(name, lang) ?? "" });
 
-      // The model often leaves the doctor out, or its paragraph is refused. So code says it, however the answer ends.
+      // The model often leaves the doctor out, or its paragraph is refused. So code says what is missing, however the answer ends.
       let doctorOwed = false;
+      const answered: string[] = [];
+      const saidBefore = (chatReq.history ?? []).filter((h) => h.role === "user").map((h) => h.text);
       // After a failed exam, or a frightened wait for a result, one quiet line with 14416 stands under the answer.
       // Not when the numbers already stand above it.
       let quietHelpOwed = false;
       let numbersShown = false;
       const finish = (data: Record<string, unknown>) => {
-        if (doctorOwed) {
+        const aboutDoctor = doctorOwed ? doctorLine(lang, cleanMessage, saidBefore, answered) : null;
+        if (aboutDoctor) {
           emit("guidance", {
             segment_id: "seg-doctor",
             kind: "reflection",
             basis: "none",
-            text: FIXED_REPLIES.ask_a_doctor[lang],
+            text: aboutDoctor,
             passage_ids: [],
             lang,
             ai_generated: false,
@@ -1265,6 +1269,7 @@ export async function handleChatRequest(
             label: voice === "krishna" ? KRISHNA_VOICE_LABEL[seg.lang] : AI_LABEL[seg.lang],
             voice,
           });
+          answered.push(seg.text);
           guidanceSentCount++;
         }
         deps.tally?.answered();

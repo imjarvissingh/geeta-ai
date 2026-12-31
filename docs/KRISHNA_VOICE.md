@@ -60,7 +60,7 @@ No verse of Krishna's own counsel on screen means no voice.
 | The verse is spoken by Arjuna, Sanjaya or Dhritarashtra | The plain guide answers |
 | The verse is one of those set aside below | The plain guide answers |
 | Either reading of the message fails, or its reply can't be read | The plain guide answers |
-| The message is about drinking, drugs, betting or another addiction | The plain guide answers and says why, with no verse (ADR-040), with 14416 and then the de-addiction helpline 14446 in view. The same numbers show when someone chose the plain guide. A fixed line about a doctor closes every such answer, whoever gives it and however it ends |
+| The message is about drinking, drugs, betting or another addiction | The plain guide answers and says why, with no verse (ADR-040), with 14416 and then the de-addiction helpline 14446 in view. The same numbers show when someone chose the plain guide. A doctor is named once in every such answer, however it ends: by the AI, or by a fixed line where the AI left it out. The warning about stopping alcohol or drugs all at once stands under it, unless the message names only tobacco or gambling |
 | No verse honestly fits, as with a wish for tea or sweets | The plain guide answers and says why |
 
 ## Verses set aside
