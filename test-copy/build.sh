@@ -29,6 +29,8 @@ cp -r test-copy/looks-world test-copy/built/web/looks/world
 cp -r test-copy/looks-rooms test-copy/built/web/looks/rooms
 # That draft joined with Astra's language, touch and next-step parts, the same way: /looks/next/.
 cp -r test-copy/looks-next test-copy/built/web/looks/next
+# Drafts 34 and 31 joined, with sample answers for a low mood, an addiction and an unclear message: /looks/answers/. Its words are samples, its helplines come from the app.
+cp -r test-copy/looks-answers test-copy/built/web/looks/answers
 cp test-copy/looks-phone/phone.js test-copy/built/web/looks/phone.js
 mkdir test-copy/built/migrations && cp migrations/ops/*.sql test-copy/built/migrations/
 sed -i 's/"name": "Geeta AI[^"]*"/"name": "Geeta AI (test version)"/; s/"short_name": "Geeta AI"/"short_name": "Geeta TEST"/' test-copy/built/web/manifest.webmanifest
