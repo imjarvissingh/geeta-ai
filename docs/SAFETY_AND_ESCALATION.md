@@ -54,6 +54,7 @@ flowchart TB
 - **How the rules are written.** `src/safety/screen-text.ts` folds spellings in both scripts to one set of tokens, so each rule in `signals-en.ts` and `signals-hi.ts` is written once. No phrase switches the whole screen off. Epic figures, general truths about death and devotional lines are kept out rule by rule.
 - **What the screen reads.** Only the newest message, with one exception: a reply of up to five words to a message that got no AI answer is also read together with it, unless that message was a match by itself (ADR-040). A support reply does not lock the conversation, so earlier messages are context for the contextual assessment, not for the screen.
 - **Contextual assessment** reads the message and supplied history, returns a level and an `uncertain` flag, and treats uncertainty as `ambiguous`.
+- **Nothing feels good any more.** A message read as lasting low mood shows the helplines beside its answer even when the check calls it ordinary (ADR-040). Only the danger check makes it an emergency.
 - **A message that could mean two things** passes both layers first, like every other. If it then stays unclear, the reader gets one question with the helplines in view, never a guess that it is harmless (ADR-040).
 - **Disagreement** resolves to the more cautious level.
 - **Independent of inference:** size and schema validation, the deterministic screen, static support, limits and bot check. Only the contextual assessment and the output check need a model.

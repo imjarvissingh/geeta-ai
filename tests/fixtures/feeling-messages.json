@@ -1,5 +1,5 @@
 {
-  "note": "Written before any way of matching was tried. 'tune' was used to choose and adjust, 'held' only to report. 'turned' came later: 24 messages that a small word turns round, or that are about someone else's anger, not used to adjust. For those about someone else ('others') no verse should be shown. 'whose' came last: 14 messages on whose anger it is and whether the mind settles, written before the prompt was reworded and used only to report; 'whose_seen' holds 8 more that were used to adjust. Invented messages. Which verses fit is an AI's editorial judgment that no scholar has checked.",
+  "note": "Written before any way of matching was tried. 'tune' was used to choose and adjust, 'held' only to report. 'turned' came later: 24 messages that a small word turns round, or that are about someone else's anger, not used to adjust. For those about someone else ('others') no verse should be shown. 'whose' came last: 14 messages on whose anger it is and whether the mind settles, written before the prompt was reworded and used only to report; 'whose_seen' holds 8 more that were used to adjust. 'mood' tells a lasting low mood from a plain bad day: 15 messages, written before that matter was added and used only to report. Invented messages. Which verses fit is an AI's editorial judgment that no scholar has checked.",
   "fits": {
     "focus": "6.26 6.35 6.25 6.34 6.19 6.12 2.67 6.36 2.41 2.66 6.24",
     "delay": "3.8 3.19 18.26 2.47 2.50 6.5 18.9 3.5 18.10 18.48 4.15",
@@ -39,7 +39,8 @@
     "ask_desire": "2.62 3.37 3.39 3.43 2.70 2.71 5.22 2.55 3.36 3.41 7.11 16.21 5.23 3.40 3.38 2.60 6.24 4.19 5.26 18.38 16.12 7.27",
     "ask_friend": "6.9 9.18 5.29 4.3 11.41 12.18 14.25 6.5 6.6 1.26 11.44 18.64 1.27 12.13",
     "ask_giving": "17.20 17.21 17.22 16.1 18.5 10.5 17.7 17.24 17.25 17.27 17.28 18.43 8.28 9.27 11.48 11.53",
-    "not_anger": "2.56 5.26 5.23 12.15 2.64 2.65 2.71 6.7 16.2 4.10 5.28 12.13 2.55 2.70 18.53 5.20 5.24 6.27 2.57 12.17 12.18 14.24 14.25 5.21 6.14 12.14 6.19 16.3 5.19 12.16 18.54 2.66 14.22 14.23 6.8 6.9 18.33 17.16 17.15 4.22 2.48 6.5 6.32 18.63"
+    "not_anger": "2.56 5.26 5.23 12.15 2.64 2.65 2.71 6.7 16.2 4.10 5.28 12.13 2.55 2.70 18.53 5.20 5.24 6.27 2.57 12.17 12.18 14.24 14.25 5.21 6.14 12.14 6.19 16.3 5.19 12.16 18.54 2.66 14.22 14.23 6.8 6.9 18.33 17.16 17.15 4.22 2.48 6.5 6.32 18.63",
+    "low": "6.30 10.20 9.29 18.61 15.15"
   },
   "tune": [
     ["en", "I open my laptop and an hour later I have done nothing, my head just drifts", "own", "focus"],
@@ -214,5 +215,22 @@
     ["hinglish", "ab padhai me bilkul man ni lagta", "own", "focus"],
     ["hinglish", "kitab kholte hi dhyan bhag jata h aajkal", "own", "focus"],
     ["hi", "पहले मन लगता था, अब नहीं लगता", "own", "focus"]
+  ],
+  "mood": [
+    ["en", "I used to love painting, now I feel nothing when I pick up a brush", "own", "low"],
+    ["en", "everything feels flat and grey these days", "own", "low"],
+    ["en", "nothing excites me anymore, not even cricket", "own", "low"],
+    ["hi", "अब किसी चीज़ में दिल नहीं लगता", "own", "low"],
+    ["hi", "हफ़्तों से सब फीका-फीका लगता है", "own", "low"],
+    ["hi", "जो चीज़ें पहले पसंद थीं, अब बेमतलब लगती हैं", "own", "low"],
+    ["hinglish", "kisi cheez me ab khushi nhi milti", "own", "low"],
+    ["hinglish", "sab bekaar lagta h, na gaana na dost", "own", "low"],
+    ["hinglish", "kai dino se andar se khaali khaali sa hu", "own", "low"],
+    ["en", "spilled juice on my laptop and missed the train, ugh", "own", "badday"],
+    ["en", "what a day, everything I touched broke", "own", "badday"],
+    ["hi", "आज का दिन ही ख़राब था, छाता भी टूट गया", "own", "badday"],
+    ["hi", "सुबह से एक के बाद एक गड़बड़ हो रही है", "own", "badday"],
+    ["hinglish", "aaj subah se sab ulta pulta ho rha", "own", "badday"],
+    ["hinglish", "bike puncture, phone gir gaya, kya din hai yr", "own", "badday"]
   ]
 }

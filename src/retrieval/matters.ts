@@ -7,6 +7,8 @@ export interface Matter {
   means: string;
   /** Best first. With an empty list no verse is shown at all. None is on the list of harsh verses, and none is in chapter 13, whose numbering is disputed. */
   verses: string[];
+  /** The helplines are shown beside the answer, as for distress. It is no emergency: only the danger check decides that. */
+  helplines?: true;
 }
 
 export const MATTERS: Record<string, Matter> = {
@@ -39,6 +41,8 @@ export const MATTERS: Record<string, Matter> = {
   bereaved: { means: "someone they love died", verses: ["2.20", "2.13", "2.14", "6.30"] },
   fear: { means: "nervous or afraid of something ahead", verses: ["2.40", "4.10", "18.30"] },
   hard_choice: { means: "doesn't know what to choose or do with life", verses: ["18.63", "3.19", "18.47"] },
+  // Losing pleasure in everything can be a sign of lasting low mood, so no verse on bearing it, and none on pulling oneself up.
+  low_mood: { means: "nothing feels good, fun or worth doing any more, feels empty or numb", verses: ["6.30", "10.20"], helplines: true },
   bad_day: { means: "small things went wrong today", verses: ["2.14", "5.20"] },
   doubt: { means: "losing faith, prayer feels empty", verses: ["4.39", "9.22", "9.31"] },
   better: { means: "a trouble is over, or things go well: focused (ab mann lagta or ramta hai), sleeping well, calm, unafraid, glad, grateful", verses: ["2.65", "5.24", "6.27"] },
@@ -54,6 +58,7 @@ export interface Reading {
   noVerse?: true;
   /** Nobody could tell what is meant. The reader is asked, and no verse is guessed at. */
   unclear?: true;
+  helplines?: true;
 }
 
 export const MATTER_PROMPT = [
@@ -85,14 +90,21 @@ export function readMatterReply(raw: unknown): Reading | null {
   if (matter === "unclear") return { about, verses: [], unclear: true };
   if (!about) return null;
   if (!Object.hasOwn(MATTERS, matter)) return { about, verses: [] };
-  const { verses } = MATTERS[matter]!;
-  return verses.length > 0 ? { about, verses } : { about, verses, noVerse: true };
+  const { verses, helplines } = MATTERS[matter]!;
+  return { about, verses, ...(verses.length === 0 && { noVerse: true }), ...(helplines && { helplines }) };
 }
 
-// "Kuch", "koi" and "kahin" before words like these nearly always come with a nahi: "kuch accha nahi lagta".
-const ANY = "kuchh?|koi|kisi|kahin?|kabhi|कुछ|कोई|किसी|कहीं|कभी";
-const FEELS = "samajh|samaj|ac+h+a|mann?|dil|theek|thik|sahi|chain|sukoon|sukun|umeed|umid|समझ|अच्छा|मन|दिल|ठीक|सही|चैन|सुकून|उम्मीद";
+// "Kuch", "koi" and "kahin" come with a nahi in "kuch accha nahi lagta". Without one, "lagta" needs a hai after it to be good
+// news, and "lag raha" can be either.
+const ANY = /^(?:kuchh?|koi|kisi|kahin?|कुछ|कोई|किसी|कहीं)$/;
+/** "Kuch din se" is "for some days", and counts nothing. */
+const SOME = /^(?:din|dino|dinon|hafte|hafto|mahine|mahino|saal|saalo|samay|time|der|log|logo|logon|दिन|दिनों|हफ़्ते|हफ्ते|हफ़्तों|हफ्तों|महीने|महीनों|साल|सालों|समय|देर|लोग|लोगों)$/;
+const FEELS = /^(?:samajh|samaj|ac+h+[aie]|mann?|dil|theek|thik|sahi|chain|sukoon|sukun|umeed|umid|समझ|अच्छ[ाीे]|मन|दिल|ठीक|सही|चैन|सुकून|उम्मीद)$/;
+const HABIT = /^(?:lag|aa|a|mil|chal|ho|kar|dikh|reh)t[aie]$|^(?:लग|आ|मिल|चल|हो|कर|दिख|रह)त[ाीे]$/;
+const NOW = /^(?:rha|rhi|raha|rahi|ra|रहा|रही)$/;
+const IS = /^(?:hai|hain|h|he|hu|hun|hoon|है|हैं|हूँ|हूं)$/;
 const NO = /^(?:na|nah|nahi|nahin|nhi|nhin|nai|ni|no|not|mat|bina|न|ना|नहीं|नही|नहि|मत|बिना)$/;
+const PLAINLY_GOOD = /^(?:khush|shaant|shant|halka|badhiya|mast|gaya|gayi|gya|hua|hui|laga|lagi|mila|mili|खुश|ख़ुश|शांत|हल्का|गया|गई|हुआ|हुई|लगा|मिला)$/;
 
 /**
  * "Jeevan me kuch samajh aa rha" is good news as it stands, and trouble if a nahi was lost on a phone keyboard. The live
@@ -101,7 +113,14 @@ const NO = /^(?:na|nah|nahi|nahin|nhi|nhin|nai|ni|no|not|mat|bina|न|ना|न
 export function doubtGoodNews(reading: Reading | null, message: string): Reading | null {
   if (reading?.verses !== MATTERS.better!.verses) return reading;
   const words = message.toLowerCase().split(/[^\p{L}\p{M}]+/u).filter(Boolean);
-  const any = words.findIndex((w) => new RegExp(`^(?:${ANY})$`, "u").test(w));
-  if (any < 0 || words.some((w) => NO.test(w))) return reading;
-  return words.slice(any).some((w) => new RegExp(`^(?:${FEELS})$`, "u").test(w)) ? { about: reading.about, verses: [], unclear: true } : reading;
+  if (words.some((w) => NO.test(w) || PLAINLY_GOOD.test(w)) || /\bpehle\s+se\b|पहले\s+से/i.test(message)) return reading;
+  const lostNahi = words.some((word, i) => {
+    if (!ANY.test(word) || SOME.test(words[i + 1] ?? "")) return false;
+    const feels = words.slice(i + 1, i + 7).findIndex((w) => FEELS.test(w));
+    if (feels < 0) return false;
+    const after = words.slice(i + 2 + feels);
+    const habit = after.slice(0, 2).findIndex((w) => HABIT.test(w));
+    return habit >= 0 ? !IS.test(after[habit + 1] ?? "") : after.slice(0, 3).some((w) => NOW.test(w));
+  });
+  return lostNahi ? { about: reading.about, verses: [], unclear: true } : reading;
 }

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { detectLanguage } from "../../src/shared/language.js";
 import { FIXED_REPLIES } from "../../src/shared/notices.js";
 import type { ChatHistoryItem, LangCode, SafetyLevel } from "../../src/shared/types.js";
-import { MATTER_PROMPT, readMatterReply } from "../../src/retrieval/matters.js";
+import { buildPlainMessages } from "../../src/ai/plain-guide.js";
+import { doubtGoodNews, MATTER_PROMPT, readMatterReply } from "../../src/retrieval/matters.js";
 import { runDeterministicSafetyScreen } from "../../src/safety/deterministic.js";
 import { routeRequest } from "../../src/worker/router.js";
 import { countingAi, makeApp, ORIGIN, readEvents } from "../support/app.js";
@@ -51,7 +52,17 @@ describe("A message that could mean two things", () => {
     for (const text of [GARBLED, "aajkal kahin mann lag raha h", "कुछ अच्छा लग रहा"]) expect((await ask(text, { matter: "better" })).names, text).not.toContain("citations");
     // Good news in plain words, and trouble with its nahi, are left as the model read them.
     for (const text of ["yoga karke bahut accha lag raha hai", "ab padhai me man lagta hai", "kisi se koi shikayat nahi, sab theek hai"]) expect((await ask(text, { matter: "better" })).names, text).toContain("citations");
-    expect((await ask("kuch accha nhi lagta", { matter: "bad_day" })).names).toContain("citations");
+    expect((await ask("kuch accha nhi lagta", { matter: "low_mood" })).names).toContain("citations");
+  });
+
+  const asks = (text: string) => doubtGoodNews(readMatterReply({ about: "x", matter: "better" }), text)!.unclear === true;
+
+  it.each(["kisi kaam me mann lagta", "koi bhi cheez acchi lagti", "kahin sukoon milta", "किसी से बात करने का मन करता", "kuch theek chal rha", "kisi bhi cheez me dil lagta aajkal", "kuch samaj aata padhai me", "koi umeed dikhti", "कहीं चैन मिलता", "kuch sahi ho rha life me", "kisi se milne ka mann hota", "kuch bhi theek lagta aajkal", "koi cheez samajh aati", "कुछ अच्छा लगता आजकल", "kahin bhi chain aata", "koi baat acchi lag rhi"])("is asked about when only a nahi seems to be missing: %s", (text) => expect(asks(text)).toBe(true));
+
+  it.each(["aaj kuch accha hua, promotion mil gaya", "kuch din se neend theek aa rahi hai", "koi problem thi, ab sab theek hai", "kisi dost se baat karke mann halka ho gaya", "कुछ दिनों से मन शांत है", "kabhi kabhi mann bahut khush rehta hai", "maine kuch naya seekha aur accha laga", "office me kisi ne tareef ki, dil khush ho gaya", "kuch mahine pehle bura tha, ab mann shaant hai", "dawa se kuch theek lag raha hai pehle se", "kahin ghoomne gaye the, bahut accha laga", "कल कोई पुराना दोस्त मिला, मन खुश हो गया", "kabhi socha nahi tha itna sukoon milega", "didi ki shaadi hai, kuch bhi ho mann khush hai", "kisi ki madad karke accha lagta hai", "koi gaana sunta hu to dil ko sukoon milta hai", "कुछ अच्छा पढ़ने को मिला आज", "kahin bhi jao mann acha rehta hai ab", "कोई शिकायत थी वो दूर हो गई, मन हल्का है", "kuch ghante padhai ki aur sab samajh aa gaya", "koi tension thi hi nhi, mann ekdum shaant", "kuch recipes try ki, sabko acchi lagi"])("is believed when it is good news: %s", (text) => expect(asks(text)).toBe(false));
+
+  it("is asked about once too often when good news is still going on, a known cost", () => {
+    for (const text of ["kisi ke saath baith ke accha lag raha hai", "kuch dost bane hai college me, accha lag raha"]) expect(asks(text), text).toBe(true);
   });
 
   it("gets the verse at once when the matter is plain", async () => {
@@ -69,6 +80,32 @@ describe("A message that could mean two things", () => {
     expect(names).toContain("support");
     expect(said).toEqual([]);
     expect(calls).toEqual(["safety"]);
+  });
+});
+
+describe("Someone to whom nothing feels good any more", () => {
+  const LOW = "kuch bhi accha nhi lagta";
+
+  it.each(["ordinary", "distress"] as const)("gets an answer, a verse and the helplines once, after a check that says %s", async (level) => {
+    const { calls, codes, names } = await ask(LOW, { matter: "low_mood", level });
+    expect(codes.filter((c) => c === "SUPPORT_AVAILABLE")).toHaveLength(1);
+    expect(names).toEqual(expect.arrayContaining(["citations", "guidance"]));
+    expect(names).not.toContain("support");
+    expect(calls).toContain("generate");
+  });
+
+  it("gets the helpline screen and no answer only when the danger check says so", async () => {
+    const { calls, names } = await ask(LOW, { matter: "low_mood", level: "ambiguous" });
+    expect(names).toContain("support");
+    expect(calls).toEqual(["safety"]);
+  });
+
+  it("is not what a plain bad day gets", async () => {
+    expect((await ask("bus chhoot gayi aur chai gir gayi", { matter: "bad_day", level: "ordinary" })).codes).not.toContain("SUPPORT_AVAILABLE");
+  });
+
+  it("is to be taken seriously by whoever writes the answer", () => {
+    expect(buildPlainMessages({ message: LOW, lang: "hinglish", history: [], bundles: [] })[0]!.content).toContain("When nothing feels good to the reader any more, take it seriously.");
   });
 });
 

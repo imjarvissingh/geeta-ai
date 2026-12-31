@@ -15,7 +15,7 @@ import { makeObedientAI } from "../support/obedient-ai.js";
 import { buildPublicCorpus } from "../support/public-corpus.js";
 
 type Message = [lang: string, text: string, kind: "own" | "past" | "ask" | "others", fits: string];
-type Half = "tune" | "held" | "turned" | "whose" | "whose_seen";
+type Half = "tune" | "held" | "turned" | "whose" | "whose_seen" | "mood";
 const read = <T>(name: string) => JSON.parse(readFileSync(`tests/fixtures/${name}.json`, "utf8")) as T;
 const messages = read<{ fits: Record<string, string> } & Record<Half, Message[]>>("feeling-messages");
 const readings = read<Record<Half, [matter: string, about: string][]>>("feeling-readings");
@@ -41,7 +41,7 @@ async function firstVerseFits(half: Half, useReading: boolean) {
   return right;
 }
 
-describe("What the model said about 164 messages, played back", () => {
+describe("What the model said about 179 messages, played back", () => {
   it("tells good news from trouble, and the writer's temper from someone else's", async () => {
     // One is still read backwards: "likhne baithu to ghanto dooba rehta hu", lost in writing for hours.
     expect(await firstVerseFits("turned", true)).toEqual({ own: 8, past: 9, ask: 0, others: 6 });
@@ -50,6 +50,13 @@ describe("What the model said about 164 messages, played back", () => {
   it("goes by who feels the anger, not by who else is named, and knows a mind that settles from one that does not", async () => {
     expect(await firstVerseFits("whose", true)).toEqual({ own: 7, past: 3, ask: 0, others: 4 });
     expect(await firstVerseFits("whose_seen", true)).toEqual({ own: 4, past: 2, ask: 0, others: 2 });
+  });
+
+  it("tells a lasting low mood from a plain bad day", async () => {
+    expect(await firstVerseFits("mood", true)).toEqual({ own: 15, past: 0, ask: 0, others: 0 });
+    for (const [i, [, , , fits]] of messages.mood.entries()) expect(readMatterReply({ matter: readings.mood[i]![0], about: "x" })!.helplines).toBe(fits === "low" ? true : undefined);
+    // None that asks someone to bear it or to pull themselves up.
+    for (const ref of ["2.14", "2.3", "6.5", "5.20"]) expect(MATTERS.low_mood!.verses).not.toContain(ref);
   });
 
   // The miss in the held half: "i slam doors when im mad then feel stupid" now gets the verses for guilt.

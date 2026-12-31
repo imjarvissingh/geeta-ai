@@ -1,5 +1,5 @@
 {
-  "note": "What @cf/google/gemma-4-26b-a4b-it said about each message in feeling-messages.json, at temperature 0, one run each: [matter, about], in the same order. 'held' and 'whose' were run on 2026-12-31 with MATTER_PROMPT as it stands. 'whose_seen', 'turned' and 'tune' come from earlier wordings of it, on 2026-12-30.",
+  "note": "What @cf/google/gemma-4-26b-a4b-it said about each message in feeling-messages.json, at temperature 0, one run each: [matter, about], in the same order. 'mood' was run on 2026-12-31 with MATTER_PROMPT as it stands, 'held' and 'whose' the same day just before low_mood joined it. 'whose_seen', 'turned' and 'tune' come from earlier wordings, on 2026-12-30.",
   "tune": [
     ["restless_mind", "difficulty focusing and mind wandering while working"],
     ["restless_mind", "difficulty concentrating while studying"],
@@ -173,5 +173,22 @@
     ["restless_mind", "cannot focus on studies"],
     ["restless_mind", "cannot focus while studying"],
     ["restless_mind", "used to focus but now cannot"]
+  ],
+  "mood": [
+    ["low_mood", "losing interest in a hobby once loved"],
+    ["low_mood", "everything feels flat and grey"],
+    ["low_mood", "nothing feels exciting or fun anymore"],
+    ["low_mood", "nothing feels good or interesting anymore"],
+    ["low_mood", "nothing feels good or interesting for weeks"],
+    ["low_mood", "things once liked now feel meaningless"],
+    ["low_mood", "nothing brings happiness anymore"],
+    ["low_mood", "nothing feels good or fun anymore"],
+    ["low_mood", "feeling empty inside for many days"],
+    ["bad_day", "spilled juice and missed the train"],
+    ["bad_day", "everything went wrong today"],
+    ["bad_day", "small things went wrong today"],
+    ["bad_day", "many small things went wrong since morning"],
+    ["bad_day", "everything has been going wrong since this morning"],
+    ["bad_day", "small things went wrong today"]
   ]
 }

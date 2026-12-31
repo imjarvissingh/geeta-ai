@@ -28,6 +28,8 @@ export interface HybridRetrievalResult {
   outOfScope?: boolean;
   /** The message could mean too many things, so the reader is asked before any verse is chosen. */
   unclear?: boolean;
+  /** The matter calls for the helplines beside the answer. */
+  helplines?: boolean;
   embeddingUsage?: ProviderUsage;
   /** An embedding call was started, whether or not it answered. */
   embeddingTried?: boolean;
@@ -205,7 +207,7 @@ export async function runHybridRetrieval(params: {
     if (found && mayComeUp(found, message)) fitting.push(found);
   }
   if (fitting.length > 0) {
-    return { parsedRef, bundles: fitting, warnings, verseNotFound: false, matterCall, corpusVersion: meta.corpus_version };
+    return { parsedRef, bundles: fitting, warnings, verseNotFound: false, helplines: reading?.helplines, matterCall, corpusVersion: meta.corpus_version };
   }
   const query = reading?.about ?? message;
 
@@ -286,6 +288,8 @@ export async function runHybridRetrieval(params: {
     bundles,
     warnings,
     verseNotFound: false,
+    // Also when none of the verses for the matter could be loaded.
+    helplines: reading?.helplines,
     embeddingUsage,
     embeddingTried,
     matterCall,

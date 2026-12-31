@@ -791,10 +791,11 @@ export async function handleChatRequest(
           return;
         }
 
-        if (retrieval.unclear && unanswered === null) {
-          // It passed the danger check, but what it means is not known, and the word that is missing may be the one that
-          // matters. So the helplines are in view, as for distress.
-          if (effectiveLevel !== "distress") showHelplines();
+        const askBack = retrieval.unclear && unanswered === null;
+        // Both passed the danger check. A low mood that lasts needs people, and in an unclear message the word that is
+        // missing may be the one that matters.
+        if ((askBack || retrieval.helplines) && effectiveLevel !== "distress") showHelplines();
+        if (askBack) {
           emit("guidance", {
             segment_id: "seg-ask-back",
             kind: "reflection",
