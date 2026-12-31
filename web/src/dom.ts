@@ -2,7 +2,9 @@
 import type { LangCode } from "../../src/shared/types.js";
 import { say, type CopyKey } from "./copy.js";
 
-export const reading = { lang: "hi" as LangCode };
+export type AudioLang = "auto" | "hi" | "en";
+
+export const reading = { lang: "hi" as LangCode, audio: "auto" as AudioLang };
 
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);

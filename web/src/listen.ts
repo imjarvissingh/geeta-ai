@@ -1,11 +1,18 @@
 // Geeta AI — reading aloud with the phone's own voice (ADR-034).
 // Only a voice that is on the phone itself is used, so that no words leave it.
 // Without an English voice there is no button. Without a Hindi one the button stays, and a press says why nothing is read.
-import { button, el, t } from "./dom.js";
+import type { LangCode } from "../../src/shared/types.js";
+import { button, el, t, type AudioLang } from "./dom.js";
 
 export interface Spoken {
   text: string;
   lang: "hi" | "en";
+}
+
+/** Which language Listen speaks: the reader's explicit choice, or the page's own language. */
+export function preferredAudioLang(readingLang: LangCode, pref: AudioLang): Spoken["lang"] {
+  if (pref === "hi" || pref === "en") return pref;
+  return readingLang === "en" ? "en" : "hi";
 }
 
 const speech = (): SpeechSynthesis | undefined => ("speechSynthesis" in window ? window.speechSynthesis : undefined);

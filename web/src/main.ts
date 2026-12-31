@@ -80,7 +80,7 @@ const state = {
   step: null as HTMLElement | null,
 };
 
-const settings: Settings = { lang: "hi", match: false, voice: "krishna", size: "m", bold: false, mood: "own", art: "auto" };
+const settings: Settings = { lang: "hi", match: false, audio: "auto", voice: "krishna", size: "m", bold: false, mood: "own", art: "auto" };
 let chosen = false;
 /** The one that hangs under today's verse now, and that a new card starts with. */
 let painting: PaintingName = "ocean";
@@ -100,6 +100,7 @@ function loadSettings(): void {
     else if (saved.look === "light") settings.mood = "light";
     if (ORDER.includes(saved.art as PaintingName)) settings.art = saved.art!;
     settings.match = saved.match === true;
+    if (saved.audio === "hi" || saved.audio === "en") settings.audio = saved.audio;
     if (saved.voice === "plain") settings.voice = "plain";
     settings.bold = saved.bold === true;
   } catch {
@@ -118,6 +119,7 @@ function applySettings(): void {
   else delete root.dataset.theme;
 
   reading.lang = settings.lang;
+  reading.audio = settings.audio;
   root.lang = tag(settings.lang);
   byId("ai-line").dataset.t = settings.voice === "krishna" ? "aiLineVoice" : "aiLine";
   markLanguage();
