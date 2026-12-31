@@ -1,6 +1,7 @@
 // Geeta AI — the page: which screen is showing, asking, and answers as they arrive (UX_SPEC.md, SEC-01, PRV-04, PRV-05)
 // Renders all corpus and AI text strictly via textContent (never innerHTML) to satisfy SEC-01.
 import { readsHindi } from "../../src/shared/hindi-meanings.js";
+import { DE_ADDICTION_SUPPORT_RESOURCES, VERIFIED_SUPPORT_RESOURCES } from "../../src/safety/resources.js";
 import { fitHistory } from "../../src/shared/history.js";
 import { noticeWords } from "../../src/shared/notices.js";
 import { parseVerseReference } from "../../src/shared/references.js";
@@ -40,27 +41,34 @@ interface LocalTurn {
   text: string;
   /** The verse that stood under the answer, so that it comes back with it. Kept on this phone and never sent. */
   verse?: string;
+  /** On a question: the helplines that stood beside it, so that they come back too. Never sent. */
+  help?: Help;
 }
+/** One calm line above the answer, the same with the de-addiction number, or the small one under it. */
+type Help = "talk" | "quit" | "under";
 
-/** Shortened as the server wants it, and each answer keeps its verse. */
+/** Shortened as the server wants it, and each turn keeps its verse or its helplines. */
 function fitTurns(turns: LocalTurn[]): LocalTurn[] {
   const fitted = fitHistory(turns);
   const from = turns.length - fitted.length;
-  return fitted.map((h, i) => ({ ...h, ...(turns[from + i]!.verse && { verse: turns[from + i]!.verse }) }));
+  return fitted.map((h, i) => ({ ...turns[from + i]!, ...h }));
 }
 
 /** An answer kept on this phone gets its verse back. If it can't be read now, the words stand alone. */
 function verseBack(ref: string): HTMLElement {
-  const place = el("div", "verse-back");
-  place.appendChild(verseWaits());
+  const place = verseWaits();
   void verseByRef(ref).then(
-    (b) => {
-      place.textContent = "";
-      place.appendChild(pageWords(() => renderVerse(b, { card: () => book.card(b.ref) })));
-    },
+    (b) => place.replaceWith(pageWords(() => renderVerse(b, { card: () => book.card(b.ref) }))),
     () => place.remove()
   );
   return place;
+}
+
+/** The numbers that stood beside a kept question. */
+function helpBack(help: Help): HTMLElement {
+  if (help === "under") return pageWords(quietHelp);
+  const resources = help === "quit" ? DE_ADDICTION_SUPPORT_RESOURCES : VERIFIED_SUPPORT_RESOURCES;
+  return pageWords(() => renderSoftHelp({ heading: "", message: "", resources, takesFocus: false, numbersFirst: false }));
 }
 
 const state = {
@@ -430,13 +438,26 @@ function openKeptChat(): void {
     state.localHistoryEnabled = true;
     state.history = kept.filter((k) => (k?.role === "user" || k?.role === "assistant") && typeof k.text === "string");
     const feed = byId("chat-feed");
+    // Each question with its answer, laid out as when it was new.
+    let turn: HTMLElement | null = null;
+    let under: HTMLElement | null = null;
     for (const k of state.history) {
-      if (k.role === "user") feed.appendChild(renderQuestion(k.text));
-      else {
+      if (k.role === "user" || !turn) {
+        turn = feed.appendChild(el("article", "turn"));
+        turn.dataset.writing = "no";
+        under = null;
+      }
+      if (k.role === "user") {
+        turn.appendChild(renderQuestion(k.text));
+        if (k.help !== "talk" && k.help !== "quit" && k.help !== "under") continue;
+        state.heavy = true;
+        under = turn.appendChild(helpBack(k.help));
+        if (k.help !== "under") under = null;
+      } else {
         const card = renderAi(t("aiExplains"));
         card.appendChild(el("p", "", k.text));
-        feed.appendChild(card);
-        if (typeof k.verse === "string" && parseVerseReference(k.verse).kind === "exact") feed.appendChild(verseBack(k.verse));
+        turn.insertBefore(card, under);
+        if (typeof k.verse === "string" && parseVerseReference(k.verse).kind === "exact") turn.appendChild(verseBack(k.verse));
       }
     }
   } catch {
@@ -633,6 +654,8 @@ async function sendChatMessage(message: string): Promise<void> {
   let verses: VerseBundle[] = [];
   /** The verse that stands under the answer. */
   let under: string | undefined;
+  /** The helplines that stand in this turn. */
+  let help: Help | undefined;
   /** The passages the answer says it rests on, in its own order. */
   const restsOn: string[] = [];
   let aiCard: HTMLElement | null = null;
@@ -662,7 +685,7 @@ async function sendChatMessage(message: string): Promise<void> {
     const first = best ?? found[0];
     under ??= first?.ref;
     if (first && !best) {
-      turn.appendChild(el("p", "small by-search", t("searchFound"))).dataset.t = "searchFound";
+      turn.appendChild(el("p", "small by-search", t("mayFit"))).dataset.t = "mayFit";
       turn.appendChild(pageWords(() => draw(first))).className += " arrive unroll";
     }
     const others = found.filter((b) => b !== first);
@@ -678,6 +701,8 @@ async function sendChatMessage(message: string): Promise<void> {
   /** In danger the numbers take the top of the screen: the painting goes, and the question moves under them. */
   const showHelplines = (panel: SupportPanel, cause?: CopyKey) => {
     state.heavy = true;
+    // "Are you Krishna?" brings the numbers only in case. All the others come back with a kept chat.
+    if (panel.heading !== "Who is answering you") help = panel.resources.some((r) => r.id === "in-de-addiction-14446") ? "quit" : "talk";
     room.remove();
     if (!panel.takesFocus) return void turn.insertBefore(pageWords(() => renderSoftHelp(panel)), wait);
     still(true);
@@ -876,6 +901,7 @@ async function sendChatMessage(message: string): Promise<void> {
         } else if (isQuietHelp(msg.event, msg.data)) {
           // Right under the words, before any verse.
           state.heavy = true;
+          help ??= "under";
           turn.appendChild(quietHelp());
         } else if (msg.event === "warning") {
           const words = () => noticeWords(msg.data.notice, reading.lang) ?? "";
@@ -919,7 +945,7 @@ async function sendChatMessage(message: string): Promise<void> {
     if (state.pending !== request) return;
     parser.end();
 
-    state.history.push({ role: "user", text: message });
+    state.history.push({ role: "user", text: message, ...(help && { help }) });
     if (assistantSummary) state.history.push({ role: "assistant", text: assistantSummary.slice(0, 800), ...(under && { verse: under }) });
     state.history = fitTurns(state.history);
     saveLocalHistory();
