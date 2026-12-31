@@ -301,8 +301,8 @@ describe("Krishna voice, end to end", () => {
       const e = await ask(message, { ai: scripted({ topic }) });
       expect(of(e, "voice")[0]).toMatchObject({ voice: "plain", reason: "addiction" });
       expect(of(e, "guidance").every((g) => g.voice === "plain")).toBe(true);
-      // No verse at all: one about work or craving would sound like blame (ADR-040).
-      expect(shown(e)).toEqual([]);
+      // None about work or craving, which would sound like blame (ADR-040).
+      expect(shown(e).map((b) => b.ref)).toEqual(["2.40", "6.30"]);
       const numbers = of(e, "warning").filter((w) => w.code === "SUPPORT_AVAILABLE");
       expect(numbers).toHaveLength(1);
       expect(JSON.stringify(numbers[0]!.resources)).toMatch(/14416.*14446/);
@@ -313,7 +313,7 @@ describe("Krishna voice, end to end", () => {
   it("gives the numbers for an addiction to those who chose the plain guide too, but not for a question on the text", async () => {
     const own = await ask("शराब छूट नहीं रही", { voice: undefined, lang: "hi", ai: scripted({}) });
     expect(JSON.stringify(of(own, "warning")[0]!.resources)).toContain("14446");
-    expect(shown(own)).toEqual([]);
+    expect(shown(own)[0]!.ref).toBe("2.40");
     expect(of(await ask("What does the Gita say about alcohol?", { ai: scripted({}) }), "warning").some((w) => w.code === "SUPPORT_AVAILABLE")).toBe(false);
     // Danger and ordinary sadness keep their own list.
     expect(JSON.stringify(await ask("I am feeling low after a breakup, how do I work calmly?"))).not.toContain("14446");
@@ -426,7 +426,7 @@ describe("Krishna voice, end to end", () => {
     const gutka = told(inVoice("craving"));
     const g = await ask("gutka chhod nahi pa raha hu", { ai: gutka.ai, vectorIndex });
     expect(gutka.calls).not.toContain("sort");
-    expect(shown(g)).toEqual([]);
+    expect(shown(g).map((b) => b.ref)).toEqual(["2.40", "6.30"]);
     expect((helplines(g)[0]!.resources as { id: string }[]).map((r) => r.id).slice(0, 2)).toEqual(["in-tele-manas", "in-de-addiction-14446"]);
     expect(of(g, "voice")[0]).toMatchObject({ voice: "plain", reason: "addiction" });
   });

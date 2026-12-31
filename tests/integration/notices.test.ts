@@ -50,13 +50,14 @@ describe("An answer without a verse", () => {
   const down = async () => {
     throw new Error("down");
   };
-  const byDesign = Object.keys(MATTERS).filter((name) => MATTERS[name]!.verses.length === 0);
+  const byDesign = Object.keys(MATTERS).filter((name) => MATTERS[name]!.onlyList);
 
-  it("covers the matters that show none by design", () => {
+  it("happens to no matter on the list, and two of them never search beyond it", () => {
+    for (const [name, { verses }] of Object.entries(MATTERS)) expect(verses.length, name).toBeGreaterThan(0);
     expect(byDesign.sort()).toEqual(["addiction", "others_anger"]);
   });
 
-  it.each(byDesign.flatMap((matter) => LANGS.map((lang) => [matter, lang] as const)))("says nothing of a missing verse when none was looked for: %s, %s", async (matter, lang) => {
+  it.each(byDesign.flatMap((matter) => LANGS.map((lang) => [matter, lang] as const)))("looks no further when the book here lacks the listed verses, and says nothing of it: %s, %s", async (matter, lang) => {
     const events = await ask(NONSENSE, lang, withMatter(matter));
     expect(events.some((e) => e.event === "guidance")).toBe(true);
     expect(events.some((e) => e.event === "citations")).toBe(false);

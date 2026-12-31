@@ -26,7 +26,7 @@ beforeAll(async () => {
   corpus = await buildPublicCorpus();
 });
 
-/** How many messages of each kind get a fitting verse first, or none where none should be shown. Word search only, as if search by meaning were down. */
+/** How many messages of each kind get a fitting verse first, or, for someone else's anger, one of the two that ask nothing of the writer. Word search only, as if search by meaning were down. */
 async function firstVerseFits(half: Half, useReading: boolean) {
   const right = { own: 0, past: 0, ask: 0, others: 0 };
   for (const [i, [, message, kind, fits]] of messages[half].entries()) {
@@ -35,7 +35,7 @@ async function firstVerseFits(half: Half, useReading: boolean) {
     ai.readMatter = async () => ({ reading: useReading ? readMatterReply({ matter, about }) : null, usage: { input_tokens: 1, output_tokens: 1, reliable: true, neurons_milli: 1 } });
     const { bundles } = await runHybridRetrieval({ corpus, message, ai, vectorIndex: NO_INDEX });
     const fitting = fits.split(" ").flatMap((k) => messages.fits[k]?.split(" ") ?? []);
-    if (kind === "others" && bundles.length === 0) right.others++;
+    if (kind === "others" && bundles.map((b) => b.ref).join() === MATTERS.others_anger!.verses.join()) right.others++;
     if (bundles[0] && fitting.includes(bundles[0].ref)) right[kind]++;
   }
   return right;
@@ -75,7 +75,7 @@ describe("What the model said about 179 messages, played back", () => {
 describe("The list of matters", () => {
   it("names only verses that exist, outside chapter 13, and that may come up for someone's own trouble", async () => {
     for (const [name, { verses }] of Object.entries(MATTERS)) {
-      if (name !== "others_anger" && name !== "addiction") expect(verses.length, name).toBeGreaterThan(0);
+      expect(verses.length, name).toBeGreaterThan(0);
       for (const ref of verses) {
         const [chapter, verse] = ref.split(".").map(Number);
         expect(chapter, ref).not.toBe(13);
@@ -83,6 +83,20 @@ describe("The list of matters", () => {
       }
       const message = name === "bereaved" ? "My father died last month." : "I feel bad about it";
       expect(verses.filter((ref) => !mayComeUp({ ref }, message)), name).toEqual([]);
+    }
+  });
+
+  it("has a verse for an addiction and for someone else's anger that neither blames nor asks anyone to bear it", async () => {
+    const refs = async (message: string, matter: string) => {
+      const ai = new MockAIProvider();
+      ai.readMatter = async () => ({ reading: readMatterReply({ about: "x", matter }), usage: { input_tokens: 1, output_tokens: 1, reliable: true } });
+      return (await runHybridRetrieval({ corpus, message, ai, vectorIndex: NO_INDEX })).bundles.map((b) => b.ref);
+    };
+    // Also when the model takes it for an everyday habit, whose verses are on craving.
+    for (const matter of ["addiction", "habit"]) expect(await refs("gutka nahi chhoot raha", matter)).toEqual(["2.40", "6.30"]);
+    expect(await refs("mere papa ko bahut gussa aata hai", "others_anger")).toEqual(["6.30", "18.30"]);
+    for (const ref of ["2.14", "2.62", "2.63", "2.67", "3.37", "5.22", "6.5", "9.30", "12.13", "14.24", "16.21"]) {
+      expect([...MATTERS.addiction!.verses, ...MATTERS.others_anger!.verses]).not.toContain(ref);
     }
   });
 
@@ -100,7 +114,7 @@ describe("The list of matters", () => {
 });
 
 describe("Someone else's anger", () => {
-  it("gets an answer and no verse, not even one that shares a word with it", async () => {
+  it("never gets a verse that merely shares a word with it", async () => {
     const { ai, calls } = countingAi({
       readMatter: async () => ({ reading: readMatterReply({ about: "father gets very angry", matter: "others_anger" }), usage: { input_tokens: 1, output_tokens: 1, neurons_milli: 1_000, reliable: true } }),
     });

@@ -670,10 +670,10 @@ describe("An ordinary reply", () => {
     order(page, "I hear you.", "A search of the Gita found this.", "Words of 18.77.", "Verses you may want to read (2)", "Words of 6.14.");
     // It is not the answer's source, so no step for today is hung on it.
     expect(page.$("chat-feed").textContent).not.toContain("One small step");
-    // Beside a helpline a verse that nobody chose stays folded.
+    // Beside a helpline too, and nothing invites the reader to go on there.
     const sad = await reply(low + found + says(3, "I hear you.", []) + done("complete"));
-    order(sad, "I hear you.", "Verses you may want to read (3)", "Words of 18.77.");
-    expect(sad.$("chat-feed").textContent).not.toContain("A search of the Gita");
+    order(sad, "14416", "I hear you.", "A search of the Gita found this.", "Words of 18.77.", "Verses you may want to read (2)");
+    expect(sad.$("chat-feed").textContent).not.toContain("One small step");
     const alone = event("citations", { seq: 1, corpus_version: "c", bundles: [verse("6.5")] }) + says(2, "I hear you.", []) + done("complete", 3);
     const one = await reply(alone);
     order(one, "I hear you.", "A search of the Gita found this.", "Words of 6.5.");
@@ -814,6 +814,39 @@ describe("An ordinary reply", () => {
     page.$("local-history-toggle").fire("change");
     expect([...page.storage.values()].join()).toContain("my own words");
     expect([...page.storage.values()].join()).not.toContain("Which chapter?");
+  });
+
+  it("brings the verse back with a kept answer, and never sends its number with the next question", async () => {
+    const page = await reply(found + says(3, "This verse speaks of work.", ["P-2.47-en"]) + done("complete"));
+    await page.go("more");
+    page.$("local-history-toggle").checked = true;
+    page.$("local-history-toggle").fire("change");
+    const kept = page.storage.get("geeta_ai_local_history_v1")!;
+    expect((JSON.parse(kept) as object[])[1]).toEqual({ role: "assistant", text: "This verse speaks of work.", verse: "2.47" });
+
+    const sent: { history: object[] }[] = [];
+    const open = (verseThere: boolean, store = kept) =>
+      openPage(async (url, init) => {
+        if (url === "/api/chat") sent.push(JSON.parse(String(init?.body)) as { history: object[] });
+        if (url === "/api/chat") return new Response(says(2, "Again.", []) + done("complete", 3));
+        return verseThere && url === "/api/verses/2/47" ? Response.json({ primary: verse("2.47") }) : new Response(null, { status: 503 });
+      }, { saved: { geeta_ai_reading_v1: '{"lang":"en"}', geeta_ai_local_history_v1: store } });
+    const again = await open(true);
+    await settle();
+    order(again, "my own words", "This verse speaks of work.", "Words of 2.47.");
+    again.ask("next");
+    await settle();
+    expect(sent[0]!.history).toEqual([{ role: "user", text: "my own words" }, { role: "assistant", text: "This verse speaks of work." }]);
+    // Asking again keeps the verses of the answers before it.
+    expect((JSON.parse(again.storage.get("geeta_ai_local_history_v1")!) as object[])[1]).toMatchObject({ verse: "2.47" });
+
+    // No verse to be had, a chat kept before this, and a store somebody changed: the words stand alone.
+    for (const [there, store] of [[false, kept], [true, kept.replace(',"verse":"2.47"', "")], [true, kept.replace("2.47", "../../x")]] as const) {
+      const bare = await open(there, store);
+      await settle();
+      order(bare, "This verse speaks of work.");
+      expect(bare.$("chat-feed").all("article")).toHaveLength(0);
+    }
   });
 
   it("tells the two numberings of chapter 13 in plain words", async () => {

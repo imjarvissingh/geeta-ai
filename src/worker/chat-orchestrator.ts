@@ -93,7 +93,7 @@ import type { ChatTally } from "./chat-tally.js";
 /** Verse numbers of the last answers in this running copy, so that one verse does not come up again and again. */
 const recentVerses: string[] = [];
 
-/** Reasons for the voice to step aside that also say which verses fit, or that none does (retrieval/matters.ts). */
+/** Reasons for the voice to step aside that also say which verses fit (retrieval/matters.ts). */
 const KNOWN_READING: Record<string, Reading | undefined> = {
   addiction: readingOf("addiction"),
   low_mood: readingOf("low_mood"),

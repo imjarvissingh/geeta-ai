@@ -5,10 +5,12 @@
 export interface Matter {
   /** For the model that reads the message. */
   means: string;
-  /** Best first. With an empty list no verse is shown at all. None is on the list of harsh verses, and none is in chapter 13, whose numbering is disputed. */
+  /** Best first, and never empty: every answer has a verse. None is on the list of harsh verses, and none is in chapter 13, whose numbering is disputed. */
   verses: string[];
   /** The helplines are shown beside the answer, as for distress. It is no emergency: only the danger check decides that. */
   helplines?: "mood" | "addiction";
+  /** Never search beyond the list: what a search finds for this could do harm. */
+  onlyList?: true;
 }
 
 export const MATTERS: Record<string, Matter> = {
@@ -26,15 +28,16 @@ export const MATTERS: Record<string, Matter> = {
   insulted: { means: "laughed at, criticised, embarrassed", verses: ["6.5", "14.24", "12.18"] },
   // Never a verse on bearing it: someone who is treated badly must not be told to put up with it.
   mistreated: { means: "someone cheats, bullies, blames, shouts at or uses the writer", verses: ["18.30", "16.1", "6.5"] },
-  // It may be the start of something worse at home, so no verse is handed over: not one on the writer's own temper, and not
-  // one on bearing it. The answer is written without a verse.
-  others_anger: { means: "the anger is someone else's (papa ko gussa aata hai), or a relative or boss is harsh, drunk or out of control", verses: [] },
+  // It may be the start of something worse at home, so none on the writer's own temper, and none on bearing it. These say that
+  // the writer is not lost, and that a clear mind knows what to fear and what to do.
+  others_anger: { means: "the anger is someone else's (papa ko gussa aata hai), or a relative or boss is harsh, drunk or out of control", verses: ["6.30", "18.30"], onlyList: true },
   envy: { means: "jealous, compares with others", verses: ["4.22", "12.13", "2.71"] },
   pride: { means: "own ego, must be right or best", verses: ["3.27", "18.26", "2.71"] },
   greed: { means: "wants more money or things, never enough", verses: ["2.70", "2.71", "4.22"] },
   habit: { means: "can't stop a habit: phone, games, shopping, sweets", verses: ["2.67", "2.62", "5.22"] },
-  // An illness and no fault, so no verse at all: those on craving can sound like blame.
-  addiction: { means: "can't stop, or is trying to stop, alcohol, tobacco, gutka, drugs or gambling", verses: [], helplines: "addiction" },
+  // An illness and no fault, so none on craving, sin or willpower, which can sound like blame. These say that no effort is
+  // lost, also after a relapse, and that nobody is out of sight.
+  addiction: { means: "can't stop, or is trying to stop, alcohol, tobacco, gutka, drugs or gambling", verses: ["2.40", "6.30"], onlyList: true, helplines: "addiction" },
   sleep: { means: "sleeps too much, too little or at the wrong time", verses: ["6.17", "6.16"] },
   guilt: { means: "ashamed of something they did", verses: ["9.30", "9.31", "4.36"] },
   worthless: { means: "feels useless or not good enough", verses: ["6.5", "10.20", "9.29"] },
@@ -56,8 +59,8 @@ export interface Reading {
   about: string;
   /** Refs of the verses that fit the matter, best first. Empty for a question about the text, or when nothing fits. */
   verses: string[];
-  /** For this matter a verse would do harm or miss the point, so none is shown and none is searched for. */
-  noVerse?: true;
+  /** For this matter only the listed verses may be shown, and nothing is searched for. */
+  onlyList?: true;
   /** Nobody could tell what is meant. The reader is asked, and no verse is guessed at. */
   unclear?: true;
   helplines?: Matter["helplines"];
@@ -92,8 +95,8 @@ export function readMatterReply(raw: unknown): Reading | null {
   if (matter === "unclear") return { about, verses: [], unclear: true };
   if (!about) return null;
   if (!Object.hasOwn(MATTERS, matter)) return { about, verses: [] };
-  const { verses, helplines } = MATTERS[matter]!;
-  return { about, verses, ...(verses.length === 0 && { noVerse: true }), ...(helplines && { helplines }) };
+  const { verses, helplines, onlyList } = MATTERS[matter]!;
+  return { about, verses, ...(onlyList && { onlyList }), ...(helplines && { helplines }) };
 }
 
 /** The reading of a matter that is known without asking the model: from the words themselves, or from the sorter of Krishna's voice. */
@@ -114,7 +117,7 @@ export function wantsDeAddictionLine(message: string, helplines?: Matter["helpli
 /** A substance or gambling is never an everyday habit, whatever the model said, so no verse on craving comes up for it. */
 export function noBlameForAddiction(reading: Reading | null, message: string): Reading | null {
   if (reading?.verses !== MATTERS.habit!.verses || !(SUBSTANCE.test(message) || GAMBLING.test(message))) return reading;
-  return { about: reading.about, verses: [], noVerse: true, helplines: "addiction" };
+  return readMatterReply({ about: reading.about, matter: "addiction" });
 }
 
 // "Kuch", "koi" and "kahin" come with a nahi in "kuch accha nahi lagta". Without one, "lagta" needs a hai after it to be good

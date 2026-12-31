@@ -36,6 +36,29 @@ const READING_KEY = "geeta_ai_reading_v1";
 interface LocalTurn {
   role: "user" | "assistant";
   text: string;
+  /** The verse that stood under the answer, so that it comes back with it. Kept on this phone and never sent. */
+  verse?: string;
+}
+
+/** Shortened as the server wants it, and each answer keeps its verse. */
+function fitTurns(turns: LocalTurn[]): LocalTurn[] {
+  const fitted = fitHistory(turns);
+  const from = turns.length - fitted.length;
+  return fitted.map((h, i) => ({ ...h, ...(turns[from + i]!.verse && { verse: turns[from + i]!.verse }) }));
+}
+
+/** An answer kept on this phone gets its verse back. If it can't be read now, the words stand alone. */
+function verseBack(ref: string): HTMLElement {
+  const place = el("div", "verse-back");
+  place.appendChild(verseWaits());
+  void verseByRef(ref).then(
+    (b) => {
+      place.textContent = "";
+      place.appendChild(pageWords(() => renderVerse(b, { card: () => book.card(b.ref) })));
+    },
+    () => place.remove()
+  );
+  return place;
 }
 
 const state = {
@@ -362,6 +385,7 @@ function openKeptChat(): void {
         const card = renderAi(t("aiExplains"));
         card.appendChild(el("p", "", k.text));
         feed.appendChild(card);
+        if (typeof k.verse === "string" && parseVerseReference(k.verse).kind === "exact") feed.appendChild(verseBack(k.verse));
       }
     }
   } catch {
@@ -540,6 +564,8 @@ async function sendChatMessage(message: string): Promise<void> {
     settleReply();
   };
   let verses: VerseBundle[] = [];
+  /** The verse that stands under the answer. */
+  let under: string | undefined;
   /** The passages the answer says it rests on, in its own order. */
   const restsOn: string[] = [];
   let aiCard: HTMLElement | null = null;
@@ -560,13 +586,14 @@ async function sendChatMessage(message: string): Promise<void> {
     if (!aiCard) return found.forEach((b) => turn.appendChild(pageWords(() => draw(b))));
     const holds = (b: VerseBundle, id: string) => [b.sanskrit, b.transliteration, ...b.translations, ...b.commentaries].some((p) => p?.id === id);
     // An answer may name no verse. The first one the search found then stands open under it, and a line says that a search
-    // found it, so it does not read as the answer's source. Beside a helpline it stays folded.
+    // found it, so it does not read as the answer's source.
     // A verse that the question itself named is what they asked to see.
     const asked = parseVerseReference(message).kind === "exact" ? found[0] : undefined;
     main = restsOn.map((id) => found.find((b) => holds(b, id))).find(Boolean) ?? asked;
     const best = main;
     if (best) turn.appendChild(pageWords(() => draw(best))).className += " arrive unroll";
-    const first = best ?? (state.heavy ? undefined : found[0]);
+    const first = best ?? found[0];
+    under ??= first?.ref;
     if (first && !best) {
       turn.appendChild(el("p", "small by-search", t("searchFound"))).dataset.t = "searchFound";
       turn.appendChild(pageWords(() => draw(first))).className += " arrive unroll";
@@ -824,8 +851,8 @@ async function sendChatMessage(message: string): Promise<void> {
     parser.end();
 
     state.history.push({ role: "user", text: message });
-    if (assistantSummary) state.history.push({ role: "assistant", text: assistantSummary.slice(0, 800) });
-    state.history = fitHistory(state.history);
+    if (assistantSummary) state.history.push({ role: "assistant", text: assistantSummary.slice(0, 800), ...(under && { verse: under }) });
+    state.history = fitTurns(state.history);
     saveLocalHistory();
   } catch {
     if (state.pending === request) failed(undefined, tooSlow ? "errSlow" : "errNet");

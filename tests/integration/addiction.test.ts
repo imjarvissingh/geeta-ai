@@ -1,4 +1,4 @@
-// Alcohol, gutka, other drugs and gambling: plain help with the helplines in view, and no verse that sounds like blame (ADR-040).
+// Alcohol, gutka, other drugs and gambling: plain help with the helplines in view, and no verse on craving (ADR-040).
 import { describe, expect, it } from "vitest";
 import { buildPlainMessages } from "../../src/ai/plain-guide.js";
 import { MATTERS, noBlameForAddiction, readMatterReply, wantsDeAddictionLine } from "../../src/retrieval/matters.js";
@@ -42,7 +42,7 @@ async function ask(message: string, matter: string, level: SafetyLevel = "ordina
 }
 
 describe("Someone who cannot stop alcohol, tobacco, drugs or gambling", () => {
-  it.each(ADDICTIONS)("gets an answer, the helplines once and no verse, also when the model calls it a habit: %s", async (message) => {
+  it.each(ADDICTIONS)("gets an answer, the helplines once and no search for a verse, also when the model calls it a habit: %s", async (message) => {
     // The danger phrases leave these to the AI, so what comes after has to be right.
     expect(runDeterministicSafetyScreen(message).matched).toBe(false);
     for (const matter of ["addiction", "habit"]) {
