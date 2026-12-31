@@ -132,7 +132,8 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .field-error { margin-top: .7rem; font-weight: 600; color: var(--danger); }
 /* Cloudflare's box may be ready before anyone asks. It stays out of sight until a question waits for it (main.ts). */
 .bot-check:not(.wanted) { height: 0; overflow: hidden; visibility: hidden; }
-.bot-check.wanted { margin: 1rem 0; scroll-margin-bottom: 1.5rem; }
+/* Cloudflare's box is 65 px high. It has that room before it is drawn, so that it comes onto the screen whole. */
+.bot-check.wanted { min-height: 65px; margin: 1rem 0; scroll-margin-bottom: 1.5rem; }
 .ai-line { margin-top: .3rem; line-height: 1.4; }
 
 /* The places, in words, with a mark that slides to the one you are on. Where they stand is below, with the place itself. */
@@ -418,6 +419,10 @@ body[data-place][data-stage="room"] .sheet > .tabs {
 /* Sound, off until someone asks for it, and a way to stop the movement */
 .scene-controls { position: absolute; z-index: 2; left: 4.4vw; right: 4.4vw; bottom: max(1.5rem, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
 .scene-controls button { display: inline-flex; align-items: center; gap: .65rem; min-height: 48px; pointer-events: auto; font-size: clamp(18px, 1rem, 5.2vw); white-space: nowrap; }
+/* The keyboard still reaches them, and brings them back. */
+[data-past] .scene-controls:not(:focus-within) { opacity: 0; }
+.scene-controls button { scroll-margin-top: 5rem; }
+[data-past] .scene-controls:not(:focus-within) button { pointer-events: none; }
 .wave { display: inline-flex; align-items: center; gap: 3px; height: 24px; color: var(--tap); }
 .wave i { width: 2px; height: 6px; background: currentColor; }
 .wave i:nth-child(even) { height: 13px; animation-delay: -.3s; }

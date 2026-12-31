@@ -156,7 +156,14 @@ export function initPlace(): void {
   });
   // Once words have gone under Back and Help, those two get a ground of their own (styles.css).
   let down = false;
+  // On a phone these two scroll away with the flower. They are gone before they reach Back and Help, at any size of letters.
+  let past = false;
+  const controls = byId("scene-controls");
   window.addEventListener("scroll", () => {
+    if (past !== controls.getBoundingClientRect().top < byId("top").getBoundingClientRect().bottom) {
+      past = !past;
+      document.body.toggleAttribute("data-past", past);
+    }
     if (down === window.scrollY > 24) return;
     down = !down;
     document.body.toggleAttribute("data-down", down);

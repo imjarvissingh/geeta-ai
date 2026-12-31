@@ -77,3 +77,14 @@ describe("The room each screen gives the lotus, on a phone", () => {
     expect(phone.filter((r) => "--lotus" in r.set).at(-1)!.selector).toBe('body[data-place="none"][data-stage]');
   });
 });
+
+describe("The box to tick, and the two controls", () => {
+  const set = (selector: string) => Object.assign({}, ...SHEET.filter((r) => r.selector === selector).map((r) => r.set)) as Record<string, string>;
+  it("gives Cloudflare's box its room before it is drawn, so that it comes onto the screen whole", () => {
+    expect(set(".bot-check.wanted")["min-height"]).toBe("65px");
+  });
+  it("hides Sound and Pause where they would lie over the top line, and a tap there goes to Back", () => {
+    expect(set("[data-past] .scene-controls:not(:focus-within)").opacity).toBe("0");
+    expect(set("[data-past] .scene-controls:not(:focus-within) button")["pointer-events"]).toBe("none");
+  });
+});
