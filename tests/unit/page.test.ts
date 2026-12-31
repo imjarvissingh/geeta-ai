@@ -667,16 +667,16 @@ describe("An ordinary reply", () => {
 
   it("shows one verse in full under an answer that names none, and says that a search found it", async () => {
     const page = await reply(found + says(3, "I hear you.", []) + done("complete"));
-    order(page, "I hear you.", "A search of the Gita found this.", "Words of 18.77.", "Verses you may want to read (2)", "Words of 6.14.");
+    order(page, "I hear you.", "A verse from the Gita that may fit this.", "Words of 18.77.", "Verses you may want to read (2)", "Words of 6.14.");
     // It is not the answer's source, so no step for today is hung on it.
     expect(page.$("chat-feed").textContent).not.toContain("One small step");
     // Beside a helpline too, and nothing invites the reader to go on there.
     const sad = await reply(low + found + says(3, "I hear you.", []) + done("complete"));
-    order(sad, "14416", "I hear you.", "A search of the Gita found this.", "Words of 18.77.", "Verses you may want to read (2)");
+    order(sad, "14416", "I hear you.", "A verse from the Gita that may fit this.", "Words of 18.77.", "Verses you may want to read (2)");
     expect(sad.$("chat-feed").textContent).not.toContain("One small step");
     const alone = event("citations", { seq: 1, corpus_version: "c", bundles: [verse("6.5")] }) + says(2, "I hear you.", []) + done("complete", 3);
     const one = await reply(alone);
-    order(one, "I hear you.", "A search of the Gita found this.", "Words of 6.5.");
+    order(one, "I hear you.", "A verse from the Gita that may fit this.", "Words of 6.5.");
     expect(one.$("chat-feed").textContent).not.toContain("Verses you may");
   });
 
@@ -845,8 +845,34 @@ describe("An ordinary reply", () => {
       const bare = await open(there, store);
       await settle();
       order(bare, "This verse speaks of work.");
-      expect(bare.$("chat-feed").all("article")).toHaveLength(0);
+      expect(bare.$("chat-feed").all("article").filter((a) => a.className !== "turn")).toHaveLength(0);
     }
+  });
+
+  it("brings the helplines back with a kept chat, also for a question that got nothing else", async () => {
+    const keep = async (body: string) => {
+      const page = await reply(body);
+      await page.go("more");
+      page.$("local-history-toggle").checked = true;
+      page.$("local-history-toggle").fire("change");
+      const again = await openPage(async () => new Response(null, { status: 503 }), {
+        saved: { geeta_ai_reading_v1: '{"lang":"en"}', geeta_ai_local_history_v1: page.storage.get("geeta_ai_local_history_v1")! },
+      });
+      await settle();
+      return again;
+    };
+    const quit = event("warning", { seq: 1, code: "SUPPORT_AVAILABLE", resources: [{ id: "in-tele-manas", name: "x", contact: "14416", tel_href: "tel:14416" }, { id: "in-de-addiction-14446", name: "x", contact: "14446", tel_href: "tel:14446" }] });
+    const gutka = await keep(quit + says(2, "I hear you.", []) + done("complete", 3));
+    order(gutka, "my own words", "14416", "For drinking or drugs, call", "14446", "I hear you.");
+    const sad = await keep(low + says(2, "I hear you.", []) + done("complete", 3));
+    order(sad, "my own words", "14416", "I hear you.");
+    expect(sad.$("chat-feed").textContent).not.toContain("14446");
+    const exam = await keep(says(1, "I hear you.", []) + event("warning", { seq: 2, code: "SUPPORT_AVAILABLE", place: "under" }) + done("complete", 3));
+    order(exam, "my own words", "I hear you.", "14416");
+    const danger = await keep(event("support", { seq: 1, level: "acute_crisis", message: "server words" }) + done("support", 2));
+    order(danger, "my own words", "14416", "112");
+    const who = await keep(event("support", { seq: 1, level: "persona_boundary", message: "I am an AI." }) + done("support", 2));
+    expect(who.$("chat-feed").textContent).not.toContain("14416");
   });
 
   it("tells the two numberings of chapter 13 in plain words", async () => {

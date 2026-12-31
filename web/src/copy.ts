@@ -121,6 +121,8 @@ export const COPY = {
   reportOther: { en: "Something else", hi: "कोई और बात", hinglish: "Koi aur baat" },
   reported: { en: "Thank you. Your report was counted. What you wrote was not sent.", hi: "धन्यवाद। आपकी शिकायत गिन ली गई। आपने जो लिखा था, वह नहीं भेजा गया।", hinglish: "Dhanyavaad. Aapki shikayat gin li gayi. Aapne jo likha tha, wo nahi bheja gaya." },
   // Found by a search, not chosen as an answer: a hard verse here must not read as the Gita's verdict on the person.
+  /** Over a verse that the answer does not name. It may come from a search or from the list for a feeling. */
+  mayFit: { en: "A verse from the Gita that may fit this.", hi: "गीता का एक श्लोक, जो इस बात से जुड़ता है।", hinglish: "Gita ka ek shlok, jo is baat se judta hai." },
   searchFound: { en: "A search of the Gita found this.", hi: "गीता में खोजने पर यह मिला।", hinglish: "Gita me khojne par ye mila." },
 
   // A verse
