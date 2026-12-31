@@ -75,7 +75,7 @@ describe("What the model said about 179 messages, played back", () => {
 describe("The list of matters", () => {
   it("names only verses that exist, outside chapter 13, and that may come up for someone's own trouble", async () => {
     for (const [name, { verses }] of Object.entries(MATTERS)) {
-      if (name !== "others_anger") expect(verses.length, name).toBeGreaterThan(0);
+      if (name !== "others_anger" && name !== "addiction") expect(verses.length, name).toBeGreaterThan(0);
       for (const ref of verses) {
         const [chapter, verse] = ref.split(".").map(Number);
         expect(chapter, ref).not.toBe(13);

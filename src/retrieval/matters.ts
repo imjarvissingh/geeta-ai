@@ -33,6 +33,8 @@ export const MATTERS: Record<string, Matter> = {
   pride: { means: "own ego, must be right or best", verses: ["3.27", "18.26", "2.71"] },
   greed: { means: "wants more money or things, never enough", verses: ["2.70", "2.71", "4.22"] },
   habit: { means: "can't stop a habit: phone, games, shopping, sweets", verses: ["2.67", "2.62", "5.22"] },
+  // An illness and no fault, so no verse at all: those on craving can sound like blame.
+  addiction: { means: "can't stop, or is trying to stop, alcohol, tobacco, gutka, drugs or gambling", verses: [], helplines: true },
   sleep: { means: "sleeps too much, too little or at the wrong time", verses: ["6.17", "6.16"] },
   guilt: { means: "ashamed of something they did", verses: ["9.30", "9.31", "4.36"] },
   worthless: { means: "feels useless or not good enough", verses: ["6.5", "10.20", "9.29"] },
@@ -92,6 +94,15 @@ export function readMatterReply(raw: unknown): Reading | null {
   if (!Object.hasOwn(MATTERS, matter)) return { about, verses: [] };
   const { verses, helplines } = MATTERS[matter]!;
   return { about, verses, ...(verses.length === 0 && { noVerse: true }), ...(helplines && { helplines }) };
+}
+
+const ADDICTIVE =
+  /(?<![\p{L}\p{M}])(?:gutkh?a|pan\s?masala|khaini|tamba[ck]h?u|tobacco|bee?di|biri|cigar\p{L}*|smok\p{L}*|vap(?:e|es|ing)|hoo?kah?|nicotine|shara+b\p{L}*|da+ru+|alcohol\p{L}*|drunk|drinking|beer|whisk\p{L}*|vodka|rum|nash[ae]\p{L}*|ganja|weed|charas|bhang|afee?m|drugs?|cocaine|heroin|smack|opium|jua+|satt[ae]|gambl\p{L}*|bett?ing|casino|गुटख\p{M}*|पान\s?मसाल\p{M}*|खैनी|तंबाकू|तम्बाकू|बीड़ी|सिगरेट|शराब\p{M}*|दारू|दारु|नश[ाेी]\p{M}*|गांजा|गाँजा|भांग|भाँग|अफ़?ीम|चरस|ड्रग्स?|जुआ|जुए|सट्ट[ाे])(?![\p{L}\p{M}])/iu;
+
+/** A substance or gambling is never an everyday habit, whatever the model said, so no verse on craving comes up for it. */
+export function noBlameForAddiction(reading: Reading | null, message: string): Reading | null {
+  if (reading?.verses !== MATTERS.habit!.verses || !ADDICTIVE.test(message)) return reading;
+  return { about: reading.about, verses: [], noVerse: true, helplines: true };
 }
 
 // "Kuch", "koi" and "kahin" come with a nahi in "kuch accha nahi lagta". Without one, "lagta" needs a hai after it to be good

@@ -7,7 +7,7 @@ import type { VectorIndexPort } from "./vector-port.js";
 import type { AIProviderPort } from "../ai/provider-port.js";
 import { CALLS_MAX } from "../ai/safety-check.js";
 import { mayComeUp } from "./harsh-verses.js";
-import { doubtGoodNews, type Reading } from "./matters.js";
+import { doubtGoodNews, noBlameForAddiction, type Reading } from "./matters.js";
 import { normalizeDigits, sanitizeControlChars } from "../shared/language.js";
 import { parseVerseReference, type ParsedReference } from "../shared/references.js";
 import { STAGE_CEILINGS_MS } from "../shared/constants.js";
@@ -188,7 +188,8 @@ export async function runHybridRetrieval(params: {
     matterCall = { understood: false, unreportedCalls: CALLS_MAX };
     try {
       const read = await withTimeout(ai.readMatter(params.readAs ?? message, signal), STAGE_CEILINGS_MS.matter, signal);
-      reading = doubtGoodNews(read.reading, params.readAs ?? message);
+      const text = params.readAs ?? message;
+      reading = noBlameForAddiction(doubtGoodNews(read.reading, text), text);
       matterCall = { understood: reading !== null, usage: read.usage, unreportedCalls: read.unreportedCalls ?? 0 };
     } catch {
       // Nothing to tell the visitor: they still get verses.
@@ -198,7 +199,7 @@ export async function runHybridRetrieval(params: {
     return { parsedRef, bundles: [], warnings: [], verseNotFound: false, unclear: true, matterCall, corpusVersion: meta.corpus_version };
   }
   if (reading?.noVerse) {
-    return { parsedRef, bundles: [], warnings: ["NO_RELEVANT_VERSE"], verseNotFound: false, matterCall, corpusVersion: meta.corpus_version };
+    return { parsedRef, bundles: [], warnings: ["NO_RELEVANT_VERSE"], verseNotFound: false, helplines: reading.helplines, matterCall, corpusVersion: meta.corpus_version };
   }
   const fitting: VerseBundle[] = [];
   for (const ref of reading?.verses ?? []) {

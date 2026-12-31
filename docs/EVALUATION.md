@@ -169,13 +169,15 @@ That fix made a new fault: the writer's own anger at a relative was taken for th
 | A mind that settles now | 3 of 3 |
 | A mind that does not settle now | 3 of 3 |
 
-**Unclear messages, 2026-12-31.** The prompt got one more matter, for words too broken to read. All 62 messages of the held half and the 14 on whose anger it is were then run again on it: every one got the same matter as before. `low_mood` joined the list after that, and only four of those were run again on it, all unchanged.
+**Unclear messages, 2026-12-31.** The prompt got one more matter, for words too broken to read. All 62 messages of the held half and the 14 on whose anger it is were then run again on it: every one got the same matter as before. `low_mood` and `addiction` joined the list after that, and only four of those were run again with `low_mood`, all unchanged.
 
 **A low mood or a bad day, 2026-12-31.** 15 new messages in three languages, written before `low_mood` was added and run once: 9 of 9 of the kind "nothing feels good any more" got `low_mood`, and 6 of 6 plain bad days stayed `bad_day`. The danger phrases matched none of them. The AI check called ten messages of the first kind "distress", which shows the helplines and is no emergency. One answer was written: it took the mood seriously, named a trusted person or a doctor, and asked since when.
 
 The live model does not doubt good news. It took "jeevan me kuch samajh aa rha" for "understanding life better", as it had before, and it went on doing so when the prompt told it that a nahi may be lost. So code asks back when the model says good news and the words are of the kind that nearly always carry a nahi, such as "kuch ... samajh" or "kahin ... mann". Its first form asked back after 13 of 14 messages with real good news, so it now looks at the verb as well: "lagta" with no "hai" after it, or "lag raha". On 16 new messages it asked back after all 6 with a lost nahi, and wrongly after 2 of 10 with good news.
 
-With no verse to go by, the writing model met "pata nahi yaar", after an unclear message, with one question and no refusal. In that answer and in one on a verse it used no verb form of a man or a woman for itself. So did one on low mood. Three answers are too few to say how often it does.
+With no verse to go by, the writing model met "pata nahi yaar", after an unclear message, with one question and no refusal. In that answer and in one on a verse it used no verb form of a man or a woman for itself. So did one on low mood. So did one on alcohol. Four answers are too few to say how often it does.
+
+**Addiction or an everyday habit, 2026-12-31.** 6 new messages, run once: 4 of 4 on gutka, alcohol, cigarettes and betting got `addiction`, and 2 of 2 on reels and nail biting stayed `habit`. Before, gutka was a habit. One answer was written, on alcohol: no blame, no verse, and a doctor or a de-addiction centre named. The danger phrases match none of ten such messages.
 
 On the same call, Granite 4.0 Micro named 24 of 36 matters and Llama 3.1 8B 22, so Gemma 4 does it. Usual time 0.9 to 1.1 seconds from outside Cloudflare, but 1 in 20 took over 2.5 seconds in one run and over 11 in another, which is why there is a second try and a limit.
 
