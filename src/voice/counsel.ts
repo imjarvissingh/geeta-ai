@@ -50,11 +50,11 @@ export const MATTERS: Record<string, Matter> = {
   },
   slow_learning: {
     means: "learning a skill, slow progress, plants, cooking or a craft going wrong",
-    lines: ["4.34a", "4.38a", "2.40a", "6.36a"],
+    lines: ["4.34a", "4.38a", "2.40a"],
     step: {
       en: "You could ask someone who does it well to watch you once.",
-      hi: "चाहो तो किसी जानकार से कहो कि एक बार तुम्हें करते हुए देख ले।",
-      hinglish: "Chaho to kisi jaankaar se kaho ki ek baar tumhe karte hue dekh le.",
+      hi: "चाहो तो किसी जानकार से कहो कि एक बार तुम्हारा काम देख ले।",
+      hinglish: "Chaho to kisi jaankaar se kaho ki ek baar tumhara kaam dekh le.",
     },
   },
   result_worry: {
@@ -62,17 +62,17 @@ export const MATTERS: Record<string, Matter> = {
     lines: ["2.47a", "2.47b", "2.48a", "5.12a", "18.26a"],
     step: {
       en: "You could write down what is still yours to do, and leave everything else off that list.",
-      hi: "चाहो तो लिख लो कि अब तुम्हारे हाथ में क्या बचा है, और बाक़ी सब उस सूची से बाहर रखो।",
+      hi: "चाहो तो लिख लो कि अब तुम्हारे हाथ में क्या बचा है, और बाक़ी सब उस लिस्ट से बाहर रखो।",
       hinglish: "Chaho to likh lo ki ab tumhare haath mein kya bacha hai, aur baaki sab us list se bahar rakho.",
     },
   },
   losing: {
     means: "lost, failed, was rejected for a job or a team, came second",
-    lines: ["6.5a", "18.26a"],
+    lines: ["6.5a", "2.40a"],
     step: {
-      en: "You could tell someone close to you about it today.",
-      hi: "चाहो तो आज किसी अपने को यह बता दो।",
-      hinglish: "Chaho to aaj kisi apne ko ye bata do.",
+      en: "You could tell someone you trust about it today.",
+      hi: "चाहो तो आज किसी भरोसे के इंसान को यह बता दो।",
+      hinglish: "Chaho to aaj kisi bharose ke insaan ko ye bata do.",
     },
   },
   nerves: {
@@ -95,7 +95,7 @@ export const MATTERS: Record<string, Matter> = {
   },
   put_down: {
     means: "laughed at, criticised, passed over, not taken seriously",
-    lines: ["6.5a", "18.26a"],
+    lines: ["6.5a", "17.15a", "17.15b", "2.40a"],
     step: {
       en: "You could tell one person you trust what was said, and how it felt.",
       hi: "चाहो तो किसी एक भरोसे के इंसान को बता दो कि क्या कहा गया और कैसा लगा।",
@@ -166,7 +166,7 @@ export const MATTERS: Record<string, Matter> = {
     step: {
       en: "You could sit down at the child's height and ask for one thing, in one sentence.",
       hi: "चाहो तो बच्चे के बराबर बैठकर एक ही बात कहो, एक ही वाक्य में।",
-      hinglish: "Chaho to bacche ke barabar baith kar ek hi baat kaho, ek hi vaakya mein.",
+      hinglish: "Chaho to bacche ke barabar baith kar ek hi baat kaho, ek hi line mein.",
     },
   },
   envy: {
@@ -248,7 +248,7 @@ export const MATTERS: Record<string, Matter> = {
     step: {
       en: "You could begin with one sentence about your own part in it.",
       hi: "चाहो तो शुरुआत एक वाक्य से करो, जो तुम्हारे अपने हिस्से के बारे में हो।",
-      hinglish: "Chaho to shuruaat ek vaakya se karo, jo tumhare apne hisse ke baare mein ho.",
+      hinglish: "Chaho to shuruaat ek line se karo, jo tumhare apne hisse ke baare mein ho.",
     },
   },
   passing_discomfort: {
@@ -326,7 +326,7 @@ export const MATTERS: Record<string, Matter> = {
   },
   ask_mind: {
     means: "what the Gita says about the mind, focus or meditation",
-    lines: ["6.35a", "6.35b", "6.26a", "6.26b", "6.19a", "2.67a", "6.25a", "18.33a"],
+    lines: ["6.35a", "6.35b", "6.26a", "6.26b", "6.19a", "2.67a", "6.25a", "18.33a", "6.36a"],
     step: {
       en: "You could try this the next time you read a page and remember none of it.",
       hi: "यह बात तब आज़माई जा सकती है जब पूरा पन्ना पढ़कर भी कुछ याद न रहे।",

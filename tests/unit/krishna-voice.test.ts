@@ -587,12 +587,26 @@ describe("First lines and steps written ahead", () => {
   });
 
   it("send someone who failed, or was humiliated or cheated, to a person on their side first", () => {
-    const trusted = { en: /\b(?:trust|close to you|at home|fair|kind to you|on your side|step in|put it right)\b/i, hi: /भरोसे|अपने|घर में|निष्पक्ष|भले|साथ है|बीच में|ठीक कर सकता|सच्चा/u, hinglish: /\b(?:bharos\w*|apne|ghar mein|fair|bhale|saath (?:hai|raha)|beech mein|theek kar sakta)\b/i };
+    const trusted = { en: /\b(?:trust|close to you|at home|fair|kind to you|on your side|step in|put it right)\b/i, hi: /भरोसे|अपने|घर में|निष्पक्ष|भले|साथ है|बीच में|ठीक कर सकता|सच्चा|दोनों तरफ़ की सुने/u, hinglish: /\b(?:bharos\w*|apne|ghar mein|fair|bhale|saath (?:hai|raha)|beech mein|theek kar sakta)\b/i };
     const alone: string[] = [];
     for (const id of ["losing_1", "wronged_1", "wronged_2", "treated_unfairly_1", "treated_unfairly_3", "treated_unfairly_4"]) {
       for (const lang of LANGS) for (const [, step] of SITUATIONS.find((s) => s.id === id)!.says[lang]) if (!trusted[lang].test(step!)) alone.push(`${id}: ${step}`);
     }
     expect(alone).toEqual([]);
+  });
+
+  it("never tell someone who lost or was put down to stay the same in success and failure", () => {
+    for (const m of ["losing", "put_down"] as const) expect([m, MATTERS[m]!.lines.includes("18.26a")]).toEqual([m, false]);
+    expect(SITUATIONS.filter((s) => ["losing", "put_down"].includes(s.matter) && s.lines.includes("18.26a")).map((s) => s.id)).toEqual([]);
+  });
+
+  it("don't assume living parents, or an elder or senior to turn to when someone is bullied", () => {
+    const parents = /\b(?:mum|mom|dad|mother|father|parents|mummy|papa|maa)\b|मम्मी|पापा|पिता|माता/iu;
+    const elder = /\b(?:elder|older|senior|bade)\b|बड़े|सीनियर/iu;
+    const steps = [...SITUATIONS.flatMap((s) => LANGS.flatMap((l) => s.says[l].map(([, step = ""]) => step))), ...Object.values(QUESTION_STEPS).flatMap((q) => LANGS.flatMap((l) => [...q[l]]))];
+    expect(steps.filter((step) => parents.test(step))).toEqual([]);
+    const bullied = SITUATIONS.find((s) => s.id === "treated_unfairly_4")!;
+    for (const lang of LANGS) for (const [, step] of bullied.says[lang]) expect(step).not.toMatch(elder);
   });
 
   it("cover every matter, with verse lines that belong to it", () => {

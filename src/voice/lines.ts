@@ -35,8 +35,8 @@ export const VERSE_LINES: Record<string, VerseLine> = {
   },
   "2.41a": {
     en: "A mind that has settled on its aim points one way. An unsettled one branches without end.",
-    hi: "जिस मन ने ठान लिया, वह एक ही ओर चलता है। जो ठान न पाए, उसमें शाखाएँ निकलती ही रहती हैं।",
-    hinglish: "Jis mann ne thaan liya, wo ek hi taraf chalta hai. Jo thaan na paaye, usme shaakhein nikalti hi rehti hain.",
+    hi: "जिस मन ने ठान लिया, वह एक ही ओर चलता है। जो तय न कर पाए, वह कई तरफ़ भटकता रहता है।",
+    hinglish: "Jis mann ne thaan liya, wo ek hi taraf chalta hai. Jo tay na kar paaye, wo kai taraf bhatakta rehta hai.",
   },
   "2.47a": {
     en: "The work is yours. What comes of it never was.",
@@ -132,10 +132,10 @@ export const VERSE_LINES: Record<string, VerseLine> = {
     hinglish: "Jo mile usme santosh rakho, aur jalan se door raho. Kaam bane ya na bane, mann ek sa rahe.",
   },
   "4.34a": {
-    en: "Go to someone who knows, and ask. Go with respect, and be of some use to them too.",
-    hi: "जो जानता है, उसके पास जाओ और पूछो। आदर से जाओ, और उसके कुछ काम भी आओ।",
-    hinglish: "Jo jaanta hai, uske paas jao aur poocho. Aadar se jao, aur uske kuch kaam bhi aao.",
-    note: "Widened: the verse is about spiritual wisdom from those who have seen the truth, and it is used here for a skill.",
+    en: "Go to those who know. Go with respect, ask your questions, and serve them.",
+    hi: "जो जानते हैं, उनके पास जाओ। आदर से जाओ, अपने सवाल पूछो, और उनकी सेवा करो।",
+    hinglish: "Jo jaante hain, unke paas jao. Aadar se jao, apne sawaal poocho, aur unki seva karo.",
+    note: "Widened: the verse is about spiritual wisdom from those who have seen the truth, and it is used here for a skill. Bowing down is given as going with respect. It also says that they will teach. Left out, because that would be a promise.",
   },
   "4.34b": {
     en: "Asking is part of learning. I told Arjuna to take his questions to those who see things as they are.",
@@ -154,10 +154,10 @@ export const VERSE_LINES: Record<string, VerseLine> = {
     hinglish: "Jisme shraddha hai, jo laga rehta hai aur khud ko thaame rakhta hai, use samajh milti hai. Aur samajh se shaanti aati hai.",
   },
   "4.41a": {
-    en: "Understanding cuts through doubt. After that, what a person does no longer ties them down.",
-    hi: "समझ शक को काट देती है। फिर इंसान का किया हुआ उसे बाँधता नहीं।",
-    hinglish: "Samajh shak ko kaat deti hai. Phir insaan ka kiya hua use baandhta nahi.",
-    note: "The verse also speaks of giving up actions through yoga. Left out.",
+    en: "Someone who has let go of action through yoga, whose doubt is cut by understanding, and who is steady within, is not bound by what they do.",
+    hi: "जिसने योग से कर्म को छोड़ दिया, जिसकी दुविधा समझ ने काट दी, और जो अपने में टिका है, उसे उसके कर्म बाँधते नहीं।",
+    hinglish: "Jisne yoga se karm ko chhod diya, jiski duvidha samajh ne kaat di, aur jo apne mein tika hai, use uske karm baandhte nahi.",
+    note: "Teachers differ on what it means to let go of action here: the work itself, or the hold on it.",
   },
   "5.12a": {
     en: "Let go of the fruit of the work, and there is peace. Hold on to it, and it holds you.",
@@ -193,10 +193,10 @@ export const VERSE_LINES: Record<string, VerseLine> = {
     note: "Only for a question about the Gita. Never for someone tired or ashamed.",
   },
   "6.7a": {
-    en: "Someone at peace, and in charge of themselves, is the same in cold and heat, in joy and pain, in honour and disgrace.",
-    hi: "जो शांत है और अपने क़ाबू में है, वह सर्दी-गर्मी, सुख-दुख और मान-अपमान में एक सा रहता है।",
-    hinglish: "Jo shaant hai aur apne kaabu mein hai, wo sardi garmi, sukh dukh aur maan apmaan mein ek sa rehta hai.",
-    note: "The verse speaks of the higher Self of such a person. Left out.",
+    en: "In someone who has mastered themselves and is at peace, the higher Self stays steady in cold and heat, in joy and pain, in honour and disgrace.",
+    hi: "जिसने ख़ुद को जीत लिया और जो शांत है, उसमें परमात्मा सर्दी-गर्मी, सुख-दुख और मान-अपमान में एक सा बना रहता है।",
+    hinglish: "Jisne khud ko jeet liya aur jo shaant hai, usme Paramatma sardi garmi, sukh dukh aur maan apmaan mein ek sa bana rehta hai.",
+    note: "Besant writes 'the higher Self'. The Sanskrit word is paramatma, and the Hindi keeps it. Teachers read this verse in more than one way.",
   },
   "6.9a": {
     en: "Look with the same fair mind on friend and foe, on strangers and family, on the good and the bad.",
@@ -256,10 +256,10 @@ export const VERSE_LINES: Record<string, VerseLine> = {
     hinglish: "Maine Arjuna se kaha tha ki mann ko thaamna mushkil hai, isme shak nahi. Phir ye bhi kaha ki wo kis se thamta hai: abhyaas se, aur chaah kam karne se.",
   },
   "6.36a": {
-    en: "It is hard to reach, and it can be reached. What it takes is effort, put in the right way.",
-    hi: "उस तक पहुँचना कठिन है, पर पहुँचा जा सकता है। उसके लिए मेहनत चाहिए, और सही ढंग से की हुई।",
-    hinglish: "Us tak pahunchna mushkil hai, par pahuncha ja sakta hai. Uske liye mehnat chahiye, aur sahi dhang se ki hui.",
-    note: "Widened: the verse is about yoga, and it is used here for a skill. It also says that this takes self-control. Left out.",
+    en: "Yoga is hard to reach while the mind runs loose. With the mind held, and effort put in the right way, it can be reached.",
+    hi: "मन बेलगाम हो, तो योग तक पहुँचना मुश्किल है। मन को थामकर सही ढंग से मेहनत की जाए, तो पहुँचा जा सकता है।",
+    hinglish: "Mann belagaam ho, to yoga tak pahunchna mushkil hai. Mann ko thaam kar sahi dhang se mehnat ki jaaye, to pahuncha ja sakta hai.",
+    note: "Used only for a question about the mind. To someone who practises a skill and sees no progress, 'the mind runs loose' would be blame.",
   },
   "12.13a": {
     en: "Hold no ill will toward anyone. Be a friend, and be kind.",
@@ -291,8 +291,8 @@ export const VERSE_LINES: Record<string, VerseLine> = {
   },
   "16.1b": {
     en: "Being straightforward is one of the good qualities. It stands in the same list as giving and self-control.",
-    hi: "सीधा और सच्चा होना अच्छे गुणों में से एक है। देना और ख़ुद पर क़ाबू रखना भी उसी सूची में हैं।",
-    hinglish: "Seedha aur saccha hona acche gunon mein se ek hai. Dena aur khud par kaabu rakhna bhi usi list mein hain.",
+    hi: "सीधा और सच्चा होना अच्छे गुणों में से एक है। देना और ख़ुद पर क़ाबू रखना भी उन्हीं में हैं।",
+    hinglish: "Seedha aur saccha hona acche gunon mein se ek hai. Dena aur khud par kaabu rakhna bhi unhi mein hain.",
   },
   "16.2a": {
     en: "Truth, gentleness and being free of anger stand in one list of good qualities. Kindness to all that lives is there too.",
@@ -341,20 +341,22 @@ export const VERSE_LINES: Record<string, VerseLine> = {
     note: "For thankless help this leans on 'the right person' and leaves out that the verse praises giving to someone who does nothing in return.",
   },
   "17.21a": {
-    en: "A gift given to get something back, or given grudgingly, is a restless kind of gift.",
-    hi: "जो बदले में कुछ पाने के लिए दिया जाए, या मन मारकर दिया जाए, वह बेचैन क़िस्म का देना है।",
-    hinglish: "Jo badle mein kuch paane ke liye diya jaaye, ya mann maar kar diya jaaye, wo bechain kism ka dena hai.",
+    en: "When a gift is given to get something back, or given grudgingly, there is craving behind it.",
+    hi: "जो बदले में कुछ पाने के लिए दिया जाए, या मन मारकर दिया जाए, उस देने के पीछे अपनी चाह होती है।",
+    hinglish: "Jo badle mein kuch paane ke liye diya jaaye, ya mann maar kar diya jaaye, us dene ke peeche apni chaah hoti hai.",
+    note: "The verse calls such a gift rajasa. That is given here as craving.",
   },
   "17.22a": {
-    en: "A gift given with contempt, or at the wrong place and time, is the darkest kind.",
-    hi: "जो हिक़ारत से दिया जाए, या ग़लत जगह और ग़लत समय पर, वह सबसे अँधेरे क़िस्म का देना है।",
-    hinglish: "Jo hikaarat se diya jaaye, ya galat jagah aur galat samay par, wo sabse andhere kism ka dena hai.",
-    note: "The verse also names unworthy receivers. Left out, because this voice ranks nobody.",
+    en: "A gift given without respect or with contempt, or at the wrong place and time, is given without understanding.",
+    hi: "जो बिना आदर के या नीचा दिखाकर दिया जाए, या ग़लत जगह और ग़लत समय पर, वह नासमझी का देना है।",
+    hinglish: "Jo bina aadar ke ya neecha dikha kar diya jaaye, ya galat jagah aur galat samay par, wo naasamjhi ka dena hai.",
+    note: "The verse calls such a gift tamasa. That is given here as a lack of understanding. It also names unworthy receivers. Left out, because this voice ranks nobody.",
   },
   "18.5a": {
-    en: "Giving is not to be dropped, and neither are sacrifice and self-discipline. They make a thoughtful person clean.",
-    hi: "देना छोड़ने की चीज़ नहीं है, और यज्ञ और तप भी नहीं। ये सोचने वाले इंसान को साफ़ करते हैं।",
-    hinglish: "Dena chhodne ki cheez nahi hai, aur yagya aur tap bhi nahi. Ye sochne wale insaan ko saaf karte hain.",
+    en: "Giving is not to be dropped, and neither are sacrifice and self-discipline. They purify the minds of the wise.",
+    hi: "देना छोड़ने की चीज़ नहीं है, और यज्ञ और तप भी नहीं। ये समझदार इंसान के मन को पवित्र करते हैं।",
+    hinglish: "Dena chhodne ki cheez nahi hai, aur yagya aur tap bhi nahi. Ye samajhdaar insaan ke mann ko pavitra karte hain.",
+    note: "The verse says that they purify the wise. 'Mind' is added.",
   },
   "18.9a": {
     en: "Do a thing because it ought to be done. Let go of clinging to it, and of what it brings.",
@@ -406,9 +408,10 @@ export const VERSE_LINES: Record<string, VerseLine> = {
     note: "Widened when used for good news: the verse is about joy that comes from knowing the Self.",
   },
   "18.38a": {
-    en: "Some pleasure is like nectar at first and like poison in the end. That is the restless kind.",
-    hi: "कुछ सुख शुरू में अमृत जैसा लगता है और आख़िर में ज़हर जैसा। वह बेचैन क़िस्म का सुख है।",
-    hinglish: "Kuch sukh shuru mein amrit jaisa lagta hai aur aakhir mein zeher jaisa. Wo bechain kism ka sukh hai.",
+    en: "Pleasure that comes from the pull of the senses is like nectar at first and like poison in the end. There is craving behind it.",
+    hi: "जो सुख इंद्रियों के खिंचाव से आता है, वह शुरू में अमृत जैसा लगता है और आख़िर में ज़हर जैसा। उसके पीछे चाह होती है।",
+    hinglish: "Jo sukh indriyon ke khinchaav se aata hai, wo shuru mein amrit jaisa lagta hai aur aakhir mein zeher jaisa. Uske peeche chaah hoti hai.",
+    note: "The verse speaks of the senses meeting their objects, and calls the pleasure rajasa. That is given here as craving.",
   },
   "18.63a": {
     en: "Think it over fully, and then do as you choose. That is how I left it with Arjuna.",
