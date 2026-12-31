@@ -9,6 +9,7 @@ import { isSaved, toggleSaved } from "./keep.js";
 import { calm } from "./motion.js";
 import { stir } from "./place.js";
 import { listenButton, type Spoken } from "./listen.js";
+import { shareVerseText } from "./share-text.js";
 
 /** Stored passages carry zero-width marks and stray spaces before commas. Every letter stays as it is. */
 export function tidy(text: string): string {
@@ -193,7 +194,20 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
       () => saysDone(copy, t("notCopied"), t("copy"))
     );
   });
-  add(act, saveButton(bundle.ref), listen, copy);
+  const shareBtn = button("btn", t("shareText"), () => {
+    void shareVerseText(`${t("gita")} ${bundle.ref}`, verseText(bundle, said.text, credit)).then((out) => {
+      if (out === "shared") {
+        tapFelt();
+        saysDone(shareBtn, t("shared"), t("shareText"));
+      } else if (out === "copied") {
+        tapFelt();
+        saysDone(shareBtn, t("copied"), t("shareText"));
+      } else if (out === "failed") {
+        saysDone(shareBtn, t("notCopied"), t("shareText"));
+      }
+    });
+  });
+  add(act, saveButton(bundle.ref), listen, copy, shareBtn);
   if (actions.ask) act.appendChild(button("btn", t("askAbout"), actions.ask));
   if (actions.card) act.appendChild(button("btn", t("makeCard"), actions.card));
   verse.appendChild(act);

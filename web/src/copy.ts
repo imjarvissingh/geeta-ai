@@ -96,6 +96,8 @@ export const COPY = {
   copy: { en: "Copy", hi: "कॉपी", hinglish: "Copy" },
   copied: { en: "Copied ✓", hi: "कॉपी हो गया ✓", hinglish: "Copy ho gaya ✓" },
   notCopied: { en: "Could not copy", hi: "कॉपी नहीं हुआ", hinglish: "Copy nahi hua" },
+  shareText: { en: "Share text", hi: "टेक्स्ट भेजें", hinglish: "Text bhejein" },
+  shared: { en: "Shared ✓", hi: "भेज दिया ✓", hinglish: "Shared ✓" },
   listen: { en: "Listen", hi: "सुनिए", hinglish: "Suniye" },
   stopListening: { en: "Stop", hi: "रोकिए", hinglish: "Rokiye" },
   noHindiVoice: {
