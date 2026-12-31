@@ -1,13 +1,13 @@
 // Geeta AI — Hybrid Retrieval Pipeline (TRD-08, TRD-09, TRD-10, KNOWLEDGE_GRAPH.md)
 // Combines exact reference resolution, FTS5 lexical search, Vectorize semantic search (with 1s timeout fallback),
 // and knowledge-graph concept expansion via Reciprocal Rank Fusion (RRF). For an everyday feeling, a short model call
-// first says what the message is about, and the verses come from a fixed list (matters.ts, ADR-038).
+// first says what the message is about, and the verses come from a fixed list (matters.ts, ADR-040).
 import type { CorpusRepository } from "../data/corpus-repo.js";
 import type { VectorIndexPort } from "./vector-port.js";
 import type { AIProviderPort } from "../ai/provider-port.js";
 import { CALLS_MAX } from "../ai/safety-check.js";
 import { mayComeUp } from "./harsh-verses.js";
-import type { Reading } from "./matters.js";
+import { doubtGoodNews, type Reading } from "./matters.js";
 import { normalizeDigits, sanitizeControlChars } from "../shared/language.js";
 import { parseVerseReference, type ParsedReference } from "../shared/references.js";
 import { STAGE_CEILINGS_MS } from "../shared/constants.js";
@@ -186,7 +186,7 @@ export async function runHybridRetrieval(params: {
     matterCall = { understood: false, unreportedCalls: CALLS_MAX };
     try {
       const read = await withTimeout(ai.readMatter(params.readAs ?? message, signal), STAGE_CEILINGS_MS.matter, signal);
-      reading = read.reading;
+      reading = doubtGoodNews(read.reading, params.readAs ?? message);
       matterCall = { understood: reading !== null, usage: read.usage, unreportedCalls: read.unreportedCalls ?? 0 };
     } catch {
       // Nothing to tell the visitor: they still get verses.

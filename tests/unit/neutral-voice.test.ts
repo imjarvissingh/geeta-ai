@@ -1,4 +1,4 @@
-// The AI is no man and no woman, so in Hindi and Hinglish it never speaks of itself with a verb form of either (ADR-038).
+// The AI is no man and no woman, so in Hindi and Hinglish it never speaks of itself with a verb form of either (ADR-040).
 import { describe, expect, it } from "vitest";
 import { buildPlainMessages } from "../../src/ai/plain-guide.js";
 import { runDeterministicValidation } from "../../src/ai/validator.js";

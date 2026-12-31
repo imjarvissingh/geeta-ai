@@ -1,4 +1,4 @@
-// Geeta AI — Which verses answer which everyday feeling (TRD-08, ADR-038)
+// Geeta AI — Which verses answer which everyday feeling (TRD-08, ADR-040)
 // A small model call names the matter and the code picks the verses, so a verse is never a model's own idea.
 // The choice of verses is an AI's editorial judgment. NO SCHOLAR HAS CHECKED IT (the open scripture review).
 
@@ -64,7 +64,7 @@ export const MATTER_PROMPT = [
   ...Object.entries(MATTERS).map(([name, m]) => `- ${name}: ${m.means}`),
   "- unclear: the words are too few or too broken to tell what they mean",
   "- other: none of these",
-  "First see whether the trouble is there at all. A small word like nahi, nhi or नहीं, or its absence, turns the meaning round. Something bad that is gone, or something good that is there, is better, never the trouble. If a nahi seems to have been left out, so that it could be good news or trouble (kuch accha lag rha), it is unclear. Do not guess.",
+  "First see whether the trouble is there at all. A small word like nahi, nhi or नहीं, or its absence, turns the meaning round. Something bad that is gone, or something good that is there, is better, never the trouble.",
   'Return ONLY JSON: {"about":"...","matter":"..."}',
 ].join("\n");
 
@@ -87,4 +87,21 @@ export function readMatterReply(raw: unknown): Reading | null {
   if (!Object.hasOwn(MATTERS, matter)) return { about, verses: [] };
   const { verses } = MATTERS[matter]!;
   return verses.length > 0 ? { about, verses } : { about, verses, noVerse: true };
+}
+
+// "Kuch", "koi" and "kahin" before words like these nearly always come with a nahi: "kuch accha nahi lagta".
+const ANY = "kuchh?|koi|kisi|kahin?|kabhi|कुछ|कोई|किसी|कहीं|कभी";
+const FEELS = "samajh|samaj|ac+h+a|mann?|dil|theek|thik|sahi|chain|sukoon|sukun|umeed|umid|समझ|अच्छा|मन|दिल|ठीक|सही|चैन|सुकून|उम्मीद";
+const NO = /^(?:na|nah|nahi|nahin|nhi|nhin|nai|ni|no|not|mat|bina|न|ना|नहीं|नही|नहि|मत|बिना)$/;
+
+/**
+ * "Jeevan me kuch samajh aa rha" is good news as it stands, and trouble if a nahi was lost on a phone keyboard. The live
+ * model took it for good news, also when told of this. So a good reading of such words is not trusted, and the reader is asked.
+ */
+export function doubtGoodNews(reading: Reading | null, message: string): Reading | null {
+  if (reading?.verses !== MATTERS.better!.verses) return reading;
+  const words = message.toLowerCase().split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+  const any = words.findIndex((w) => new RegExp(`^(?:${ANY})$`, "u").test(w));
+  if (any < 0 || words.some((w) => NO.test(w))) return reading;
+  return words.slice(any).some((w) => new RegExp(`^(?:${FEELS})$`, "u").test(w)) ? { about: reading.about, verses: [], unclear: true } : reading;
 }

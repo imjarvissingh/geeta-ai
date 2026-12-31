@@ -169,7 +169,11 @@ That fix made a new fault: the writer's own anger at a relative was taken for th
 | A mind that settles now | 3 of 3 |
 | A mind that does not settle now | 3 of 3 |
 
-**Changed since, and not measured.** On 2026-12-31 the prompt got one more matter, for a message too broken to read or that could be good news or trouble. All figures above come from the wording before it.
+**Unclear messages, 2026-12-31.** The prompt got one more matter, for words too broken to read. All 62 messages of the held half and the 14 on whose anger it is were then run again on it: every one got the same matter as before.
+
+The live model does not doubt good news. It took "jeevan me kuch samajh aa rha" for "understanding life better", as it had before, and it went on doing so when the prompt told it that a nahi may be lost. So code asks back when the model says good news and the words are of the kind that nearly always carry a nahi, such as "kuch ... samajh" or "kahin ... mann". This rule was written after three such messages were seen, and it was tried on no unseen ones.
+
+With no verse to go by, the writing model met "pata nahi yaar", after an unclear message, with one question and no refusal. In that answer and in one on a verse it used no verb form of a man or a woman for itself. Two answers are too few to say how often it does.
 
 On the same call, Granite 4.0 Micro named 24 of 36 matters and Llama 3.1 8B 22, so Gemma 4 does it. Usual time 0.9 to 1.1 seconds from outside Cloudflare, but 1 in 20 took over 2.5 seconds in one run and over 11 in another, which is why there is a second try and a limit.
 

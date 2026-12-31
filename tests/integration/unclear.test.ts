@@ -1,4 +1,4 @@
-// A message that can be read two ways gets one warm question, after the danger check and with the helplines in view (ADR-038).
+// A message that can be read two ways gets one warm question, after the danger check and with the helplines in view (ADR-040).
 import { describe, expect, it } from "vitest";
 import { detectLanguage } from "../../src/shared/language.js";
 import { FIXED_REPLIES } from "../../src/shared/notices.js";
@@ -44,6 +44,14 @@ describe("A message that could mean two things", () => {
 
   it("is taken for Hinglish, however it is spelled", () => {
     for (const text of [GARBLED, "kuch samajh nhi aa rha", "mann nhi lagta"]) expect(detectLanguage(text), text).toBe("hinglish");
+  });
+
+  it("is not taken for good news on the model's word when a nahi may have been lost", async () => {
+    // What the live model said about these on 2026-12-31: better.
+    for (const text of [GARBLED, "aajkal kahin mann lag raha h", "कुछ अच्छा लग रहा"]) expect((await ask(text, { matter: "better" })).names, text).not.toContain("citations");
+    // Good news in plain words, and trouble with its nahi, are left as the model read them.
+    for (const text of ["yoga karke bahut accha lag raha hai", "ab padhai me man lagta hai", "kisi se koi shikayat nahi, sab theek hai"]) expect((await ask(text, { matter: "better" })).names, text).toContain("citations");
+    expect((await ask("kuch accha nhi lagta", { matter: "bad_day" })).names).toContain("citations");
   });
 
   it("gets the verse at once when the matter is plain", async () => {
