@@ -255,7 +255,9 @@ function showFound(found: VerseBundle[], results: HTMLElement, act: BookActions)
 
 async function search(q: string, results: HTMLElement, act: BookActions): Promise<void> {
   // A verse number goes straight to the verse.
-  const ref = q.match(/^\D{0,12}(\d{1,2})\s*[.:\- ]\s*(\d{1,2})$/);
+  // Accept the digits printed in the Sanskrit text. Keep ordinary word searches intact.
+  const reference = q.replace(/[०-९]/g, digit => String(digit.charCodeAt(0) - "०".charCodeAt(0)));
+  const ref = reference.match(/^\D{0,12}(\d{1,2})\s*[.:\- ]\s*(\d{1,2})$/);
   if (ref) return act.go(`read-${Number(ref[1])}-${Number(ref[2])}`);
   lastFound = null;
   results.textContent = t("finding");

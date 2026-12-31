@@ -201,7 +201,7 @@ export const COPY = {
   readTitle: { en: "Read the Gita", hi: "गीता पढ़ें", hinglish: "Gita padhein" },
   readSub: { en: "18 chapters. Tap one to open it.", hi: "18 अध्याय। खोलने के लिए किसी एक को दबाइए।", hinglish: "18 adhyay. Kholne ke liye kisi ek par tap karein." },
   find: { en: "Find a word", hi: "कोई शब्द खोजिए", hinglish: "Koi shabd khojiye" },
-  findHint: { en: "anger, peace, 2.47", hi: "शान्ति, कर्म, 2.47", hinglish: "anger, peace, 2.47" },
+  findHint: { en: "anger, peace, 2.47", hi: "शान्ति, कर्म, २.४७", hinglish: "anger, peace, 2.47" },
   findNote: {
     en: "Searches the Sanskrit and the English.",
     hi: "खोज अभी संस्कृत और अंग्रेज़ी में होती है, हिन्दी अर्थ में नहीं।",
