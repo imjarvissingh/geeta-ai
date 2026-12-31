@@ -6,8 +6,8 @@
  },
  {
   "path": "kept.txt",
-  "size": 2688,
-  "sha256": "22d0dd43c872f26b8483e37ec800ea696741b5fc3a8650772f53f37b5438bfc1"
+  "size": 2908,
+  "sha256": "c242a5b39ade5696f8cc0acbcd7c3a5f578931aa17a01c9ddbf159fbef9620b7"
  },
  {
   "path": "migrations/0001_ops_schema.sql",
@@ -210,9 +210,9 @@
   "sha256": "9aa1fcaea100f63ee11639890e80e806b9de88c482ca99f967b2db9f0e3c6020"
  },
  {
-  "path": "web/assets/main-BUIvEi2S.js",
-  "size": 124253,
-  "sha256": "d362db43b6b24f266170a98d28c85b265128592dbfbc91ffe8632281f120ac21"
+  "path": "web/assets/main-BWyO9L8m.js",
+  "size": 124259,
+  "sha256": "1a7d259f962f45e24e2fba37c456404e02da9fe38acb0fdd82eb2376aeaaf0e5"
  },
  {
   "path": "web/data/chapters.json",
@@ -292,7 +292,7 @@
  {
   "path": "web/index.html",
   "size": 40946,
-  "sha256": "f59a0b42888db37c80a9b0015f45b82d679d15ca49cb1930bab566547b680bdb"
+  "sha256": "f9097958552b624ed989f23702d3270ce2a35e5cdae785829ba79d94dd15b5f5"
  },
  {
   "path": "web/looks/answers/assets/lotus-D2fTLLb8.js",
@@ -300,14 +300,14 @@
   "sha256": "9aa1fcaea100f63ee11639890e80e806b9de88c482ca99f967b2db9f0e3c6020"
  },
  {
-  "path": "web/looks/answers/assets/main-D6F3vHWj.js",
-  "size": 124267,
-  "sha256": "1e69660aceeec3332f8329e48d648cd41b5030ea007aba7909e68f83c31333d0"
+  "path": "web/looks/answers/assets/main-BPF6UzsA.js",
+  "size": 124273,
+  "sha256": "6fecfb709b18f9166cc26324796d5e61dde58ac6a124b87be3e547fb8bb11b0f"
  },
  {
   "path": "web/looks/answers/index.html",
   "size": 40701,
-  "sha256": "d66b30b39846020acf57985dbb2fd5fe308e26f4d3c56f14b2cf60ecf33aa1aa"
+  "sha256": "af388617495b16a6aef42bbc6b5fa725fd154c18b2ae943c522f20ecf6b2c2d3"
  },
  {
   "path": "web/looks/answers/replies.js",
@@ -370,14 +370,14 @@
   "sha256": "9aa1fcaea100f63ee11639890e80e806b9de88c482ca99f967b2db9f0e3c6020"
  },
  {
-  "path": "web/looks/five/assets/main-BxODH_wr.js",
+  "path": "web/looks/five/assets/main-vEikw9LV.js",
   "size": 118796,
   "sha256": "53a5a9eadb7483585b26d8c52d41cdbeaeb8b04f40a36fb268acd42008954953"
  },
  {
   "path": "web/looks/five/index.html",
-  "size": 43756,
-  "sha256": "d84add708cca64d9aad426ced3ec120f061b32360ff581541eb526a5566c4421"
+  "size": 43897,
+  "sha256": "d16fc7676f28c0780ea8d84177cec9b3471b4996f13a1cb81a759d083cecc89c"
  },
  {
   "path": "web/looks/five/replies.js",
@@ -391,8 +391,8 @@
  },
  {
   "path": "web/looks/five/support.html",
-  "size": 40038,
-  "sha256": "4bd726446bd86df940a4cf50a05f8fcc52fecedd951761bd4d972f0080961ee2"
+  "size": 40179,
+  "sha256": "5cac37e3f9f15f725850576da890a6b8e6c3e0747e51ac15971ce1d623e65d8d"
  },
  {
   "path": "web/looks/lotus/assets/main-BYuxfZio.js",
