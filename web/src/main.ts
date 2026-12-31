@@ -393,8 +393,20 @@ function openKeptChat(): void {
   }
 }
 
+// PRV-02. Only a flag in this tab, never the question or an automatic resend.
+const pendingKey = "geeta_ai_waiting";
+function markWaiting(waiting: boolean): void {
+  try {
+    if (waiting) sessionStorage.setItem(pendingKey, "1");
+    else sessionStorage.removeItem(pendingKey);
+  } catch {
+    // Private browsing can disable storage.
+  }
+}
+
 async function clearChat(): Promise<boolean> {
   // Drop the question being answered first, so that nothing it still brings can come back.
+  markWaiting(false);
   state.pending?.abort();
   state.pending = null;
   state.retry = null;
@@ -561,6 +573,7 @@ async function sendChatMessage(message: string): Promise<void> {
     const input = byId<HTMLTextAreaElement>("chat-input");
     if (!input.value) input.value = message;
     note(() => t(ERRORS[code as ErrorCode] ?? fallback));
+    if (fallback === "errNet" || fallback === "errSlow") turn.appendChild(helpLine("helpNoWait"));
     settleReply();
   };
   let verses: VerseBundle[] = [];
@@ -634,6 +647,7 @@ async function sendChatMessage(message: string): Promise<void> {
     const again = button("btn", t("tryAgain"), () => {
       const input = byId<HTMLTextAreaElement>("chat-input");
       if (state.busy) return;
+      if (!navigator.onLine) return updateSendButton();
       if (input.value.trim() === message) input.value = "";
       tidy();
       void sendChatMessage(message);
@@ -645,6 +659,7 @@ async function sendChatMessage(message: string): Promise<void> {
 
   const request = new AbortController();
   state.pending = request;
+  markWaiting(true);
   let silence: ReturnType<typeof setTimeout> | undefined;
   let tooSlow = false;
   const heardFromServer = () => {
@@ -736,7 +751,7 @@ async function sendChatMessage(message: string): Promise<void> {
     }
 
     const reader = res.body?.getReader();
-    if (!reader) return;
+    if (!reader) return failed(undefined, "errNet");
 
     let assistantSummary = "";
     let aiLabel = "";
@@ -860,6 +875,7 @@ async function sendChatMessage(message: string): Promise<void> {
     clearTimeout(silence);
     clearTimeout(long);
     if (state.pending === request) {
+      markWaiting(false);
       state.pending = null;
       state.busy = false;
       updateSendButton();
@@ -928,6 +944,16 @@ function initApp(): void {
   const input = byId<HTMLTextAreaElement>("chat-input");
   const count = byId("char-count");
   const error = byId("chat-error");
+  try {
+    if (sessionStorage.getItem(pendingKey)) {
+      markWaiting(false);
+      error.dataset.t = "refreshed";
+      error.textContent = t("refreshed");
+      error.hidden = false;
+    }
+  } catch {
+    // Storage is optional.
+  }
   const complain = (key: CopyKey) => {
     error.textContent = t(key);
     error.dataset.t = key;
@@ -955,6 +981,7 @@ function initApp(): void {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     if (state.busy) return;
+    if (!navigator.onLine) return updateSendButton();
     const message = input.value.trim();
     if (!message) return complain("empty");
     if (message.length > 1500) return complain("tooLong");
@@ -967,6 +994,7 @@ function initApp(): void {
 
   document.querySelectorAll<HTMLButtonElement>("[data-pick]").forEach((pick) => {
     pick.addEventListener("click", () => {
+      if (!navigator.onLine) return updateSendButton();
       if (!state.busy) void sendChatMessage(t(pick.dataset.pick as CopyKey));
     });
   });

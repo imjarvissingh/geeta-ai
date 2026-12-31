@@ -16,6 +16,7 @@ export const COPY = {
   navRead: { en: "Read", hi: "पढ़ें", hinglish: "Padhein" },
   navMore: { en: "My Gita", hi: "मेरी गीता", hinglish: "Meri Gita" },
   back: { en: "Back", hi: "वापस", hinglish: "Wapas" },
+  refreshed: { en: "The page reloaded while you waited. Please type your question again. If you need help now, open Help.", hi: "जवाब आने से पहले पेज फिर खुल गया। कृपया सवाल फिर लिखें। अभी मदद चाहिए तो मदद खोलें।", hinglish: "Jawab aane se pehle page reload ho gaya. Apna sawaal phir likhein. Abhi madad chahiye toh Help kholein." },
   offline: {
     en: "You are offline. You can still read the Gita and see the helplines. Asking needs the internet.",
     hi: "इंटरनेट नहीं है। आप गीता पढ़ सकते हैं और मदद के नंबर देख सकते हैं। पूछने के लिए इंटरनेट चाहिए।",
