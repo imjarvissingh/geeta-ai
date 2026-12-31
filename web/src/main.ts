@@ -9,6 +9,7 @@ import { helpLineFor, supportPanelFor, type SupportPanel } from "../../src/share
 import type { ErrorCode, LangCode, VerseBundle } from "../../src/shared/types.js";
 import { credit, fetchAhead, hang, ORDER, paintingAt, PAINTINGS, type PaintingName } from "./art.js";
 import { fetchToday, showChapter, showContents, showTopic, showToday, verseByRef, type BookActions } from "./book.js";
+import { reportAnswer } from "./report.js";
 import { renderCardMaker } from "./card.js";
 import { ERRORS, type CopyKey } from "./copy.js";
 import { add, button, byId, el, reading, t, tag } from "./dom.js";
@@ -410,6 +411,7 @@ function appendFeedback(home: HTMLElement): void {
   const no = button("btn btn-quiet", t("no"), () => void send("not_helpful", "not_relevant"));
   add(box, yes, no, status);
   home.appendChild(box);
+  home.appendChild(reportAnswer());
 }
 
 async function sendChatMessage(message: string): Promise<void> {

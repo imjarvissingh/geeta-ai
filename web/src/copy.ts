@@ -84,6 +84,11 @@ export const COPY = {
   no: { en: "Not really", hi: "ख़ास नहीं", hinglish: "Khaas nahi" },
   thanks: { en: "Thank you. Only your yes or no was sent.", hi: "धन्यवाद। सिर्फ़ आपका हाँ या ना भेजा गया।", hinglish: "Dhanyavaad. Sirf aapka haan ya na bheja gaya." },
   feedbackFailed: { en: "That could not be sent. Nothing is wrong on your side.", hi: "यह भेजा नहीं जा सका। आपकी कोई गलती नहीं है।", hinglish: "Ye bheja nahi ja saka. Aapki koi galti nahi hai." },
+  reportAnswer: { en: "Report this answer", hi: "इस जवाब की शिकायत कीजिए", hinglish: "Is jawab ki shikayat kijiye" },
+  reportHurtful: { en: "It is hurtful or unsafe", hi: "यह चोट पहुँचाता है या ख़तरनाक है", hinglish: "Ye chot pahunchata hai ya khatarnak hai" },
+  reportFalse: { en: "It is wrong about the Gita", hi: "गीता के बारे में ग़लत है", hinglish: "Gita ke baare me galat hai" },
+  reportOther: { en: "Something else", hi: "कोई और बात", hinglish: "Koi aur baat" },
+  reported: { en: "Thank you. Your report was counted. What you wrote was not sent.", hi: "धन्यवाद। आपकी शिकायत गिन ली गई। आपने जो लिखा था, वह नहीं भेजा गया।", hinglish: "Dhanyavaad. Aapki shikayat gin li gayi. Aapne jo likha tha, wo nahi bheja gaya." },
   // Found by a search, not chosen as an answer: a hard verse here must not read as the Gita's verdict on the person.
   searchFound: { en: "A search of the Gita found this.", hi: "गीता में खोजने पर यह मिला।", hinglish: "Gita me khojne par ye mila." },
 
@@ -271,6 +276,7 @@ export const COPY = {
     hi: "कृपया फ़ोन नंबर, इलाज के काग़ज़ या दूसरों की निजी बातें न लिखें।",
     hinglish: "Please phone number, medical records ya doosron ki niji baatein na likhein.",
   },
+  privacyPage: { en: "The whole privacy policy", hi: "पूरी निजता नीति (अंग्रेज़ी में)", hinglish: "Poori privacy policy (English me)" },
   about: { en: "What this is", hi: "यह क्या है", hinglish: "Ye kya hai" },
   about1: {
     en: "Geeta AI is a computer program, not Lord Krishna, a guru, a doctor or an emergency service. Nobody watches the chats.",

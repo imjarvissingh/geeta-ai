@@ -20,6 +20,7 @@ Git is canonical. [G0_APPROVAL](G0_APPROVAL.md) takes precedence over every othe
 | Cost and feasibility | [COST_MODEL](COST_MODEL.md), [FEASIBILITY_PLAN](FEASIBILITY_PLAN.md) |
 | Quality | [EVALUATION](EVALUATION.md), [cases](evaluation/cases.jsonl), [TEST_PLAN](TEST_PLAN.md) |
 | Delivery | [DEVOPS_AND_RELEASE](DEVOPS_AND_RELEASE.md), [ROADMAP](ROADMAP.md) |
+| Android | [ANDROID](ANDROID.md), [PLAY_STORE](PLAY_STORE.md) |
 
 ## Living records
 
