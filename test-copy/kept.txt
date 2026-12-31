@@ -31,7 +31,4 @@
 /assets/styles-CpXL3HfC.css f69ec4594fa9d0040405dd5ebe3292dd 21355
 /assets/main-BiN_4I_P.js cee2cf2132e115d0f1787648225c4945 114313
 /assets/styles-B2tWQneU.css ea1a3aec60747bc61b208a88d47ed71b 30598
-/sw.js a901fe44c8b076da6001e27141eb3a1b 3452
-/manifest.webmanifest 9a5427626ec11476e9b92ec09a2b5610 925
-/index.html b55f493af55de83c22894547fbd89ec5 8319
-/support.html a14bedbb4bb5c38c077d6a155b6b064c 3489
+/assets/lotus-CsFCygjR.js 64e23c9f411ef0f82997b5d07676b4dd 20253
