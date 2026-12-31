@@ -6,8 +6,8 @@
  },
  {
   "path": "kept.txt",
-  "size": 2468,
-  "sha256": "b2551d4c5dffbed19319159b5def94b44be9da903e1d332e1f4fe8565786a2df"
+  "size": 2612,
+  "sha256": "5588cb17b18c66a6fb5fc688af730a31c0d764c257dfacb163f9947dae902867"
  },
  {
   "path": "migrations/0001_ops_schema.sql",
@@ -210,9 +210,9 @@
   "sha256": "9aa1fcaea100f63ee11639890e80e806b9de88c482ca99f967b2db9f0e3c6020"
  },
  {
-  "path": "web/assets/main-bmK8C3Ml.js",
-  "size": 119725,
-  "sha256": "f6098e0e35c469b0df583391f79cc2131534fbd5182e6e0440166189101886d5"
+  "path": "web/assets/main-BUIvEi2S.js",
+  "size": 124253,
+  "sha256": "d362db43b6b24f266170a98d28c85b265128592dbfbc91ffe8632281f120ac21"
  },
  {
   "path": "web/data/chapters.json",
@@ -291,8 +291,8 @@
  },
  {
   "path": "web/index.html",
-  "size": 40752,
-  "sha256": "6d64231ef7c6955b32ebf3361ebdea86ae63602488892fdaa1c35f1f895e9773"
+  "size": 40946,
+  "sha256": "f59a0b42888db37c80a9b0015f45b82d679d15ca49cb1930bab566547b680bdb"
  },
  {
   "path": "web/looks/answers/assets/lotus-D2fTLLb8.js",
@@ -300,19 +300,19 @@
   "sha256": "9aa1fcaea100f63ee11639890e80e806b9de88c482ca99f967b2db9f0e3c6020"
  },
  {
-  "path": "web/looks/answers/assets/main-CdI38tWu.js",
-  "size": 119739,
-  "sha256": "095eb49a894763f1bc8c4f9dba1d88f55c4f9a56111d2e7b937fa91fbf0cdf6b"
+  "path": "web/looks/answers/assets/main-D6F3vHWj.js",
+  "size": 124267,
+  "sha256": "1e69660aceeec3332f8329e48d648cd41b5030ea007aba7909e68f83c31333d0"
  },
  {
   "path": "web/looks/answers/index.html",
-  "size": 40507,
-  "sha256": "3755795e1f355d04e2c54f93a78839d2ca7ff79fe2d2302ec2dbac8d07e5b846"
+  "size": 40701,
+  "sha256": "d66b30b39846020acf57985dbb2fd5fe308e26f4d3c56f14b2cf60ecf33aa1aa"
  },
  {
   "path": "web/looks/answers/replies.js",
-  "size": 225716,
-  "sha256": "7f1b872940fb2fb31314a85e1ca116a10a983e6a3ad5292e635b4928f4a4c825"
+  "size": 240244,
+  "sha256": "b55e07416a8e2372b774f24eba6b2768ae546a6e6625e612244b22c87079964b"
  },
  {
   "path": "web/looks/answers/settle.js",
@@ -626,8 +626,8 @@
  },
  {
   "path": "web/support.html",
-  "size": 37085,
-  "sha256": "62adb2cbc602deded8b0feeb5349c4486d769d0a280eb65c9c61a8df5edc36db"
+  "size": 37233,
+  "sha256": "7b242cb37e5e6cdf5690cae0911e8260e80983c6380990da28aab2be020d9b81"
  },
  {
   "path": "web/sw.js",
@@ -636,7 +636,7 @@
  },
  {
   "path": "worker.js",
-  "size": 363004,
-  "sha256": "ec2acd03b552abf2727aaff41ca2b72a2090afb87d22058c770934835ba59e04"
+  "size": 686293,
+  "sha256": "bd9cf83881bb6acdc3eb9b4ed1e054b7b9c6a1d1b8a3bccfede1f1e3b15381b1"
  }
 ]
