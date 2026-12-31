@@ -88,15 +88,18 @@ export async function fetchToday(): Promise<void> {
 }
 
 let further = 0;
+let todayRequest = 0;
 
 /** Each reading screen that opens gets a number. A slow answer for an earlier one is dropped. */
 let opened = 0;
 
 export async function showToday(home: HTMLElement, act: BookActions, step = 0): Promise<void> {
+  const request = ++todayRequest;
   further += step;
   const ref = dailyRef(new Date(), further);
   // A verse that is here already needs no waiting shape.
   const late = setTimeout(() => {
+    if (request !== todayRequest) return;
     if (step || !home.hasChildNodes()) {
       home.textContent = "";
       home.appendChild(verseWaits());
@@ -105,17 +108,20 @@ export async function showToday(home: HTMLElement, act: BookActions, step = 0): 
   try {
     const bundle = await verseByRef(ref);
     clearTimeout(late);
+    if (request !== todayRequest) return;
     const page = renderVerse(bundle, { ask: () => act.ask(ref), card: () => act.card(ref) });
     page.classList.add("arrive", "unroll");
     const another = button("btn btn-main", t("another"), () => {
       stir();
-      void showToday(home, act, 1).then(() => window.scrollTo(0, 0));
+      void showToday(home, act, 1);
     });
     page.appendChild(another);
     home.textContent = "";
     home.appendChild(page);
+    if (step) window.scrollTo(0, 0);
   } catch {
     clearTimeout(late);
+    if (request !== todayRequest) return;
     failed(home, () => void showToday(home, act));
   }
 }
