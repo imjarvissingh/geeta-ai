@@ -6,8 +6,8 @@
  },
  {
   "path": "kept.txt",
-  "size": 3402,
-  "sha256": "a20161cbad2c6d78901321b9f5d326f9f098aea5c7e13b96f33c3ecc7cc9cde3"
+  "size": 3546,
+  "sha256": "8fa994d559e97f327e25dd2e4d36858dfa870cc69788dbe5a3229d66f85d1486"
  },
  {
   "path": "migrations/0001_ops_schema.sql",
@@ -215,9 +215,9 @@
   "sha256": "9aa1fcaea100f63ee11639890e80e806b9de88c482ca99f967b2db9f0e3c6020"
  },
  {
-  "path": "web/assets/main-D29cA_1R.js",
-  "size": 130106,
-  "sha256": "30f168dccb98ce190c7c7e666653fb2f46e1215a64a047cc3eff890fb326e53e"
+  "path": "web/assets/main-BSLWNApu.js",
+  "size": 144116,
+  "sha256": "ced84e55ffe30c08562ae23695ae94c31b00b308ca836a20862be62bf72e4a1e"
  },
  {
   "path": "web/data/chapters.json",
@@ -291,8 +291,8 @@
  },
  {
   "path": "web/index.html",
-  "size": 44425,
-  "sha256": "8009388f3cfddb003d8e408f1691f7ffa8017aed40983945502c8bc95f65f774"
+  "size": 46931,
+  "sha256": "bb9db1412d217b15a09a474795d96ce90787599ab29bb69322d6c07e24d1f52e"
  },
  {
   "path": "web/looks/answers/assets/lotus-D2fTLLb8.js",
@@ -300,14 +300,14 @@
   "sha256": "9aa1fcaea100f63ee11639890e80e806b9de88c482ca99f967b2db9f0e3c6020"
  },
  {
-  "path": "web/looks/answers/assets/main-DxbZsW3v.js",
-  "size": 130120,
-  "sha256": "c91c1c558a193ad44fe638cf95d421d2e002594b2b2a4b2e6c0891418a423268"
+  "path": "web/looks/answers/assets/main-DDCqKLsn.js",
+  "size": 144130,
+  "sha256": "9055def402264983cbce877d691ebf9445ef5ec301c764f0d6a51f0b4b02c6a7"
  },
  {
   "path": "web/looks/answers/index.html",
-  "size": 44180,
-  "sha256": "9fa8edc332262191536be2f949e3f0e555cddef426f5d62261a8d43539824dc6"
+  "size": 46686,
+  "sha256": "489062168c41a8aff4db6692f24e129dcc782152acf06c84f9e248ef930aae1f"
  },
  {
   "path": "web/looks/answers/replies.js",
@@ -631,13 +631,13 @@
  },
  {
   "path": "web/support.html",
-  "size": 40611,
-  "sha256": "a128248f9be2f0ff5ecb8b62ae99a2af4d5e9defe68891ab858b6fd020ba3900"
+  "size": 42839,
+  "sha256": "9b2eb48b1fa305756bcf25bc0448102d216f176e92239bd973b80a9346fae3c0"
  },
  {
   "path": "web/sw.js",
-  "size": 4386,
-  "sha256": "6d359fc23c94789919bb9050fb161bfa439d7a10986df6bfa94a57a1f78ed13a"
+  "size": 4795,
+  "sha256": "7399862bceb039bbb86b624a211e80fae6f5cae6272f3273880d5627bc95f341"
  },
  {
   "path": "worker.js",

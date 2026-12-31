@@ -48,3 +48,5 @@
 /fonts/gelasio-ai.woff2 0fa2a061fb8673ef0699304eae1f1e40 1216
 /assets/main-iigSW3rP.js 32276e448ed645abda01fe830966121f 124677
 /looks/answers/assets/main-C9ihqqCH.js 894e168ffb2e95bd7f89a601c0542b8f 124691
+/assets/main-D29cA_1R.js 30f168dccb98ce190c7c7e666653fb2f 130106
+/looks/answers/assets/main-DxbZsW3v.js c91c1c558a193ad44fe638cf95d421d2 130120
