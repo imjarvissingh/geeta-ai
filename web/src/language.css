@@ -1,0 +1,29 @@
+/* The three languages, beside Help on every screen but the first, which asks for one (UXR-07). */
+#language-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.quick { display: flex; margin-left: auto; }
+.quick button { min-width: 48px; min-height: 48px; padding-inline: .45rem; color: var(--tap); font-size: clamp(18px, 1rem, 20px); font-weight: 600; }
+.quick [aria-pressed="true"] { color: var(--ink); text-decoration: underline 2px; text-underline-offset: .45em; }
+body[data-view="language"] .quick { display: none; }
+@media (max-width: 600px) {
+  /* Back or the lotus, three languages and Help on one line. The app's name is on the first screen and under the question. */
+  body:not([data-view="language"]) .top { gap: 0; }
+  body:not([data-view="language"]) .top :is(.btn, .help-link) { font-size: clamp(18px, 1rem, 20px); }
+  body:not([data-view="language"]) .top .mark span, body:not([data-view="language"]) .top .help-link::after { display: none; }
+  .quick button { padding-inline: .2rem; }
+}
+/* A word up here never breaks in two. If the letters are larger still, Help goes to a second line and never off the screen. */
+.top { white-space: nowrap; overflow-wrap: normal; }
+@media (max-width: 385px) {
+  body:not([data-view="language"]) .top { flex-wrap: wrap; }
+  body:not([data-view="language"]) .top :is(.btn, .help-link), .quick button { font-size: 18px; }
+  body:not([data-view="language"]) .top .mark svg { width: min(2.2rem, 38px); }
+  :root:is([data-size="l"], [data-size="xl"]) .top #back-btn span { position: absolute; clip-path: inset(50%); }
+}
+/* The narrowest phones: the arrow alone is Back, and a screen reader still says the word. */
+@media (max-width: 345px) {
+  .top #back-btn span { position: absolute; clip-path: inset(50%); }
+  :root:is([data-size="l"], [data-size="xl"]) body:not([data-view="language"]) .top .mark { display: none; }
+}
+/* The help page: the numbers come first, then the three languages, level with the words. */
+.support-page .quick { margin-left: -.45rem; }
+.support-page [hidden] + [lang="en"] br { display: none; }

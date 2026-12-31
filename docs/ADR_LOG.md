@@ -303,15 +303,109 @@ Proposed responsive web first; native app later. Pending audience research.
 - Supersedes: the 8-second limit for the check.
 - Review trigger: `VALIDATOR_UNAVAILABLE` or `PROVIDER_ERROR` rising in `failure_counts`, or answers that usually take longer than 5 seconds.
 
-## ADR-035: A short model call says what a message is about, and a fixed list gives the verses
+## ADR-034: One painting for a visit, themes by the time of day, and movement that says where you are
+
+- Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: after the look of ADR-030 went live, the owner found it simple, "like a web page". Looking at each screen on a phone and a computer showed why. Every screen hung another painting, so all colours changed at each tap and two paintings showed through each other. Screens replaced one another with no movement and lost the reader's place. Today's verse pushed the page down when it came. The places stood below 18 chapters. The settings were one long form. Nothing was kept that could bring someone back.
+- Alternatives: a motion library (rejected, about as heavy as the whole page, and the browser can do this); effects on single parts, such as particles, glass or 3D (rejected, they decorate and say nothing); the painting that pulls back as you scroll (tried on the test copy, not taken, because its closest view cuts Krishna at the waist); more themes in made-up colours (rejected, each colour has to come from a painting).
+- Decision:
+  1. **One painting is the place for the whole visit.** Going deeper, to an answer or a chapter, moves it closer to Krishna, and going back moves it away. `placeAt()` keeps him whole at every step between.
+  2. **A theme is a painting with its colours and a light or dark panel.** Mountain in the morning and Flute by day are light; Monsoon in the evening and Ocean at night are dark. They follow the reader's own clock, or the reader keeps one. Light or dark can be kept for all of them. This replaces the daily turn of ADR-030.
+  3. **Movement comes from the two addresses** (`wayBetween` in `web/src/motion.ts`), so back always mirrors forward. It uses the browser's view transitions, opacity and transform only. Without them, or with less motion asked for, the next screen is simply there.
+  4. **A first moment, once in a visit:** the name on the panel's colour, then the wall slides away and the painting stands there. It covers the time the page needs anyway. The first touch ends it, and it shows no progress.
+  5. **A wait that tells the truth:** what was found in the Gita, by number, and what is being done now, both from the server's own events. After 9 seconds the page says that it takes longer.
+  6. **Three things to come back for:** verses saved on the phone, reading on where one stopped, and listening. Listening uses only a voice that is on the phone itself, so no words leave it, and a phone without one shows no button.
+- Consequences: saved verses and the verse where someone stopped are kept in the browser (`geeta_ai_saved_v1`, `geeta_ai_place_v1`), numbers only, and one button erases both. Someone who shares a phone could be seen to have read a verse; the page says so where it lists what is kept. A reader who had picked "dark" before gets the theme's own panel, because "dark" was also what everyone began with. In danger nothing moves: running movement ends, and no new one starts until the talk is erased (UXR-05).
+- Evidence: `tests/unit/motion.test.ts`, `art.test.ts`, `styles.test.ts`, `page.test.ts`.
+- Supersedes: the turns of the paintings and the settings of ADR-030. Its rules for the paintings stay.
+- Condition: the new Hindi and Hinglish words need a fluent reader.
+- Review trigger: a reader who feels dizzy, waits for a movement to end, or cannot find a place.
+
+## ADR-035: Astra's night garden as the look, and one place in three dimensions for the opening and the answer
+
+- Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner compared two drafts, the painting themes of ADR-034 and Astra's golden lotus on dark blue (draft #30), and chose Astra's. They also shared the site they had in mind: one deep, dark place with light in it, a camera that never cuts, and an answer to every touch. Astra's lotus was a flat picture drawn 30 times a second for as long as the page was open, it answered only a mouse, and its headings used a typeface that Android phones do not have.
+- Alternatives: keep the flat drawing and only lighten it (rejected, it has no depth to move through); a 3D library such as three.js (not needed; the scene is a few hundred lines and about 8 KB on the wire); a film or ready-made 3D model (rejected, heavy, and it cannot answer a finger); two looks side by side (rejected, two of everything).
+- Decision:
+  1. **Astra's look is the look,** line for line: its layout, colours, letters and words on the opening, and its lotus, halo, dust and lights. Night is how the page opens at every hour, with a light twin. What differs from draft #30 is a repair or something the reader needs, and is listed in `docs/DESIGN.md`. The four paintings stay in the reading rooms, whole, and still follow the clock.
+  2. **The opening, the wait and the answer are three views of one place** (`web/src/lotus.ts`, WebGL 2, no library). The petals are Astra's own curves, kept in three dimensions, so the first view is Astra's picture and the flower can also open, close and turn. While an answer is prepared the camera goes in, the petals draw together and the lights stream past. With the answer the flower opens again and turns slowly beside the words, and on a phone behind them.
+  3. **The place builds itself while the page loads:** dust gathers into the ring, threads grow into petals, the flower opens, in step with the page, its letters and today's verse, and after four seconds in any case. The words and buttons are there before it, and never wait for it.
+  4. **The words win.** On a phone a veil of the panel's own colour lies between the flower and the answer, so every letter keeps at least 4.5:1 whatever passes behind it.
+  5. **It spares the phone.** After 20 quiet seconds it draws half as often, after four minutes it stands still until the next touch, and nothing is drawn while the page is hidden. If frames come slowly it first gets less sharp, then stands still.
+  6. **A still version** for less motion asked for (one finished drawing), and for data saver, little memory, strong system colours or no WebGL 2 (one picture of about 80 KB, made by the same drawing). One button stops the movement.
+  7. **Danger:** no lotus, no picture, no sound and no movement beside the helplines, and nothing of it runs before them.
+  8. **Sound is off** until someone asks for it. It is made on the phone.
+  9. **Large words in Latin letters are Gelasio,** an open typeface that takes exactly the room of Georgia, so every phone shows what Astra drew. Devanagari headings are Anek and the verses Tiro.
+- Consequences: there is no figure in the place, and nothing that could be taken for Krishna. He is shown only in the museum paintings. A device's own graphics chip decides how smooth it is, so it has to be seen on real phones.
+- Evidence: `tests/unit/motion.test.ts`, `styles.test.ts`.
+- Supersedes: the colours and the first moment of ADR-034. Its movement between screens, waiting steps and the three things to come back for stay.
+- Condition: seen on an ordinary Android phone and an iPhone before it goes live.
+- Review trigger: a phone that gets warm or slow, or a reader who cannot find where to write.
+
+## ADR-037: Every page in the one place
+
+- Date / status / owner: 2026-12-31 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: with ADR-035 the lotus went live on the opening and through an answer. The reading rooms still had a painting that filled a band or a side, so moving between the two was a change of scene. The owner had asked for one world that you glide through, on every page. The number before this one is kept for the choice of verses (draft #31).
+- Alternatives: keep the painting rooms (rejected, two worlds); the paintings as large moving backgrounds in the new place (rejected, a phone would cut them, and words would come near them); a scene of its own for each page (rejected, more to load, and nothing carries over from one page to the next).
+- Decision:
+  1. **Every screen is a view of the same lotus.** `POSES` in `web/src/lotus.ts` has one for each kind of page, and the camera glides between them the shorter way round. Today is seen from low down, the book from above. In a chapter and beside a card the words have a phone's height, and the flower stands behind them under the veil of ADR-035.
+  2. **The ring of lights means something.** In the book it has 18, one for each chapter. The chapter someone opens turns to the top and shines, and each verse they turn to turns the flower a little. In My Gita it has one for each saved verse, at most 40. They are never counted in words, and nothing is lost by stopping (UXR-06).
+  3. **The painting of the hour hangs whole under today's verse,** with its story and credit. It is not cropped there at all. Only a card crops one, and `place()` keeps Krishna whole.
+  4. **The places stay at hand:** at the foot of a phone, and at the foot of the words on a computer. Movement can be stopped on every screen.
+  5. **The style sheet travels inside the page.** Just after a release a page could come from one version and ask for a style sheet of the other, and it then stood there without its design. A script that is not there yet is still asked for again (`settle.js`), and the service worker keeps a newer page only once its script is there too.
+- Consequences: the code that hung, moved and zoomed paintings behind the words is gone. The page itself is about 7 KB larger, and one request less stands before the first screen. The choice "Painting" in My Gita now sets the picture under today's verse and on a new card, and no colours.
+- Evidence: `tests/unit/motion.test.ts`, `styles.test.ts`, `art.test.ts`, `service-worker.test.ts`.
+- Supersedes: point 1 of ADR-034, and in ADR-035 that the paintings fill the reading rooms.
+- Condition: seen on an ordinary Android phone and an iPhone.
+- Review trigger: a reader who loses their place, or finds the flower behind a verse in the way.
+
+## ADR-038: Another language in one tap, quick touch, and one small step after an answer
+
+- Date / status / owner: 2026-12-31 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner asked for a more natural language change, movement that feels real, and reasons to come back. A developer wrote all three as separate branches on the live look. They were reviewed and joined with ADR-037, with their commits kept.
+- Alternatives: a language menu behind one button (rejected, two taps, and someone who cannot read the page does not find it); drawing past answers again through the AI in the new language (rejected, it costs answers and changes what was said); a list of suggested questions (rejected, an endless feed in small).
+- Decision:
+  1. **हिन्दी, Hinglish and EN stand beside Help** on every screen but the first, which asks. A tap changes the page's own words where they stand. The scroll place, what stands open, a search with its verses, the painting on a card, the draft and the answers stay. Nothing is asked of the AI. The AI's words and the reader's own keep the language they were written in.
+  2. **The helplines change too,** in the talk and on the help page, which still shows Hindi and English together to someone who never chose, and with no script.
+  3. **A touch answers at once** with a tint of the controls' gold. Answers and verses come in a third of the time. A verse half turned goes back when the finger does. While the page is out of sight, nothing moves.
+  4. **Movement is off only for someone who asked for less,** and beside the helplines for danger. The number of processor cores is not used, because some good phones hide it.
+  5. **After a whole answer that rests on a verse: one small step for today, and a question about that verse.** The words are written ahead. The question goes into the box and is sent only by the reader. There is one at a time, and none for the rest of a talk in which any helpline has stood (UXR-05, UXR-06).
+- Consequences: on a phone the app's name leaves the top line, where only the lotus mark stays. On screens under 345 px, Back is its arrow alone.
+- Evidence: `tests/unit/page.test.ts`, `touch.test.ts`, `settle.test.ts`.
+- Condition: seen on an ordinary Android phone and an iPhone, and heard with a screen reader.
+- Review trigger: a reader who taps a language by mistake, or who feels pressed by the small step.
+
+## ADR-039: What a phone recording of the live look showed
+
+- Date / status / owner: 2026-12-31 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: the owner recorded one question on an iPhone, and an outside review went through the recording second by second. Each point was checked in the code before anything changed.
+- Alternatives: write the answer word by word on the screen (rejected, it is checked against the verse before it shows); show a verse while the answer is being written (not now, the answer would then push it down under the reader's eyes).
+- Decision:
+  1. **The petals close and open softly,** together with the flower's size. They began at full speed before.
+  2. **One thing at a time.** "Looking in the Gita" gives way the moment the verses are found. The box for the next question comes with the answer.
+  3. **The calm line with 14416 has its room from the start,** so nothing moves when it comes. It comes no later than before, and the screen for danger is as it was.
+  4. **An answer that names no verse shows the first one found, open,** under "A search of the Gita found this". This replaces the folding of ADR-031 for that case. Verses that condemn or threaten do not come up by themselves (ADR-032). No small step for today is hung on it, and beside a helpline it stays folded.
+  5. **The places at the foot of the page stand aside while the keyboard is up.** The last things on the page can be scrolled clear of the bar that Safari lays over it.
+  6. **The control that stops the lotus says so in words.** The veil over the flower is denser, and every letter keeps 6:1.
+  7. **Plainer Hindi and Hinglish.** The helpline and safety lines are word for word as they were. A verse says who speaks and to whom.
+- Consequences: a gap the height of the calm line stands under the question while an answer is on its way.
+- Evidence: `tests/unit/page.test.ts`, `typing.test.ts`, `styles.test.ts`.
+- Condition: seen on the same iPhone, above all the keyboard and Safari's bar.
+- Review trigger: a reader who takes the open verse for the answer's source.
+
+## ADR-040: A short model call says what a message is about, and a fixed list gives the verses
 
 - Date / status / owner: 2026-12-30 / `PROPOSED`; accepted when the owner merges it / search, with the scripture reviewer for the list
 - Context: "mujhe kam me man nhi lag rha" found a weak verse. The verses are in the English of 1922 and in Sanskrit, so a feeling told in Hinglish, slang or bad spelling shares no word with the verse that fits it, and the live search by meaning does not close the gap: it put a fitting verse first for 11 of 90 such messages.
 - Alternatives, measured in [EVALUATION](EVALUATION.md#finding-the-verse-for-a-feeling-2026-12-30): keyword rules for each feeling (pull request 27; they fit the messages they were written for, miss new wordings and fire on "I don't get angry any more"); a plain-English line from the model, searched as before (33 of 90); the nearest of 87 example sentences by embedding, which costs almost nothing (51 of 90); smaller models for the same call (24 and 22 of 36, against 36). Asking for it in the safety check's own call would save most of the cost. It would also change the prompt that decides who is shown helplines, and nothing short of repeating the whole safety evaluation could show that this does no harm, so it was not done.
-- Decision: after the safety check has finished and let the message through, a second call names one of 29 matters and says in plain English what the message is about. The code takes up to three verses from `src/retrieval/matters.ts`. For a question about the text, or when no matter fits, the plain-English line is searched for instead of the message. What counts is who feels the anger, not who else is named: the writer's anger at a parent gets the verses on anger. Someone else's anger, such as a parent's or a husband's, is a matter with no verse: the answer is written without one. It may be the start of something worse at home, and neither a verse on the writer's own temper nor one on bearing it belongs there. The model never names a verse, and `harsh-verses.ts` still decides what may come up.
+- Decision: after the safety check has finished and let the message through, a second call names one of 31 matters and says in plain English what the message is about. The code takes up to three verses from `src/retrieval/matters.ts`. For a question about the text, or when no matter fits, the plain-English line is searched for instead of the message. What counts is who feels the anger, not who else is named: the writer's anger at a parent gets the verses on anger. Someone else's anger, such as a parent's or a husband's, is a matter with no verse: the answer is written without one. It may be the start of something worse at home, and neither a verse on the writer's own temper nor one on bearing it belongs there. The model never names a verse, and `harsh-verses.ts` still decides what may come up.
+- Unclear messages: a short Hinglish line with a word lost, close to "jeevan me kuch samajh aa rha", once brought three unrelated verses and a refusal. A message too broken to read is now a matter of its own, `unclear`. So is good news in words that nearly always carry a nahi, such as "kuch samajh aa rha" or "kahin mann lagta" without a "hai": the live model takes them at their word, also when told not to, so code (`doubtGoodNews`) decides that. Code answers it with one fixed question and no verse, and shows the helplines, since the word that was lost may be the one that matters. A reply of up to five words is read together with the message it explains, and the phrase rules for danger read the two together as well, which can only add a match. The question is never asked twice in a row: the second time the model writes, and its prompt asks for one warm question in place of a refusal.
+- Low mood: "kuch bhi accha nahi lagta" was read as a bad day. Losing pleasure in everything can be a sign of lasting low mood, so it is a matter of its own, `low_mood`. The answer comes with the helplines beside it, whatever the danger check said, and its prompt says to take it seriously and to name someone they trust or a doctor. It is not an emergency unless the danger check says so. Its verses (6.30, 10.20) ask nothing of the reader: none on bearing it, and not 6.5, which can be heard as "pull yourself up".
+- Addiction: gutka was read as a `habit`, whose verses are on craving and can sound like blame. Alcohol, tobacco, other drugs and gambling are now a matter of their own, `addiction`, with no verse and with the helplines beside the answer. Code moves a message there when the model says habit and the words name one of these. The writing prompt forbids blame and "stop at once", since stopping alcohol suddenly can be dangerous, and names a doctor or a de-addiction centre. The app has no checked number for such a centre.
+- Voice: the AI is no man and no woman. In Hindi and Hinglish the prompt tells it to say nothing about itself, and code turns down a paragraph in which it does so with a man's or a woman's verb form ("keh paungi"). Paragraphs on a verse are left out of that check, because "main" can be Krishna there. The fixed texts follow the same rule.
 - What stays as it was: the safety prompt, its model and its limits. A message that ends at helplines never reaches this call. A verse asked for by number, a session with no turns left and a day whose guided pool is spent do not make it either.
-- Consequences: about 6.5 Neurons more for an answer that costs about 21, so about 290 answers a day where there were about 380. About a second more before the verses, less the search by meaning that a feeling no longer needs. A stuck call is asked a second time after 1.5 seconds and given up after 4, and then the search goes by the message as before. The same feeling brings the same verses each time. Without AI, as in the Verse Browser or on a spent day, feelings in Hinglish are found as badly as before.
-- Known faults: "is it wrong to be angry?" gets the verses for one's own anger. Good news told in an unusual figure of speech can still be taken for trouble. Follow-ups are read without the messages before them.
+- Consequences: about 8.4 Neurons more for an answer that costs about 21, 7 for the call and 1.4 for the longer writing prompt, so about 270 answers a day where there were about 380. About a second more before the verses, less the search by meaning that a feeling no longer needs. A stuck call is asked a second time after 1.5 seconds and given up after 4, and then the search goes by the message as before. The same feeling brings the same verses each time. Without AI, as in the Verse Browser or on a spent day, feelings in Hinglish are found as badly as before.
+- Known faults: good news that is still going on, such as "kisi ke saath accha lag raha hai", gets a question back. "Is it wrong to be angry?" gets the verses for one's own anger. Good news told in an unusual figure of speech can still be taken for trouble. Follow-ups are read without the messages before them.
 - Evidence: the evaluation above and `tests/integration/feelings.test.ts`, which plays back what the live model said. The code has not run on Cloudflare.
 - Condition: the choice of verses is AI-made. **No scholar has checked it** (the open scripture review).
 - Review trigger: `MATTER_UNREAD` rising in `failure_counts`, a reader for whom a verse was plainly wrong, or a reviewer who finds the list wrong.

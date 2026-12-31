@@ -1,21 +1,55 @@
-// Before the page is drawn: the painting for today, and the reader's saved text size and dark or light panel, so nothing jumps.
-// It also loads the page once more if its style sheet or script did not come. For its choices it reads those and the date, nothing else. Chat text is never kept here (PRV-04).
+// Before the page is drawn: the painting for this hour or the one the reader picked, day or night, and their text size. So nothing jumps.
+// It also loads the page once more if its script did not come. For its choices it reads those and the clock, nothing else. Chat text is never kept here (PRV-04).
 (function () {
   var root = document.documentElement;
-  var order = ["mountain", "ocean", "flute", "storm"]; // the same list as ORDER in web/src/art.ts
-  var now = new Date();
-  var day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+  var order = ["mountain", "flute", "storm", "ocean"]; // the same lists as ORDER and STARTS in web/src/art.ts
+  var starts = [5, 11, 16, 20];
+  var hour = new Date().getHours();
   var p = {};
   try {
     p = JSON.parse(localStorage.getItem("geeta_ai_reading_v1") || "{}") || {};
   } catch (e) {
     /* Storage is off: the page uses its defaults. */
   }
-  root.dataset.art = root.dataset.hung = order.indexOf(p.art) >= 0 ? p.art : order[day % 4];
+  var now = order[3];
+  for (var i = 0; i < 4; i++) if (hour >= starts[i]) now = order[i];
+  if (order.indexOf(p.art) >= 0) now = p.art;
+  root.dataset.hung = now;
   if (p.size === "l" || p.size === "xl") root.dataset.size = p.size;
-  if (p.look === "light" || (p.look === "auto" && matchMedia("(prefers-color-scheme: light)").matches)) root.dataset.theme = "light";
+  if (p.bold === true) root.dataset.bold = "yes";
+  if ((p.mood || p.look) === "light") root.dataset.theme = "light";
 
-  // Just after an update, the page can be the new one while its style sheet is still asked of a place that has the old one.
+  // The helplines page has every language in it and works without this. Here its reader picks one, and no words go to anyone.
+  addEventListener("DOMContentLoaded", function () {
+    var bar = document.getElementById("support-language");
+    if (!bar) return;
+    var tags = { hi: "hi", en: "en", hinglish: "hi-Latn" };
+    function select(tag) {
+      root.lang = tag;
+      document.querySelectorAll("main [lang]:not(button)").forEach(function (words) {
+        words.hidden = words.lang !== tag;
+      });
+      bar.querySelectorAll("button").forEach(function (choice) {
+        choice.setAttribute("aria-pressed", String(choice.lang === tag));
+      });
+    }
+    bar.hidden = false;
+    if (tags.hasOwnProperty(p.lang)) select(tags[p.lang]);
+    bar.addEventListener("click", function (event) {
+      if (event.target.tagName !== "BUTTON") return;
+      var tag = event.target.lang;
+      select(tag);
+      document.getElementById("language-status").textContent = event.target.textContent;
+      try {
+        p.lang = tag === "hi-Latn" ? "hinglish" : tag;
+        localStorage.setItem("geeta_ai_reading_v1", JSON.stringify(p));
+      } catch (e) {
+        /* It holds until the page closes. */
+      }
+    });
+  });
+
+  // Just after an update, the page can be the new one while its script is still asked of a place that has the old one.
   // Once in a visit, a few seconds later, it is asked for again. Never twice, so a page that cannot load does not go round and round.
   addEventListener(
     "error",

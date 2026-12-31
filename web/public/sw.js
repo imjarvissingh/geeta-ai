@@ -1,7 +1,17 @@
 // Geeta AI Service Worker (PRV-05, UX_SPEC.md: Offline support page, EVAL-157, EVAL-197)
 // Caches ONLY the app shell, approved static browse files, and the final /support page.
 // NEVER caches /api/ responses or redirected responses.
-const CACHE_NAME = "geeta-ai-static-v3";
+const CACHE_NAME = "geeta-ai-static-v6";
+/** What a page needs to look and work as it should: its script and letters. Its style sheet is inside it. */
+const partsOf = (html) => [...new Set(html.replace(/<style>[\s\S]*?<\/style>/g, "").match(/\/(?:assets|fonts)\/[\w.-]+|\/settle\.js|\/favicon\.png/g))];
+
+/** Keeps a newer page only together with its script. Just after a release the script may not be there yet, and the older pair works. */
+async function keepPage(cache, key, res) {
+  const scripts = partsOf(await res.clone().text()).filter((part) => part.startsWith("/assets/"));
+  for (const part of scripts) if (!(await cache.match(part))) await cache.add(part);
+  await cache.put(key, res);
+}
+
 const CORE_ASSETS = ["/", "/support", "/manifest.webmanifest", "/data/chapters.json"];
 
 self.addEventListener("install", (event) => {
@@ -18,10 +28,9 @@ self.addEventListener("install", (event) => {
           continue;
         }
         await cache.put(url, res.clone());
-        // The look of a page: its style sheet, script and letters. A painting is kept once it has been seen. Reading offline works without them, so a miss is fine.
+        // The script and letters of a page. A painting is kept once it has been seen. Reading offline works without them, so a miss is fine.
         if (url === "/" || url === "/support") {
-          const parts = new Set((await res.text()).match(/\/(?:assets|fonts)\/[\w.-]+|\/settle\.js|\/favicon\.png/g));
-          await Promise.all([...parts].map((part) => cache.add(part).catch(() => {})));
+          await Promise.all(partsOf(await res.text()).map((part) => cache.add(part).catch(() => {})));
         }
       }
       await self.skipWaiting();
@@ -69,7 +78,8 @@ self.addEventListener("fetch", (event) => {
         if (networkRes.ok && !networkRes.redirected) {
           const cache = await caches.open(CACHE_NAME);
           // Self-repair: replace stored copy on every good online load
-          await cache.put(cacheKey, networkRes.clone());
+          if (cacheKey === "/" || cacheKey === "/support") event.waitUntil(keepPage(cache, cacheKey, networkRes.clone()).catch(() => {}));
+          else await cache.put(cacheKey, networkRes.clone());
         }
         return networkRes;
       } catch {

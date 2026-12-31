@@ -54,6 +54,13 @@ export class FakeElement {
     if (this.parent) this.parent.children = this.parent.children.filter((c) => c !== this);
     this.parent = null;
   }
+  replaceWith(next: FakeElement): void {
+    if (!this.parent) return;
+    const home = this.parent;
+    home.children[home.children.indexOf(this)] = next;
+    next.parent = home;
+    this.parent = null;
+  }
   setAttribute(k: string, v: string): void {
     this.attributes.set(k, v);
   }
@@ -68,6 +75,9 @@ export class FakeElement {
   }
   fire(type: string): void {
     for (const fn of this.listeners.get(type) ?? []) void fn({ preventDefault: () => {} });
+  }
+  getBoundingClientRect() {
+    return { width: 0, height: 0, top: 0, bottom: 0, left: 0, right: 0 };
   }
   focus(): void {}
   blur(): void {}
@@ -117,6 +127,9 @@ export async function openPage(
       node.dataset[attr] = m[1]!;
       return node;
     });
+  function translated(node: FakeElement): FakeElement[] {
+    return [...(node.dataset.t ? [node] : []), ...node.children.flatMap(translated)];
+  }
   const tabs = marked("tab");
   const groups: Record<string, FakeElement[]> = { "#tabs a": tabs, ".lang-tile": marked("lang"), "[data-pick]": marked("pick") };
 
@@ -146,7 +159,7 @@ export async function openPage(
     createElement: (tag: string) => new FakeElement(tag),
     createTextNode: (text: string) => Object.assign(new FakeElement("#text"), { textContent: text }),
     querySelector: () => null,
-    querySelectorAll: (sel: string) => groups[sel] ?? [],
+    querySelectorAll: (sel: string) => sel === "[data-t]" ? [...fixed.values()].flatMap(translated) : groups[sel] ?? [],
   });
   vi.stubGlobal("location", location);
   vi.stubGlobal("history", { replaceState: (_s: unknown, _t: string, url: string) => (location.place = url), back: () => {} });
@@ -158,6 +171,7 @@ export async function openPage(
     turnstile: widget ? { reset: () => resets.count++ } : undefined,
   });
   vi.stubGlobal("navigator", { onLine: true, language: "en" });
+  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
   vi.stubGlobal("localStorage", {
     getItem: (k: string) => storage.get(k) ?? null,
     setItem: (k: string, v: string) => void storage.set(k, v),

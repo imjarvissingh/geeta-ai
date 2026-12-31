@@ -241,6 +241,8 @@ export type ValidationVerdictCode =
   | "UNSUPPORTED"
   /** Not the language of the answer. */
   | "WRONG_LANGUAGE"
+  /** The AI called itself a man or a woman by its verb. */
+  | "GENDERED_SELF"
   | "OVERCERTAIN"
   | "CONTRADICTED"
   | "UNLISTED_CLAIM"

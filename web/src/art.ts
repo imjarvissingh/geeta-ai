@@ -1,7 +1,7 @@
-// Geeta AI — the four paintings (ADR-030, web/public/art/README.md). They are cropped, never redrawn or recoloured.
-// place() holds each one in its frame so that Krishna is always whole, whatever the shape of the screen.
+// Geeta AI — the four paintings, one for each part of the day (ADR-030, ADR-034, web/public/art/README.md). They are never redrawn or recoloured.
+// Under today's verse a painting hangs whole. Where one is cropped, on a card, place() keeps Krishna whole.
 import type { LangCode } from "../../src/shared/types.js";
-import { add, byId, el, link, reading } from "./dom.js";
+import { add, el, link, reading } from "./dom.js";
 
 type Words = Record<LangCode, string>;
 export type PaintingName = "mountain" | "ocean" | "flute" | "storm";
@@ -39,8 +39,16 @@ interface Painting {
   page: string;
 }
 
-/** The order in which they take turns. settle.js keeps the same list. */
-export const ORDER: PaintingName[] = ["mountain", "ocean", "flute", "storm"];
+/** The day from morning to night. Each painting has its part of it, with colours of its own (styles.css). settle.js keeps the same list. */
+export const ORDER: PaintingName[] = ["mountain", "flute", "storm", "ocean"];
+/** The hour at which each one's part of the day starts: morning, day, evening, night. */
+export const STARTS = [5, 11, 16, 20];
+
+/** The painting for this hour, by the reader's own clock. */
+export function paintingAt(now: Date): PaintingName {
+  const part = STARTS.filter((h) => now.getHours() >= h).length - 1;
+  return ORDER[part < 0 ? ORDER.length - 1 : part]!;
+}
 
 export const PAINTINGS: Record<PaintingName, Painting> = {
   ocean: {
@@ -51,7 +59,7 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     whole: { wide: 0.518, high: 0.54, x: 0.422, y: 0.27 },
     near: { wide: 0.304, high: 0.26, x: 0.536, y: 0.155 },
     edge: "#4d4144",
-    wall: "#b8401f",
+    wall: "#0b1220",
     alt: {
       en: "A banyan branch on a dark ocean. The child Krishna lies on the top leaf, and the sage Markandeya leans from a lower one.",
       hi: "गहरे सागर पर बरगद की एक टहनी। ऊपर के पत्ते पर बालकृष्ण लेटे हैं, नीचे के पत्ते पर ऋषि मार्कण्डेय।",
@@ -74,7 +82,7 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     whole: { wide: 0.307, high: 0.66, x: 0.541, y: 0.425 },
     near: { wide: 0.307, high: 0.65, x: 0.541, y: 0.425 },
     edge: "#d34941",
-    wall: "#f1a404",
+    wall: "#0b1220",
     alt: {
       en: "Krishna, deep blue on a red ground, plays the flute. A brown cow lifts its head to him.",
       hi: "लाल रंग के सामने गहरे नीले कृष्ण बाँसुरी बजा रहे हैं। एक भूरी गाय सिर उठाकर उन्हें देख रही है।",
@@ -97,7 +105,7 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     whole: { wide: 0.300, high: 0.5, x: 0.300, y: 0.542 },
     near: { wide: 0.300, high: 0.48, x: 0.300, y: 0.542 },
     edge: "#4a4644",
-    wall: "#2b2a2a",
+    wall: "#0b1220",
     alt: {
       en: "Under a black sky with lightning, Krishna leans on his staff and plays the flute. Cows gather round him and more swim the river.",
       hi: "बिजली वाले काले आसमान के नीचे कृष्ण लाठी से टिककर बाँसुरी बजा रहे हैं। गायें उन्हें घेरे हैं, और कई नदी तैरकर आ रही हैं।",
@@ -120,7 +128,7 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
     whole: { wide: 0.450, high: 0.75, x: 0.460, y: 0.48 },
     near: { wide: 0.360, high: 0.6, x: 0.442, y: 0.548 },
     edge: "#3a3b3b",
-    wall: "#18292c",
+    wall: "#0b1220",
     alt: {
       en: "Krishna holds a whole mountain up on one finger. Villagers and cows shelter under it, and Indra rides a white elephant in the storm above.",
       hi: "कृष्ण ने एक उँगली पर पूरा पर्वत उठा रखा है। गाँव के लोग और गायें उसके नीचे हैं, और ऊपर तूफ़ान में इन्द्र सफ़ेद हाथी पर हैं।",
@@ -138,13 +146,6 @@ export const PAINTINGS: Record<PaintingName, Painting> = {
 };
 
 export const MUSEUM = "The Cleveland Museum of Art";
-
-/** The painting that opens the page now. The other places show the next ones in turn, unless the reader keeps one. */
-export function paintingFor(step: number, kept: PaintingName | "auto"): PaintingName {
-  if (kept !== "auto") return kept;
-  const first = Math.max(0, ORDER.indexOf(document.documentElement.dataset.art as PaintingName));
-  return ORDER[(first + step) % ORDER.length]!;
-}
 
 /**
  * Where a painting goes in a frame of this size: its width, and how far its corner is from the frame's.
@@ -186,93 +187,27 @@ export function smallPicture(name: PaintingName, high: number): HTMLElement {
   return frame;
 }
 
-/** Chosen for a day by the phone's own date. */
-export function paintingOfDay(now: Date): PaintingName {
-  return ORDER[Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000) % ORDER.length]!;
-}
-
 const files = (name: PaintingName, kind: "avif" | "webp") => PAINTINGS[name].widths.map((w) => `/art/${name}-${w}.${kind} ${w}w`).join(", ");
 
-interface Hung {
-  name: PaintingName;
-  near: boolean;
-  picture: HTMLPictureElement;
-  source: HTMLSourceElement;
-  img: HTMLImageElement;
-  /** Where it hangs, and the width its file was last chosen for. */
-  at: { width: number; left: number; top: number };
-  asked: number;
-}
-let hung: Hung | null = null;
-let watched = false;
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Puts the painting where the frame has room for it now, with a file that is sharp enough and no larger. */
-function settle(h: Hung, home: HTMLElement): void {
-  const [wide, high] = [home.clientWidth, home.clientHeight];
-  // A frame that is not shown, as on a phone's reading screens, loads nothing.
-  if (!wide || !high) return;
-  h.at = place(h.name, h.near, wide, high);
-  h.picture.style.width = `${h.at.width}px`;
-  h.picture.style.height = `${h.at.width * PAINTINGS[h.name].tall}px`;
-  h.picture.style.left = `${h.at.left}px`;
-  h.picture.style.top = `${h.at.top}px`;
-  if (h.at.width <= h.asked * 1.15) return;
-  // Two dots of picture to each dot of page is as sharp as old paint needs, even where the phone has three.
-  const enough = Math.min(1, (h.near ? 1.4 : 2) / (window.devicePixelRatio || 1));
-  h.source.sizes = h.img.sizes = `${Math.round(h.at.width * enough)}px`;
-  if (!h.asked) {
-    h.source.srcset = files(h.name, "avif");
-    h.img.srcset = files(h.name, "webp");
-    h.img.src = `/art/${h.name}-${PAINTINGS[h.name].widths[1]}.webp`;
-  }
-  h.asked = h.at.width;
-}
-
-/** Shows a painting in the frame. The one that hangs there already moves closer to Krishna, or back. */
-export function hang(name: PaintingName, near: boolean): void {
-  const home = byId("art");
-  document.documentElement.dataset.hung = name;
-  home.style.background = PAINTINGS[name].wall;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", PAINTINGS[name].edge);
-  const old = hung;
-  const from = old?.at;
-  if (old?.name !== name) {
-    const picture = el("picture");
-    const source = el("source");
-    source.type = "image/avif";
-    const img = el("img");
-    img.decoding = "async";
-    // On a slow line the painting comes up out of its own wall colour instead of snapping in.
-    img.addEventListener("load", () => !old && !calm() && img.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: "ease-out" }), { once: true });
-    img.style.transformOrigin = `${PAINTINGS[name].whole.x * 100}% ${PAINTINGS[name].whole.y * 100}%`;
-    add(picture, source, img);
-    home.appendChild(picture);
-    hung = { name, near, picture, source, img, at: { width: 0, left: 0, top: 0 }, asked: 0 };
-  }
-  const now = hung!;
-  now.near = near;
-  now.img.alt = PAINTINGS[name].alt[reading.lang];
-  now.img.lang = reading.lang === "hinglish" ? "hi-Latn" : reading.lang;
-  settle(now, home);
-  if (!watched && "ResizeObserver" in window) {
-    watched = true;
-    new ResizeObserver(() => hung && settle(hung, home)).observe(home);
-  }
-
-  if (now === old) {
-    const to = now.at;
-    if (from?.width && home.clientWidth && !calm() && (from.width !== to.width || from.top !== to.top)) {
-      now.picture.animate(
-        [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transform: "none" }],
-        { duration: 1_600, easing: "cubic-bezier(.3, 0, .1, 1)" }
-      );
-    }
-  } else if (old) {
-    const gone = () => old.picture.remove();
-    if (calm() || !home.clientWidth) gone();
-    else now.picture.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: "ease-out" }).finished.then(gone, gone);
-  }
+/** The whole painting, uncut, with its story and its credit. It keeps its room before it comes, so nothing jumps. */
+export function showPainting(home: HTMLElement, name: PaintingName): void {
+  const p = PAINTINGS[name];
+  const [figure, picture, source, img, words] = [el("figure"), el("picture"), el("source"), el("img"), el("figcaption")];
+  source.type = "image/avif";
+  source.sizes = img.sizes = "(min-width: 38rem) 35rem, 92vw";
+  source.srcset = files(name, "avif");
+  img.srcset = files(name, "webp");
+  img.src = `/art/${name}-${p.widths[1]}.webp`;
+  img.width = p.widths[1]!;
+  img.height = Math.round(p.widths[1]! * p.tall);
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.alt = p.alt[reading.lang];
+  add(picture, source, img);
+  credit(words, name, true);
+  add(figure, picture, words);
+  home.textContent = "";
+  home.appendChild(figure);
 }
 
 /** Who made it, when, and where it is kept. */

@@ -6,8 +6,8 @@
  },
  {
   "path": "kept.txt",
-  "size": 2392,
-  "sha256": "699e0dba6aaab43b56ad461f46e9ec3556a6ba8ac3e8fbab6719d71c6baa3217"
+  "size": 2251,
+  "sha256": "dc942ee46ba4d9f79ccf8dda5f49cd83694eadb5d8892827406b0e0ec21fad73"
  },
  {
   "path": "migrations/0001_ops_schema.sql",
@@ -73,6 +73,16 @@
   "path": "web/art/flute-704.webp.b64",
   "size": 50392,
   "sha256": "f6a1a5ec3ff425667193ddeddfa05a2f404e378631b25b425f22671f2f19df97"
+ },
+ {
+  "path": "web/art/lotus-day.webp.b64",
+  "size": 100240,
+  "sha256": "1cb1136c9158dfeb0e32575ebfeaabe12ece1e2e9024938ccbe89e722bd0c524"
+ },
+ {
+  "path": "web/art/lotus-night.webp.b64",
+  "size": 114784,
+  "sha256": "dbb99f97d4b9ff970e862d0872cae691a9c87d6ad1bbbfe92714647b7100da95"
  },
  {
   "path": "web/art/mountain-1300.avif.b64",
@@ -195,14 +205,14 @@
   "sha256": "e0cdb2127470e563d0fad42d8014a9e7e882eaf926caee6ab2694e5b24fd94f7"
  },
  {
-  "path": "web/assets/main-BhTz6hK9.js",
-  "size": 95306,
-  "sha256": "63196018379ae1c777b0f99b23784875e7670bfa871d78649037ede1c6033fe0"
+  "path": "web/assets/lotus-D2fTLLb8.js",
+  "size": 22212,
+  "sha256": "9aa1fcaea100f63ee11639890e80e806b9de88c482ca99f967b2db9f0e3c6020"
  },
  {
-  "path": "web/assets/styles-BA-KM1rd.css",
-  "size": 13208,
-  "sha256": "f8394fe062dfebbbc5af6b063c6fceaf9bec908383d61f52a948527418cfcf87"
+  "path": "web/assets/main-d-tX3yGa.js",
+  "size": 118301,
+  "sha256": "fae34ba5ec0fd4070370e5843422c4920fb56afa47b8be45806e247b689e6f0c"
  },
  {
   "path": "web/data/chapters.json",
@@ -245,6 +255,21 @@
   "sha256": "bd2966aa52fbe4215f0836a98b4f5039e040ea9409360cff61a15ec4f1a1c6b4"
  },
  {
+  "path": "web/fonts/gelasio-ai.woff2.b64",
+  "size": 1624,
+  "sha256": "0fa2a061fb8673ef0699304eae1f1e40309b55da339f74346b6be47834dff4eb"
+ },
+ {
+  "path": "web/fonts/gelasio-latin.woff2.b64",
+  "size": 22972,
+  "sha256": "ceaa3b54db7e8b125bed4213a989a70269d039912492e8c543d7f3131e8babb5"
+ },
+ {
+  "path": "web/fonts/gelasio-OFL.txt",
+  "size": 4387,
+  "sha256": "b393cb01867c919b44381512120dc3e4c954c7b47e2035c405f3a324799a4d29"
+ },
+ {
   "path": "web/fonts/tiro-OFL.txt",
   "size": 4387,
   "sha256": "2ed6051706542c5d6d96480318152b17900bb6d4dbadb11d7d5d6464d8b3e0dd"
@@ -266,8 +291,8 @@
  },
  {
   "path": "web/index.html",
-  "size": 7125,
-  "sha256": "20e6aeeb46d4a930a948286e7ced700a4ffa6616f7ad8f4aa20e0bce1dffbca6"
+  "size": 40559,
+  "sha256": "e72516b5333ae0c84bdae86b665f869b9b0e5a4466729cb5db2d3f5bcfffa24b"
  },
  {
   "path": "web/looks/close/assets/main-BnCCHu1V.js",
@@ -531,27 +556,27 @@
  },
  {
   "path": "web/manifest.webmanifest",
-  "size": 489,
-  "sha256": "9880af76754046ddad2e21223b289eb85b023f05472929dd1b02bf8f9527e940"
+  "size": 925,
+  "sha256": "9a5427626ec11476e9b92ec09a2b5610ecdcfce0a051013889648e8fcccd6c5f"
  },
  {
   "path": "web/settle.js",
-  "size": 1771,
-  "sha256": "3a238a266ea7eb99089eb1f78ee76d3391be13f442c45a1395cf7fbccba0e2eb"
+  "size": 3006,
+  "sha256": "492590156c7a0ea0cf29258642384e8676df203a2c4bb19b24d2b75a9eb29ac0"
  },
  {
   "path": "web/support.html",
-  "size": 3506,
-  "sha256": "d4cb38e4a7810686d413050e07d58721eb34165877eed550777bcfd312bdd100"
+  "size": 36892,
+  "sha256": "d8fff2c42b57708e3c48f885a554266ff4b2eb06cd122e4ed5b25e1950767a21"
  },
  {
   "path": "web/sw.js",
-  "size": 3452,
-  "sha256": "03319b7795bf372c3b5c5958c6e95e106fb252ff273a2b409d4905f24cc1d7e5"
+  "size": 4129,
+  "sha256": "0665725faddfca1ec1586be065a2b65d5b048cc5b8e16579060206f8bc36ce88"
  },
  {
   "path": "worker.js",
-  "size": 355031,
-  "sha256": "b412c6f24d20ef834994562e457e26a15fbd238673a1f10c7c7f12619472a70c"
+  "size": 362133,
+  "sha256": "3d0f5687f875d1c6159c17627270079e4e079f8a5d521de4dcb0697ecbee7448"
  }
 ]

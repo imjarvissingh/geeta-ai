@@ -54,6 +54,17 @@ export function renderSoftHelp(view: SupportPanel): HTMLElement {
   return box;
 }
 
+/** The room that line takes, with nothing in it to see, hear or tap. */
+export function helpRoom(): HTMLElement {
+  const room = el("div", "soft-help help-room");
+  room.setAttribute("aria-hidden", "true");
+  const [before, after] = t("softHelp").split("{n}") as [string, string];
+  const line = el("p");
+  add(line, before, el("a", "", "14416"), after);
+  add(room, line, el("i"));
+  return room;
+}
+
 export function renderSupport(view: SupportPanel, cause?: string): HTMLElement {
   const panel = el("section", "support");
   const heading = el("h2", "", t(HEADINGS[view.heading] ?? "supportHeading"));

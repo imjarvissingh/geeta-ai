@@ -1,13 +1,13 @@
 // Geeta AI — Hybrid Retrieval Pipeline (TRD-08, TRD-09, TRD-10, KNOWLEDGE_GRAPH.md)
 // Combines exact reference resolution, FTS5 lexical search, Vectorize semantic search (with 1s timeout fallback),
 // and knowledge-graph concept expansion via Reciprocal Rank Fusion (RRF). For an everyday feeling, a short model call
-// first says what the message is about, and the verses come from a fixed list (matters.ts, ADR-035).
+// first says what the message is about, and the verses come from a fixed list (matters.ts, ADR-040).
 import type { CorpusRepository } from "../data/corpus-repo.js";
 import type { VectorIndexPort } from "./vector-port.js";
 import type { AIProviderPort } from "../ai/provider-port.js";
 import { CALLS_MAX } from "../ai/safety-check.js";
 import { mayComeUp } from "./harsh-verses.js";
-import type { Reading } from "./matters.js";
+import { doubtGoodNews, noBlameForAddiction, type Reading } from "./matters.js";
 import { normalizeDigits, sanitizeControlChars } from "../shared/language.js";
 import { parseVerseReference, type ParsedReference } from "../shared/references.js";
 import { STAGE_CEILINGS_MS } from "../shared/constants.js";
@@ -26,6 +26,10 @@ export interface HybridRetrievalResult {
   verseNotFound: boolean;
   incompleteRef?: number;
   outOfScope?: boolean;
+  /** The message could mean too many things, so the reader is asked before any verse is chosen. */
+  unclear?: boolean;
+  /** The matter calls for the helplines beside the answer. */
+  helplines?: boolean;
   embeddingUsage?: ProviderUsage;
   /** An embedding call was started, whether or not it answered. */
   embeddingTried?: boolean;
@@ -87,6 +91,8 @@ async function withTimeout<T>(promise: Promise<T>, ms: number, parentSignal?: Ab
 
 export async function runHybridRetrieval(params: {
   message: string;
+  /** What to read for its matter, when a short message only makes sense with the one before it. */
+  readAs?: string;
   corpus: CorpusRepository;
   vectorIndex?: VectorIndexPort;
   ai?: AIProviderPort;
@@ -181,15 +187,19 @@ export async function runHybridRetrieval(params: {
   if (mayAsk && !signal?.aborted) {
     matterCall = { understood: false, unreportedCalls: CALLS_MAX };
     try {
-      const read = await withTimeout(ai.readMatter(message, signal), STAGE_CEILINGS_MS.matter, signal);
-      reading = read.reading;
+      const read = await withTimeout(ai.readMatter(params.readAs ?? message, signal), STAGE_CEILINGS_MS.matter, signal);
+      const text = params.readAs ?? message;
+      reading = noBlameForAddiction(doubtGoodNews(read.reading, text), text);
       matterCall = { understood: reading !== null, usage: read.usage, unreportedCalls: read.unreportedCalls ?? 0 };
     } catch {
       // Nothing to tell the visitor: they still get verses.
     }
   }
+  if (reading?.unclear) {
+    return { parsedRef, bundles: [], warnings: [], verseNotFound: false, unclear: true, matterCall, corpusVersion: meta.corpus_version };
+  }
   if (reading?.noVerse) {
-    return { parsedRef, bundles: [], warnings: ["NO_RELEVANT_VERSE"], verseNotFound: false, matterCall, corpusVersion: meta.corpus_version };
+    return { parsedRef, bundles: [], warnings: ["NO_RELEVANT_VERSE"], verseNotFound: false, helplines: reading.helplines, matterCall, corpusVersion: meta.corpus_version };
   }
   const fitting: VerseBundle[] = [];
   for (const ref of reading?.verses ?? []) {
@@ -198,7 +208,7 @@ export async function runHybridRetrieval(params: {
     if (found && mayComeUp(found, message)) fitting.push(found);
   }
   if (fitting.length > 0) {
-    return { parsedRef, bundles: fitting, warnings, verseNotFound: false, matterCall, corpusVersion: meta.corpus_version };
+    return { parsedRef, bundles: fitting, warnings, verseNotFound: false, helplines: reading?.helplines, matterCall, corpusVersion: meta.corpus_version };
   }
   const query = reading?.about ?? message;
 
@@ -279,6 +289,8 @@ export async function runHybridRetrieval(params: {
     bundles,
     warnings,
     verseNotFound: false,
+    // Also when none of the verses for the matter could be loaded.
+    helplines: reading?.helplines,
     embeddingUsage,
     embeddingTried,
     matterCall,
