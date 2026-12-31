@@ -204,7 +204,12 @@ export function showContents(home: HTMLElement, act: BookActions, again = false)
   note.id = "search-note";
   const results = el("div");
   results.id = "search-results";
-  results.setAttribute("aria-live", "polite");
+  // Announce a short update without reading every verse and control aloud.
+  const status = el("div");
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-atomic", "true");
+  const cards = el("div");
+  add(results, status, cards);
   add(form, label, line, note);
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -212,7 +217,7 @@ export function showContents(home: HTMLElement, act: BookActions, again = false)
     if (!q) return input.focus();
     // The keyboard goes, and the page moves to where the verses will be. On a phone they are below the first screen.
     input.blur();
-    void search(q, results, act);
+    void search(q, status, cards, act);
     results.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
   });
   add(home, form, results);
@@ -247,26 +252,28 @@ export function showContents(home: HTMLElement, act: BookActions, again = false)
     )
     // Topics are an extra way in. Without them the chapters still work, so the heading just goes.
     .catch(() => title.remove());
-  if (lastFound) showFound(lastFound, results, act);
+  if (lastFound) showFound(lastFound, status, cards, act);
 }
 
 /** What the search on this page found. */
 let lastFound: VerseBundle[] | null = null;
-function showFound(found: VerseBundle[], results: HTMLElement, act: BookActions): void {
+function showFound(found: VerseBundle[], status: HTMLElement, cards: HTMLElement, act: BookActions): void {
   lastFound = found;
-  results.textContent = "";
-  results.appendChild(el("p", "note", found.length ? `${found.length} ${t("found")}` : t("notFound")));
-  for (const b of found) results.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
+  cards.textContent = "";
+  status.textContent = "";
+  status.appendChild(el("p", "note", found.length ? `${found.length} ${t("found")}` : t("notFound")));
+  for (const b of found) cards.appendChild(renderVerse(b, { card: () => act.card(b.ref) }));
 }
 
-async function search(q: string, results: HTMLElement, act: BookActions): Promise<void> {
+async function search(q: string, status: HTMLElement, cards: HTMLElement, act: BookActions): Promise<void> {
   // A verse number goes straight to the verse.
   // Accept the digits printed in the Sanskrit text. Keep ordinary word searches intact.
   const reference = q.replace(/[०-९]/g, digit => String(digit.charCodeAt(0) - "०".charCodeAt(0)));
   const ref = reference.match(/^\D{0,12}(\d{1,2})\s*[.:\- ]\s*(\d{1,2})$/);
   if (ref) return act.go(`read-${Number(ref[1])}-${Number(ref[2])}`);
   lastFound = null;
-  results.textContent = t("finding");
+  cards.textContent = "";
+  status.textContent = t("finding");
   try {
     const res = await fetch("/api/verses/search", {
       method: "POST",
@@ -275,9 +282,10 @@ async function search(q: string, results: HTMLElement, act: BookActions): Promis
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const hits = ((await res.json()) as { results?: { ref: string }[] }).results ?? [];
-    showFound(await Promise.all(hits.map((h) => verseByRef(h.ref))), results, act);
+    showFound(await Promise.all(hits.map((h) => verseByRef(h.ref))), status, cards, act);
   } catch {
-    failed(results, () => void search(q, results, act));
+    status.textContent = t("loadFailed");
+    cards.appendChild(button("btn", t("tryAgain"), () => void search(q, status, cards, act)));
   }
 }
 
