@@ -59,6 +59,13 @@ The painting follows the reader's own clock: Mountain from 5, Flute from 11, Mon
 
 The helplines page uses the app's letters only if the device has them already (`font-display: optional`), so no line moves while someone is about to tap a number.
 
+## Hero, space, type, glass and light
+
+- One thing leads each screen: the box for a question, or the verse. The rest is smaller and quieter (ADR-041).
+- Space comes in steps of 8, 16, 24, 32 and 48 px, type in five sizes. Both are variables at the top of `web/src/styles.css`. Use one of them before you write a number.
+- Glass is for the box for a question and the verse that leads, nothing else. On a phone that spares itself it is a solid card.
+- One soft light lies behind what leads. The helplines have none of this and stay as they are.
+
 ## Movement
 
 - The lotus never leaves. Its camera glides to the next view while the words come from deeper in, from the side, or back out. A chapter's name travels from the list to its page and home again. Lists keep your place.

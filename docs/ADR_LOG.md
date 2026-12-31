@@ -396,6 +396,23 @@ Proposed responsive web first; native app later. Pending audience research.
 - Condition: seen on the same iPhone, above all the keyboard and Safari's bar.
 - Review trigger: a reader who takes the open verse for the answer's source.
 
+## ADR-041: One hero, a grid, five sizes of type, glass and one light
+
+- Date / status / owner: 2026-12-31 / `PROPOSED`; accepted when the owner merges it / project owner
+- Context: a friend of the owner suggested five design rules. The stylesheet had 30 font sizes and 52 spacing values. The number before this one is taken by another open draft.
+- Alternatives: the rules word for word (rejected in two places: small print at 13 px is too small for a reader of seventy, and glass on every card is heavy on a cheap phone).
+- Decision:
+  1. **One hero on a screen.** The box for a question on the opening; the verse on an answer, on today's page and on a page for reading. Everything else is smaller, lighter or softer.
+  2. **Space comes in steps:** 8, 16, 24, 32 and 48 px, and 4 px inside a control. They are variables. Large offsets that place the lotus and the bars are not part of the steps.
+  3. **Five sizes of type,** as variables: small print, body, lead, title and hero. Body text is 18 px or larger and small print 15 px or larger. They grow with the reader's own setting. Hindi has its own line height. One-line controls still fit themselves to a narrow screen.
+  4. **Glass only on the box for a question and on the verse that is the hero.** It is a nearly solid card wherever the lotus is a still picture, the reader asked for less movement or less transparency, or the browser cannot blur. The words on it keep 4.5:1, and the main ones 7:1, with the flower behind.
+  5. **One soft light behind the hero,** a gradient and not a blur.
+- Not changed: every rule for the helplines, the danger screen and the gentle help, and the paintings.
+- Consequences: the question on a large screen is smaller than before. A verse in a card is narrower by 32 px, so a long line of Sanskrit breaks once more on a small phone.
+- Evidence: `tests/unit/styles.test.ts`, "Five design rules".
+- Condition: the blur seen on a real phone, and its speed on a cheap Android phone.
+- Review trigger: a reader who finds the card harder to read than the plain page, or a phone that stutters.
+
 ## Template
 
 ID / date / status / context / alternatives / decision / consequences / evidence / owner / review trigger. Never rewrite accepted history; supersede with new ADR.
