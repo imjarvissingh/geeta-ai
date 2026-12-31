@@ -103,3 +103,12 @@ describe("What Google Play asks of the site", () => {
     }
   });
 });
+
+describe("First launch on a network that still needs sign-in", () => {
+  it("requires Android to validate internet access before recording an online visit", () => {
+    const launcher = read("android/app/src/main/java/geeta/android/OpenActivity.java");
+    expect(launcher).toMatch(/return now != null && now\.hasCapability\(NetworkCapabilities\.NET_CAPABILITY_INTERNET\)\s*&& now\.hasCapability\(NetworkCapabilities\.NET_CAPABILITY_VALIDATED\);/);
+    expect(launcher).toMatch(/if \(online\(this\)\) \{\s*kept\.edit\(\)\.putBoolean\(OPENED, true\)/);
+    expect(launcher).toContain("if (kept.getBoolean(OPENED, false)) return true;");
+  });
+});

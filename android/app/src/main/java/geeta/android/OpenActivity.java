@@ -50,6 +50,8 @@ public class OpenActivity extends LauncherActivity {
     static boolean online(Context context) {
         ConnectivityManager net = context.getSystemService(ConnectivityManager.class);
         NetworkCapabilities now = net.getNetworkCapabilities(net.getActiveNetwork());
-        return now != null && now.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        // INTERNET describes what the network offers. A sign-in page can still block the first visit.
+        return now != null && now.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && now.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
     }
 }
