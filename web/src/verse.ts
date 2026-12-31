@@ -8,7 +8,7 @@ import { fillHindi, hindiMeaning } from "./hindi.js";
 import { isSaved, toggleSaved } from "./keep.js";
 import { calm } from "./motion.js";
 import { stir } from "./place.js";
-import { listenButton, type Spoken } from "./listen.js";
+import { listenButton, preferredAudioLang, type Spoken } from "./listen.js";
 
 /** Stored passages carry zero-width marks and stray spaces before commas. Every letter stays as it is. */
 export function tidy(text: string): string {
@@ -134,10 +134,14 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
   }
   if (bundle.transliteration) verse.appendChild(el("p", "src", tidy(bundle.transliteration.text)));
 
-  // What Copy and Listen use: the meaning that stands on the page.
-  let said: Spoken = { lang: "en", text: tidy(bundle.translations[0]?.text ?? "") };
+  // What Copy uses: the meaning that stands on the page.
+  // What Listen uses: the reader's audio language preference (auto = page language).
+  const englishSpoken: Spoken = { lang: "en", text: tidy(bundle.translations[0]?.text ?? "") };
+  const audioLang = preferredAudioLang(reading.lang, reading.audio);
+  let copyText = englishSpoken.text;
   let credit = englishCredit(bundle);
-  let listen = listenButton(reading.lang === "en" ? "en" : "hi", () => [said]);
+  let spoken: Spoken = englishSpoken;
+  let listen = listenButton(audioLang, () => [spoken]);
 
   // The reader's own language first; the other one is a tap away. Someone who reads Hinglish speaks Hindi, and today's Hindi
   // is nearer to them than the English of 1922.
@@ -149,15 +153,18 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
     void fillHindi(slot, bundle.verse_id).then(async (found) => {
       const hindi = found ? await hindiMeaning(bundle.verse_id) : null;
       if (hindi?.credit) {
-        said = { lang: "hi", text: hindi.text };
+        copyText = hindi.text;
         credit = `${t("seeHindi")}: readgita.com, ${hindi.credit.licence}`;
+        if (audioLang === "hi") spoken = { lang: "hi", text: hindi.text };
         return;
       }
       englishFold.open = true;
-      const english = listenButton("en", () => [said]);
-      act.insertBefore(english, listen);
-      listen.remove();
-      listen = english;
+      if (audioLang === "hi") {
+        const englishBtn = listenButton("en", () => [englishSpoken]);
+        act.insertBefore(englishBtn, listen);
+        listen.remove();
+        listen = englishBtn;
+      }
     });
   } else {
     add(verse, ...english(bundle));
@@ -167,6 +174,18 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
       if (hindiFold.open && !slot.hasChildNodes()) void fillHindi(slot, bundle.verse_id);
     });
     verse.appendChild(hindiFold);
+    if (audioLang === "hi") {
+      void hindiMeaning(bundle.verse_id).then((hindi) => {
+        if (hindi?.credit) {
+          spoken = { lang: "hi", text: hindi.text };
+          return;
+        }
+        const englishBtn = listenButton("en", () => [englishSpoken]);
+        act.insertBefore(englishBtn, listen);
+        listen.remove();
+        listen = englishBtn;
+      });
+    }
   }
 
   const number = numberNote(bundle);
@@ -185,7 +204,7 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
 
   const act = el("div", "links");
   const copy = button("btn", t("copy"), () => {
-    void navigator.clipboard?.writeText(verseText(bundle, said.text, credit)).then(
+    void navigator.clipboard?.writeText(verseText(bundle, copyText, credit)).then(
       () => {
         tapFelt();
         saysDone(copy, t("copied"), t("copy"));
