@@ -862,8 +862,9 @@ describe("An ordinary reply", () => {
       return again;
     };
     const quit = event("warning", { seq: 1, code: "SUPPORT_AVAILABLE", resources: [{ id: "in-tele-manas", name: "x", contact: "14416", tel_href: "tel:14416" }, { id: "in-de-addiction-14446", name: "x", contact: "14446", tel_href: "tel:14446" }] });
-    const gutka = await keep(quit + says(2, "I hear you.", []) + done("complete", 3));
-    order(gutka, "my own words", "14416", "For drinking or drugs, call", "14446", "I hear you.");
+    const gutka = await keep(quit + says(2, "I hear you.", []) + event("guidance", { seq: 3, segment_id: "seg-doctor", text: "A doctor can help.", passage_ids: [], ai_generated: false, lang: "en" }) + done("complete", 4));
+    order(gutka, "my own words", "14416", "For drinking or drugs, call", "14446", "I hear you.", "A doctor can help.");
+    expect(gutka.$("chat-feed").all("p").filter((p) => p.className === "ai-label")).toHaveLength(1);
     const sad = await keep(low + says(2, "I hear you.", []) + done("complete", 3));
     order(sad, "my own words", "14416", "I hear you.");
     expect(sad.$("chat-feed").textContent).not.toContain("14446");

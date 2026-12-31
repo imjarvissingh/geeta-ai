@@ -42,6 +42,8 @@ interface LocalTurn {
   verse?: string;
   /** On a question: the helplines that stood beside it, so that they come back too. Never sent. */
   help?: Help;
+  /** On a question: the app's own line about a doctor under the answer. Never sent. */
+  doctor?: string;
 }
 /** One calm line above the answer, the same with the de-addiction number, or the small one under it. */
 type Help = "talk" | "quit" | "under";
@@ -407,23 +409,30 @@ function openKeptChat(): void {
     const feed = byId("chat-feed");
     // Each question with its answer, laid out as when it was new.
     let turn: HTMLElement | null = null;
-    let under: HTMLElement | null = null;
+    /** What stands below the answer's words: the doctor's line or the small number. */
+    let below: HTMLElement | null = null;
     for (const k of state.history) {
       if (k.role === "user" || !turn) {
         turn = feed.appendChild(el("article", "turn"));
         turn.dataset.writing = "no";
-        under = null;
+        below = null;
       }
       if (k.role === "user") {
         turn.appendChild(renderQuestion(k.text));
-        if (k.help !== "talk" && k.help !== "quit" && k.help !== "under") continue;
-        state.heavy = true;
-        under = turn.appendChild(helpBack(k.help));
-        if (k.help !== "under") under = null;
+        if (k.help === "talk" || k.help === "quit" || k.help === "under") {
+          state.heavy = true;
+          const help = turn.appendChild(helpBack(k.help));
+          if (k.help === "under") below = help;
+        }
+        if (typeof k.doctor === "string") {
+          const line = renderAi("");
+          line.appendChild(el("p", "", k.doctor));
+          below = turn.insertBefore(line, below);
+        }
       } else {
         const card = renderAi(t("aiExplains"));
         card.appendChild(el("p", "", k.text));
-        turn.insertBefore(card, under);
+        turn.insertBefore(card, below);
         if (typeof k.verse === "string" && parseVerseReference(k.verse).kind === "exact") turn.appendChild(verseBack(k.verse));
       }
     }
@@ -623,6 +632,7 @@ async function sendChatMessage(message: string): Promise<void> {
   let under: string | undefined;
   /** The helplines that stand in this turn. */
   let help: Help | undefined;
+  let doctor: string | undefined;
   /** The passages the answer says it rests on, in its own order. */
   const restsOn: string[] = [];
   let aiCard: HTMLElement | null = null;
@@ -862,7 +872,8 @@ async function sendChatMessage(message: string): Promise<void> {
           room.remove();
           add(turn, card, wait);
           restsOn.push(...((msg.data.passage_ids as string[] | undefined) ?? []));
-          // What is kept comes back under the AI's label, so a fixed reply is not kept.
+          // What is kept comes back under the AI's label, so a fixed reply is not kept. The doctor's line is, by itself.
+          if (msg.data.segment_id === "seg-doctor") doctor = text;
           if (!fixed) assistantSummary += (assistantSummary ? " " : "") + text;
           answerLang = lang;
         } else if (isQuietHelp(msg.event, msg.data)) {
@@ -912,7 +923,7 @@ async function sendChatMessage(message: string): Promise<void> {
     if (state.pending !== request) return;
     parser.end();
 
-    state.history.push({ role: "user", text: message, ...(help && { help }) });
+    state.history.push({ role: "user", text: message, ...(help && { help }), ...(doctor && { doctor }) });
     if (assistantSummary) state.history.push({ role: "assistant", text: assistantSummary.slice(0, 800), ...(under && { verse: under }) });
     state.history = fitTurns(state.history);
     saveLocalHistory();
