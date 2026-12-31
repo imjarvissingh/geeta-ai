@@ -43,3 +43,5 @@
 /looks/five/assets/main-BxODH_wr.js 53a5a9eadb7483585b26d8c52d41cdbe 118796
 /assets/main-BWyO9L8m.js 1a7d259f962f45e24e2fba37c456404e 124259
 /looks/answers/assets/main-BPF6UzsA.js 6fecfb709b18f9166cc26324796d5e61 124273
+/assets/main-xX56Ixts.js 5a3cef9f8508cfeff706be225b1c7345 124259
+/looks/answers/assets/main-DlmjMaze.js 250c67dbea35e6b299bcb2aafeb39721 124273
