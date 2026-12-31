@@ -196,6 +196,8 @@ main:focus, h1:focus, h2:focus { outline: none; }
 /* The verse that a screen is about: one card of glass, with the verse as its largest words. In a list a verse has no card. */
 .view-today .verse, .turn > .verse, #read-body > .where ~ .verse { padding: var(--s16); border-radius: var(--s24); }
 :is(.view-today .verse, .turn > .verse, #read-body > .where ~ .verse) .sa { font-size: var(--t-hero); line-height: 1.5; }
+/* On the narrowest phones a little smaller, so that the number of the verse stays on its line. */
+:root:not([data-size="l"], [data-size="xl"]) :is(.view-today .verse, .turn > .verse, #read-body > .where ~ .verse) .sa { font-size: min(var(--t-hero), 8.6vw); }
 .verse > p:first-child { line-height: var(--tight); }
 .verse > p:first-child + .sa { margin-top: var(--s8); }
 .verse .links .btn { font-weight: 400; }
