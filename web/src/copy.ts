@@ -181,6 +181,8 @@ export const COPY = {
   another: { en: "Show another verse", hi: "दूसरा श्लोक दिखाइए", hinglish: "Doosra shlok dikhaiye" },
   askAbout: { en: "Ask about this verse", hi: "इस श्लोक के बारे में पूछिए", hinglish: "Is shlok ke baare me poochhiye" },
   askAboutText: { en: "What does verse {ref} mean for daily life?", hi: "श्लोक {ref} का रोज़ के जीवन में क्या अर्थ है?", hinglish: "Shlok {ref} ka roz ki zindagi me kya matlab hai?" },
+  understand: { en: "Understand this verse", hi: "इस श्लोक को समझें", hinglish: "Is shlok ko samjhein" },
+  understandTitle: { en: "Understand this verse", hi: "श्लोक को समझें", hinglish: "Shlok ko samjhein" },
 
   // Card
   cardTitle: { en: "Your card", hi: "आपका कार्ड", hinglish: "Aapka card" },

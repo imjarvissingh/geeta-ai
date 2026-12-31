@@ -78,6 +78,7 @@ export function verseWaits(): HTMLElement {
 export interface VerseActions {
   card?: () => void;
   ask?: () => void;
+  understand?: () => void;
 }
 
 /** A small answer in the hand, where the phone can give one. */
@@ -227,6 +228,7 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
     });
   });
   add(act, saveButton(bundle.ref), listen, copy, shareBtn);
+  if (actions.understand) act.appendChild(button("btn", t("understand"), actions.understand));
   if (actions.ask) act.appendChild(button("btn", t("askAbout"), actions.ask));
   if (actions.card) act.appendChild(button("btn", t("makeCard"), actions.card));
   verse.appendChild(act);

@@ -4,6 +4,7 @@
    Large words in Latin letters are Gelasio, the Gita's own verses are Tiro, everything else is Anek. Gold words are the ones to tap. */
 @import "./language.css";
 @import "./touch.css";
+@import "./understand/understand.css";
 
 /* Type. Files, sources and licences: web/public/fonts/README.md */
 @font-face { font-family: Anek; font-weight: 400; src: url("/fonts/anek-latin-400.woff2") format("woff2"); font-display: swap;
