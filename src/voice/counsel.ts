@@ -263,7 +263,7 @@ export const MATTERS: Record<string, Matter> = {
   good_news: {
     means: "happy, proud, thankful, something went well",
     // Not 17.20, which is about giving.
-    lines: ["2.40a", "18.37a"],
+    lines: ["2.40a", "18.37a", "6.32a"],
     step: {
       en: "You could tell one person who'd be glad to hear it.",
       hi: "चाहो तो किसी एक को बता दो जिसे सुनकर ख़ुशी हो।",

@@ -27,7 +27,7 @@ const NEAR: Record<string, string[]> = {
   screens: ["sleep_and_mornings", "craving"],
   craving: ["screens"],
   pleasing_everyone: ["thankless"],
-  thankless: ["pleasing_everyone"],
+  thankless: ["treated_unfairly", "unnoticed_work", "pleasing_everyone"],
   hurt_someone: ["own_anger", "making_peace"],
   making_peace: ["hurt_someone", "distant_friend"],
   dull_routine: ["putting_off", "purpose"],

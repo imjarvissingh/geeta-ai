@@ -425,11 +425,11 @@ export const SITUATIONS: readonly Situation[] = [
     lines: ["2.63a", "16.2a", "5.23a"],
     says: {
       en: [
-        ["The shouting is over. The next hour still belongs to you.", "You could go back and say one thing: that the shouting wasn't their fault."],
+        ["The shouting is done. What follows it is still yours to choose.", "You could go back and say one thing: that the shouting wasn't their fault."],
         ["It gives a sign first: a tight jaw, a faster voice.", "You could agree on a word at home that means you're stepping out for two minutes."],
       ],
       hi: [
-        ["आवाज़ ऊँची हो चुकी, अगला घंटा अभी तुम्हारे हाथ में है।", "चाहो तो लौटकर इतना कह दो कि चिल्लाना उनकी ग़लती से नहीं हुआ।"],
+        ["चिल्लाना हो चुका, उसके बाद की बात अभी तुम्हारे हाथ में है।", "चाहो तो लौटकर इतना कह दो कि चिल्लाना उनकी ग़लती से नहीं हुआ।"],
         ["ग़ुस्से से पहले जबड़ा कसता है या आवाज़ तेज़ होती है।", "चाहो तो घर में एक शब्द तय कर लो, जिसका मतलब हो: दो मिनट बाहर।"],
       ],
       hinglish: [
@@ -846,7 +846,7 @@ export const SITUATIONS: readonly Situation[] = [
     says: {
       en: [
         ["You need one familiar face, not the whole floor.", "You could ask one person something small, such as where people go for lunch."],
-        ["Everyone there had a first week, and most of them remember it.", "You could sit near the same person two days running."],
+        ["Everyone there was new once, and most of them remember it.", "You could sit near the same person two days running."],
       ],
       hi: [
         ["सबसे नहीं, पहले एक चेहरे से पहचान चाहिए।", "चाहो तो किसी एक से छोटी सी बात पूछो, जैसे कि लंच के लिए सब कहाँ जाते हैं।"],
@@ -854,7 +854,7 @@ export const SITUATIONS: readonly Situation[] = [
       ],
       hinglish: [
         ["Ek insaan se jaan pehchaan kaafi hai, abhi ke liye.", "Chaho to ek chhota sawaal poocho, jaise lunch ke liye log kahan jaate hain."],
-        ["Wahan sabka ek pehla hafta tha.", "Chaho to do din lagataar ek hi insaan ke paas baitho."],
+        ["Wahan har koi kabhi naya tha, aur unhe yaad bhi hai.", "Chaho to do din lagataar ek hi insaan ke paas baitho."],
       ],
     },
   },
@@ -1482,7 +1482,7 @@ export const SITUATIONS: readonly Situation[] = [
     id: "good_news_1",
     matter: "good_news",
     fits: "a parent, a child or someone close did something for the first time, or learned something",
-    lines: ["2.40a", "18.37a"],
+    lines: ["6.32a", "18.37a"],
     says: {
       en: [
         ["Now ask them to show you how it's done. They've earned the teacher's chair."],
@@ -1521,19 +1521,19 @@ export const SITUATIONS: readonly Situation[] = [
   {
     id: "good_news_3",
     matter: "good_news",
-    fits: "a small pleasure: a good day, rain, a kind stranger, a plant in flower",
-    lines: ["2.40a"],
+    fits: "a small pleasure: a good day, rain, a kind stranger, a pet or a plant",
+    lines: ["6.32a"],
     says: {
       en: [
-        ["Write it on a scrap of paper and leave it in a book. Someone will be glad to find it, probably you."],
+        ["This one is worth telling at dinner, exactly because it has no moral."],
         ["Nobody planned this one, which is half of what makes it good."],
       ],
       hi: [
-        ["इसे एक पर्ची पर लिखकर किसी किताब में रख दो, किसी आम दिन के लिए।"],
+        ["यह बात घर पर सुनाने लायक़ है, बस यूँ ही, बिना किसी सीख के।"],
         ["ऐसी ख़ुशी बिना बुलाए आती है, यही इसकी ख़ूबी है।"],
       ],
       hinglish: [
-        ["Ise phone ke notes mein daal do, kisi boring Monday ke liye."],
+        ["Ye kisi ko sunaane layak hai, bas yun hi, bina kisi moral ke."],
         ["Iska koi plan nahi tha, isliye aur mazedaar hai."],
       ],
     },

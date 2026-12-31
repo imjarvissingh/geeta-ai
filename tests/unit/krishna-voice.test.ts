@@ -546,6 +546,8 @@ describe("First lines and steps written ahead", () => {
 
   it("never put a calm situation in front of someone who is wronged", () => {
     for (const m of everyday.filter((name) => MATTERS[name]!.speakUp)) expect([m, situationsFor(m).filter((s) => !MATTERS[s.matter]!.speakUp)]).toEqual([m, []]);
+    // Whoever is left with the work may still be offered the reply for that, when the sorter heard only missing thanks.
+    expect(situationsFor("thankless").map((s) => s.matter)).toContain("treated_unfairly");
   });
 
   it("show no line twice in a chat while another is left, and then only the verse", () => {

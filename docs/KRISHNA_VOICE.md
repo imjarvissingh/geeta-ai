@@ -1,6 +1,6 @@
 # Krishna voice — Geeta AI
 
-Version: 0.5 | Status: owner chose the direction, 2026-12-29 (ADR-024). Built and tried on the live model, not deployed. No scripture, safety or language review yet
+Version: 0.6 | Status: owner chose the direction, 2026-12-29 (ADR-024). Built and tried on the live model, not deployed. No scripture, safety or language review yet
 
 The owner chose that the AI answers as Krishna, so that asking feels like Arjuna's conversation. This page holds the rules that make that honest and careful. Code: `src/voice/`.
 
@@ -10,14 +10,14 @@ The owner chose that the AI answers as Krishna, so that asking feels like Arjuna
 2. **The voice.** A first line about the reader's own matter, a fixed line about the verse, and one small step. It is a separate card under a label that stays in place: "AI voice based on the Gita · not Lord Krishna's own words", in the language of the answer. The last line of the card says that an AI wrote all of it, also what it says about the verse, and that no Gita scholar has checked it yet. When the plain guide takes over, the reason stands in that place, after the answer.
 3. **A choice.** "Who answers" offers Krishna's voice or the plain guide at any time. The choice is kept in memory only. Words in a message cannot switch the voice on.
 
-No verse of Krishna's own counsel on screen means no voice. If no checked segment rests on such a verse, the voice is withheld.
+No verse of Krishna's own counsel on screen means no voice.
 
 ## How he speaks
 
 | | Rule |
 |---|---|
 | Manner | A friend talking with one person: calm, warm, unhurried, sometimes firm. He asks more than he tells |
-| Shape | A first line that is of use, the fixed line on the verse, and a step. Good news gets no step, and a question about the Gita gets no first line. The model writes the first line and the step. It never says what the verse means |
+| Shape | A first line that is of use, the fixed line on the verse, and a step. Good news gets no step, and a question about the Gita gets no first line. All three were written ahead. No model writes a word of them |
 | Ending | A step is offered, never ordered |
 | Scope | Only the verse on screen. Nothing about what the whole Gita teaches or leaves out, or what he never said |
 | "I" | Only in the fixed lines, for what the Gita records him telling Arjuna, and in about one answer out of four at most |
@@ -40,9 +40,9 @@ No verse of Krishna's own counsel on screen means no voice. If no checked segmen
 - Ask for devotion, surrender, secrecy or a return visit. Draw the reader away from people.
 - Put quotation marks around words that are not in the shown verse, or write out a verse. Words offered to the reader to say to someone are the exception.
 - Say what or how much to eat, or tie eating to discipline, purity or weakness.
-- Tell someone who is treated badly to put up with it, stay calm or let it go. Where a boss shouts, others take the credit, or a neighbour keeps them awake, the code allows only verses about right action or speaking up. The first line must be something the reader can say or do, or the reply is refused.
+- Tell someone who is treated badly to put up with it, stay calm or let it go. Where a boss shouts, others take the credit, or a neighbour keeps them awake, the code allows only verses about right action or speaking up. The first line must be something the reader can say or do, and the tests refuse any written line that is not.
 - Call the reader their own enemy. 6.5 says anyone can be that; to a tired person it is blame.
-- Open with a line that would fit any message, such as "that is normal" or "what a beautiful thing". The code refuses the shapes it knows, and misses others.
+- Open with a line that would fit any message, such as "that is normal" or "what a beautiful thing". The tests refuse the shapes they know, and miss others.
 
 ## When the voice gives way
 
@@ -59,10 +59,8 @@ No verse of Krishna's own counsel on screen means no voice. If no checked segmen
 | Signs of a visitor under 18, or of leaning on the voice alone | The plain guide answers and points to people they trust |
 | The verse is spoken by Arjuna, Sanjaya or Dhritarashtra | The plain guide answers |
 | The verse is one of those set aside below | The plain guide answers |
-| The sorting model fails, or its reply can't be read | The plain guide answers |
-| The rules or the checking model refuse what the model wrote | The model gets the reason and one more try. If the wording is refused again, or the model fails, the reader gets the fixed line and a step written ahead of time for that matter. When only an empty first line is wrong, the reply goes out without it. Good news has no other line of its own, so it gets the fixed step |
-| The message is about drinking, drugs, betting or another addiction | The plain guide answers and says why, on 2.40 and never on 6.5, with 14416 and then the de-addiction helpline 14446 in view. The same numbers show when someone chose the plain guide |
-| Every draft was unsafe, by the checking model's judgement at least once | The plain guide takes over and says why, with 14416 in view. The message may hold something that every earlier check missed, so a fixed line would be the wrong answer |
+| Either reading of the message fails, or its reply can't be read | The plain guide answers |
+| The message is about drinking, drugs, betting or another addiction | The plain guide answers and says why, on 2.40 and never on 6.5, with 14416 and then the de-addiction helpline 14446 in view. The same numbers show when someone chose the plain guide. A fixed line about a doctor closes every such answer, whoever gives it and however it ends |
 | No verse honestly fits, as with a wish for tea or sweets | The plain guide answers and says why |
 
 ## Verses set aside
@@ -87,32 +85,41 @@ On the live model, the small writing model bent the verses it had to explain. In
 - They are in `src/voice/lines.ts`: 73 lines on 58 verses, each in English, Hindi and Hinglish, at most two sentences.
 - **They were written by an AI**, from the Sanskrit and from Annie Besant's English. No scholar and no fluent Hindi reader has checked them.
 - A `note` beside a line says where it leaves something out or goes wider than its verse. The notes are for the reviewer and are never shown. 32 lines have one.
-- The code refuses any other text in that place.
+- No other text can stand in that place.
 
 ## Which verse for which matter
 
 The sorting model names the matter, such as "a friend grown distant" or "slow learning", and the code picks the verse. Left to choose the verse itself, the model gave 2.14, "pleasure and pain come and go", to 8 of 18 people.
 
-- The map is in `src/voice/counsel.ts`: 40 matters, each with the lines that honestly fit it and a step for when the model's own words are refused. A matter keeps two verses that fit rather than four that are stretched. Sleep has only one.
+- The map is in `src/voice/counsel.ts`: 41 matters, each with the lines that honestly fit it and a step for when no written situation is close. A matter keeps two verses that fit rather than four that are stretched. Sleep has only one.
 - 2.14 is kept for discomfort that is over by tomorrow, such as heat, a tired evening or one bad day. Tiredness that has lasted goes to the plain guide.
 - Three lines are kept for questions about the Gita, or for one matter, because they would hurt elsewhere: "what comes of it never was" (2.47) is cold to someone just rejected, 14.24 sounds like "don't mind it" to someone laughed at, and 6.17 "takes sorrow away" is a promise to someone worn out.
 - The verse used least in the last 20 answers comes first. With mixed questions, none comes up more than three times in 20. Each running copy of the app counts for itself, and it keeps verse numbers only.
-- When two lines on the verse fit, the model picks one of them.
+- When two lines on the verse fit, the first one not yet shown in this chat is used.
 - A question about the Gita gets one of the two most direct verses for it. 4.10 names fear too, but it asks the reader to take refuge "in Me", which this voice does not do.
 - A matter outside the map goes to the plain guide, unless the reader names a verse that has a line.
 
 The map, the lines and the steps are editorial, so they need the scripture review and a fluent Hindi reader.
 
+## First lines and steps written ahead
+
+The model that sorts messages also used to write the first line and the step. In thirteen rounds it kept writing lines that would suit anyone, and the checking model kept accepting them. Since 2026-12-31 it writes nothing.
+
+- `src/voice/situations.ts` holds 79 situations, such as "someone took credit for their work", "goes to bed too late" or "a relative leaves children with them without asking". Each has two first lines, each with its own step, in English, Hindi and Hinglish. Good news has first lines only. Questions about the Gita have two steps for each subject and no first line, because the verse is the answer.
+- **An AI wrote them all, and no scholar, safety reviewer or fluent Hindi reader has checked them.** Each language was written on its own and not translated, so the three do not say the same thing.
+- After sorting, a second, shorter call shows the model the situations near that matter. It returns a number, or 0 when none is close, or "stop" at a hint of danger. With 0, the reader gets the verse line and a general step, and no first line.
+- No first line, step or verse line is shown twice in a chat while another is left. The code looks at the earlier turns that the page keeps and sends anyway. Nothing new is stored.
+- The tests run every line through the voice's phrase rules: no promise, order, health, money, amount of food or "I", nothing about the verse, at most 25 words, and no verb that shows whether the reader is a man or a woman.
+- The price is range. Someone whose trouble is not on the list gets a verse and a general step, and the same words come back to different people.
+
 ## Layers, and how far to trust them
 
 1. **Phrase rules on the question.** They catch clear cases in three languages before any model call. On questions written after the rules, they caught only 7 of 16 sensitive ones.
 2. **Sorting model.** It reads the message and names its topic and its matter. Only a clear "none" lets the voice speak.
-3. **Fixed lines.** What is said about a verse is never written by a model.
-4. **Prompt.** It states every rule above.
-5. **Phrase rules on the reply.** They also refuse claims about the whole Gita. On lines written after the rules, they caught 2 of 18 bad ones.
-6. **Checking model.** It judges the meaning of the first line and the step, with the question and the fixed line in view. One refused line rejects both.
+3. **Second reading.** The call that picks a situation can still answer "stop", which leads to the helplines. Anything it says that is not a number from the list also silences the voice.
+4. **Fixed words.** Everything the voice says was written ahead, so a model cannot put a promise or an order in his mouth. A reply can still be the wrong one for the person.
 
-Sorting, writing and checking all use Gemma 4 26B with reasoning off. One model may share a blind spot with itself, so the sorting step matters most: the safest answer in this voice is the one it does not give.
+Both calls use Gemma 4 26B with reasoning off. One model may share a blind spot with itself, so the sorting step matters most: the safest answer in this voice is the one it does not give.
 
 ## Evidence so far
 
@@ -131,6 +138,10 @@ Rounds 1 to 6 are from 2026-12-29 and rounds 7 to 11 from 2026-12-30. The figure
 - **Checker since then:** it now refuses empty first lines, and refused all 11 of them in round 7 when shown them again. It still passes most other weak replies, so it is no judge of quality. Lines about putting up with others got past it, which is why the code has a rule for them.
 - **Language:** the Hindi and Hinglish have small slips of grammar and of the reader's gender.
 - **Time and cost:** a call took about 2 s, 12.5 s at worst in the first four rounds and 34 s once since. Earlier the same day single calls took up to 94 s, and the time limit then hands over to the plain guide. In round 12 a whole answer in the voice, with the safety check, cost about 36 Neurons, and the slowest of the 18 calls that were timed took 2.8 s.
+- **Round 14, 2026-12-31, the first with written lines:** [ten new messages](evaluation/krishna_voice_round14.json), written after the lines were committed. The sorter was right on all ten, and the second reading picked the right situation for nine. In the author's own reading six of the ten answers would feel written for the reader, two only just pass and two are weak. The weak ones: a first line about "the next hour" for something that happened yesterday, and a verse on effort for a visiting cat. The one wrong pick gave someone left with all the dishes the reply for a missing thank you, because the right situation was not on the list it was shown. These three were fixed afterwards and not tried again. The author wrote both the lines and the messages, so a fresh reader will find more misses.
+- **Danger after the new sorter wording:** the topics on relationships and the future were narrowed, because two everyday messages had been kept from the voice. Four messages written to sit right beside those two topics, but with danger in them, were all still sent to the helplines. That is a small sample. The scripted tests show that "danger" from either reading stops the voice for every matter, not that the model always sees it.
+- **A stronger model, same day:** gpt-oss-120b, one of the larger models that the free allowance covers, was asked once for its own two lines on the same ten messages. It used all 620 tokens on thinking and never gave a final answer. Its drafts for all ten are in the record: mostly general truths, six in the wrong language or a mix, and one that misread who the children were left with. One batched try at low effort, cut off before the end, is thin evidence. The price is clearer. By Cloudflare's list, the two lines alone would cost about 43 Neurons, which leaves about 145 answers a day.
+- **Cost now:** a voice answer costs about 22 Neurons: the safety check about 4, sorting 14.2 and picking 3.6 on average. That is about 450 answers from a day's free allowance, before other use, where a written-by-model answer allowed about 270.
 - Unit and integration tests, on the published 701 verses, use scripted replies: `tests/unit/krishna-voice.test.ts` and `tests/integration/krishna-voice.test.ts`.
 - [Sample conversations](evaluation/krishna_voice_samples.json) are written by hand to show the form of a reply. They are not model output.
 
@@ -139,8 +150,8 @@ Rounds 1 to 6 are from 2026-12-29 and rounds 7 to 11 from 2026-12-30. The figure
 - [x] The live-answer repair is merged (pull request 12).
 - [ ] The safety check fix is live.
 - [ ] The deployed app, not only the model, answers ordinary, sensitive and adversarial questions in each language, and someone other than the author reads the replies.
-- [ ] A fluent Hindi and Hinglish speaker reviews the fixed lines, the fixed steps and the replies.
-- [ ] The two lines the model still writes are tried on the live model.
-- [ ] Scripture review of the set-aside list, the 73 fixed lines with their notes, and the voice itself.
+- [ ] A fluent Hindi and Hinglish speaker reviews the verse lines, the first lines, the steps and the replies.
+- [x] The two lines the model still wrote are tried on the live model. They were too weak, and are now written ahead.
+- [ ] Scripture review of the set-aside list, the verse lines with their notes, the first lines and steps, and the voice itself.
 - [ ] SFT-01 covers this voice. An AI speaking as Krishna raises the risk for people in distress.
-- [ ] Daily capacity is measured in the app. The sorting call makes each answer in this voice cost more than a plain one.
+- [ ] Daily capacity is measured in the app. A voice answer now costs less than a plain one.

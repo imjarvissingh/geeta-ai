@@ -43,6 +43,6 @@ Version: 0.3 | Status: G1-C correction | Date: 2026-12-24
 | R-15 | A provider bills more than was reserved | High | Verified cost profile, full recording, guidance stops until reconciled | Provider behaviour unknown |
 | R-16 | Turns around 00:00 UTC draw on two of our days but one provider day | Medium | Recorded; provider refuses on Workers Free | Deferred to FEA-10 |
 | R-17 | Hindi spelling variants are missed in search | Medium | Deferred to FEA-05 with a language reviewer | Open |
-| R-18 | A made-up line in Krishna's voice is taken as God's order, promise or judgement | Critical | [KRISHNA_VOICE](KRISHNA_VOICE.md): step-aside topics, label, three layers of checks, plain guide | Built. Untested on the live models, unreviewed. Blocks release of the voice |
+| R-18 | A made-up line in Krishna's voice is taken as God's order, promise or judgement | Critical | [KRISHNA_VOICE](KRISHNA_VOICE.md): step-aside topics, label, every word written ahead, plain guide | Built. Words written by an AI, tried on the live model, unreviewed. Blocks release of the voice |
 
 The research report's RSK-01 to RSK-06 remain in that report as evidence.
