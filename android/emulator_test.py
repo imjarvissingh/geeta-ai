@@ -80,16 +80,17 @@ def check(name, ok, found=""):
 
 
 def tap(thing):
-    shell(f"input tap {thing[2][0]} {thing[2][1]}")
+    if thing:  # Nothing to tap is a failure that the next check reports.
+        shell(f"input tap {thing[2][0]} {thing[2][1]}")
 
 
 def internet(on):
-    shell(f"cmd connectivity airplane-mode {'disable' if on else 'enable'}")
-    if on:
-        wait_for(lambda: "1 received" in shell("ping -c1 -W2 1.1.1.1", check=False) or "VALIDATED" in shell("dumpsys connectivity | grep -m3 VALIDATED", check=False))
-        time.sleep(3)
-    else:
-        time.sleep(2)
+    """Airplane mode takes a while to reach every connection, so this waits until the phone itself says so."""
+    shell(f"cmd connectivity airplane-mode {'disable' if on else 'enable'}; svc wifi {'enable' if on else 'disable'}; svc data {'enable' if on else 'disable'}")
+    none = lambda: "Active default network: none" in shell("dumpsys connectivity", check=False)
+    done = wait_for(lambda: none() != on, 40)
+    time.sleep(4 if on else 1)
+    check(f"the emulator is {'online' if on else 'offline'}", done)
 
 
 def start(address=None):
