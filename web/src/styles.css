@@ -126,13 +126,14 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .view-ask[data-stage="start"] .ask-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ask-label { display: block; font-size: var(--t-lead); font-weight: 600; }
 .view-ask[data-stage="talk"] .ask-form { margin-top: var(--s48); }
-.write { display: flex; align-items: flex-end; gap: var(--s8); margin-block: var(--s16) var(--s8); padding: var(--s4) var(--s8) var(--s4) var(--s16); border: 1.5px solid color-mix(in srgb, var(--tap) 62%, transparent); border-radius: 1.9rem; }
+/* Where the button would leave too little room to see what you write (large letters, a small phone), it goes under it. */
+.write { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s4) var(--s8); margin-block: var(--s16) var(--s8); padding: var(--s4) var(--s8); border: 1.5px solid color-mix(in srgb, var(--tap) 62%, transparent); border-radius: 1.9rem; }
 .write:focus-within { border-color: var(--tap); box-shadow: 0 0 0 1px var(--tap); }
 .write textarea {
-  flex: 1; display: block; min-height: 48px; max-height: 9.5em; padding: var(--s8) 0; resize: none;
+  flex: 999 1 calc(5.2em + var(--s8)); min-width: 0; display: block; min-height: 48px; max-height: 9.5em; padding: var(--s8) 0 var(--s8) var(--s8); resize: none;
   background: none; border: 0; outline: 0; font-size: var(--t-lead); line-height: var(--tight); caret-color: var(--tap);
 }
-.write .btn { flex: none; font-size: var(--t-body); min-height: max(50px, calc(var(--t-lead) * var(--tight) + 2 * var(--s8))); padding: 0 var(--s24); border-radius: 2rem; background: var(--tap); color: var(--panel); text-decoration: none; }
+.write .btn { flex: 1 0 auto; justify-content: center; font-size: var(--t-body); min-height: max(50px, calc(var(--t-lead) * var(--tight) + 2 * var(--s8))); padding: 0 var(--s24); border-radius: 2rem; background: var(--tap); color: var(--panel); text-decoration: none; }
 .write .btn[aria-busy="true"] { cursor: progress; }
 /* One thing at a time: no second box while an answer is on its way. The human check lives in the same form and still shows. */
 [data-busy]:not([data-place="none"]) .view-ask[data-stage="talk"] :is(.ask-label, .write) { display: none; }
@@ -191,8 +192,10 @@ main:focus, h1:focus, h2:focus { outline: none; }
 .mean { font-size: var(--t-lead); text-wrap: pretty; }
 
 /* The verse that a screen is about: one card of glass, with the verse as its largest words. In a list a verse has no card. */
-.view-today .verse, .turn > .verse, #read-body > .where ~ .verse { padding: var(--s24) var(--s16) var(--s16); border-radius: var(--s24); }
-:is(.view-today .verse, .turn > .verse, #read-body > .where ~ .verse) .sa { font-size: var(--t-hero); line-height: 1.6; }
+.view-today .verse, .turn > .verse, #read-body > .where ~ .verse { padding: var(--s16); border-radius: var(--s24); }
+:is(.view-today .verse, .turn > .verse, #read-body > .where ~ .verse) .sa { font-size: var(--t-hero); line-height: 1.5; }
+.verse > p:first-child { line-height: var(--tight); }
+.verse > p:first-child + .sa { margin-top: var(--s8); }
 .verse .links .btn { font-weight: 400; }
 /* Glass: a little of the place shows through, with a thin light edge and a soft shadow. Where it is not blurred it is solid. */
 :is(.write, .view-today .verse, .turn > .verse, #read-body > .where ~ .verse) {
@@ -411,14 +414,14 @@ body[data-place] .top {
 [data-place] :is(.mark, .help-link) { font-size: var(--t-lead); font-weight: 600; }
 [data-place] .mark { gap: var(--s8); }
 [data-place] .mark svg { width: 2.75rem; }
-[data-place] .help-link { font-size: var(--t-body); font-weight: 400; color: var(--ink); gap: var(--s8); }
+[data-place] .help-link { justify-content: flex-end; min-width: 48px; font-size: var(--t-body); font-weight: 400; color: var(--ink); gap: var(--s8); }
 [data-place]:not([data-stage="start"]) .help-link { font-weight: 600; }
 /* The places, under the words. An answer has the first question's place among them too. */
 body[data-place]:not([data-stage="room"]) .sheet > .tabs { display: flex; flex-wrap: wrap; column-gap: clamp(var(--s8), 4vw, var(--s24));
   margin: var(--s32) 0 0; padding: var(--s8) 0 0; border-top: 1px solid color-mix(in srgb, var(--soft) 26%, transparent);
 }
 [data-place]:not([data-stage="room"]) .here, [data-place][data-stage="start"] .tabs [data-tab="ask"] { display: none; }
-[data-place]:not([data-stage="room"]) .tabs a { font-size: var(--t-body); }
+[data-place]:not([data-stage="room"]) .tabs a { min-width: 48px; font-size: var(--t-body); }
 /* In a room for reading they stay at the foot of the words, however long the page is. */
 body[data-place][data-stage="room"] .sheet > .tabs {
   position: sticky; bottom: 0; z-index: 2; margin-top: auto; padding-top: var(--s32);
