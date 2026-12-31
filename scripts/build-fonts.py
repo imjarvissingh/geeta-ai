@@ -6,7 +6,7 @@
 anek-*       two weights cut from the variable Anek. Every letter is kept, because answers and questions can hold any.
 tiro-verse   only what the Sanskrit verses need, found by shaping all 701 of them, so no joined letter goes missing.
 gelasio-*    the large words in Latin letters. It takes exactly the room of Georgia, which Astra's look was drawn with and Android
-             phones do not have. The slanted one holds only the letters of "AI". Devanagari headings are Anek.
+             phones do not have. Devanagari headings are Anek.
 """
 import glob, io, json, re, sys
 import uharfbuzz as hb
@@ -64,7 +64,6 @@ verses = [re.sub(r"[\u200b\ufeff]", "", v["sanskrit"]["text"]) for v in json.loa
 cut(find("tiro-devanagari-hindi-devanagari-400"), verses, "tiro-verse")
 latin = [chr(c) for c in [*range(0x20, 0x7F), *range(0xA0, 0x100), 0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2026]]
 cut(find("gelasio-latin-400"), latin + ["Geeta What’s on your mind? Mann me kya hai? Read the Gita"], "gelasio-latin")
-cut(glob.glob(f"{src}/**/gelasio-latin-400-italic.woff2", recursive=True)[0], ["AI"], "gelasio-ai")
 for script in ("latin", "devanagari"):
     for weight in (400, 600):
         font = instancer.instantiateVariableFont(TTFont(find(f"anek-{script}-{script}-wght")), {"wght": weight})

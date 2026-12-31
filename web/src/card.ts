@@ -85,7 +85,7 @@ export async function drawCard(bundle: VerseBundle, painting: PaintingName): Pro
 
   ctx.font = readFont(30, 600);
   ctx.fillText(`${t("gita")} ${bundle.ref}`, SIDE, H - 82);
-  ctx.fillText("Geeta AI", W - SIDE - ctx.measureText("Geeta AI").width, H - 82);
+  ctx.fillText("Man Ki Geeta", W - SIDE - ctx.measureText("Man Ki Geeta").width, H - 82);
   ctx.fillStyle = SOFT;
   const small = fit(ctx, [`${credit} · ${art}`], (px) => readFont(px), 22, 1.3, 30);
   ctx.font = readFont(small.px);

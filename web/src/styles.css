@@ -27,7 +27,6 @@
 @font-face { font-family: Tiro; src: url("/fonts/tiro-verse.woff2") format("woff2"); font-display: swap; }
 /* The large words in Latin letters. Gelasio takes exactly the room of Georgia, which Android phones do not have. The slanted one is for "AI". */
 @font-face { font-family: Head; src: url("/fonts/gelasio-latin.woff2") format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
-@font-face { font-family: Head; font-style: italic; src: url("/fonts/gelasio-ai.woff2") format("woff2"); font-display: swap; unicode-range: U+0041, U+0049; }
 
 /* Night and its light twin, the morning. Every pair of letters and panel here is at least 6:1 (tests/unit/styles.test.ts). */
 :root {
@@ -444,8 +443,8 @@ body[data-place][data-stage="room"] .sheet > .tabs {
 }
 .overline::before, .overline::after { content: ""; width: 2.7rem; height: 1px; background: currentColor; }
 .overline::after { display: none; }
-.wordmark { font: 400 clamp(3.6rem, 9.85vw, 10rem)/1.18 var(--head); letter-spacing: -.054em; word-spacing: .05em; margin: .08em 0 .25em -.045em; }
-.wordmark i { color: var(--tap); }
+.wordmark { font: 400 clamp(2.6rem, 6.6vw, 6.7rem)/1.18 var(--head); letter-spacing: -.054em; word-spacing: .05em; margin: .08em 0 .25em -.045em; }
+.wordmark i { color: var(--tap); font-style: normal; }
 .lang-title { margin: 0 0 var(--s24); font: 400 var(--t-lead)/var(--tight) var(--read); }
 .lang-title span + span { color: var(--soft); font-size: var(--t-body); }
 .lang-title span + span::before { content: "/ "; color: #948470; padding: 0 var(--s4); }
@@ -515,7 +514,7 @@ body[data-place]:not([data-stage="start"]) .sheet > main { max-width: 38rem; }
   .view-language { text-align: center; }
   .overline, .languages { justify-content: center; }
   .overline::after { display: block; }
-  .wordmark { font-size: min(19vw, 5rem); margin-block: .06em .16em; }
+  .wordmark { font-size: min(15.2vw, 4.2rem); margin-block: .06em .16em; }
   .lang-title { margin-bottom: var(--s16); }
   .lang-title span, .lang-title span + span { font-size: var(--t-body); }
   .languages { gap: var(--s8); }
@@ -580,7 +579,7 @@ body[data-place]:not([data-stage="start"]) .sheet > main { max-width: 38rem; }
   /* The two controls stand under the flower here, or Sound would lie on the first of the places. */
   [data-place][data-stage="start"] .scene-controls { position: fixed; left: auto; right: 4.4vw; gap: var(--s24); bottom: max(var(--s16), env(safe-area-inset-bottom)); }
   .overline { display: none; }
-  .wordmark { font-size: min(9.85vw, 19svh); }
+  .wordmark { font-size: min(6.6vw, 19svh); }
   .languages { gap: var(--s8); }
   .lang-tile { padding-inline: var(--s16); font-size: var(--t-body); }
   .lang-tile::after { display: none; }

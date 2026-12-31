@@ -30,9 +30,9 @@ export const COPY = {
   send: { en: "Ask", hi: "पूछिए", hinglish: "Poochhiye" },
   sending: { en: "Asking…", hi: "पूछ रहे हैं…", hinglish: "Poochh rahe hain…" },
   aiLine: {
-    en: "Geeta AI. An AI writes the answers, from the Gita. It is not Krishna himself. Cloudflare Workers AI processes your message. Leave out names and phone numbers.",
-    hi: "गीता AI में जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं। Cloudflare Workers AI आपका संदेश पढ़ता है। नाम और फ़ोन नंबर न लिखें।",
-    hinglish: "Geeta AI. Jawab AI likhta hai, Gita ke aadhar par. Ye swayam Shri Krishna nahi hain. Cloudflare Workers AI aapka message padhta hai. Naam aur phone number na likhein.",
+    en: "Man Ki Geeta. An AI writes the answers, from the Gita. It is not Krishna himself. Cloudflare Workers AI processes your message. Leave out names and phone numbers.",
+    hi: "‘मन की गीता’ ऐप में जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं। Cloudflare Workers AI आपका संदेश पढ़ता है। नाम और फ़ोन नंबर न लिखें।",
+    hinglish: "Man Ki Geeta. Jawab AI likhta hai, Gita ke aadhar par. Ye swayam Shri Krishna nahi hain. Cloudflare Workers AI aapka message padhta hai. Naam aur phone number na likhein.",
   },
   aiLineVoice: {
     en: "An AI writes the answers, in the way Krishna speaks in the Gita. It is not Krishna.",
@@ -305,9 +305,9 @@ export const COPY = {
   },
   about: { en: "What this is", hi: "यह क्या है", hinglish: "Ye kya hai" },
   about1: {
-    en: "Geeta AI is a computer program, not Lord Krishna, a guru, a doctor or an emergency service. Nobody watches the chats.",
-    hi: "Geeta AI एक कंप्यूटर प्रोग्राम है। यह श्रीकृष्ण, गुरु, डॉक्टर या आपातकालीन सेवा नहीं है। बातचीत को कोई देख नहीं रहा होता।",
-    hinglish: "Geeta AI ek computer program hai. Ye Shri Krishna, guru, doctor ya emergency service nahi hai. Baatcheet ko koi dekh nahi raha hota.",
+    en: "Man Ki Geeta is a computer program, not Lord Krishna, a guru, a doctor or an emergency service. Nobody watches the chats.",
+    hi: "‘मन की गीता’ ऐप एक कंप्यूटर प्रोग्राम है। यह श्रीकृष्ण, गुरु, डॉक्टर या आपातकालीन सेवा नहीं है। बातचीत को कोई देख नहीं रहा होता।",
+    hinglish: "Man Ki Geeta app ek computer program hai. Ye Shri Krishna, guru, doctor ya emergency service nahi hai. Baatcheet ko koi dekh nahi raha hota.",
   },
   about2: {
     en: "Verses come from a published book, never from the AI. A Gita scholar has not yet checked this app.",

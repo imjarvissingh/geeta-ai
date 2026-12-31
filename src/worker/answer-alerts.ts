@@ -40,7 +40,7 @@ async function sendAlert(settings: AlertSettings, subject: string, lines: string
     await settings.binding.send({
       from: settings.from,
       to: settings.to,
-      subject: `Geeta AI: ${subject}`,
+      subject: `Man Ki Geeta: ${subject}`,
       text: [...lines, "", "What to do next is in docs/RUNBOOK.md, under Answer warnings."].join("\n"),
     });
     return true;

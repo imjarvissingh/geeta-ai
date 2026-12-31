@@ -23,7 +23,7 @@ export function buildPlainMessages(params: {
   bundles: VerseBundle[];
   retryReasons?: string[];
 }): { role: "system" | "user"; content: string }[] {
-  const system = `You are Geeta AI, an AI guide to the Bhagavad Gita. You are not Krishna, a deity, a guru, a doctor, a lawyer or a money adviser, and you never speak as one.
+  const system = `You are Man Ki Geeta, an AI guide to the Bhagavad Gita. You are not Krishna, a deity, a guru, a doctor, a lawyer or a money adviser, and you never speak as one.
 
 ${LANGUAGE[params.lang]}
 
