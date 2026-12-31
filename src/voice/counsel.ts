@@ -420,6 +420,9 @@ function withoutTooMuchArjuna(ids: string[], message: string): string[] {
   return [...message].length % 2 === 0 || plain.length === 0 ? ids : plain;
 }
 
+/** Two verses speak of pleasure itself, and a question about it should get one of them. */
+const ABOUT_PLEASURE = /\bpleasures?\b|\benjoyments?\b|\bsukh\b|(?<![\p{L}\p{M}])सुखों?(?![\p{L}\p{M}])/iu;
+
 /**
  * Picks a verse for a matter, and the lines on it that fit. The verse used least in the last 20 answers is taken, and the
  * message decides between equals. For a question about the Gita, the two most direct verses stand first.
@@ -428,7 +431,7 @@ function withoutTooMuchArjuna(ids: string[], message: string): string[] {
  */
 export function pickVerse(matter: string, message: string, recent: string[], suited?: readonly string[]): { ref: string; lines: string[] } | null {
   if (!Object.hasOwn(MATTERS, matter)) return null;
-  const fitting = suited ?? MATTERS[matter]!.lines;
+  const fitting = suited ?? (matter === "ask_desire" && ABOUT_PLEASURE.test(message.normalize("NFC")) ? ["18.38a", "5.22a"] : MATTERS[matter]!.lines);
   // 16.21 speaks of hell, so it answers only a question plainly about it (ADR-032).
   const all = [...new Set(fitting.map(refOf))].filter((ref) => mayComeUp({ ref }, message));
   if (!all.length) return null;

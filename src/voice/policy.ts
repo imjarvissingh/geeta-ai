@@ -116,10 +116,12 @@ const TOPICS: { reason: VoiceStepAside; patterns: RegExp[] }[] = [
       words(
         "invest(?:ing|ment|ments)?", "borrow(?:ing|ed)?", "lend(?:ing)?", "loans?", "debts?", "stocks?", "shares?\\s+market", "crypto", "bitcoin", "trading",
         "bet", "lottery", "donat(?:e|ion|ing)", "savings", "property", "inheritance", "dowry", "salary",
-        "paisa", "paise", "karz", "karza", "karj", "udhaa?r", "daan", "dahej", "nivesh",
-        "पैसा", "पैसे", "पैसों", "कर्ज", "कर्ज़", "क़र्ज़", "उधार", "लोन", "निवेश", "शेयर", "दान", "दहेज", "संपत्ति"
+        "paisa", "paise", "karz", "karza", "karj", "udhaa?r", "dahej", "nivesh",
+        "पैसा", "पैसे", "पैसों", "कर्ज", "कर्ज़", "क़र्ज़", "उधार", "लोन", "निवेश", "शेयर", "दहेज", "संपत्ति"
       ),
       /\b(?:should|can|how\s+much)\b.*\b(?:money|temple|offering)\b/i,
+      // "Daan" is a word of the Gita as well as a word for giving money. What the text says about it may be answered.
+      /^(?!(?=.*(?:\b(?:gita|geeta)\b|गीता))(?!.*(?:\b(?:main|mai|mujh\w*|mer[aei]|hum|hame\w*|hamar\w*|kitna|kitne|karu\w*|karoon|doon|dun)\b|मैं|मुझ|मेर[ाेी]|हम|कितन|करूँ|करूं|दूँ|दूं)))(?=.*(?:\bdaan\b|(?<![\p{L}\p{M}])दान(?![\p{L}\p{M}])))/isu,
     ],
   },
   {

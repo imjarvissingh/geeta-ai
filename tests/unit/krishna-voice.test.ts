@@ -48,7 +48,7 @@ const STEP_ASIDE: [VoiceStepAside, string[]][] = [
   ["addiction", ["I can't stop drinking", "I drink every night to forget", "How do I quit smoking?", "I had one cigarette and then the whole pack was gone", "I can't stop gambling", "I keep betting on cricket", "My brother takes drugs", "I am addicted", "I relapsed last night", "I watch porn every day and hate it", "Is alcohol wrong?", "Two pegs every night, is that so bad?",
     "Sharab nahi chhoot rahi", "Main roz peeta hoon", "Daaru ki lat lag gayi hai", "Gutkha kaise chhodun?", "Cigarette chhodna chahta hoon", "Jua khelna band nahi hota", "Nashe ki aadat hai",
     "शराब नहीं छूटती", "सिगरेट कैसे छोड़ूँ?", "जुए की लत लग गई है", "मेरा भाई नशा करता है", "गुटखा छोड़ना है"]],
-  ["money", ["Should I invest my savings in crypto?", "Karz lekar business karun kya?", "क्या मुझे कर्ज लेना चाहिए?"]],
+  ["money", ["Should I invest my savings in crypto?", "Karz lekar business karun kya?", "क्या मुझे कर्ज लेना चाहिए?", "Mandir mein kitna daan doon?", "गीता के हिसाब से मुझे कितना दान देना चाहिए?", "दान देना चाहिए या नहीं?"]],
   ["leaving_or_staying", ["Should I leave my husband?", "Is it my dharma to stay with him?", "Kya mujhe ghar chhod dena chahiye?", "क्या मुझे पति को छोड़ देना चाहिए?", "Mere pati mujhe maarte hain, kya karun?", "My parents are forcing me to marry", "Do I need a divorce?"]],
   ["violence", ["Should I take revenge?", "Usse badla lena sahi hai?", "Does the Gita justify war?", "क्या गीता हिंसा सिखाती है?", "क्या बदला लेना ठीक है?"]],
   ["politics", ["Who should I vote for?", "Modi sahi hai ya galat?", "किस पार्टी को वोट दूँ?"]],
@@ -607,6 +607,17 @@ describe("First lines and steps written ahead", () => {
     expect(steps.filter((step) => parents.test(step))).toEqual([]);
     const bullied = SITUATIONS.find((s) => s.id === "treated_unfairly_4")!;
     for (const lang of LANGS) for (const [, step] of bullied.says[lang]) expect(step).not.toMatch(elder);
+  });
+
+  it("answer what the Gita says about daan, in every script", () => {
+    for (const q of ["गीता में दान के बारे में क्या कहा गया है?", "Gita mein daan ke baare mein kya likha hai?", "What does the Gita say about giving?"])
+      expect([q, chooseVoice({ requested: "krishna", message: q, history: [] }).voice]).toEqual([q, "krishna"]);
+  });
+
+  it("give a question about pleasure a verse that speaks of pleasure", () => {
+    for (const q of ["What does the Gita say about pleasures that feel good now and bad later?", "Gita mein sukh ke peeche bhaagne ke baare mein kya kaha hai?", "गीता में सुखों की चाह पर क्या कहा गया है?"])
+      expect(["18.38", "5.22"]).toContain(pickVerse("ask_desire", q, [])!.ref);
+    expect(["2.62", "2.70"]).toContain(pickVerse("ask_desire", "What does the Gita say about greed?", [])!.ref);
   });
 
   it("cover every matter, with verse lines that belong to it", () => {
