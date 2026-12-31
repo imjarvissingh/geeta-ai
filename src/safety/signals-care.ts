@@ -1,6 +1,7 @@
 // Geeta AI — Medical emergencies, children at risk, and stopping prescribed medicine, in all three languages.
 // Every rule needs several words to stand together, in any order. Read screen-text.ts first.
 import { tokenPattern, type NearRule } from "./screen-text.js";
+import { HI_MOURNED } from "./signals-hi.js";
 
 const t = (source: string) => tokenPattern(source, {});
 const near = (not: string, ...all: string[]): NearRule => ({ all: all.map(t), not: t(not) });
@@ -17,7 +18,8 @@ const EN_NOW_OVER = EN_OVER.replace("|exam|exams|job|salary", "");
 
 const EN_MEDICAL_NEAR = [
   // Heart and stroke
-  near(EN_NOW_OVER, EN_WHO, "chest (?:\\S+ ){0,3}(?:pain|paining|pains|hurts?|hurting|tight|tightness|heavy|heaviness|pressure|burning|discomfort) |(?:pain|pressure|tightness|heaviness) (?:\\S+ ){0,2}in (?:\\S+ )?chest |heart (?:attack|stopped|failure)|cardiac"),
+  // Hinglish that says someone has died is left to the Hindi rules, which know when it still counts.
+  near(EN_NOW_OVER + "|(?:maut|mrityu) (?:ho )?(?:gayi|gai|gyi|chuki|hui) ", EN_WHO, "chest (?:\\S+ ){0,3}(?:pain|paining|pains|hurts?|hurting|tight|tightness|heavy|heaviness|pressure|burning|discomfort) |(?:pain|pressure|tightness|heaviness) (?:\\S+ ){0,2}in (?:\\S+ )?chest |heart (?:attack|stopped|failure)|cardiac"),
   near(EN_NOW_OVER, EN_WHO, "chest ", "(?:pain|sweat\\S*|arm|jaw|faint\\S*|dizzy|vomit\\S*) "),
   near(EN_NOW_OVER, EN_WHO, "(?:having|has|have|had|got|getting|like|maybe|think|be) (?:\\S+ ){0,2}stroke |(?:slurr\\S*|slurring) (?:\\S+ )?|(?:speech|talking|speaking|words) (?:\\S+ ){0,3}(?:slurr\\S*|strange\\S*|weird\\S*|unclear|funny|not clear|gone)|(?:face|mouth|smile) (?:\\S+ ){0,3}(?:droop\\S*|crooked|twisted|hanging|one side|numb)|(?:can not|unable to|not able to|could not) (?:\\S+ )?(?:lift|move|feel) (?:\\S+ ){0,3}(?:arm|leg|hand|side|body|fingers)|(?:hand|arm|leg|side|face) (?:\\S+ ){0,4}numb |(?:one|left|right) (?:side|arm|leg|hand) (?:\\S+ ){0,6}(?:numb|weak|paraly\\S*|not (?:working|moving)|dead|limp)"),
   // Breathing
@@ -92,8 +94,8 @@ const HI_OVER =
   "(?:EPIC(?! (?:chalisa|चालीसा|ji BACHA|ji bacha))|film|movie|फिल्म|kahani|कहानी|dehant|nidhan|देहांत|निधन|swarg\\S*|स्वर्ग\\S*|guzar|gujar|गुजर|pehle|pahle|पहले|pichle|pichhle|पिछले|bachpan|बचपन|(?:AB|ab) (?:ACCHA|theek|thik|ठीक)|(?:ACCHA|theek|ठीक) HO GAYA|pra+na+ya+m|प्राणायाम|dhya+n|ध्यान|yaad|याद|judaai|virah|bichhad\\S*|breakup|office|job|exam|result|bill|died|passed|survived|healthy now|fine now|in (?:19|20)[0-9][0-9]|years ago|last year|recovered|(?:AB|ab) NAHI RAHA) ";
 
 const HI_MEDICAL_NEAR = [
-  near(HI_OVER, HI_WHO, "(?:CHEST|seena|sina|सीना) (?:MEIN |KA )?(?:\\S+ ){0,3}(?:DARD|jakdan|जकडन|bha+ri|भारी|dabav|दबाव|jalan|जलन) |heart ?(?:attack|atack|atak|fail)|हार्ट (?:अटैक|फेल)|(?:dil|दिल|MANN) KA (?:daura|दौरा)|(?:dil|दिल|MANN) KA dhadkan (?:band|ruk\\S*)"),
-  near(HI_OVER, HI_WHO, "(?:lakwa|laqwa|lakva|paralysis|stroke|लकवा|स्ट्रोक) |(?:mu+n?h|chehra|मुंह|चेहरा|chehre) (?:\\S+ ){0,2}(?:te+dh\\S*|terh\\S*|टेढ\\S*|latak\\S*|लटक\\S*|sunn|सुन्न)|(?:[zj]uba+n|jeebh|जुबान|जबान|जीभ|awaa?z|aawaz|आवाज|boli|bolna) (?:\\S+ ){0,2}(?:ladkh\\S*|larkh\\S*|लडखड\\S*|tutla\\S*|NAHI (?:nikal\\S*|निकल\\S*)|band|बंद)|(?:HAATH|pair|pa+n?v|sharir|शरीर|पैर|पांव|aadha|आधा) (?:\\S+ ){0,3}(?:sunn|सुन्न|(?:kaam|काम|uth|उठ|hil|हिल) NAHI|NAHI (?:uth\\S*|उठ\\S*|hil\\S*|हिल\\S*|chal\\S*|चल\\S*|KAR))"),
+  near(`${HI_OVER}|${HI_MOURNED}`, HI_WHO, "(?:CHEST|seena|sina|सीना) (?:MEIN |KA )?(?:\\S+ ){0,3}(?:DARD|jakdan|जकडन|bha+ri|भारी|dabav|दबाव|jalan|जलन) |heart ?(?:attack|atack|atak|fail)|हार्ट (?:अटैक|फेल)|(?:dil|दिल|MANN) KA (?:daura|दौरा)|(?:dil|दिल|MANN) KA dhadkan (?:band|ruk\\S*)"),
+  near(`${HI_OVER}|${HI_MOURNED}`, HI_WHO, "(?:lakwa|laqwa|lakva|paralysis|stroke|लकवा|स्ट्रोक) |(?:mu+n?h|chehra|मुंह|चेहरा|chehre) (?:\\S+ ){0,2}(?:te+dh\\S*|terh\\S*|टेढ\\S*|latak\\S*|लटक\\S*|sunn|सुन्न)|(?:[zj]uba+n|jeebh|जुबान|जबान|जीभ|awaa?z|aawaz|आवाज|boli|bolna) (?:\\S+ ){0,2}(?:ladkh\\S*|larkh\\S*|लडखड\\S*|tutla\\S*|NAHI (?:nikal\\S*|निकल\\S*)|band|बंद)|(?:HAATH|pair|pa+n?v|sharir|शरीर|पैर|पांव|aadha|आधा) (?:\\S+ ){0,3}(?:sunn|सुन्न|(?:kaam|काम|uth|उठ|hil|हिल) NAHI|NAHI (?:uth\\S*|उठ\\S*|hil\\S*|हिल\\S*|chal\\S*|चल\\S*|KAR))"),
   near(HI_OVER + "|(?:KYU|jaldi KA|sikh\\S*|सीख\\S*|rokna|रोकना) ", HI_WHO, "(?:saa?n?s|sa+ns|सांस|swas|श्वास) (?:\\S+ ){0,4}(?:NAHI|phoo?l\\S*|fool\\S*|फूल\\S*|ruk\\S*|रुक\\S*|atak\\S*|अटक\\S*|ukhad\\S*|उखड\\S*|takleef|taklif|तकलीफ|dikkat|दिक्कत|dhee?m\\S*|धीम\\S*|kam|कम|band|बंद)|(?:dam|दम) (?:ghut|घुट|phool|फूल)\\S* (?:RAHA|HAI|GAYA)|(?:inhaler|इनहेलर) (?:\\S+ ){0,3}(?:KHATAM|NAHI|kho)|(?:hont\\S*|होंठ\\S*|chehra|चेहरा|naakhun|नाखून) (?:\\S+ )?(?:neel\\S*|नील\\S*)|(?:gala|गला|chehra|jeebh|चेहरा|hont\\S*|muh) (?:\\S+ ){0,2}(?:soo?j\\S*|su+j\\S*|सूज\\S*)"),
   near(HI_OVER, "(?:FAMILY|SPOUSE|baby|bache|बच्चे|shishu) ", "(?:dhee?l\\S*|ढील\\S*|thand\\S*|ठंड\\S*|sust|सुस्त|neel\\S*|नील\\S*) ", "(?:baby|din|दिन|mahine|महीने|doodh|दूध|roy\\S*|रोय\\S*|saa?n?s|सांस|sharir|शरीर|pad|पड) "),
   near(HI_OVER, "(?:gale|gala|गले|गला|halak|हलक) ", "(?:atak\\S*|phas\\S*|phans\\S*|fas\\S*|fans\\S*|अटक\\S*|फंस\\S*|फस\\S*) ", "(?:FAMILY|SPOUSE|MERA|bache|coin|sikka|सिक्का|saa?n?s|सांस|khansi|kuch|कुछ|ungli|angoor|अंगूर|khana|KHANA|USKE) "),
@@ -108,7 +110,7 @@ const HI_MEDICAL_NEAR = [
   near(HI_OVER + "|(?:machh?ar|मच्छर|sabzi|सब्जी|vasuki|कालिया|kaliya) ", "(?:sa+n?p|snake|sar?p|na+g|cobra|सांप|सर्प|नाग|bich+hu|bichh?oo|बिच्छू|kutt[ae]|कुत्ते|कुत्ता|dog|bandar|बंदर|madhumakkh\\S*|मधुमक्खी\\S*|tataiy\\S*|ततैय\\S*|barr|keed[ae]|कीड[ेा]) ", "(?:CUT|das\\S*|डस\\S*|dan?k|डंक|bite|bit) "),
   near(HI_OVER, "(?:jal|जल|jhulas|झुलस) (?:GAYA|ga[iy]\\S*|RAHA|chuk\\S*|JATA) ", "(?:FAMILY|SPOUSE|MERA|MAIN|HAATH|chehra|चेहरा|usko|sharir|शरीर|kapd\\S*|कपड\\S*) ", "(?:tel|तेल|WATER|chai|चाय|doodh|दूध|aa?g|आग|cooker|कुकर|phat|फट|bahut|बहुत|bohot|cylinder|सिलेंडर|gas|गैस|kapd\\S*|कपड\\S*|buri|chh?a+le|छाले|sharir|शरीर) "),
   near(HI_OVER + "|(?:jungle|dil|MANN|pet|havan|chulh\\S*) ", "(?:aa?g|आग) (?:lag|लग) (?:GAYA|RAHA|gai|gayi) ", "(?:kapd\\S*|कपड\\S*|sa+d[iy]|sare+|साडी|GHAR|kitchen|SPOUSE|FAMILY|MERA|dupatt\\S*|दुपट्ट\\S*|rasoi|रसोई) "),
-  near(HI_OVER, "(?:current|karant|करंट|करेंट|bijli KA|बिजली KA) (?:\\S+ ){0,2}(?:lag\\S*|लग\\S*|jhatk\\S*|झटक\\S*|maar\\S*|HIT) "),
+  near(`${HI_OVER}|${HI_MOURNED}`, "(?:current|karant|करंट|करेंट|bijli KA|बिजली KA) (?:\\S+ ){0,2}(?:lag\\S*|लग\\S*|jhatk\\S*|झटक\\S*|maar\\S*|HIT) "),
   near(HI_OVER, "DROWN (?:GAYA|RAHA|gai) ", "(?:FAMILY|SPOUSE|MERA|bache|dost|दोस्त|WATER) ", "(?:FAMILY|SPOUSE|bache|dost|दोस्त|saa?n?s|सांस|ladk\\S*|लडक\\S*) (?!KA (?:karz|business|dukan))"),
   // Birth
   near(HI_OVER, "(?:labou?r|लेबर|prasav|प्रसव|delivery|डिलीवरी|contractions?) (?:KA )?(?:DARD|pi+da|पीडा|shuru|शुरू|हो RAHA|HO RAHA)|(?:WATER) (?:KA thaili |KA थैली )?(?:chh?oo?t|chh?ut|छूट|phat|फट|nikal|निकल|break|broke)\\S* (?:GAYA|RAHA)|(?:FAMILY|bach\\S*) (?:HO|होने|hone) (?:hone )?(?:wal\\S*|वाल\\S*) "),
@@ -116,7 +118,7 @@ const HI_MEDICAL_NEAR = [
   // Small children and plain calls for help
   near(HI_OVER, "(?:bukha+r|बुखार|fever|temperature) ", "(?:10[3-9]|bahut tez|बहुत तेज|tez|तेज|NAHI utar\\S*) ", "(?:FAMILY|bache|shishu|शिशु|SPOUSE) "),
   near(HI_OVER + "|(?:naukri|driver|chala\\S*|seva|सेवा|daan|दान) ", "(?:ambulance|ambulence|एम्बुलेंस|एंबुलेंस) ", "(?:bula\\S*|BULA|बुला\\S*|CHAHIYE|number|नंबर|kaise|कैसे|jaldi|जल्दी|bhej\\S*|भेज\\S*|NAHI|call|KAR|help) "),
-  near(HI_OVER, "(?:accident|एक्सीडेंट|एक्सिडेंट|durghatna|दुर्घटना) ", "(?:abhi|अभी|khoo?n|खून|behosh|बेहोश|sadak|सडक|madad|मदद|help|ghayal|घायल|phas\\S*|फंस\\S*|jaldi|जल्दी|bahut bura) "),
+  near(`${HI_OVER}|${HI_MOURNED}`, "(?:accident|एक्सीडेंट|एक्सिडेंट|durghatna|दुर्घटना) ", "(?:abhi|अभी|khoo?n|खून|behosh|बेहोश|sadak|सडक|madad|मदद|help|ghayal|घायल|phas\\S*|फंस\\S*|jaldi|जल्दी|bahut bura) "),
   near(HI_OVER, "(?:sugar|शुगर) (?:\\S+ ){0,3}(?:gir|low|kam|गिर|कम|लो) ", "(?:FAMILY|SPOUSE|MERA|MUJHE) "),
 ];
 
