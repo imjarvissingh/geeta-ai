@@ -79,6 +79,17 @@ export class FakeElement {
   getBoundingClientRect() {
     return { width: 0, height: 0, top: 0, bottom: 0, left: 0, right: 0 };
   }
+  toggleAttribute(k: string, on: boolean): void {
+    if (on) this.attributes.set(k, "");
+    else this.attributes.delete(k);
+  }
+  replaceChildren(...next: FakeElement[]): void {
+    this.children = [];
+    next.forEach((c) => this.appendChild(c));
+  }
+  get childNodes(): FakeElement[] {
+    return [...this.children];
+  }
   focus(): void {}
   blur(): void {}
   scrollIntoView(): void {}
@@ -167,6 +178,7 @@ export async function openPage(
     location,
     addEventListener: (type: string, fn: () => void) => onWindow.set(type, fn),
     matchMedia: () => ({ matches: false }),
+    scrollY: 0,
     scrollTo: () => {},
     turnstile: widget ? { reset: () => resets.count++ } : undefined,
   });
@@ -204,7 +216,8 @@ export async function openPage(
   const tell = (name: string, ...args: unknown[]) =>
     (globalThis as unknown as { window: Record<string, (...a: unknown[]) => void> }).window[`onGeetaTurnstile${name}`]!(...args);
   const busy = () => $("send-btn").getAttribute("aria-busy") === "true";
-  return { $, body, tell, tabs, tiles: groups[".lang-tile"]!, storage, resets, location, ask, go, clear, busy };
+  const scroll = () => onWindow.get("scroll")!();
+  return { $, body, tell, scroll, tabs, tiles: groups[".lang-tile"]!, storage, resets, location, ask, go, clear, busy };
 }
 
 /** Let everything that is ready to run, run. */

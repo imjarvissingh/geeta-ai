@@ -46,6 +46,8 @@ const state = {
   pending: null as AbortController | null,
   /** The last "Try again" button, until it is used or another question is sent. */
   retry: null as HTMLElement | null,
+  /** The reader has a box to tick before the question can go. */
+  tick: false,
   /** This talk has brought helplines. Until it is erased, nothing takes room above it, and nothing moves. */
   helplines: false,
   /** A helpline stands in this talk, for danger or beside an answer. Until it is erased, nothing invites anyone to go on. */
@@ -137,6 +139,13 @@ function pageWords<T extends HTMLElement>(draw: () => T): T {
   });
   return node;
 }
+/** The same for one line, which says itself again. */
+function pageLine<T extends HTMLElement>(node: T, words: () => string): T {
+  const say = () => void (node.textContent = words());
+  say();
+  written.push(say);
+  return node;
+}
 
 /** Another language, from the top of any screen. The reader stays where they are, with what they opened, found and wrote. */
 function changeLanguage(lang: LangCode): void {
@@ -156,6 +165,8 @@ function changeLanguage(lang: LangCode): void {
     if (now.length === open.length) now.forEach((d, i) => open[i] && (d.open = true));
     window.scrollTo(0, y);
     window.scrollTo(0, y + moved());
+    // A box that waits for the reader's tick stays on the screen, however long the words above it are now.
+    if (state.tick) showTick();
     // Only the words change. The place behind them goes on as it was.
     if (!calm()) byId("main-content").animate?.([{ opacity: 0.4 }, { opacity: 1 }], 220);
   });
@@ -431,18 +442,24 @@ function waitInWords(seconds: number): string {
 
 /** One calm line with the helplines a tap away. */
 function helpLine(words: CopyKey): HTMLElement {
-  const line = el("p", "note", `${t(words)} `);
-  const a = el("a", "", t("openHelp"));
+  const line = el("p", "note");
+  const a = pageLine(el("a"), () => t("openHelp"));
   a.href = "/support";
-  line.appendChild(a);
+  add(line, pageLine(el("span"), () => t(words)), " ", a);
   return line;
 }
+
+const showTick = () => byId("turnstile-container").scrollIntoView({ block: "nearest" });
 
 function appendFeedback(home: HTMLElement, lang: LangCode, corpusVersion: string): void {
   const box = el("div", "asked");
   box.appendChild(el("p", "", t("helped"))).dataset.t = "helped";
   const status = el("p", "small");
   status.setAttribute("role", "status");
+  const tell = (key: CopyKey) => {
+    status.dataset.t = key;
+    status.textContent = t(key);
+  };
   const send = async (rating: "helpful" | "not_helpful", reason?: string) => {
     yes.disabled = no.disabled = true;
     try {
@@ -458,9 +475,9 @@ function appendFeedback(home: HTMLElement, lang: LangCode, corpusVersion: string
           model_version: "mock-gemma-4-26b-a4b-it",
         }),
       });
-      status.textContent = t(res.ok ? "thanks" : "feedbackFailed");
+      tell(res.ok ? "thanks" : "feedbackFailed");
     } catch {
-      status.textContent = t("feedbackFailed");
+      tell("feedbackFailed");
     }
   };
   const yes = button("btn btn-quiet", t("yes"), () => void send("helpful"));
@@ -488,16 +505,18 @@ async function sendChatMessage(message: string): Promise<void> {
   // What is really happening, a line for each step: the ones that are done stay, and a dot breathes beside the one at work.
   const wait = el("div", "wait");
   wait.setAttribute("role", "status");
-  const now = el("p", "now", t("searching"));
+  let doing: CopyKey = "searching";
+  const now = pageLine(el("p", "now"), () => t(doing));
   wait.appendChild(now);
   // The calm line with 14416 may come while the reader waits. Its room is there from the start, so nothing moves when it does.
   const room = helpRoom();
+  written.push(() => room.replaceChildren(...helpRoom().childNodes));
   const stopWaiting = () => {
     wait.remove();
     room.remove();
   };
-  const waitFor = (words: string) => {
-    if (now.textContent !== words) now.textContent = words;
+  const waitFor = (step: CopyKey) => {
+    if (doing !== step) now.textContent = t((doing = step));
   };
   add(turn, renderQuestion(message), room, wait);
   feed.appendChild(turn);
@@ -505,14 +524,17 @@ async function sendChatMessage(message: string): Promise<void> {
   state.busy = true;
   updateSendButton();
   go("talk");
-  const long = setTimeout(() => wait.appendChild(el("p", "small", t("stillWorking"))), LONG_WAIT_MS);
-  const note = (words: string) => turn.appendChild(el("p", "note", words));
+  let long: ReturnType<typeof setTimeout> | undefined;
+  const slow = pageLine(el("p", "small"), () => t("stillWorking"));
+  const countWait = () => (long = setTimeout(() => wait.appendChild(slow), LONG_WAIT_MS));
+  countWait();
+  const note = (words: () => string) => turn.appendChild(pageLine(el("p", "note"), words));
   /** The question goes back into the box, so nobody has to write it twice. */
   const failed = (code: string | undefined, fallback: CopyKey = "errOther") => {
     interrupted = true;
     const input = byId<HTMLTextAreaElement>("chat-input");
     if (!input.value) input.value = message;
-    note(t(ERRORS[code as ErrorCode] ?? fallback));
+    note(() => t(ERRORS[code as ErrorCode] ?? fallback));
     settleReply();
   };
   let verses: VerseBundle[] = [];
@@ -520,7 +542,7 @@ async function sendChatMessage(message: string): Promise<void> {
   const restsOn: string[] = [];
   let aiCard: HTMLElement | null = null;
   /** What else there is to know. It waits for the end and goes under the answer, because the answer is what they came for. */
-  const notices: string[] = [];
+  const notices: (() => string)[] = [];
   /**
    * The verses wait until the answer is there, and go under it: the one it rests on in full, the others folded.
    * If no answer came, they are what there is to read, so all of them stand open.
@@ -587,6 +609,7 @@ async function sendChatMessage(message: string): Promise<void> {
       tidy();
       void sendChatMessage(message);
     });
+    (again.firstChild as HTMLElement).dataset.t = "tryAgain";
     state.retry = again;
     turn.appendChild(again);
   };
@@ -628,22 +651,28 @@ async function sendChatMessage(message: string): Promise<void> {
     let passed: string | undefined;
     if (await asksForCheck(res)) {
       clearTimeout(silence);
-      waitFor(t("checkWait"));
+      // Nothing is being answered until the check is done, so the line that says it takes longer waits too.
+      clearTimeout(long);
+      slow.remove();
+      waitFor("checkWait");
       const check = byId("turnstile-container");
       const help = helpLine("helpNoWait");
       turn.appendChild(help);
       passed = await passCheck(token, request.signal, () => {
-        waitFor(t("checkTick"));
+        waitFor("checkTick");
         // Until now the box was out of sight, because nobody had asked anything yet.
         check.classList.add("wanted");
-        check.scrollIntoView({ block: "nearest" });
+        state.tick = true;
+        showTick();
       });
       check.classList.remove("wanted");
+      state.tick = false;
       if (state.pending !== request) return;
       help.remove();
       // Once for each finished check. If the server still says no, the person decides what happens next.
       if (passed) {
-        waitFor(t("searching"));
+        waitFor("searching");
+        countWait();
         heardFromServer();
         res = await post(passed);
       }
@@ -670,7 +699,7 @@ async function sendChatMessage(message: string): Promise<void> {
             if (passed || !checkToken()) resetCheck();
             turn.remove();
           });
-        } else if (later) note(t("againIn").replace("{wait}", waitInWords(later)));
+        } else if (later) note(() => t("againIn").replace("{wait}", waitInWords(later)));
       }
       if (helpLineFor(code)) turn.appendChild(helpLine("helpUnread"));
       return;
@@ -689,7 +718,7 @@ async function sendChatMessage(message: string): Promise<void> {
           showHelplines(panel);
         } else if (msg.event === "status") {
           const stage = String(msg.data.stage ?? "searching");
-          waitFor(t(stage === "searching" ? "searching" : stage === "reflecting" ? "reflecting" : "checking"));
+          waitFor(stage === "searching" ? "searching" : stage === "reflecting" ? "reflecting" : "checking");
         } else if (msg.event === "citations") {
           const bundles = (msg.data.bundles as VerseBundle[]) ?? [];
           corpusVersion = String(msg.data.corpus_version ?? "synthetic-v1");
@@ -699,13 +728,14 @@ async function sendChatMessage(message: string): Promise<void> {
           } | undefined;
           if (amb) {
             const same = amb.alternatives.find((a) => a.ref !== amb.requested);
-            notices.push(same ? t("numberAlso").replace("{ref}", same.ref) : t("numberOther").replace("{ref}", amb.requested));
+            notices.push(() => (same ? t("numberAlso").replace("{ref}", same.ref) : t("numberOther").replace("{ref}", amb.requested)));
           }
           verses = bundles;
-          if (bundles.length) wait.insertBefore(el("p", "done", t("foundVerses").replace("{refs}", bundles.map((b) => b.ref).join(" · "))), now);
+          const refs = bundles.map((b) => b.ref).join(" · ");
+          if (refs) wait.insertBefore(pageLine(el("p", "done"), () => t("foundVerses").replace("{refs}", refs)), now);
           turn.appendChild(wait);
           // The search is over: the next step begins now, not when the server says so.
-          waitFor(t("reflecting"));
+          waitFor("reflecting");
         } else if (msg.event === "guidance") {
           // The server's AI label stays at the top. It is the same for every paragraph, so an answer is one card.
           // A fixed reply has none, because code wrote it.
@@ -724,17 +754,17 @@ async function sendChatMessage(message: string): Promise<void> {
           if (!fixed) assistantSummary += (assistantSummary ? " " : "") + text;
           answerLang = lang;
         } else if (msg.event === "warning") {
-          const words = noticeWords(msg.data.notice, reading.lang);
-          if (words) notices.push(words);
+          const words = () => noticeWords(msg.data.notice, reading.lang) ?? "";
+          if (words()) notices.push(words);
         } else if (msg.event === "error") {
           failed(String(msg.data.code ?? ""));
         } else if (msg.event === "done") {
           if (msg.data.outcome === "cards_only") {
-            if (!notices.length) notices.push(noticeWords("not_written", reading.lang)!);
-            notices.push(t("searchFound"));
+            if (!notices.length) notices.push(() => noticeWords("not_written", reading.lang)!);
+            notices.push(() => t("searchFound"));
           }
-          for (const words of aiCard ? notices : []) aiCard?.appendChild(el("p", "foot", words)).setAttribute("lang", tag(reading.lang));
-          if (!aiCard && notices.length) note(notices.join(" "));
+          for (const words of aiCard ? notices : []) aiCard?.appendChild(pageLine(el("p", "foot"), words));
+          if (!aiCard && notices.length) note(() => notices.map((words) => words()).join(" "));
           // Heard with its label first, as it is read. Hinglish has no voice of its own.
           if (aiCard && msg.data.outcome !== "support" && answerLang !== "hinglish") {
             const [lang, said] = [answerLang, [aiLabel, assistantSummary].filter(Boolean).join(". ")];

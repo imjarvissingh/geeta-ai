@@ -207,6 +207,46 @@ describe("Human check", () => {
     expect(feed()).toContain("Act, and let go.");
   });
 
+  it("keeps the box to tick on the screen: no line about a long wait pushes it down, and another language brings it back", async () => {
+    slowClock();
+    const { page, feed } = await openWithServer(["t1"]);
+    page.ask("How do I stay calm?");
+    await settle();
+    const shown = vi.spyOn(page.$("turnstile-container"), "scrollIntoView");
+    page.tell("Tick");
+    expect(shown).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(60_000);
+    await settle();
+    // Nothing is being answered yet.
+    expect(feed()).not.toContain("still being worked on");
+    page.$("quick-hinglish").fire("click");
+    await settle();
+    expect(shown).toHaveBeenCalledTimes(2);
+    expect(feed()).toContain("chhote box par tick");
+    page.tell("Success", "t1");
+    await settle();
+    page.$("quick-en").fire("click");
+    await settle();
+    expect(shown).toHaveBeenCalledTimes(2);
+  });
+
+  it("counts a long wait from the moment the question is really being answered", async () => {
+    slowClock();
+    const reply = openReply();
+    let asked = 0;
+    const page = await openPage(async (url) => (url !== "/api/chat" ? new Response(null, { status: 204 }) : asked++ ? reply.response : refused()));
+    page.ask("How do I stay calm?");
+    await settle();
+    page.tell("Tick");
+    vi.advanceTimersByTime(30_000);
+    page.tell("Success", "t1");
+    await settle();
+    expect(page.$("chat-feed").textContent).not.toContain("still being worked on");
+    vi.advanceTimersByTime(9_500);
+    expect(page.$("chat-feed").textContent).toContain("still being worked on");
+    reply.end();
+  });
+
   it("sends a question only once, however often Ask is pressed while waiting", async () => {
     const { page, sent, feed } = await openWithServer(["t1"]);
     page.ask("How do I stay calm?");
@@ -753,6 +793,23 @@ describe("An ordinary reply", () => {
   });
 });
 
+describe("Two controls and the top line", () => {
+  it("takes Sound and Pause away before they reach Back, and brings them back with the flower", async () => {
+    const page = await openPage(async () => new Response(null, { status: 204 }));
+    const at = (top: number, bottom: number) => () => ({ top, bottom, width: 0, height: bottom - top, left: 0, right: 0 });
+    page.$("top").getBoundingClientRect = at(0, 60);
+    page.$("scene-controls").getBoundingClientRect = at(61, 109);
+    page.scroll();
+    expect(page.body.getAttribute("data-past")).toBeNull();
+    page.$("scene-controls").getBoundingClientRect = at(59, 107);
+    page.scroll();
+    expect(page.body.getAttribute("data-past")).toBe("");
+    page.$("scene-controls").getBoundingClientRect = at(150, 198);
+    page.scroll();
+    expect(page.body.getAttribute("data-past")).toBeNull();
+  });
+});
+
 describe("Another language in one tap", () => {
   const event = (name: string, data: object) => `event: ${name}\ndata: ${JSON.stringify({ v: 1, ...data })}\n\n`;
   const verse = {
@@ -790,6 +847,62 @@ describe("Another language in one tap", () => {
     for (const old of ["You asked", "Make a card", "Did this help?", "One small step"]) expect(said).not.toContain(old);
     expect(page.$("chat-input").value).toBe("half a thought");
     expect(calls.filter((url) => url === "/api/chat")).toHaveLength(1);
+  });
+
+  it("turns the waiting lines too, and the next step comes in the new language", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    const reply = openReply();
+    const page = await openPage(async (url) => (url === "/api/chat" ? reply.response : new Response(null, { status: 503 })));
+    const feed = () => page.$("chat-feed").textContent;
+    page.ask("words");
+    await settle();
+    reply.push(event("citations", { seq: 1, corpus_version: "c", bundles: [verse] }));
+    await settle();
+    vi.advanceTimersByTime(9_500);
+    for (const line of ["Found in the Gita: 2.47", "Writing the answer", "still being worked on"]) expect(feed()).toContain(line);
+    page.$("quick-hinglish").fire("click");
+    await settle();
+    for (const line of ["Gita me mile: 2.47", "Jawab likha ja raha hai", "Jawab par kaam ho raha hai"]) expect(feed()).toContain(line);
+    for (const old of ["Found in the Gita", "Writing the answer", "still being worked on"]) expect(feed()).not.toContain(old);
+    page.$("quick-hi").fire("click");
+    reply.push(event("status", { seq: 2, stage: "checking" }));
+    await settle();
+    expect(feed()).toContain("गीता में मिले: 2.47");
+    expect(feed()).not.toMatch(/Jawab/);
+    reply.end();
+  });
+
+  it.each([
+    ["under an answer", event("guidance", { seq: 1, text: "The AI's own words.", passage_ids: [], label: "Written by AI", lang: "en" })],
+    ["where no answer came", ""],
+  ])("turns the app's own line %s, and what stands in for one that failed", async (_where, said) => {
+    const { page } = await openWith(said + event("warning", { seq: 2, code: "NO_RELEVANT_VERSE", notice: "no_verse" }) + event("done", { seq: 3, outcome: "complete" }));
+    page.ask("words");
+    await settle();
+    expect(page.$("chat-feed").textContent).toContain("I did not find a verse that fits this well.");
+    page.$("quick-hinglish").fire("click");
+    await settle();
+    const now = page.$("chat-feed").textContent;
+    expect(now).toContain("Isse theek-theek milta shlok nahi mila.");
+    expect(now).not.toContain("I did not find");
+    if (said) expect(now).toContain("The AI's own words.");
+  });
+
+  it("turns the reason when an answer fails, with the way to try again", async () => {
+    const page = await openPage(async (url) => {
+      if (url !== "/api/chat") return new Response(null, { status: 204 });
+      return Response.json({ error: { code: "VERIFICATION_REQUIRED" } }, { status: 403 });
+    });
+    page.ask("words");
+    await settle();
+    page.tell("Failed");
+    await settle();
+    expect(page.$("chat-feed").textContent).toContain("Try again");
+    page.$("quick-hinglish").fire("click");
+    await settle();
+    const now = page.$("chat-feed").textContent;
+    expect(now).toContain("Dobara koshish karein");
+    expect(now).not.toMatch(/Try again|Open the helplines|person is asking/);
   });
 
   it("turns the helplines too, once and in their place, without moving anything", async () => {
