@@ -186,7 +186,8 @@ shot("9-helpline-page-without-internet")
 held = shell(f"cmd shortcut get-shortcuts --user 0 --flags 2 {APP}", check=False) + shell("dumpsys shortcut", check=False)
 check("a long press offers helplines, today and read", all(f"id={i}" in held for i in ("helplines", "today", "read")), held[:300])
 shell(f"am force-stop {APP}; pm clear {APP}; settings put system font_scale 2.0; wm size 720x1280; wm density 320")
-start()
+time.sleep(8)  # Every open app draws itself again.
+shell(f"am start -n {OPEN}")
 check("on a small phone with letters twice as large, the first number is on the screen", wait_for(lambda: "HelplinesActivity" in front() and words("14416"), 20))
 shot("10-small-phone-large-letters")
 
