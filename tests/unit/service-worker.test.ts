@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 type FetchHandler = (event: { request: unknown; respondWith: (r: unknown) => void; waitUntil: (p: Promise<unknown>) => void }) => void;
 
 /** Load web/public/sw.js with a stand-in for the browser, and report whether it answers a request. */
-function loadWorker(kept: Record<string, string> = {}, online: Record<string, string> = {}) {
+function loadWorker(kept: Record<string, string> = {}, online: Record<string, string> = {}, status = 200) {
   const handlers: Record<string, FetchHandler> = {};
   const self = {
     location: { origin: "https://geeta.local" },
@@ -22,7 +22,7 @@ function loadWorker(kept: Record<string, string> = {}, online: Record<string, st
     },
   };
   const caches = { open: async () => cache };
-  const fetchStub = async (key: string) => new Response(online[key] ?? "ok");
+  const fetchStub = async (key: string) => new Response(online[key] ?? "ok", { status });
   const src = readFileSync(resolve(process.cwd(), "web/public/sw.js"), "utf8");
   new Function("self", "caches", "fetch", src)(self, caches, fetchStub);
   const answer = (url: string, method = "GET"): unknown => {
@@ -39,6 +39,16 @@ function loadWorker(kept: Record<string, string> = {}, online: Record<string, st
     },
   });
 }
+
+describe("Temporary server outages", () => {
+  it.each(["/", "/support", "/data/chapters.json", "/data/hindi-meanings.json"])("reads %s from the phone on 503", async (path) => {
+    const url = "https://geeta.local" + path;
+    const kept = { [path]: "saved" };
+    expect(await loadWorker(kept, {}, 503).text(url)).toBe("saved");
+    expect(await loadWorker(kept, { [path]: "missing" }, 404).text(url)).toBe("missing");
+    expect(await loadWorker({}, { [path]: "down" }, 502).text(url)).toBe("down");
+  });
+});
 
 describe("Just after a release", () => {
   const page = (n: number) => `<style>@font-face{src:url(/fonts/big.woff2)}</style><script src="/assets/main-${n}.js"></script>`;
