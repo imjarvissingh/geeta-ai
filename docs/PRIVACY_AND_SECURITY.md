@@ -67,7 +67,7 @@ Exceptions are caught and mapped to a code. The original message is dropped, bec
 | Boundary | Data | Purpose | Retention | Access | Logged | Deletion | Main risk and mitigation | Unverified |
 |---|---|---|---|---|---|---|---|---|
 | Browser | Current chat | Display | Until tab closes | User | No | Close or clear | Shared device; one-action clear | None |
-| Browser tab, when the interrupted answer feature is present | A single waiting flag in sessionStorage, no message text | Explain a reload without resending | Until completion, clear, next page load or end of tab session | Device user | No | Remove on those events | A restored tab can show a stale warning | PRV-02 |
+| Browser tab, while an answer is awaited | A single waiting flag in sessionStorage, no message text | Explain a reload without resending | Until completion, clear, next page load or end of tab session | Device user | No | Remove on those events | A restored tab can show a stale warning | PRV-02 |
 | Browser, optional | Local history | Continue later | Until cleared, 30 days proposed | Anyone using the device | No | Clear control | Shared device; off by default, warning | Browser storage eviction |
 | Browser to edge | Message, IP address, headers | Delivery | Set by Cloudflare | Cloudflare | Platform metadata | Not under our control | Metadata exposure; none added by us | Exact metadata retention |
 | Turnstile | Token, browser signals | Bot check | Set by Cloudflare | Cloudflare | Platform | Not under our control | Extra processing; disclose it | Exact signals and retention |
