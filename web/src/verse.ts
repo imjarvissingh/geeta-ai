@@ -2,6 +2,7 @@
 // Only stored text goes in here, set in the book's own lettering. AI words never do.
 import { quoteNoteFor } from "../../src/shared/quoted-speech.js";
 import type { VerseBundle } from "../../src/shared/types.js";
+import { contextNoteFor } from "./context-notes.js";
 import { say, SPEAKERS } from "./copy.js";
 import { add, button, el, reading, t, tag } from "./dom.js";
 import { fillHindi, hindiMeaning } from "./hindi.js";
@@ -171,6 +172,14 @@ export function renderVerse(bundle: VerseBundle, actions: VerseActions = {}): HT
 
   const number = numberNote(bundle);
   if (number) verse.appendChild(fold(t("numbering"), el("p", "", number)));
+  const context = contextNoteFor(bundle.verse_id, reading.lang);
+  if (context) {
+    const p = el("p", "", context);
+    p.lang = tag(reading.lang);
+    const note = el("p", "src", t("contextUnchecked"));
+    note.lang = tag(reading.lang);
+    verse.appendChild(fold(t("contextTitle"), p, note));
+  }
   if (bundle.commentaries.length > 0) {
     verse.appendChild(
       fold(

@@ -173,6 +173,12 @@ export const COPY = {
     hinglish: "Maaf kijiye, aapki baat note nahi ho saki. Please thodi der baad phir koshish karein.",
   },
   commentary: { en: "What teachers have said", hi: "आचार्यों ने क्या कहा", hinglish: "Aacharyon ne kya kaha" },
+  contextTitle: { en: "Context for this verse", hi: "इस श्लोक का संदर्भ", hinglish: "Is shlok ka context" },
+  contextUnchecked: {
+    en: "Editorial note to help read this verse in its setting. No Gita scholar has checked it yet.",
+    hi: "यह संपादकीय नोट श्लोक को उसके प्रसंग में समझने के लिए है। गीता के किसी विद्वान ने अभी इसकी जाँच नहीं की है।",
+    hinglish: "Ye editorial note shlok ko uske context me samajhne ke liye hai. Abhi Gita ke kisi scholar ne ise check nahi kiya hai.",
+  },
 
   // Today
   todayTitle: { en: "Today’s verse", hi: "आज का श्लोक", hinglish: "Aaj ka shlok" },
