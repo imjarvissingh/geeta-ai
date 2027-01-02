@@ -591,10 +591,17 @@ export class CloudflareWorkersAIProvider implements AIProviderPort {
     bundles: VerseBundle[];
     signal?: AbortSignal;
   }): Promise<SemanticValidationOutput> {
+    // SAF-05: check every segment. Only cited passages can support a claim.
+    const cited = new Set(params.segments.flatMap((segment) => [
+      ...segment.passage_ids,
+      ...segment.claims.flatMap((claim) => claim.passage_ids),
+    ]));
     const compactEvidence = params.bundles.map((b) => ({
       ref: b.ref,
-      passages: [...b.translations, ...b.commentaries].map((t) => ({ id: t.id, text: t.text })),
-    }));
+      passages: [...b.translations, ...b.commentaries]
+        .filter((passage) => cited.has(passage.id))
+        .map((t) => ({ id: t.id, text: t.text })),
+    })).filter((bundle) => bundle.passages.length > 0);
     const compactSegments = params.segments.map((s) => ({
       segment_id: s.segment_id,
       kind: s.kind,
