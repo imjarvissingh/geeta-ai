@@ -28,8 +28,10 @@ const PACE: Record<Eased, number> = { x: 3, y: 7, size: 3.4, yaw: 1.5, tilt: 1.7
 const nearest = (to: number, from: number, round: number): number => to + Math.round((from - to) / round) * round;
 
 /** Left alone, it draws every second picture after this long, and stands still after this long. */
-const EASY_AFTER_S = 20;
-const REST_AFTER_S = 240;
+const EASY_AFTER_S = 5;
+export function activity(quiet: number): number {
+  return Math.min(1, Math.max(0, (30 - quiet) / 5));
+}
 /** From nothing to the open flower takes at least this long, and never less than the page itself takes to load. */
 const GROWS_IN_S = 2.6;
 /** Pixels for each point of the screen, best first. A phone that cannot keep up gets the next one. */
@@ -294,7 +296,7 @@ export async function makeWorld(canvas: HTMLCanvasElement, room: HTMLElement, le
     owed = 0;
     quiet += dt;
     // It does not stop dead. Everything slows down over the last seconds.
-    const awake = held() ? 0 : Math.min(1, Math.max(0, (REST_AFTER_S + 5 - quiet) / 5));
+    const awake = held() ? 0 : activity(quiet);
     clock += dt * awake;
     flown += dt * awake * (here?.fly ?? 0);
     round += dt * awake * (0.035 + 0.22 * (here?.think ?? 0));
