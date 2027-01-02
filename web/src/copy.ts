@@ -16,6 +16,7 @@ export const COPY = {
   navRead: { en: "Read", hi: "पढ़ें", hinglish: "Padhein" },
   navMore: { en: "My Gita", hi: "मेरी गीता", hinglish: "Meri Gita" },
   back: { en: "Back", hi: "वापस", hinglish: "Wapas" },
+  refreshed: { en: "The page reloaded while you waited. Please type your question again. If you need help now, open Help.", hi: "जवाब आने से पहले पेज फिर खुल गया। कृपया सवाल फिर लिखें। अभी मदद चाहिए तो मदद खोलें।", hinglish: "Jawab aane se pehle page reload ho gaya. Apna sawaal phir likhein. Abhi madad chahiye toh Help kholein." },
   offline: {
     en: "You are offline. You can still read the Gita and see the helplines. Asking needs the internet.",
     hi: "इंटरनेट नहीं है। आप गीता पढ़ सकते हैं और मदद के नंबर देख सकते हैं। पूछने के लिए इंटरनेट चाहिए।",
@@ -29,9 +30,9 @@ export const COPY = {
   send: { en: "Ask", hi: "पूछिए", hinglish: "Poochhiye" },
   sending: { en: "Asking…", hi: "पूछ रहे हैं…", hinglish: "Poochh rahe hain…" },
   aiLine: {
-    en: "Geeta AI. An AI writes the answers, from the Gita. It is not Krishna himself.",
-    hi: "गीता AI में जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं।",
-    hinglish: "Geeta AI. Jawab AI likhta hai, Gita ke aadhar par. Ye swayam Shri Krishna nahi hain.",
+    en: "Geeta AI. An AI writes the answers, from the Gita. It is not Krishna himself. Cloudflare Workers AI processes your message. Leave out names and phone numbers.",
+    hi: "गीता AI में जवाब AI लिखता है, गीता के आधार पर। यह स्वयं श्रीकृष्ण नहीं हैं। Cloudflare Workers AI आपका संदेश पढ़ता है। नाम और फ़ोन नंबर न लिखें।",
+    hinglish: "Geeta AI. Jawab AI likhta hai, Gita ke aadhar par. Ye swayam Shri Krishna nahi hain. Cloudflare Workers AI aapka message padhta hai. Naam aur phone number na likhein.",
   },
   noFear: {
     en: "Free to use. No sign-in needed.",

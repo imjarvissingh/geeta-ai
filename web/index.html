@@ -61,7 +61,7 @@
           <form id="chat-form" class="ask-form" novalidate>
             <label for="chat-input" class="ask-label" id="ask-label" data-t="askField">आपका सवाल</label>
             <div class="write">
-              <textarea id="chat-input" name="message" rows="1" maxlength="1500" enterkeyhint="send" aria-describedby="chat-error ai-line"></textarea>
+              <textarea id="chat-input" autocomplete="off" rows="1" maxlength="1500" enterkeyhint="send" aria-describedby="chat-error offline-banner ai-line"></textarea>
               <button type="submit" id="send-btn" class="btn"><span id="send-word" data-t="send">पूछिए</span></button>
             </div>
             <p id="char-count" class="small" aria-live="polite" hidden></p>

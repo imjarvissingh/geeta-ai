@@ -216,14 +216,20 @@ function go(place: string): void {
   else location.hash = place;
 }
 
+let focusQuestion = false;
+let focusTurn: HTMLElement | null = null;
+/** The verse question last written into the box for the reader. Until they change it, another verse may replace it. */
+let lastVerseAsk = "";
 const book: BookActions = {
   go,
   turn: (place) => location.replace(`#${place}`),
   card: (ref) => go(`card-${ref.replace(".", "-")}`),
   ask: (ref) => {
-    byId<HTMLTextAreaElement>("chat-input").value = t("askAboutText").replace("{ref}", ref);
+    // An unfinished question belongs to the reader. Never replace their own words.
+    const input = byId<HTMLTextAreaElement>("chat-input");
+    if (!input.value.trim() || input.value === lastVerseAsk) input.value = lastVerseAsk = t("askAboutText").replace("{ref}", ref);
+    focusQuestion = true;
     go("ask");
-    byId("chat-input").focus();
   },
 };
 
@@ -269,6 +275,10 @@ const MOST_LAMPS = 40;
 /** Draws the place in the address. Gives a promise when its words still have to come. */
 function route(): Promise<void> | void {
   const place = placeNow();
+  const shouldFocus = focusQuestion && place === "ask";
+  const turn = place === "talk" ? focusTurn : null;
+  focusTurn = null;
+  focusQuestion = false;
   const [name, a, b] = place.split("-");
   if (!chosen && name !== "language") {
     // A shared address still opens after the language question.
@@ -332,6 +342,13 @@ function route(): Promise<void> | void {
   byId("last-answer").hidden = !byId("chat-feed").hasChildNodes();
   byId("ask-label").textContent = t(talking ? "askMore" : "askField");
   show("ask", talking ? "talk" : "start", !talking ? "home" : state.helplines ? null : state.busy ? "wait" : "answer");
+  if (talking) turn?.focus({ preventScroll: true });
+  // The hash change and view transition can both defer revealing the field.
+  if (shouldFocus) {
+    const input = byId<HTMLTextAreaElement>("chat-input");
+    grow(input);
+    input.focus();
+  }
 }
 let pendingPlace = "";
 
@@ -367,8 +384,20 @@ function openKeptChat(): void {
   }
 }
 
+// PRV-02. Only a flag in this tab, never the question or an automatic resend.
+const pendingKey = "geeta_ai_waiting";
+function markWaiting(waiting: boolean): void {
+  try {
+    if (waiting) sessionStorage.setItem(pendingKey, "1");
+    else sessionStorage.removeItem(pendingKey);
+  } catch {
+    // Private browsing can disable storage.
+  }
+}
+
 async function clearChat(): Promise<boolean> {
   // Drop the question being answered first, so that nothing it still brings can come back.
+  markWaiting(false);
   state.pending?.abort();
   state.pending = null;
   state.retry = null;
@@ -520,6 +549,8 @@ async function sendChatMessage(message: string): Promise<void> {
   };
   add(turn, renderQuestion(message), room, wait);
   feed.appendChild(turn);
+  turn.setAttribute("tabindex", "-1");
+  focusTurn = turn;
   if (feed.children.length > 1) landOn = turn;
   state.busy = true;
   updateSendButton();
@@ -535,6 +566,7 @@ async function sendChatMessage(message: string): Promise<void> {
     const input = byId<HTMLTextAreaElement>("chat-input");
     if (!input.value) input.value = message;
     note(() => t(ERRORS[code as ErrorCode] ?? fallback));
+    if (fallback === "errNet" || fallback === "errSlow") turn.appendChild(helpLine("helpNoWait"));
     settleReply();
   };
   let verses: VerseBundle[] = [];
@@ -605,6 +637,7 @@ async function sendChatMessage(message: string): Promise<void> {
     const again = button("btn", t("tryAgain"), () => {
       const input = byId<HTMLTextAreaElement>("chat-input");
       if (state.busy) return;
+      if (!navigator.onLine) return updateSendButton();
       if (input.value.trim() === message) input.value = "";
       tidy();
       void sendChatMessage(message);
@@ -616,6 +649,7 @@ async function sendChatMessage(message: string): Promise<void> {
 
   const request = new AbortController();
   state.pending = request;
+  markWaiting(true);
   let silence: ReturnType<typeof setTimeout> | undefined;
   let tooSlow = false;
   const heardFromServer = () => {
@@ -706,7 +740,7 @@ async function sendChatMessage(message: string): Promise<void> {
     }
 
     const reader = res.body?.getReader();
-    if (!reader) return;
+    if (!reader) return failed(undefined, "errNet");
 
     let assistantSummary = "";
     let aiLabel = "";
@@ -805,6 +839,7 @@ async function sendChatMessage(message: string): Promise<void> {
     clearTimeout(silence);
     clearTimeout(long);
     if (state.pending === request) {
+      markWaiting(false);
       state.pending = null;
       state.busy = false;
       updateSendButton();
@@ -873,6 +908,16 @@ function initApp(): void {
   const input = byId<HTMLTextAreaElement>("chat-input");
   const count = byId("char-count");
   const error = byId("chat-error");
+  try {
+    if (sessionStorage.getItem(pendingKey)) {
+      markWaiting(false);
+      error.dataset.t = "refreshed";
+      error.textContent = t("refreshed");
+      error.hidden = false;
+    }
+  } catch {
+    // Storage is optional.
+  }
   const complain = (key: CopyKey) => {
     error.textContent = t(key);
     error.dataset.t = key;
@@ -900,6 +945,7 @@ function initApp(): void {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     if (state.busy) return;
+    if (!navigator.onLine) return updateSendButton();
     const message = input.value.trim();
     if (!message) return complain("empty");
     if (message.length > 1500) return complain("tooLong");
@@ -912,6 +958,7 @@ function initApp(): void {
 
   document.querySelectorAll<HTMLButtonElement>("[data-pick]").forEach((pick) => {
     pick.addEventListener("click", () => {
+      if (!navigator.onLine) return updateSendButton();
       if (!state.busy) void sendChatMessage(t(pick.dataset.pick as CopyKey));
     });
   });
